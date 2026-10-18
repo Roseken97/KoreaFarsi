@@ -1255,7 +1255,7 @@ export const en = {
       title: "New device",
       intro: "Your KoreaFarsi account works on up to {slots} registered devices, like a licence. To add this one, confirm it's you with a code sent to {email}.",
       send: "Send code",
-      sentTo: "We sent a 6-digit code to {email}. It can take a minute to arrive; check your spam folder too.",
+      sentTo: "We emailed {email} a 6-digit code or a sign-in link. Enter the code below, or open the link in this same browser. It can take a minute to arrive; check your spam folder too.",
       codeLabel: "Code from the email",
       codePlaceholder: "123456",
       verify: "Verify this device",

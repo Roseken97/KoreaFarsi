@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { StatusScreen } from "@/components/auth/StatusScreen";
 import { MailIcon, ShieldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -38,11 +38,33 @@ export function VerifyDeviceForm({ email, next, devices, replacementsUsed }: { e
   async function sendCode() {
     setLoading(true);
     setError("");
-    const { error } = await createClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    // The email carries a code if the Magic Link template has {{ .Token }}, and a link either way.
+    // The link signs in through /auth/callback and lands back here, where the effect below registers the device.
+    const back = `/auth/verify-device?next=${encodeURIComponent(next)}`;
+    const { error } = await createClient().auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(back)}` },
+    });
     setLoading(false);
     if (error) return setError(t.sendFailed);
     setStep("code");
   }
+
+  // Back from the emailed link: the new session already carries the email proof, so try right away.
+  useEffect(() => {
+    let cancelled = false;
+    registerThisDevice().then((result) => {
+      if (cancelled) return;
+      if (result === "ok") {
+        router.replace(next);
+        router.refresh();
+      } else if (result === "slots_full") setStep("replace");
+      else if (result === "limit_reached") setStep("limit");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [next, router]);
 
   async function register(replace?: string) {
     const result = await registerThisDevice(replace);
