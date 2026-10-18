@@ -12,7 +12,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SiteField, SiteNotice, SiteSubmit } from "./SiteField";
 
 /** Website login: the same Supabase email/password and Google sign-in as the app, in the site's look. */
-export function SiteLoginForm({ next, callbackFailed }: { next: string; callbackFailed: boolean }) {
+export function SiteLoginForm({ next, callbackFailed, otherDevice }: { next: string; callbackFailed: boolean; otherDevice?: boolean }) {
   const router = useRouter();
   const { m } = useI18n();
   const t = m.auth.login;
@@ -20,7 +20,7 @@ export function SiteLoginForm({ next, callbackFailed }: { next: string; callback
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [formError, setFormError] = useState(callbackFailed ? m.errors.callback : "");
+  const [formError, setFormError] = useState(callbackFailed ? m.errors.callback : otherDevice ? m.errors.otherDevice : "");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: FormEvent) {

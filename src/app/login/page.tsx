@@ -17,7 +17,7 @@ export default async function SiteLoginPage(props: PageProps<"/login">) {
   return (
     <SitePage>
       <SiteAuthShell kicker={t.loginKicker} title={t.loginTitle} subtitle={t.loginSubtitle} perks={t.perks} ko="로그인">
-        <SiteLoginForm next={safeNext(typeof next === "string" ? next : null, "/my-account")} callbackFailed={error === "callback"} />
+        <SiteLoginForm next={safeNext(typeof next === "string" ? next : null, "/my-account")} callbackFailed={error === "callback"} otherDevice={error === "other_device"} />
       </SiteAuthShell>
     </SitePage>
   );

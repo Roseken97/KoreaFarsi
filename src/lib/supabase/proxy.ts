@@ -14,6 +14,12 @@ const SITE_GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"];
 
 const ADMIN_MFA_PATH = "/admin/mfa";
 
+/** Random per-browser id, so account_devices can tell which device holds the account. */
+const DEVICE_COOKIE = "kf_device";
+/** Holds the session id that last passed claim_device(), so the check runs at most once a minute. */
+const DEVICE_OK_COOKIE = "kf_device_ok";
+const DEVICE_CHECK_SECONDS = 60;
+
 // Mirrors LOCALE_COOKIE / LOCALES in lib/i18n/config (not imported: that module pulls in every message file).
 const LOCALE_COOKIE = "kf_locale";
 const isLocale = (v: string | null): v is "en" | "fa" => v === "en" || v === "fa";
@@ -61,8 +67,40 @@ export async function updateSession(request: NextRequest) {
 
   // Refreshes an expired session. Must run before any redirect decision.
   const { data } = await supabase.auth.getClaims();
-  const isSignedIn = Boolean(data?.claims);
+  let isSignedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
+
+  // One device per account: when this account has signed in somewhere newer, sign this browser out.
+  const deviceId = request.cookies.get(DEVICE_COOKIE)?.value || crypto.randomUUID();
+  const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : "";
+  let deviceChecked = false;
+  if (isSignedIn && sessionId && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId) {
+    const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip");
+    const { data: current, error } = await supabase.rpc("claim_device", {
+      p_device_id: deviceId,
+      p_ip: ip,
+      p_user_agent: request.headers.get("user-agent"),
+    });
+    // Fails open (e.g. migration 0025 not run yet) so a database hiccup never locks everyone out.
+    if (error) console.error("claim_device failed", error.message);
+    if (current === false) {
+      await supabase.auth.signOut({ scope: "local" });
+      isSignedIn = false;
+      response.cookies.set(DEVICE_OK_COOKIE, "", { path: "/", maxAge: 0 });
+      if (!pathname.startsWith("/api/") && !GUEST_ONLY_PATHS.includes(pathname) && !SITE_GUEST_ONLY_PATHS.includes(pathname)) {
+        const site = pathname.startsWith("/my-account") || SITE_GUEST_ONLY_PATHS.includes(pathname);
+        return redirectPreservingCookies(request, response, site ? "/login" : "/auth/login", pathname, "other_device");
+      }
+    } else {
+      deviceChecked = !error;
+    }
+  }
+  if (!request.cookies.get(DEVICE_COOKIE)) {
+    response.cookies.set(DEVICE_COOKIE, deviceId, { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:" });
+  }
+  if (deviceChecked) {
+    response.cookies.set(DEVICE_OK_COOKIE, sessionId, { path: "/", maxAge: DEVICE_CHECK_SECONDS, sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:" });
+  }
 
   if (!isSignedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
     return redirectPreservingCookies(request, response, pathname.startsWith("/my-account") ? "/login" : "/auth/login", pathname);
@@ -93,10 +131,13 @@ function redirectPreservingCookies(
   response: NextResponse,
   to: string,
   next?: string,
+  error?: string,
 ) {
   const url = request.nextUrl.clone();
   url.pathname = to;
-  url.search = next ? `?next=${encodeURIComponent(next)}` : "";
+  url.search = "";
+  if (next) url.searchParams.set("next", next);
+  if (error) url.searchParams.set("error", error);
   const redirect = NextResponse.redirect(url);
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;

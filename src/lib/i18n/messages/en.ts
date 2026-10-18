@@ -278,6 +278,7 @@ export const en = {
     network: "Couldn't reach the server. Check your connection.",
     notConfigured: "Sign-in isn't connected yet (Supabase keys are missing in .env.local).",
     callback: "This link is invalid or has expired. Please try again.",
+    otherDevice: "This account was signed in on another device, so you were signed out here. Each account stays active on one device at a time.",
     codes: {
       invalid_credentials: "Incorrect email or password.",
       email_not_confirmed: "Your email isn't confirmed yet. Please check your inbox.",

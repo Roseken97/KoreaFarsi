@@ -19,10 +19,12 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 export function LoginForm({
   next,
   callbackFailed,
+  otherDevice,
   image,
 }: {
   next: string;
   callbackFailed: boolean;
+  otherDevice?: boolean;
   image?: string;
 }) {
   const router = useRouter();
@@ -36,7 +38,7 @@ export function LoginForm({
     password?: string;
   }>({});
   const [formError, setFormError] = useState(
-    callbackFailed ? m.errors.callback : "",
+    callbackFailed ? m.errors.callback : otherDevice ? m.errors.otherDevice : "",
   );
   const [loading, setLoading] = useState(false);
 
