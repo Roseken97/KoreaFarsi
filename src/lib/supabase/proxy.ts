@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEVICE_COOKIE, VERIFY_DEVICE_PATH } from "@/lib/devices/limits";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 
@@ -14,9 +15,7 @@ const SITE_GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"];
 
 const ADMIN_MFA_PATH = "/admin/mfa";
 
-/** Random per-browser id, so account_devices can tell which device holds the account. */
-const DEVICE_COOKIE = "kf_device";
-/** Holds the session id that last passed claim_device(), so the check runs at most once a minute. */
+/** Holds the session id that last passed device_check(), so the check runs at most once a minute. */
 const DEVICE_OK_COOKIE = "kf_device_ok";
 const DEVICE_CHECK_SECONDS = 60;
 
@@ -70,36 +69,50 @@ export async function updateSession(request: NextRequest) {
   let isSignedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
-  // One device per account: when this account has signed in somewhere newer, sign this browser out.
+  // Account licence (migration 0025): an older session is signed out, an unregistered browser verifies first.
   const deviceId = request.cookies.get(DEVICE_COOKIE)?.value || crypto.randomUUID();
   const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : "";
+  const secure = request.nextUrl.protocol === "https:";
+  const setDeviceCookie = () => {
+    if (!request.cookies.get(DEVICE_COOKIE)) {
+      response.cookies.set(DEVICE_COOKIE, deviceId, { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure });
+    }
+  };
+  setDeviceCookie();
   let deviceChecked = false;
   if (isSignedIn && sessionId && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId) {
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip");
-    const { data: current, error } = await supabase.rpc("claim_device", {
+    const { data: status, error } = await supabase.rpc("device_check", {
       p_device_id: deviceId,
       p_ip: ip,
       p_user_agent: request.headers.get("user-agent"),
     });
     // Fails open (e.g. migration 0025 not run yet) so a database hiccup never locks everyone out.
-    if (error) console.error("claim_device failed", error.message);
-    if (current === false) {
+    if (error) console.error("device_check failed", error.message);
+    if (status === "superseded") {
       await supabase.auth.signOut({ scope: "local" });
+      setDeviceCookie(); // signOut rebuilt the response
       isSignedIn = false;
       response.cookies.set(DEVICE_OK_COOKIE, "", { path: "/", maxAge: 0 });
       if (!pathname.startsWith("/api/") && !GUEST_ONLY_PATHS.includes(pathname) && !SITE_GUEST_ONLY_PATHS.includes(pathname)) {
         const site = pathname.startsWith("/my-account") || SITE_GUEST_ONLY_PATHS.includes(pathname);
         return redirectPreservingCookies(request, response, site ? "/login" : "/auth/login", pathname, "other_device");
       }
+    } else if (status === "unverified") {
+      if (pathname.startsWith("/api/")) {
+        const denied = NextResponse.json({ error: "device_not_verified" }, { status: 403 });
+        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+        return denied;
+      }
+      if (pathname !== VERIFY_DEVICE_PATH && pathname !== "/auth/callback") {
+        return redirectPreservingCookies(request, response, VERIFY_DEVICE_PATH, pathname);
+      }
     } else {
       deviceChecked = !error;
     }
   }
-  if (!request.cookies.get(DEVICE_COOKIE)) {
-    response.cookies.set(DEVICE_COOKIE, deviceId, { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:" });
-  }
   if (deviceChecked) {
-    response.cookies.set(DEVICE_OK_COOKIE, sessionId, { path: "/", maxAge: DEVICE_CHECK_SECONDS, sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:" });
+    response.cookies.set(DEVICE_OK_COOKIE, sessionId, { path: "/", maxAge: DEVICE_CHECK_SECONDS, sameSite: "lax", httpOnly: true, secure });
   }
 
   if (!isSignedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {

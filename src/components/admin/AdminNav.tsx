@@ -10,6 +10,7 @@ const TABS = [
   { key: "tickets", href: "/admin/tickets", label: "Tickets" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
   { key: "knowledge", href: "/admin/knowledge", label: "Knowledge base" },
+  { key: "devices", href: "/admin/devices", label: "Device licences" },
 ] as const;
 
 /** Simple tab strip between the two internal admin pages. English-only (admin tool, not learner-facing). */
