@@ -15,6 +15,7 @@ export default async function LoginPage(props: PageProps<"/auth/login">) {
     <LoginForm
       next={safeNext(typeof next === "string" ? next : null)}
       callbackFailed={error === "callback"}
+      otherDevice={error === "other_device"}
       image={images["auth.login"]}
     />
   );

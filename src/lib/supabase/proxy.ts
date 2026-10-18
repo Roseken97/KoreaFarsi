@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEVICE_COOKIE, VERIFY_DEVICE_PATH } from "@/lib/devices/limits";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 
@@ -13,6 +14,10 @@ const GUEST_ONLY_PATHS = ["/auth/welcome", "/auth/login", "/auth/signup"];
 const SITE_GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"];
 
 const ADMIN_MFA_PATH = "/admin/mfa";
+
+/** Holds the session id that last passed device_check(), so the check runs at most once a minute. */
+const DEVICE_OK_COOKIE = "kf_device_ok";
+const DEVICE_CHECK_SECONDS = 60;
 
 // Mirrors LOCALE_COOKIE / LOCALES in lib/i18n/config (not imported: that module pulls in every message file).
 const LOCALE_COOKIE = "kf_locale";
@@ -61,8 +66,54 @@ export async function updateSession(request: NextRequest) {
 
   // Refreshes an expired session. Must run before any redirect decision.
   const { data } = await supabase.auth.getClaims();
-  const isSignedIn = Boolean(data?.claims);
+  let isSignedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
+
+  // Account licence (migration 0025): an older session is signed out, an unregistered browser verifies first.
+  const deviceId = request.cookies.get(DEVICE_COOKIE)?.value || crypto.randomUUID();
+  const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : "";
+  const secure = request.nextUrl.protocol === "https:";
+  const setDeviceCookie = () => {
+    if (!request.cookies.get(DEVICE_COOKIE)) {
+      response.cookies.set(DEVICE_COOKIE, deviceId, { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure });
+    }
+  };
+  setDeviceCookie();
+  let deviceChecked = false;
+  if (isSignedIn && sessionId && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId) {
+    const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip");
+    const { data: status, error } = await supabase.rpc("device_check", {
+      p_device_id: deviceId,
+      p_ip: ip,
+      p_user_agent: request.headers.get("user-agent"),
+    });
+    // Fails open (e.g. migration 0025 not run yet) so a database hiccup never locks everyone out.
+    if (error) console.error("device_check failed", error.message);
+    if (status === "superseded") {
+      await supabase.auth.signOut({ scope: "local" });
+      setDeviceCookie(); // signOut rebuilt the response
+      isSignedIn = false;
+      response.cookies.set(DEVICE_OK_COOKIE, "", { path: "/", maxAge: 0 });
+      if (!pathname.startsWith("/api/") && !GUEST_ONLY_PATHS.includes(pathname) && !SITE_GUEST_ONLY_PATHS.includes(pathname)) {
+        const site = pathname.startsWith("/my-account") || SITE_GUEST_ONLY_PATHS.includes(pathname);
+        return redirectPreservingCookies(request, response, site ? "/login" : "/auth/login", pathname, "other_device");
+      }
+    } else if (status === "unverified") {
+      if (pathname.startsWith("/api/")) {
+        const denied = NextResponse.json({ error: "device_not_verified" }, { status: 403 });
+        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
+        return denied;
+      }
+      if (pathname !== VERIFY_DEVICE_PATH && pathname !== "/auth/callback") {
+        return redirectPreservingCookies(request, response, VERIFY_DEVICE_PATH, pathname);
+      }
+    } else {
+      deviceChecked = !error;
+    }
+  }
+  if (deviceChecked) {
+    response.cookies.set(DEVICE_OK_COOKIE, sessionId, { path: "/", maxAge: DEVICE_CHECK_SECONDS, sameSite: "lax", httpOnly: true, secure });
+  }
 
   if (!isSignedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
     return redirectPreservingCookies(request, response, pathname.startsWith("/my-account") ? "/login" : "/auth/login", pathname);
@@ -93,10 +144,13 @@ function redirectPreservingCookies(
   response: NextResponse,
   to: string,
   next?: string,
+  error?: string,
 ) {
   const url = request.nextUrl.clone();
   url.pathname = to;
-  url.search = next ? `?next=${encodeURIComponent(next)}` : "";
+  url.search = "";
+  if (next) url.searchParams.set("next", next);
+  if (error) url.searchParams.set("error", error);
   const redirect = NextResponse.redirect(url);
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;
