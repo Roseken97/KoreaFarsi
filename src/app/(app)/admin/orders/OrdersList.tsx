@@ -28,7 +28,7 @@ const STATUS_TONE: Record<PurchaseRequestRow["status"], string> = {
   cancelled: "bg-cream-deep text-ink-faint",
 };
 
-export function OrdersList({ requests }: { requests: PurchaseRequestRow[] }) {
+export function OrdersList({ requests, licenceCodes }: { requests: PurchaseRequestRow[]; licenceCodes: Record<string, string> }) {
   const { m } = useI18n();
   const t = m.orders;
 
@@ -39,18 +39,19 @@ export function OrdersList({ requests }: { requests: PurchaseRequestRow[] }) {
   return (
     <ul className="flex flex-col gap-4">
       {requests.map((request) => (
-        <OrderRow key={request.id} request={request} />
+        <OrderRow key={request.id} request={request} licenceCode={request.user_id ? licenceCodes[request.user_id] : undefined} />
       ))}
     </ul>
   );
 }
 
-function OrderRow({ request }: { request: PurchaseRequestRow }) {
+function OrderRow({ request, licenceCode: initialCode }: { request: PurchaseRequestRow; licenceCode?: string }) {
   const { m, locale } = useI18n();
   const t = m.orders;
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [status, setStatus] = useState(request.status);
+  const [licenceCode, setLicenceCode] = useState(initialCode);
 
   function grant() {
     setError("");
@@ -58,6 +59,7 @@ function OrderRow({ request }: { request: PurchaseRequestRow }) {
       const result = await grantPurchaseRequestAccess(request.id).catch(() => ({ ok: false, error: "generic" }) as const);
       if (!result.ok) return setError(result.error === "no_account" ? t.guestNote : t.errors.generic);
       setStatus("done");
+      if (result.licenceCode) setLicenceCode(result.licenceCode);
     });
   }
 
@@ -113,6 +115,15 @@ function OrderRow({ request }: { request: PurchaseRequestRow }) {
           </button>
         )}
       </div>
+      {status === "done" && licenceCode && (
+        <p className="mt-2 rounded-field bg-sage-soft px-3 py-2 text-sm text-teal-deep">
+          {t.licence}:{" "}
+          <span className="font-mono font-semibold tracking-wide" dir="ltr">
+            {licenceCode}
+          </span>
+          <span className="block text-xs">{t.licenceNote}</span>
+        </p>
+      )}
       {error && (
         <div className="mt-2">
           <Notice tone="error">{error}</Notice>

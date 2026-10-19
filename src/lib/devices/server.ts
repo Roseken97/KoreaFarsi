@@ -23,17 +23,14 @@ export async function deviceRequestInfo() {
   };
 }
 
-/** The signed-in user's registered devices and how many seats they freed in the last 30 days. */
-export async function getMyDevices(): Promise<{ devices: DeviceRow[]; replacementsUsed: number }> {
-  if (!isSupabaseConfigured) return { devices: [], replacementsUsed: 0 };
+/** The signed-in user's activated device(s): one while the licence is active on a device, none otherwise. */
+export async function getMyDevices(): Promise<DeviceRow[]> {
+  if (!isSupabaseConfigured) return [];
   const supabase = await createClient();
-  const [{ data: devices }, { data: used }] = await Promise.all([
-    supabase
-      .from("account_devices")
-      .select("id, device_id, user_agent, last_ip, created_at, last_seen_at")
-      .is("removed_at", null)
-      .order("created_at", { ascending: true }),
-    supabase.rpc("my_device_replacements_used"),
-  ]);
-  return { devices: (devices ?? []) as DeviceRow[], replacementsUsed: typeof used === "number" ? used : 0 };
+  const { data } = await supabase
+    .from("account_devices")
+    .select("id, device_id, user_agent, last_ip, created_at, last_seen_at")
+    .is("removed_at", null)
+    .order("created_at", { ascending: true });
+  return (data ?? []) as DeviceRow[];
 }

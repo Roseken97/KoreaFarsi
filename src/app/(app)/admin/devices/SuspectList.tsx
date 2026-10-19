@@ -42,6 +42,7 @@ function SuspectRow({ account: a }: { account: SuspectAccount }) {
     { label: t.newDevices, value: n(a.newDevices) },
     { label: t.switches, value: n(a.switches) },
     { label: t.kicked, value: n(a.kicked) },
+    { label: t.wrongCodes, value: n(a.wrongCodes) },
   ];
 
   return (
@@ -71,7 +72,7 @@ function SuspectRow({ account: a }: { account: SuspectAccount }) {
           </li>
         ))}
       </ul>
-      <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
         {stats.map((s) => (
           <div key={s.label} className="rounded-field bg-cream-deep/60 px-3 py-2">
             <dt className="text-xs text-ink-soft">{s.label}</dt>

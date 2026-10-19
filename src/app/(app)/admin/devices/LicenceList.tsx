@@ -1,0 +1,159 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { Notice } from "@/components/ui/Notice";
+import { describeDevice } from "@/lib/devices/describe";
+import { useI18n } from "@/lib/i18n/client";
+import type { AdminLicence } from "@/lib/licences/server";
+import { issueLicenceByEmail, renewLicenceCode, resetAccountDevices, setLicenceStatus, type AdminResult } from "./actions";
+
+type Feedback = { tone: "error" | "success"; text: string } | null;
+
+/** Issue a licence by hand, plus the licence list with the support actions. */
+export function LicenceList({ licences, query }: { licences: AdminLicence[]; query: string }) {
+  const { m } = useI18n();
+  const t = m.devices.admin;
+  return (
+    <div className="flex flex-col gap-4">
+      <IssueForm />
+      <form method="get" className="flex gap-2">
+        <input
+          name="q"
+          defaultValue={query}
+          placeholder={t.searchPlaceholder}
+          className="min-w-0 flex-1 rounded-field border border-line bg-white px-4 py-2.5 text-sm"
+        />
+        <button type="submit" className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-cream-deep">
+          {t.search}
+        </button>
+      </form>
+      {licences.length === 0 ? (
+        <p className="rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.noLicences}</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {licences.map((l) => (
+            <LicenceRow key={l.id} licence={l} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function useAdminAction() {
+  const { m } = useI18n();
+  const t = m.devices.admin;
+  const [pending, startTransition] = useTransition();
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  function run(action: () => Promise<AdminResult>, success: (result: Extract<AdminResult, { ok: true }>) => string) {
+    setFeedback(null);
+    startTransition(async () => {
+      const result = await action().catch(() => ({ ok: false, error: "generic" }) as const);
+      if (result.ok) setFeedback({ tone: "success", text: success(result) });
+      else setFeedback({ tone: "error", text: result.error === "forbidden" ? t.forbidden : result.error === "no_account" ? t.noAccount : t.generic });
+    });
+  }
+  return { pending, feedback, run };
+}
+
+function IssueForm() {
+  const { m } = useI18n();
+  const t = m.devices.admin;
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const { pending, feedback, run } = useAdminAction();
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim() || !name.trim()) return;
+    run(
+      () => issueLicenceByEmail(email, name),
+      (r) => `${t.issued}: ${r.code}`,
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-soft">
+      <p className="font-semibold text-ink">{t.issueTitle}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t.email} type="email" ltr value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label={t.holder} value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
+      <Button type="submit" variant="navy" loading={pending} className="self-start">
+        {t.issue}
+      </Button>
+    </form>
+  );
+}
+
+function LicenceRow({ licence: l }: { licence: AdminLicence }) {
+  const { m, locale } = useI18n();
+  const t = m.devices.admin;
+  const { pending, feedback, run } = useAdminAction();
+  const date = (iso: string) => new Date(iso).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US");
+  const active = l.status === "active";
+  const button =
+    "rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-cream-deep disabled:opacity-55";
+
+  return (
+    <li className="rounded-card bg-surface p-4 shadow-soft">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold text-ink">{l.holder_name}</p>
+          <p className="truncate text-xs text-ink-soft" dir="ltr">
+            {l.email || l.user_id}
+          </p>
+        </div>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? "bg-sage-soft text-teal-deep" : "bg-danger-soft text-danger"}`}>
+          {m.devices.page.statusLabel[l.status]}
+        </span>
+      </div>
+      <p className="mt-2 font-mono text-sm font-semibold tracking-wide text-ink" dir="ltr">
+        {l.code}
+      </p>
+      <p className="mt-1 text-xs text-ink-soft">
+        {t.issuedOn} {date(l.issued_at)} ·{" "}
+        {l.device ? `${t.activeOn} ${describeDevice(l.device.label) || m.devices.page.unknown} (${date(l.device.lastSeenAt)})` : t.notActivated}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {l.device && (
+          <button
+            type="button"
+            disabled={pending}
+            className={button}
+            onClick={() => window.confirm(t.resetConfirm) && run(() => resetAccountDevices(l.user_id), () => t.resetDone)}
+          >
+            {t.reset}
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={pending}
+          className={button}
+          onClick={() => window.confirm(t.renewConfirm) && run(() => renewLicenceCode(l.user_id), (r) => `${t.renewed}: ${r.code}`)}
+        >
+          {t.renew}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          className={button}
+          onClick={() =>
+            window.confirm(active ? t.revokeConfirm : t.restoreConfirm) &&
+            run(() => setLicenceStatus(l.user_id, active ? "revoked" : "active"), () => (active ? t.revoked : t.restored))
+          }
+        >
+          {active ? t.revoke : t.restore}
+        </button>
+      </div>
+      {feedback && (
+        <div className="mt-3">
+          <Notice tone={feedback.tone}>{feedback.text}</Notice>
+        </div>
+      )}
+    </li>
+  );
+}

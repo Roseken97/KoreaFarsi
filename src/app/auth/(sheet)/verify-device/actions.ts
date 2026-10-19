@@ -3,22 +3,22 @@
 import { deviceRequestInfo } from "@/lib/devices/server";
 import { createClient } from "@/lib/supabase/server";
 
-export type RegisterResult = "ok" | "need_code" | "slots_full" | "limit_reached" | "error";
+export type ActivateResult = "ok" | "no_licence" | "revoked" | "invalid_code" | "device_taken" | "error";
 
-/** Gives this browser a device seat. Only works within 15 minutes of entering an emailed code (checked in register_device()). */
-export async function registerThisDevice(replaceId?: string): Promise<RegisterResult> {
+/** Activates the account's licence on this browser with its code (checked in activate_licence()). */
+export async function activateLicence(code: string): Promise<ActivateResult> {
   const supabase = await createClient();
   const { deviceId, ip, userAgent } = await deviceRequestInfo();
   if (!deviceId) return "error";
-  const { data, error } = await supabase.rpc("register_device", {
+  const { data, error } = await supabase.rpc("activate_licence", {
+    p_code: code.slice(0, 64),
     p_device_id: deviceId,
     p_ip: ip,
     p_user_agent: userAgent,
-    p_replace: replaceId ?? null,
   });
   if (error) {
-    console.error("[devices] register:", error.message);
+    console.error("[licences] activate:", error.message);
     return "error";
   }
-  return data === "ok" || data === "need_code" || data === "slots_full" || data === "limit_reached" ? data : "error";
+  return data === "ok" || data === "no_licence" || data === "revoked" || data === "invalid_code" || data === "device_taken" ? data : "error";
 }

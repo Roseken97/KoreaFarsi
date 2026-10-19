@@ -40,9 +40,16 @@ export default async function OrdersPage() {
     .order("created_at", { ascending: false })
     .limit(100);
 
+  const requests = (data ?? []) as PurchaseRequestRow[];
+  const userIds = [...new Set(requests.map((r) => r.user_id).filter((id): id is string => Boolean(id)))];
+  const { data: licences } = userIds.length
+    ? await admin.from("licences").select("user_id, code").in("user_id", userIds)
+    : { data: [] };
+  const codes = Object.fromEntries(((licences ?? []) as { user_id: string; code: string }[]).map((l) => [l.user_id, l.code]));
+
   return (
     <Shell title={t.title} subtitle={t.subtitle} nav={<AdminNav active="orders" />}>
-      <OrdersList requests={(data ?? []) as PurchaseRequestRow[]} />
+      <OrdersList requests={requests} licenceCodes={codes} />
     </Shell>
   );
 }
