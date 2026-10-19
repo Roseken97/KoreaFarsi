@@ -2,13 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
+import { issueLicence } from "@/lib/licences/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export type GrantResult = { ok: true } | { ok: false; error: "forbidden" | "no_account" | "generic" };
+export type GrantResult = { ok: true; licenceCode: string | null } | { ok: false; error: "forbidden" | "no_account" | "generic" };
 
 /**
  * Grants library access for every item in a purchase_request to its buyer,
- * then marks the request done. This is the manual stand-in for a payment
+ * issues the buyer's personal licence in the name they gave (once per account;
+ * migration 0026), then marks the request done. This is the manual stand-in for a payment
  * webhook (PROJECT_BRIEF §8: no gateway yet) — an admin confirms the payment
  * happened outside the app, then clicks this.
  */
@@ -21,7 +23,7 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
 
   const { data: request, error: fetchError } = await admin
     .from("purchase_requests")
-    .select("id, user_id, items")
+    .select("id, user_id, name, items")
     .eq("id", requestId)
     .single();
   if (fetchError || !request) return { ok: false, error: "generic" };
@@ -57,7 +59,15 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
     );
   }
 
+  const issued = await issueLicence(admin, {
+    userId: request.user_id,
+    holderName: request.name,
+    purchaseRequestId: request.id,
+    issuedBy: adminUser.id,
+  });
+  if (!issued) return { ok: false, error: "generic" };
+
   await admin.from("purchase_requests").update({ status: "done" }).eq("id", requestId);
   revalidatePath("/admin/orders");
-  return { ok: true };
+  return { ok: true, licenceCode: issued.licence.code };
 }

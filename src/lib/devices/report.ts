@@ -1,15 +1,15 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DEVICE_REPLACEMENTS } from "./limits";
 
 /** Thresholds over the last 30 days that mark an account as possibly shared. */
 export const SHARING_FLAGS = {
   manyDevices: 3, // new devices registered
   frequentSwitching: 10, // moves between registered devices
   oftenKicked: 5, // sessions signed out because another device signed in
+  wrongCodes: 3, // wrong licence codes typed on a new device
 } as const;
 
-export type FlagReason = keyof typeof SHARING_FLAGS | "limitReached";
+export type FlagReason = keyof typeof SHARING_FLAGS;
 
 export type SuspectAccount = {
   userId: string;
@@ -18,6 +18,7 @@ export type SuspectAccount = {
   newDevices: number;
   switches: number;
   kicked: number;
+  wrongCodes: number;
   ips: string[];
   lastActive: string;
   reasons: FlagReason[];
@@ -37,15 +38,13 @@ export async function getSuspectAccounts(admin: SupabaseClient, limit = 50): Pro
     .limit(20000);
   if (error) throw new Error(`device_events: ${error.message}`);
 
-  const byUser = new Map<string, { registered: number; removed: number; switches: number; kicked: number; ips: Set<string>; last: string; resetAt: string }>();
+  const byUser = new Map<string, { registered: number; switches: number; kicked: number; wrongCodes: number; ips: Set<string>; last: string }>();
   for (const e of (events ?? []) as EventRow[]) {
-    const u = byUser.get(e.user_id) ?? { registered: 0, removed: 0, switches: 0, kicked: 0, ips: new Set<string>(), last: e.created_at, resetAt: "" };
+    const u = byUser.get(e.user_id) ?? { registered: 0, switches: 0, kicked: 0, wrongCodes: 0, ips: new Set<string>(), last: e.created_at };
     if (e.kind === "registered") u.registered++;
     else if (e.kind === "switch") u.switches++;
     else if (e.kind === "superseded") u.kicked++;
-    else if (e.kind === "reset" && !u.resetAt) u.resetAt = e.created_at;
-    // Events come newest first, so removals after the latest reset are the ones still counted.
-    else if (e.kind === "removed" && !u.resetAt) u.removed++;
+    else if (e.kind === "activation_failed") u.wrongCodes++;
     if (e.ip) u.ips.add(e.ip);
     byUser.set(e.user_id, u);
   }
@@ -56,8 +55,8 @@ export async function getSuspectAccounts(admin: SupabaseClient, limit = 50): Pro
       if (u.registered >= SHARING_FLAGS.manyDevices) reasons.push("manyDevices");
       if (u.switches >= SHARING_FLAGS.frequentSwitching) reasons.push("frequentSwitching");
       if (u.kicked >= SHARING_FLAGS.oftenKicked) reasons.push("oftenKicked");
-      if (u.removed >= DEVICE_REPLACEMENTS) reasons.push("limitReached");
-      return { userId, u, reasons, score: u.registered * 3 + u.kicked * 2 + u.switches };
+      if (u.wrongCodes >= SHARING_FLAGS.wrongCodes) reasons.push("wrongCodes");
+      return { userId, u, reasons, score: u.registered * 3 + u.wrongCodes * 2 + u.kicked * 2 + u.switches };
     })
     .filter((a) => a.reasons.length > 0)
     .sort((a, b) => b.score - a.score)
@@ -80,6 +79,7 @@ export async function getSuspectAccounts(admin: SupabaseClient, limit = 50): Pro
     newDevices: u.registered,
     switches: u.switches,
     kicked: u.kicked,
+    wrongCodes: u.wrongCodes,
     ips: [...u.ips].slice(0, 6),
     lastActive: u.last,
     reasons,

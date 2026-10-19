@@ -69,7 +69,7 @@ export async function updateSession(request: NextRequest) {
   let isSignedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
-  // Account licence (migration 0025): an older session is signed out, an unregistered browser verifies first.
+  // Account licence (migrations 0025, 0026): a licensed account works only on its activated device; another browser enters the licence code first.
   const deviceId = request.cookies.get(DEVICE_COOKIE)?.value || crypto.randomUUID();
   const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : "";
   const secure = request.nextUrl.protocol === "https:";
