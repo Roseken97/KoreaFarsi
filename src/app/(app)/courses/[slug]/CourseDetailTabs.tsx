@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronIcon, ShieldIcon } from "@/components/icons";
+import { LessonCardBody, SegmentBar, TimelineDot, TimelineRail, lessonCardClass, lessonTone, litSegmentsFor } from "@/components/courses/LessonCard";
 import { MotionCard } from "@/components/motion/MotionCard";
 import { SKILL_ICONS } from "@/lib/courses/skillIcons";
 import type { CourseResource, CourseReview, CourseSkill } from "@/lib/courses/types";
@@ -46,21 +47,11 @@ export function CourseDetailTabs({
   const flat = flattenLessons(units);
   const firstOpenId = flat.find((l) => !progress[l.id])?.id ?? flat[0]?.id ?? null;
 
-  // Each unit gets one identity color, cycling through the palette, so the
-  // timeline marker and the badge inside its lessons' cards read as one group.
-  const UNIT_COLORS = [
-    { badge: "bg-violet", ring: "border-violet" },
-    { badge: "bg-clay", ring: "border-clay" },
-    { badge: "bg-indigo", ring: "border-indigo" },
-    { badge: "bg-gold", ring: "border-gold" },
-  ] as const;
-  function colorFor(unitId: string) {
-    const i = units.findIndex((u) => u.id === unitId);
-    return UNIT_COLORS[(i < 0 ? 0 : i) % UNIT_COLORS.length];
-  }
   function iconFor(unitId: string) {
     return UNIT_ICONS[units.find((u) => u.id === unitId)?.icon ?? "book"];
   }
+  const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   // Fallback for courses created before skills were editable per-course (0015).
   const defaultSkills: CourseSkill[] = [
@@ -72,56 +63,39 @@ export function CourseDetailTabs({
   const skills = course.skills && course.skills.length > 0 ? course.skills : defaultSkills;
 
   /**
-   * A hollow colored ring sits on the connecting timeline; the card itself
-   * carries a rotated, overlapping "folder tab" icon badge in that same
-   * color, plus a 3-segment progress indicator (0/1/3 lit = locked/current/done).
+   * Reference layout: a ringed dot on the course-wide vertical rail, then a
+   * white card whose start edge is a blob-shaped tile in the lesson's own tone,
+   * the title, and a 3-segment progress indicator (0/1/3 lit = open/current/done).
    */
-  function LessonRow({ lesson, isLast }: { lesson: (typeof flat)[number]; isLast: boolean }) {
+  function LessonRow({ lesson }: { lesson: (typeof flat)[number] }) {
     const isDone = Boolean(progress[lesson.id]);
     const isCurrent = !isDone && lesson.id === firstOpenId;
     const unlocked = isDone || isLessonUnlocked(units, progress, lesson.id);
-    const color = colorFor(lesson.unit_id);
-    const Icon = iconFor(lesson.unit_id);
-    const litSegments = isDone ? 3 : isCurrent ? 1 : 0;
-    const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 shadow-soft";
+    const tone = lessonTone(flat.findIndex((l) => l.id === lesson.id));
     const content = (
-      <>
-        <span
-          className={`relative -my-1 -ms-5 grid size-14 shrink-0 rotate-[-4deg] place-items-center overflow-hidden rounded-tl-2xl rounded-tr-lg rounded-br-2xl rounded-bl-lg text-white shadow-lift ${
-            unlocked ? color.badge : "bg-line"
-          }`}
-        >
-          <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
-          <span className="absolute end-2.5 bottom-2.5 size-1.5 rounded-full bg-white/20" aria-hidden="true" />
-          <Icon width={20} height={20} className="relative rotate-[4deg]" />
-        </span>
-        <span className={`min-w-0 flex-1 truncate text-[15px] font-bold ${unlocked ? "text-ink" : "text-ink-faint"}`} dir="auto">
-          {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
-        </span>
-        {unlocked ? (
-          <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <span key={i} className={`h-1.5 w-4 rounded-full ${i < litSegments ? color.badge : "bg-line"}`} />
-            ))}
-          </div>
-        ) : (
-          <ShieldIcon width={16} height={16} className="shrink-0 text-ink-faint" />
-        )}
-      </>
+      <LessonCardBody
+        tone={tone}
+        icon={iconFor(lesson.unit_id)}
+        locked={!unlocked}
+        title={locale === "en" ? lesson.title_en || lesson.title : lesson.title}
+        trailing={
+          unlocked ? (
+            <SegmentBar tone={tone} lit={litSegmentsFor({ isDone, isCurrent })} />
+          ) : (
+            <ShieldIcon width={16} height={16} className="shrink-0 text-ink-faint" />
+          )
+        }
+      />
     );
     return (
-      <div className="relative flex items-center gap-4">
-        {!isLast && <span className="absolute start-[7px] top-1/2 -bottom-3 w-px bg-line" aria-hidden="true" />}
-        <span
-          className={`relative z-10 size-4 shrink-0 rounded-full border-[3px] bg-surface ${unlocked ? color.ring : "border-line"}`}
-          aria-hidden="true"
-        />
+      <div className="flex items-center gap-3">
+        <TimelineDot tone={tone} locked={!unlocked} />
         {unlocked ? (
-          <MotionCard href={`/courses/${course.slug}/lessons/${lesson.id}`} tilt={false} className={rowClass}>
+          <MotionCard href={`/courses/${course.slug}/lessons/${lesson.id}`} tilt={false} className={lessonCardClass}>
             {content}
           </MotionCard>
         ) : (
-          <div className={`${rowClass} cursor-not-allowed opacity-70`} aria-disabled="true">
+          <div className={`${lessonCardClass} cursor-not-allowed opacity-75`} aria-disabled="true">
             {content}
           </div>
         )}
@@ -131,14 +105,31 @@ export function CourseDetailTabs({
 
   return (
     <>
-      <div className="mt-6 flex items-center justify-between text-sm">
-        <span className="font-medium text-ink-soft">{fmt(t.progress, { done: formatNumber(done, locale), total: formatNumber(total, locale) })}</span>
-        {firstOpenId && (
-          <Link href={`/courses/${course.slug}/lessons/${firstOpenId}`} className="font-semibold text-teal-deep">
-            {done > 0 ? t.continueCta : t.startCta}
-          </Link>
-        )}
-      </div>
+      {/* Level header (reference): big percentage beside a segmented tick bar */}
+      <section className="relative mt-4 overflow-hidden rounded-hero bg-surface px-5 py-4 shadow-soft">
+        <span className="absolute -top-10 -end-8 size-24 rounded-full bg-cream-deep/70" aria-hidden="true" />
+        <span className="absolute top-6 end-16 size-6 rounded-full bg-cream-deep/70" aria-hidden="true" />
+        <div className="relative flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-ink-soft">{t.detail.yourProgress}</p>
+            <div className="mt-1 flex items-center gap-3">
+              <span className="font-display text-4xl leading-none font-bold text-ink tabular-nums">{fmt(t.detail.percent, { n: formatNumber(percent, locale) })}</span>
+              <span className="flex items-center gap-[5px]" aria-hidden="true">
+                {Array.from({ length: 10 }, (_, i) => (
+                  <span key={i} className={`h-6 w-[5px] rounded-full ${i < Math.round(percent / 10) ? "bg-ink" : "bg-line"}`} />
+                ))}
+              </span>
+            </div>
+            <p className="mt-2 text-xs text-ink-faint">{fmt(t.progress, { done: formatNumber(done, locale), total: formatNumber(total, locale) })}</p>
+          </div>
+          {firstOpenId && (
+            <Link href={`/courses/${course.slug}/lessons/${firstOpenId}`} className="shrink-0 rounded-full bg-teal-deep px-4 py-2 text-sm font-semibold text-white shadow-soft">
+              {done > 0 ? t.continueCta : t.startCta}
+            </Link>
+          )}
+        </div>
+      </section>
+
       {/* Tabs (sketch callout #4): Overview / Lessons / Resources / Reviews — white track, saturated teal pill riding on top */}
       <div className="mt-4 flex gap-1 rounded-full bg-surface p-1 shadow-soft">
         {(["overview", "lessons", "resources", "reviews"] as Tab[]).map((key) => (
@@ -203,13 +194,15 @@ export function CourseDetailTabs({
             {flat.length === 0 ? (
               <p className="mt-3 rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.empty}</p>
             ) : (
-              <ul className="mt-3 flex flex-col gap-4">
-                {flat.slice(0, 3).map((lesson, i, arr) => (
-                  <li key={lesson.id}>
-                    <LessonRow lesson={lesson} isLast={i === arr.length - 1} />
-                  </li>
-                ))}
-              </ul>
+              <TimelineRail className="mt-3">
+                <ul className="flex flex-col gap-4">
+                  {flat.slice(0, 3).map((lesson) => (
+                    <li key={lesson.id}>
+                      <LessonRow lesson={lesson} />
+                    </li>
+                  ))}
+                </ul>
+              </TimelineRail>
             )}
           </section>
         </div>
@@ -220,24 +213,38 @@ export function CourseDetailTabs({
           {units.length === 0 ? (
             <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.empty}</p>
           ) : (
-            units.map((unit) => (
-              <section key={unit.id}>
-                <div className="mb-3 flex items-center gap-4">
-                  <span className="size-4 shrink-0 rounded-full border-[3px] border-line bg-surface" aria-hidden="true" />
-                  <h2 className="flex-1 font-display text-lg font-semibold" dir="auto">
-                    {locale === "en" ? unit.title_en || unit.title : unit.title}
-                  </h2>
-                  <ChevronIcon width={16} height={16} className="shrink-0 rotate-90 text-ink-faint rtl:-rotate-90" />
-                </div>
-                <ul className="flex flex-col gap-4">
-                  {unit.lessons.map((lesson, i, arr) => (
-                    <li key={lesson.id}>
-                      <LessonRow lesson={{ ...lesson, unitTitle: unit.title, unitTitleEn: unit.title_en, unitIcon: unit.icon }} isLast={i === arr.length - 1} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+            units.map((unit) => {
+              const isOpen = !collapsed[unit.id];
+              const unitDone = unit.lessons.filter((l) => progress[l.id]).length;
+              return (
+                <TimelineRail key={unit.id}>
+                  <button
+                    type="button"
+                    onClick={() => setCollapsed((c) => ({ ...c, [unit.id]: isOpen }))}
+                    aria-expanded={isOpen}
+                    className="relative flex w-full items-center gap-3 pb-4 text-start"
+                  >
+                    <span className="relative z-10 -ms-[5px] size-8 shrink-0 rounded-full border-4 border-line bg-cream-deep" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-xl font-bold text-ink" dir="auto">
+                        {locale === "en" ? unit.title_en || unit.title : unit.title}
+                      </span>
+                      <span className="block text-xs text-ink-faint">{fmt(t.progress, { done: formatNumber(unitDone, locale), total: formatNumber(unit.lessons.length, locale) })}</span>
+                    </span>
+                    <ChevronIcon width={20} height={20} className={`shrink-0 text-ink-faint transition ${isOpen ? "rotate-90 rtl:-rotate-90" : ""}`} />
+                  </button>
+                  {isOpen && (
+                    <ul className="flex flex-col gap-4 pb-2">
+                      {unit.lessons.map((lesson) => (
+                        <li key={lesson.id}>
+                          <LessonRow lesson={{ ...lesson, unitTitle: unit.title, unitTitleEn: unit.title_en, unitIcon: unit.icon }} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </TimelineRail>
+              );
+            })
           )}
         </div>
       )}

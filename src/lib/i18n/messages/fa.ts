@@ -730,6 +730,8 @@ export const fa: Messages = {
     detail: {
       tabs: { overview: "معرفی", lessons: "درس‌ها", resources: "منابع", reviews: "نظرات" },
       keyInfo: { lessons: "درس", level: "سطح", duration: "زمان یادگیری", minutes: "{n} دقیقه", selfPaced: "خودآموز", selfPacedBody: "با سرعت خودت پیش برو" },
+      yourProgress: "پیشرفت تو در این دوره",
+      percent: "٪{n}",
       about: "درباره‌ی این دوره",
       readMore: "بیشتر بخوان",
       readLess: "کمتر نشان بده",

@@ -741,6 +741,8 @@ export const en = {
     detail: {
       tabs: { overview: "Overview", lessons: "Lessons", resources: "Resources", reviews: "Reviews" },
       keyInfo: { lessons: "Lessons", level: "Level", duration: "Study time", minutes: "{n} min", selfPaced: "Self-paced", selfPacedBody: "Learn at your own speed" },
+      yourProgress: "Your progress in this course",
+      percent: "{n}%",
       about: "About This Course",
       readMore: "Read More",
       readLess: "Read Less",
