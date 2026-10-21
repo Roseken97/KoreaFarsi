@@ -7,13 +7,12 @@ import { PanelErrorBoundary } from "@/components/planner/PanelErrorBoundary";
 import { PlannerCarousel } from "@/components/planner/PlannerCarousel";
 import { ProfileSetupPanel } from "@/components/planner/ProfileSetupPanel";
 import { WeeklyPanel } from "@/components/planner/WeeklyPanel";
-import { YearlyPanel } from "@/components/planner/YearlyPanel";
 import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { getCourseMinutes, getCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
-import { getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks, getYearTasks } from "@/lib/planner/queries";
+import { getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
 import { seasonalTheme } from "@/lib/planner/season";
 import { PLANNER_TABS, type PlannerTab } from "@/lib/planner/tabs";
 import { getProfile } from "@/lib/profile";
@@ -33,7 +32,7 @@ function PanelSkeleton() {
   return <div className="h-48 animate-pulse rounded-card bg-surface shadow-soft" />;
 }
 
-/** Planner: a 5-page carousel (Profile setup, Daily, Weekly, Monthly, Yearly), themed by the season/holiday on the system date. */
+/** Planner: a 4-page carousel (Profile setup, Daily, Weekly, Monthly), themed by the season/holiday on the system date. */
 export default async function PlannerPage(props: PageProps<"/planner">) {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/planner");
 
@@ -118,8 +117,7 @@ async function PlannerPanel({
   if (tab === "profile" || !plan) return renderProfile(profile);
   if (tab === "daily") return renderDaily(plan.id, sp.day, m, locale, accent);
   if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent);
-  if (tab === "monthly") return renderMonthly(plan.id, sp.month, m, accent);
-  return renderYearly(plan.id, sp.year, m, locale, accent);
+  return renderMonthly(plan.id, sp.month, m, accent);
 }
 
 async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
@@ -174,19 +172,4 @@ async function renderMonthly(planId: string, monthParam: string | string[] | und
   }));
 
   return <MonthlyPanel year={year} month={month} tasks={tasks} stripItems={stripItems} m={m} accent={accent} />;
-}
-
-async function renderYearly(planId: string, yearParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], locale: Awaited<ReturnType<typeof getMessages>>["locale"], accent: string) {
-  const now = new Date();
-  const year = typeof yearParam === "string" && /^\d{4}$/.test(yearParam) ? Number(yearParam) : now.getFullYear();
-  const tasks = await getYearTasks(planId, year);
-
-  const stripItems: CalendarStripItem[] = Array.from({ length: 8 }, (_, i) => now.getFullYear() - 5 + i).map((y) => ({
-    key: String(y),
-    label: String(y),
-    href: `/planner?tab=yearly&year=${y}`,
-    active: y === year,
-  }));
-
-  return <YearlyPanel year={year} tasks={tasks} stripItems={stripItems} m={m} locale={locale} accent={accent} />;
 }

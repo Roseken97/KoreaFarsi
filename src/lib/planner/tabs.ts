@@ -5,5 +5,5 @@
  * proxy, even plain constants, so PLANNER_TABS on the server wasn't a real
  * array and `.includes()` on it threw at runtime in production.
  */
-export const PLANNER_TABS = ["profile", "daily", "weekly", "monthly", "yearly"] as const;
+export const PLANNER_TABS = ["profile", "daily", "weekly", "monthly"] as const;
 export type PlannerTab = (typeof PLANNER_TABS)[number];

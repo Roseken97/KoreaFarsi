@@ -2,6 +2,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isAvatarKey, type AvatarKey } from "@/lib/avatars";
+import { serverLogger } from "@/lib/logger/server";
 
 export type Profile = { user: User; name: string | null; avatarKey: AvatarKey | null; customAvatarUrl?: string | null };
 
@@ -11,15 +12,42 @@ export type Profile = { user: User; name: string | null; avatarKey: AvatarKey | 
  * profiles row exists.
  */
 export async function getProfile(): Promise<Profile | null> {
-  if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  if (!isSupabaseConfigured) {
+    serverLogger.profileDebug("getProfile called but Supabase not configured");
+    return null;
+  }
 
-  const { data: row } = await supabase.from("profiles").select("name, avatar_key, custom_avatar_url").eq("id", auth.user.id).maybeSingle();
-  const meta = auth.user.user_metadata ?? {};
-  const name = (row?.name as string | null) || (meta.name as string | undefined) || (meta.full_name as string | undefined) || null;
-  const avatarKey = isAvatarKey(row?.avatar_key) ? row.avatar_key : null;
-  const customAvatarUrl = (row?.custom_avatar_url as string | null) || null;
-  return { user: auth.user, name, avatarKey, customAvatarUrl };
+  try {
+    const supabase = await createClient();
+    const { data: auth } = await supabase.auth.getUser();
+
+    if (!auth.user) {
+      serverLogger.profileDebug("getProfile: No authenticated user");
+      return null;
+    }
+
+    serverLogger.profileDebug("getProfile: User authenticated", { userId: auth.user.id });
+
+    const { data: row, error: dbError } = await supabase
+      .from("profiles")
+      .select("name, avatar_key, custom_avatar_url")
+      .eq("id", auth.user.id)
+      .maybeSingle();
+
+    if (dbError) {
+      serverLogger.profileWarn("getProfile: Database query error", { error: dbError.message, userId: auth.user.id });
+    }
+
+    const meta = auth.user.user_metadata ?? {};
+    const name = (row?.name as string | null) || (meta.name as string | undefined) || (meta.full_name as string | undefined) || null;
+    const avatarKey = isAvatarKey(row?.avatar_key) ? row.avatar_key : null;
+    const customAvatarUrl = (row?.custom_avatar_url as string | null) || null;
+
+    serverLogger.profileDebug("getProfile completed", { userId: auth.user.id, hasProfileRow: !!row, hasName: !!name });
+    return { user: auth.user, name, avatarKey, customAvatarUrl };
+  } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    serverLogger.profileError("getProfile: Unexpected error", { error: errorMsg }, err as Error);
+    return null;
+  }
 }

@@ -25,7 +25,6 @@ export default async function EditProfilePage() {
           initialName={profile.name ?? ""}
           email={profile.user.email ?? ""}
           initialAvatarKey={profile.avatarKey}
-          initialCustomAvatarUrl={profile.customAvatarUrl}
         />
       ) : (
         <Notice>{m.account.notConfigured}</Notice>
