@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ComponentType, CSSProperties, ReactNode, SVGProps } from "react";
 
 /**
@@ -27,10 +28,16 @@ export function litSegmentsFor(state: { isDone: boolean; isCurrent: boolean }) {
   return state.isDone ? 3 : state.isCurrent ? 1 : 0;
 }
 
+const BODY_PATH = "M0 0H54C64 0 70 5 74 13L89 50C94 66 84 80 66 80H0Z";
+const BODY_PATH_RTL = "M100 0H46C36 0 30 5 26 13L11 50C6 66 16 80 34 80H100Z";
+const maskUrl = (d: string) =>
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='${d}'/%3E%3C/svg%3E")`;
+
 /**
  * The blob tile: a gradient body whose end edge slants away in a soft curve,
  * over a lighter "ghost" copy offset behind it. Drawn LTR and mirrored in RTL
- * so the slant always faces the card's text.
+ * so the slant always faces the card's text. With `imageUrl` the body is that
+ * photo cut to the same shape (masked, not mirrored, so cover text stays readable).
  */
 export function BlobTile({
   tone,
@@ -38,12 +45,14 @@ export function BlobTile({
   locked = false,
   className = "",
   iconSize = 30,
+  imageUrl,
 }: {
   tone: { solid: string; light: string };
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   locked?: boolean;
   className?: string;
   iconSize?: number;
+  imageUrl?: string | null;
 }) {
   const t = locked ? LOCKED_TONE : tone;
   const gradientId = `blob-${t.solid.slice(1)}`;
@@ -57,8 +66,8 @@ export function BlobTile({
           </linearGradient>
         </defs>
         <path d="M0 0H62C72 0 78 5 82 13L97 50C102 66 92 80 74 80H0Z" fill={t.light} opacity="0.6" />
-        <path d="M0 0H54C64 0 70 5 74 13L89 50C94 66 84 80 66 80H0Z" fill={`url(#${gradientId})`} />
-        <g fill="#fff" opacity="0.2">
+        <path d={BODY_PATH} fill={`url(#${gradientId})`} />
+        <g fill="#fff" opacity={imageUrl ? 0 : 0.2}>
           <circle cx="12" cy="14" r="3.2" />
           <circle cx="44" cy="10" r="2" />
           <circle cx="9" cy="48" r="2.4" />
@@ -66,9 +75,18 @@ export function BlobTile({
           <circle cx="30" cy="70" r="1.8" />
         </g>
       </svg>
-      <span className="absolute inset-y-0 start-0 grid w-[72%] place-items-center text-white">
-        <Icon width={iconSize} height={iconSize} className="drop-shadow-[0_2px_3px_rgb(30_35_64/0.18)]" />
-      </span>
+      {imageUrl ? (
+        <span
+          className="absolute inset-0 [mask-image:var(--blob-ltr)] [mask-size:100%_100%] rtl:[mask-image:var(--blob-rtl)]"
+          style={{ "--blob-ltr": maskUrl(BODY_PATH), "--blob-rtl": maskUrl(BODY_PATH_RTL) } as CSSProperties}
+        >
+          <Image src={imageUrl} alt="" fill sizes="144px" className="object-cover" />
+        </span>
+      ) : (
+        <span className="absolute inset-y-0 start-0 grid w-[72%] place-items-center text-white">
+          <Icon width={iconSize} height={iconSize} className="drop-shadow-[0_2px_3px_rgb(30_35_64/0.18)]" />
+        </span>
+      )}
     </span>
   );
 }
