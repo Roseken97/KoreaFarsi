@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronIcon } from "@/components/icons";
+import { BlobTile, lessonTone, type LessonTone } from "@/components/courses/LessonCard";
+import { ChevronIcon, SparkleIcon } from "@/components/icons";
 import type { Announcement } from "@/lib/announcements/types";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -37,17 +38,17 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
   }, [items.length]);
 
   return (
-    <div className={`relative overflow-hidden rounded-hero shadow-lift ${height}`}>
+    <div className={`relative overflow-hidden rounded-hero bg-surface shadow-soft ${height}`}>
       <div ref={trackRef} onScroll={onScroll} className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth">
-        {items.map((a) => (
-          <Card key={a.id} announcement={a} locale={locale} />
+        {items.map((a, i) => (
+          <Card key={a.id} announcement={a} locale={locale} tone={lessonTone(i)} />
         ))}
       </div>
 
       {items.length > 1 && (
         <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
           {items.map((_, i) => (
-            <button key={i} onClick={() => goTo(i)} aria-label={`${i + 1}`} className={`size-1.5 rounded-full transition ${i === index ? "w-4 bg-ink" : "bg-ink/25"}`} />
+            <button key={i} onClick={() => goTo(i)} aria-label={`${i + 1}`} className={`h-[6px] rounded-full transition-all ${i === index ? "w-5 bg-ink" : "w-3 bg-ink/20"}`} />
           ))}
         </div>
       )}
@@ -55,13 +56,13 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
   );
 }
 
-function Card({ announcement, locale }: { announcement: Announcement; locale: Locale }) {
+function Card({ announcement, locale, tone }: { announcement: Announcement; locale: Locale; tone: LessonTone }) {
   const title = locale === "en" ? announcement.title_en || announcement.title : announcement.title;
   const body = locale === "en" ? announcement.body_en || announcement.body : announcement.body;
   const hasImage = Boolean(announcement.image_url);
 
   const inner = (
-    <div className="relative h-full w-full shrink-0 snap-start overflow-hidden bg-gradient-to-br from-blush-soft via-cream to-sage-soft">
+    <div className="relative h-full w-full shrink-0 snap-start overflow-hidden bg-surface">
       {hasImage && <Image src={announcement.image_url!} alt="" fill sizes="100vw" className="object-cover" />}
 
       {hasImage ? (
@@ -76,21 +77,25 @@ function Card({ announcement, locale }: { announcement: Announcement; locale: Lo
           </>
         )
       ) : (
-        <div className="relative flex h-full flex-col justify-center p-6">
-          <p className="max-w-[16rem] font-display text-xl leading-snug font-semibold text-ink" dir="auto">
-            {title}
-          </p>
-          {body && (
-            <p className="mt-1.5 max-w-[18rem] text-sm leading-6 text-ink-soft" dir="auto">
-              {body}
+        // Text banner in the lesson-card language: a blob tile in this slide's tone, then title/body/CTA.
+        <div className="relative flex h-full items-stretch gap-4 pe-5">
+          <BlobTile tone={tone} icon={SparkleIcon} className="h-full w-[38%] max-w-40" iconSize={34} />
+          <div className="flex min-w-0 flex-1 flex-col justify-center py-4">
+            <p className="line-clamp-2 font-display text-lg leading-snug font-bold text-ink" dir="auto">
+              {title}
             </p>
-          )}
-          {announcement.href && (
-            <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">
-              {locale === "fa" ? "بیشتر بدانید" : "Learn more"}
-              <ChevronIcon width={13} height={13} className="rtl:-scale-x-100" />
-            </span>
-          )}
+            {body && (
+              <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-ink-soft" dir="auto">
+                {body}
+              </p>
+            )}
+            {announcement.href && (
+              <span className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white shadow-soft" style={{ backgroundColor: tone.solid }}>
+                {locale === "fa" ? "بیشتر بدانید" : "Learn more"}
+                <ChevronIcon width={13} height={13} />
+              </span>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -15,6 +15,7 @@ import {
   ShoppingBagIcon,
 } from "@/components/icons";
 import { AiHubArt, BookstoreArt, CoursesArt, KoreaLifeArt } from "@/components/illustrations/HomeCardArt";
+import { BlobTile, lessonCardClass, lessonTone } from "@/components/courses/LessonCard";
 import { MotionCard } from "@/components/motion/MotionCard";
 import { HomeTodayRing } from "@/components/planner/HomeTodayRing";
 import { HeaderIconLink } from "@/components/shell/PageHeader";
@@ -171,42 +172,23 @@ export default async function HomePage() {
           {continueCard ? (
             <MotionCard
               href={continueCard.nextLessonId ? `/courses/${continueCard.course.slug}/lessons/${continueCard.nextLessonId}` : `/courses/${continueCard.course.slug}`}
-              className="mt-3 flex items-center gap-4 rounded-card bg-surface p-4 shadow-soft"
+              className={`${lessonCardClass} mt-3 gap-4`}
               tilt={false}
             >
-              <div className="relative grid size-16 shrink-0 place-items-center">
-                <svg viewBox="0 0 40 40" className="absolute inset-0 -rotate-90">
-                  <defs>
-                    <linearGradient id="continue-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="var(--color-violet)" />
-                      <stop offset="100%" stopColor="var(--color-clay)" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="20" cy="20" r="17" fill="none" strokeWidth="4" className="stroke-line" />
-                  <circle
-                    cx="20"
-                    cy="20"
-                    r="17"
-                    fill="none"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    stroke="url(#continue-ring-gradient)"
-                    pathLength={100}
-                    strokeDasharray="100"
-                    strokeDashoffset={100 - donePct}
-                  />
-                </svg>
-                <span className="text-sm font-bold text-ink" dir="ltr">
-                  {donePct}%
-                </span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-ink" dir="auto">
+              <BlobTile tone={lessonTone(0)} icon={BooksStackIcon} imageUrl={continueCard.course.cover_image_url} className="h-24 w-[6.5rem]" iconSize={30} />
+              <div className="min-w-0 flex-1 py-3">
+                <p className="truncate font-bold text-ink" dir="auto">
                   {locale === "en" ? continueCard.course.title_en || continueCard.course.title : continueCard.course.title}
                 </p>
                 <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">
                   {continueCard.total > 0 ? fmt(m.courses.progress, { done: formatNumber(continueCard.done, locale as Locale), total: formatNumber(continueCard.total, locale as Locale) }) : m.courses.startCta}
                 </p>
+                <span className="mt-2 flex items-center gap-[3px]" aria-hidden="true">
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <span key={i} className={`h-3.5 w-[4px] rounded-full ${i < Math.round(donePct / 10) ? "bg-ink" : "bg-line"}`} />
+                  ))}
+                  <span className="ms-2 text-xs font-bold text-ink tabular-nums">{fmt(m.courses.detail.percent, { n: formatNumber(donePct, locale as Locale) })}</span>
+                </span>
               </div>
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-violet text-white" aria-hidden="true">
                 <PlayIcon width={18} height={18} />
