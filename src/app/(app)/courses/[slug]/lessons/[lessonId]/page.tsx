@@ -79,11 +79,46 @@ export default async function LessonOverviewPage({ params }: { params: Promise<{
 
   const activitiesCount = countLearningSteps(lesson, locale);
 
+  // Calculate progress
+  const totalLessons = outline.units.reduce((acc, u) => acc + u.lessons.length, 0);
+  const completedCount = outline.progress?.completedLessonIds?.length ?? 0;
+  const progressPercentage = totalLessons > 0 ? (completedCount / totalLessons) * 100 : 0;
+
+  // Find previous and next lessons
+  const allLessons = outline.units.flatMap((u) => u.lessons);
+  const currentLessonIndex = allLessons.findIndex((l) => l.id === lessonId);
+  const previousLesson = currentLessonIndex > 0 ? allLessons[currentLessonIndex - 1] : null;
+  const nextLesson = currentLessonIndex < allLessons.length - 1 ? allLessons[currentLessonIndex + 1] : null;
+
   return (
     <div className="animate-fade-up max-w-2xl">
-      <div className="mb-4 flex items-center justify-between">
-        <OverviewBackHeader backHref={`/courses/${slug}`} />
-        <BookmarkButton lessonId={lessonId} initialBookmarked={bookmarked} />
+      {/* Course Progress Header */}
+      <div className="mb-5 space-y-3 rounded-card bg-gradient-to-r from-teal-50 to-blue-50 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <OverviewBackHeader backHref={`/courses/${slug}`} />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-ink-faint" dir="auto">{outline.course.title}</p>
+              <p className="text-sm font-bold text-ink truncate">{unitTitle}</p>
+            </div>
+          </div>
+          <BookmarkButton lessonId={lessonId} initialBookmarked={bookmarked} />
+        </div>
+
+        {/* Progress Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-ink-faint font-medium">{fmt(to.lessonLabel, { n: formatNumber(lessonIndexInUnit + 1, locale) })} / {formatNumber(unit.lessons.length, locale)}</span>
+            <span className="text-xs text-ink-faint font-medium">{formatNumber(Math.round(progressPercentage), locale)}%</span>
+          </div>
+          <div className="h-2 bg-white/60 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-teal-400 to-blue-500 transition-all duration-300"
+              style={{ width: `${Math.max(2, progressPercentage)}%` }}
+              aria-hidden="true"
+            />
+          </div>
+        </div>
       </div>
 
       <p className="text-xs font-medium text-ink-faint" dir="auto">
@@ -154,6 +189,34 @@ export default async function LessonOverviewPage({ params }: { params: Promise<{
         {to.startLesson}
         <ChevronIcon width={16} height={16} className="rtl:-scale-x-100" />
       </Link>
+
+      {/* Lesson Navigation */}
+      {(previousLesson || nextLesson) && (
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          {previousLesson ? (
+            <Link
+              href={`/courses/${slug}/lessons/${previousLesson.id}`}
+              className="flex items-center justify-center gap-2 h-10 rounded-field border border-line bg-surface px-4 text-sm font-medium text-ink transition hover:bg-cream-soft active:bg-cream-deep"
+            >
+              <ChevronIcon width={16} height={16} className="rotate-180" />
+              <span className="hidden sm:inline">درس قبل</span>
+            </Link>
+          ) : (
+            <div />
+          )}
+          {nextLesson ? (
+            <Link
+              href={`/courses/${slug}/lessons/${nextLesson.id}`}
+              className="flex items-center justify-center gap-2 h-10 rounded-field border border-line bg-surface px-4 text-sm font-medium text-ink transition hover:bg-cream-soft active:bg-cream-deep"
+            >
+              <span className="hidden sm:inline">درس بعد</span>
+              <ChevronIcon width={16} height={16} className="rtl:-scale-x-100" />
+            </Link>
+          ) : (
+            <div />
+          )}
+        </div>
+      )}
     </div>
   );
 }
