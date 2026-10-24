@@ -2,106 +2,94 @@
 
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
-import { formatNumber, type Locale } from "@/lib/i18n/config";
+import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/client";
 
 interface HorizontalScrollCardProps {
-  id: string;
   title: string;
   description?: string | null;
   image?: string | null;
-  price: number;
+  /** Current price in Toman; omit to hide the price row (e.g. already-owned courses). */
+  price?: number | null;
+  /** Original price in Toman; when higher than `price` it is struck through and a discount tag is shown. */
+  compareAt?: number | null;
   category?: "four-skills" | "specialized";
   isNew?: boolean;
-  discount?: number;
   actionLabel: string;
-  actionHref: string;
+  /** null renders a disabled button (coming soon). */
+  actionHref: string | null;
   locale: Locale;
 }
 
-const categoryLabels = {
-  "four-skills": "چهارمهارت",
-  specialized: "تخصصی",
-};
-
 export function HorizontalScrollCard({
-  id,
   title,
   description,
   image,
   price,
+  compareAt,
   category,
   isNew,
-  discount,
   actionLabel,
   actionHref,
   locale,
 }: HorizontalScrollCardProps) {
-  const discountedPrice = discount ? price * (1 - discount / 100) : price;
+  const { m } = useI18n();
+  const t = m.bookstore.shop;
+  const hasPrice = typeof price === "number";
+  const discount = hasPrice && compareAt && compareAt > price ? Math.round((1 - price / compareAt) * 100) : 0;
+  const categoryLabel = category === "specialized" ? t.categories.specialized : category === "four-skills" ? t.categories.fourSkills : null;
 
   return (
-    <div className="relative w-64 shrink-0 rounded-2xl bg-surface shadow-soft overflow-hidden transition hover:shadow-lift">
-      {/* Image */}
+    <div className="relative flex w-64 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift">
       {image ? (
         <div className="relative h-40 w-full overflow-hidden bg-cream-deep">
-          <Image src={image} alt={title} fill className="object-cover" />
+          <Image src={image} alt="" fill sizes="256px" className="object-cover" />
         </div>
       ) : (
         <div className="h-40 w-full bg-gradient-to-br from-blush-soft to-sage-soft" />
       )}
 
-      {/* Tags */}
-      {(isNew || discount) && (
-        <div className="absolute top-3 start-3 flex gap-2">
-          {isNew && (
-            <span className="bg-clay-deep text-white text-xs font-semibold px-2 py-1 rounded-full">
-              جدید
-            </span>
-          )}
-          {discount && (
-            <span className="bg-gold-deep text-white text-xs font-semibold px-2 py-1 rounded-full">
-              {discount}% تخفیف
-            </span>
+      {(isNew || discount > 0) && (
+        <div className="absolute start-3 top-3 flex gap-2">
+          {isNew && <span className="rounded-full bg-clay-deep px-2 py-1 text-xs font-semibold text-white">{t.new}</span>}
+          {discount > 0 && (
+            <span className="rounded-full bg-gold-deep px-2 py-1 text-xs font-semibold text-white">{fmt(t.off, { n: formatNumber(discount, locale) })}</span>
           )}
         </div>
       )}
 
-      {/* Content */}
-      <div className="p-4 space-y-3">
-        {/* Category */}
-        {category && (
-          <span className="inline-block text-xs font-semibold text-ink-faint bg-cream-deep px-2.5 py-1 rounded-full">
-            {categoryLabels[category]}
-          </span>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        {categoryLabel && (
+          <span className="inline-block self-start rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-ink-faint">{categoryLabel}</span>
         )}
-
-        {/* Title */}
-        <h3 className="font-semibold text-sm leading-tight text-ink line-clamp-2" dir="auto">
+        <h3 className="line-clamp-2 text-sm leading-tight font-semibold text-ink" dir="auto">
           {title}
         </h3>
-
-        {/* Description */}
         {description && (
-          <p className="text-xs text-ink-soft line-clamp-2" dir="auto">
+          <p className="line-clamp-2 text-xs text-ink-soft" dir="auto">
             {description}
           </p>
         )}
 
-        {/* Price */}
-        <div className="space-y-1">
-          {discount ? (
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-ink">{formatNumber(Math.round(discountedPrice), locale)} تومان</span>
-              <span className="text-xs text-ink-soft line-through">{formatNumber(price, locale)}</span>
+        <div className="mt-auto flex flex-col gap-3">
+          {hasPrice && (
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm font-bold text-ink">
+                {formatNumber(price, locale)} {m.bookstore.currency}
+              </span>
+              {discount > 0 && <span className="text-xs text-ink-soft line-through">{formatNumber(compareAt!, locale)}</span>}
             </div>
+          )}
+          {actionHref ? (
+            <ButtonLink href={actionHref} className="w-full! py-2 text-sm">
+              {actionLabel}
+            </ButtonLink>
           ) : (
-            <span className="text-sm font-bold text-ink">{formatNumber(price, locale)} تومان</span>
+            <span aria-disabled="true" className="block w-full cursor-not-allowed rounded-full bg-line py-2 text-center text-sm font-medium text-ink-faint">
+              {actionLabel}
+            </span>
           )}
         </div>
-
-        {/* Action Button */}
-        <ButtonLink href={actionHref} className="w-full! py-2 text-sm">
-          {actionLabel}
-        </ButtonLink>
       </div>
     </div>
   );

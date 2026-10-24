@@ -544,6 +544,18 @@ export const en = {
     formatsLong: { pdf: "PDF (eBook)", physical: "Physical book" },
     levels: { starter: "Beginner", "1-1": "Level 1-1", "1-2": "Level 1-2", all: "All levels" } as Record<string, string>,
     currency: "Toman",
+    shop: {
+      title: "Shop",
+      tabs: { fourSkills: "Four-skills courses", specialized: "Specialized courses", books: "Books" },
+      categories: { fourSkills: "Four skills", specialized: "Specialized" },
+      buy: "Buy",
+      view: "View",
+      start: "Start course",
+      soon: "Coming soon",
+      new: "New",
+      off: "{n}% off",
+      empty: "Nothing here yet.",
+    },
     community: {
       title: "Join the KoreaFarsi Community",
       body: "Get exclusive discounts, early access to new books and learning tips.",

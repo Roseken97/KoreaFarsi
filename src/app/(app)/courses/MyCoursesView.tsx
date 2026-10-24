@@ -2,6 +2,7 @@
 
 import type { Course } from "@/lib/courses/types";
 import type { Locale } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/client";
 import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
 import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
 
@@ -11,6 +12,8 @@ interface MyCoursesViewProps {
 }
 
 export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
+  const { m } = useI18n();
+  const tabs = m.bookstore.shop.tabs;
   // Separate courses by category
   const fourSkillsCourses = courses.filter((c) => c.category === "four-skills" || !c.category);
   const specializedCourses = courses.filter((c) => c.category === "specialized");
@@ -30,11 +33,10 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
     <div className="space-y-8 mt-6">
       {/* Four Skills Courses */}
       {fourSkillsCourses.length > 0 && (
-        <HorizontalScrollContainer title="دوره های چهارمهارت">
+        <HorizontalScrollContainer title={tabs.fourSkills}>
           {fourSkillsCourses.map((course) => (
             <HorizontalScrollCard
               key={course.id}
-              id={course.id}
               title={locale === "en" ? course.title_en || course.title : course.title}
               description={
                 locale === "en"
@@ -42,9 +44,8 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
                   : course.description
               }
               image={course.cover_image_url}
-              price={0}
               category="four-skills"
-              actionLabel="شروع دوره"
+              actionLabel={m.bookstore.shop.start}
               actionHref={`/courses/${course.slug}`}
               locale={locale}
             />
@@ -54,11 +55,10 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
 
       {/* Specialized Courses */}
       {specializedCourses.length > 0 && (
-        <HorizontalScrollContainer title="دوره های تخصصی">
+        <HorizontalScrollContainer title={tabs.specialized}>
           {specializedCourses.map((course) => (
             <HorizontalScrollCard
               key={course.id}
-              id={course.id}
               title={locale === "en" ? course.title_en || course.title : course.title}
               description={
                 locale === "en"
@@ -66,9 +66,8 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
                   : course.description
               }
               image={course.cover_image_url}
-              price={0}
               category="specialized"
-              actionLabel="شروع دوره"
+              actionLabel={m.bookstore.shop.start}
               actionHref={`/courses/${course.slug}`}
               locale={locale}
             />

@@ -1,108 +1,62 @@
 "use client";
 
 import { useState } from "react";
-import type { Course } from "@/lib/courses/types";
 import type { Locale } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/client";
 import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
 import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
+import type { ShopItem, ShopTab } from "./items";
 
-type Tab = "four-skills" | "specialized" | "books";
+const TABS: { key: ShopTab; label: "fourSkills" | "specialized" | "books" }[] = [
+  { key: "four-skills", label: "fourSkills" },
+  { key: "specialized", label: "specialized" },
+  { key: "books", label: "books" },
+];
 
-interface BookstoreBrowserProps {
-  fourSkillsCourses: Course[];
-  specializedCourses: Course[];
-  locale: Locale;
-}
-
-const tabLabels: Record<Tab, string> = {
-  "four-skills": "دوره های چهارمهارت",
-  specialized: "دوره های تخصصی",
-  books: "کتاب ها",
-};
-
-export function BookstoreBrowser({
-  fourSkillsCourses,
-  specializedCourses,
-  locale,
-}: BookstoreBrowserProps) {
-  const [activeTab, setActiveTab] = useState<Tab>("four-skills");
-
-  const tabs: Tab[] = ["four-skills", "specialized", "books"];
+export function BookstoreBrowser({ items, locale }: { items: ShopItem[]; locale: Locale }) {
+  const { m } = useI18n();
+  const t = m.bookstore.shop;
+  const [active, setActive] = useState<ShopTab>("four-skills");
+  const visible = items.filter((i) => i.tab === active);
 
   return (
-    <div className="space-y-6 mt-6">
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-line">
-        {tabs.map((tab) => (
+    <div className="mt-6 space-y-6">
+      <div className="flex gap-2 border-b border-line" role="tablist">
+        {TABS.map(({ key, label }) => (
           <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-3 font-medium text-sm transition border-b-2 -mb-px ${
-              activeTab === tab
-                ? "text-ink border-ink"
-                : "text-ink-soft border-transparent hover:text-ink"
-            }`}
+            key={key}
+            role="tab"
+            aria-selected={active === key}
+            onClick={() => setActive(key)}
+            className={`-mb-px border-b-2 px-4 py-3 text-sm font-medium transition ${active === key ? "border-ink text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
             dir="auto"
           >
-            {tabLabels[tab]}
+            {t.tabs[label]}
           </button>
         ))}
       </div>
 
-      {/* Tab Content */}
-      <div className="space-y-4">
-        {activeTab === "four-skills" && (
-          <HorizontalScrollContainer>
-            {fourSkillsCourses.map((course) => (
-              <HorizontalScrollCard
-                key={course.id}
-                id={course.id}
-                title={locale === "en" ? course.title_en || course.title : course.title}
-                description={
-                  locale === "en"
-                    ? course.description_en || course.description
-                    : course.description
-                }
-                image={course.cover_image_url}
-                price={29900} // TODO: Get from product table
-                category="four-skills"
-                actionLabel="خرید"
-                actionHref={`/shop/checkout/${course.id}`}
-                locale={locale}
-              />
-            ))}
-          </HorizontalScrollContainer>
-        )}
-
-        {activeTab === "specialized" && (
-          <HorizontalScrollContainer>
-            {specializedCourses.map((course) => (
-              <HorizontalScrollCard
-                key={course.id}
-                id={course.id}
-                title={locale === "en" ? course.title_en || course.title : course.title}
-                description={
-                  locale === "en"
-                    ? course.description_en || course.description
-                    : course.description
-                }
-                image={course.cover_image_url}
-                price={49900} // TODO: Get from product table
-                category="specialized"
-                actionLabel="خرید"
-                actionHref={`/shop/checkout/${course.id}`}
-                locale={locale}
-              />
-            ))}
-          </HorizontalScrollContainer>
-        )}
-
-        {activeTab === "books" && (
-          <div className="text-center py-12 text-ink-soft">
-            کتاب‌ها به زودی اضافه می‌شوند
-          </div>
-        )}
-      </div>
+      {visible.length === 0 ? (
+        <p className="rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.empty}</p>
+      ) : (
+        <HorizontalScrollContainer>
+          {visible.map((item) => (
+            <HorizontalScrollCard
+              key={item.id}
+              title={item.title}
+              description={item.description}
+              image={item.image}
+              price={item.price}
+              compareAt={item.compareAt}
+              category={item.tab === "books" ? undefined : item.tab}
+              isNew={item.isNew}
+              actionLabel={t[item.action === "buy" ? "buy" : item.action === "view" ? "view" : item.action === "start" ? "start" : "soon"]}
+              actionHref={item.href}
+              locale={locale}
+            />
+          ))}
+        </HorizontalScrollContainer>
+      )}
     </div>
   );
 }

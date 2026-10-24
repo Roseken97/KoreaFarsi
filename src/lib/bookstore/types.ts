@@ -27,6 +27,7 @@ export type Product = {
   is_featured: boolean;
   sort_order: number;
   is_sample: boolean;
+  created_at?: string;
 };
 
 export function priceFor(p: Product, format: Format) {

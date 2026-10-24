@@ -1,0 +1,65 @@
+import type { Course } from "@/lib/courses/types";
+import { compareAtFor, isPurchasable, priceFor, titles, descriptionOf, type Product } from "@/lib/bookstore/types";
+import type { Locale } from "@/lib/i18n/config";
+
+export type ShopTab = "four-skills" | "specialized" | "books";
+
+export type ShopItem = {
+  id: string;
+  tab: ShopTab;
+  title: string;
+  description: string | null;
+  image: string | null;
+  price: number | null;
+  compareAt: number | null;
+  isNew: boolean;
+  /** "buy" opens the product page; "start" opens the owned course; "soon" is a disabled card. */
+  action: "buy" | "view" | "start" | "soon";
+  href: string | null;
+};
+
+const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+function isNewProduct(p: Product | undefined) {
+  if (!p?.created_at) return false;
+  return Date.now() - new Date(p.created_at).getTime() < NEW_WINDOW_MS;
+}
+
+/** Cheapest format's price and its struck-through original (if any). */
+function pricing(p: Product) {
+  if (!p.format.length) return { price: p.price, compareAt: null };
+  const cheapest = p.format.reduce((a, b) => (priceFor(p, b) < priceFor(p, a) ? b : a));
+  return { price: priceFor(p, cheapest), compareAt: compareAtFor(p, cheapest) };
+}
+
+export function courseItem(course: Course, product: Product | undefined, owned: boolean, locale: Locale): ShopItem {
+  const en = locale === "en";
+  const base = {
+    id: course.id,
+    tab: course.category === "specialized" ? ("specialized" as const) : ("four-skills" as const),
+    title: en ? course.title_en || course.title : course.title,
+    description: en ? course.description_en || course.description : course.description,
+    image: course.cover_image_url,
+  };
+  if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: `/courses/${course.slug}` };
+  if (!product || !isPurchasable(product)) return { ...base, price: null, compareAt: null, isNew: false, action: "soon", href: null };
+  const { price, compareAt } = pricing(product);
+  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: `/bookstore/${product.slug}` };
+}
+
+export function bookItem(product: Product, locale: Locale): ShopItem {
+  const { price, compareAt } = pricing(product);
+  const purchasable = isPurchasable(product);
+  return {
+    id: product.id,
+    tab: "books",
+    title: titles(product, locale).primary,
+    description: descriptionOf(product, locale),
+    image: product.cover_image_url,
+    price: purchasable ? price : null,
+    compareAt: purchasable ? compareAt : null,
+    isNew: isNewProduct(product),
+    action: purchasable ? "view" : "soon",
+    href: purchasable ? `/bookstore/${product.slug}` : null,
+  };
+}

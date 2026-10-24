@@ -533,6 +533,18 @@ export const fa: Messages = {
     formatsLong: { pdf: "PDF (کتاب الکترونیکی)", physical: "کتاب چاپی" },
     levels: { starter: "مبتدی", "1-1": "سطح ۱-۱", "1-2": "سطح ۱-۲", all: "همه‌ی سطح‌ها" },
     currency: "تومان",
+    shop: {
+      title: "فروشگاه",
+      tabs: { fourSkills: "دوره های چهارمهارت", specialized: "دوره های تخصصی", books: "کتاب ها" },
+      categories: { fourSkills: "چهارمهارت", specialized: "تخصصی" },
+      buy: "خرید",
+      view: "مشاهده",
+      start: "شروع دوره",
+      soon: "به‌زودی",
+      new: "جدید",
+      off: "{n}٪ تخفیف",
+      empty: "هنوز محصولی در این بخش ثبت نشده.",
+    },
     community: {
       title: "به جامعه‌ی کوریافارسی بپیوند",
       body: "تخفیف‌های ویژه، دسترسی زودتر به کتاب‌های جدید و نکته‌های یادگیری.",

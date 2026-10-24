@@ -1,33 +1,32 @@
 import type { Metadata } from "next";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { getProducts } from "@/lib/bookstore/catalog";
+import { getCourses, getPurchasedCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
-import { getCourses } from "@/lib/courses/queries";
+import { NOINDEX } from "@/lib/seo";
 import { BookstoreBrowser } from "./BookstoreBrowser";
+import { bookItem, courseItem } from "./items";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { m, locale } = await getMessages();
-  return { title: "فروشگاه | کوریافارسی" };
+  const { m } = await getMessages();
+  return { title: m.bookstore.shop.title, robots: NOINDEX };
 }
 
 export default async function BookstorePage() {
-  const [{ m, locale }, courses] = await Promise.all([
-    getMessages(),
-    getCourses(),
-  ]);
+  const [{ m, locale }, courses, products, purchased] = await Promise.all([getMessages(), getCourses(), getProducts(), getPurchasedCourses()]);
 
-  // Separate courses by category
-  const fourSkillsCourses = courses.filter((c) => c.category === "four-skills" || !c.category);
-  const specializedCourses = courses.filter((c) => c.category === "specialized");
+  const ownedIds = new Set(purchased.map((c) => c.id));
+  const productById = new Map(products.map((p) => [p.id, p]));
+
+  const items = [
+    ...courses.map((c) => courseItem(c, c.product_id ? productById.get(c.product_id) : undefined, ownedIds.has(c.id), locale)),
+    ...products.filter((p) => p.category === "book" && p.is_available).map((p) => bookItem(p, locale)),
+  ];
 
   return (
     <div className="animate-fade-up max-w-4xl">
-      <SubPageHeader title="فروشگاه" backHref="/home" backLabel="خانه" />
-
-      <BookstoreBrowser
-        fourSkillsCourses={fourSkillsCourses}
-        specializedCourses={specializedCourses}
-        locale={locale}
-      />
+      <SubPageHeader title={m.bookstore.shop.title} backHref="/home" backLabel={m.common.backHome} />
+      <BookstoreBrowser items={items} locale={locale} />
     </div>
   );
 }
