@@ -40,52 +40,52 @@ export function HorizontalScrollCard({
   const categoryLabel = category === "specialized" ? t.categories.specialized : category === "four-skills" ? t.categories.fourSkills : null;
 
   return (
-    <div className="relative flex w-64 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift">
+    <div className="relative flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift">
       {image ? (
-        <div className="relative h-40 w-full overflow-hidden bg-cream-deep">
-          <Image src={image} alt="" fill sizes="256px" className="object-cover" />
+        <div className="relative h-28 w-full overflow-hidden bg-cream-deep">
+          <Image src={image} alt="" fill sizes="176px" className="object-cover" />
         </div>
       ) : (
-        <div className="h-40 w-full bg-gradient-to-br from-blush-soft to-sage-soft" />
+        <div className="h-28 w-full bg-gradient-to-br from-blush-soft to-sage-soft" />
       )}
 
       {(isNew || discount > 0) && (
-        <div className="absolute start-3 top-3 flex gap-2">
-          {isNew && <span className="rounded-full bg-clay-deep px-2 py-1 text-xs font-semibold text-white">{t.new}</span>}
+        <div className="absolute start-2 top-2 flex gap-1.5">
+          {isNew && <span className="rounded-full bg-clay-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.new}</span>}
           {discount > 0 && (
-            <span className="rounded-full bg-gold-deep px-2 py-1 text-xs font-semibold text-white">{fmt(t.off, { n: formatNumber(discount, locale) })}</span>
+            <span className="rounded-full bg-gold-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{fmt(t.off, { n: formatNumber(discount, locale) })}</span>
           )}
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3">
         {categoryLabel && (
-          <span className="inline-block self-start rounded-full bg-cream-deep px-2.5 py-1 text-xs font-semibold text-ink-faint">{categoryLabel}</span>
+          <span className="inline-block self-start rounded-full bg-cream-deep px-2 py-0.5 text-[10px] font-semibold text-ink-faint">{categoryLabel}</span>
         )}
-        <h3 className="line-clamp-2 text-sm leading-tight font-semibold text-ink" dir="auto">
+        <h3 className="line-clamp-2 text-[13px] leading-snug font-semibold text-ink" dir="auto">
           {title}
         </h3>
         {description && (
-          <p className="line-clamp-2 text-xs text-ink-soft" dir="auto">
+          <p className="line-clamp-2 text-[11px] leading-4 text-ink-soft" dir="auto">
             {description}
           </p>
         )}
 
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-2">
           {hasPrice && (
-            <div className="flex items-baseline gap-2">
-              <span className="text-sm font-bold text-ink">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-[13px] font-bold text-ink">
                 {formatNumber(price, locale)} {m.bookstore.currency}
               </span>
-              {discount > 0 && <span className="text-xs text-ink-soft line-through">{formatNumber(compareAt!, locale)}</span>}
+              {discount > 0 && <span className="text-[11px] text-ink-soft line-through">{formatNumber(compareAt!, locale)}</span>}
             </div>
           )}
           {actionHref ? (
-            <ButtonLink href={actionHref} className="w-full! py-2 text-sm">
+            <ButtonLink href={actionHref} className="h-9! w-full! text-[13px]">
               {actionLabel}
             </ButtonLink>
           ) : (
-            <span aria-disabled="true" className="block w-full cursor-not-allowed rounded-full bg-line py-2 text-center text-sm font-medium text-ink-faint">
+            <span aria-disabled="true" className="block w-full cursor-not-allowed rounded-full bg-line py-2 text-center text-[13px] font-medium text-ink-faint">
               {actionLabel}
             </span>
           )}
