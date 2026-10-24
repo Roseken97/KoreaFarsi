@@ -564,6 +564,7 @@ export const en = {
       stepsTitle: "What happens after you send the request?",
       steps: ["Your request is sent to the KoreaFarsi team.", "We contact you to arrange payment.", "Once payment is confirmed, the course unlocks in My Courses."],
       successCta: "Go to My Courses",
+      unavailable: "This course is no longer available to buy. Go back to the shop and try again.",
     },
     community: {
       title: "Join the KoreaFarsi Community",

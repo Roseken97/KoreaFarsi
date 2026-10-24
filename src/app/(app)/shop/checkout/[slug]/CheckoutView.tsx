@@ -76,7 +76,7 @@ export function CheckoutView({ product, defaultName, contactFallback }: { produc
       </section>
 
       <section className="rounded-card bg-surface p-5 shadow-soft [&_form]:border-t-0 [&_form]:pt-0">
-        <RequestForm lines={[{ slug: product.slug, format, quantity: 1 }]} defaultName={defaultName} contactFallback={contactFallback} onDone={() => setDone(true)} />
+        <RequestForm lines={[{ slug: product.slug, format, quantity: 1 }]} defaultName={defaultName} emptyMessage={t.checkout.unavailable} contactFallback={contactFallback} onDone={() => setDone(true)} />
       </section>
     </div>
   );

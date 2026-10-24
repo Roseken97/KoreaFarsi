@@ -150,8 +150,11 @@ export function RequestForm({
   contactFallback,
   onDone,
   defaultName = "",
+  emptyMessage,
 }: {
   defaultName?: string;
+  /** Shown instead of the cart wording when the requested item is no longer purchasable. */
+  emptyMessage?: string;
   lines: { slug: string; format: "pdf" | "physical"; quantity: number }[];
   contactFallback: ReactNode;
   onDone: () => void;
@@ -186,7 +189,7 @@ export function RequestForm({
     if (result.ok) return onDone();
     if (result.error === "not_configured") return setNotConfigured(true);
     if (result.error === "name" || result.error === "contact") return setErrors({ [result.error]: t.errors[result.error] });
-    setFormError(t.errors[result.error]);
+    setFormError(result.error === "empty" && emptyMessage ? emptyMessage : t.errors[result.error]);
   }
 
   if (notConfigured) {
