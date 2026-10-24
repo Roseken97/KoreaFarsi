@@ -1,62 +1,99 @@
 "use client";
 
-import { useState } from "react";
-import type { Locale } from "@/lib/i18n/config";
-import { useI18n } from "@/lib/i18n/client";
+import { useMemo, useState } from "react";
+import { BookstoreHeader } from "@/components/bookstore/BookstoreHeader";
+import { BookstoreHero } from "@/components/bookstore/BookstoreHero";
+import { CommunityBanner } from "@/components/bookstore/CommunityBanner";
+import { SearchIcon } from "@/components/icons";
 import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
 import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
+import { useI18n } from "@/lib/i18n/client";
+import type { Locale } from "@/lib/i18n/config";
 import type { ShopItem, ShopTab } from "./items";
 
-const TABS: { key: ShopTab; label: "fourSkills" | "specialized" | "books" }[] = [
+const LANES: { key: ShopTab; label: "fourSkills" | "specialized" | "books" }[] = [
   { key: "four-skills", label: "fourSkills" },
   { key: "specialized", label: "specialized" },
   { key: "books", label: "books" },
 ];
 
-export function BookstoreBrowser({ items, locale }: { items: ShopItem[]; locale: Locale }) {
+function matchesQuery(item: ShopItem, q: string) {
+  if (!q) return true;
+  const hay = `${item.title} ${item.description ?? ""}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => hay.includes(w));
+}
+
+export function BookstoreBrowser({ items, locale, communityHref }: { items: ShopItem[]; locale: Locale; communityHref: string | null }) {
   const { m } = useI18n();
   const t = m.bookstore.shop;
-  const [active, setActive] = useState<ShopTab>("four-skills");
-  const visible = items.filter((i) => i.tab === active);
+  const [query, setQuery] = useState("");
+  const q = query.trim();
+  const searching = q !== "";
+
+  const visible = useMemo(() => items.filter((i) => matchesQuery(i, q)), [items, q]);
+  const lanes = LANES.map((lane) => ({ ...lane, items: visible.filter((i) => i.tab === lane.key) })).filter((lane) => !searching || lane.items.length > 0);
 
   return (
-    <div className="mt-6 space-y-6">
-      <div className="flex gap-2 border-b border-line" role="tablist">
-        {TABS.map(({ key, label }) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={active === key}
-            onClick={() => setActive(key)}
-            className={`-mb-px border-b-2 px-4 py-3 text-sm font-medium transition ${active === key ? "border-ink text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
-            dir="auto"
-          >
-            {t.tabs[label]}
-          </button>
-        ))}
+    <div className="animate-fade-up">
+      <BookstoreHeader backHref="/home" />
+
+      <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
+      <p className="mt-1 text-sm text-ink-soft">{t.tagline}</p>
+
+      <BookstoreHero kicker={t.hero.kicker} title={t.hero.title} cta={t.hero.cta} />
+
+      <div id="catalog" className="relative mt-6 scroll-mt-6">
+        <SearchIcon width={18} height={18} className="pointer-events-none absolute inset-y-0 start-4 my-auto text-ink-faint" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t.searchPlaceholder}
+          aria-label={t.search}
+          className="h-12 w-full rounded-full border border-line bg-surface ps-11 pe-4 text-sm shadow-soft outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
+        />
       </div>
 
-      {visible.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.empty}</p>
+      {searching && lanes.length === 0 ? (
+        <p className="mt-8 rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.noResults}</p>
       ) : (
-        <HorizontalScrollContainer>
-          {visible.map((item) => (
-            <HorizontalScrollCard
-              key={item.id}
-              title={item.title}
-              description={item.description}
-              image={item.image}
-              price={item.price}
-              compareAt={item.compareAt}
-              category={item.tab === "books" ? undefined : item.tab}
-              isNew={item.isNew}
-              actionLabel={t[item.action === "buy" ? "buy" : item.action === "view" ? "view" : item.action === "start" ? "start" : "soon"]}
-              actionHref={item.href}
-              locale={locale}
-            />
-          ))}
-        </HorizontalScrollContainer>
+        lanes.map((lane) => (
+          <section key={lane.key} className="mt-8">
+            {lane.items.length === 0 ? (
+              <div className="space-y-3">
+                <h2 className="font-display text-xl font-semibold text-ink" dir="auto">
+                  {t.tabs[lane.label]}
+                </h2>
+                <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.laneEmpty}</p>
+              </div>
+            ) : (
+              <HorizontalScrollContainer title={t.tabs[lane.label]}>
+                {lane.items.map((item) => (
+                  <HorizontalScrollCard
+                    key={item.id}
+                    title={item.title}
+                    description={item.description}
+                    image={item.image}
+                    price={item.price}
+                    compareAt={item.compareAt}
+                    category={item.tab === "books" ? undefined : item.tab}
+                    isNew={item.isNew}
+                    actionLabel={t[item.action === "buy" ? "buy" : item.action === "view" ? "view" : item.action === "start" ? "start" : "soon"]}
+                    actionHref={item.href}
+                    locale={locale}
+                  />
+                ))}
+              </HorizontalScrollContainer>
+            )}
+          </section>
+        ))
       )}
+
+      <CommunityBanner href={communityHref} />
     </div>
   );
 }

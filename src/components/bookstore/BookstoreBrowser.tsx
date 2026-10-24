@@ -1,22 +1,20 @@
 "use client";
 
 import { useMemo, useState, type ComponentType, type SVGProps } from "react";
-import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import {
-  ArrowForwardIcon,
   BooksStackIcon,
   HangulIcon,
   LayersIcon,
   PencilIcon,
   PlannerIcon,
-  SparkleIcon,
   TagIcon,
 } from "@/components/icons";
 import type { Collection, Product } from "@/lib/bookstore/types";
 import { useI18n } from "@/lib/i18n/client";
-import { MESH } from "@/lib/ui/mesh";
 import { BookstoreHeader } from "./BookstoreHeader";
+import { BookstoreHero } from "./BookstoreHero";
 import { BundleCard } from "./BundleCard";
+import { CommunityBanner } from "./CommunityBanner";
 import { ProductCard } from "./ProductCard";
 
 type CollectionTab = "all" | Collection;
@@ -93,24 +91,7 @@ export function BookstoreBrowser({ products, communityHref }: { products: Produc
       <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
       <p className="mt-1 text-sm text-ink-soft">{t.tagline}</p>
 
-      {/* Hero banner */}
-      <section
-        style={{ backgroundImage: MESH.violet }}
-        className="card-grain relative mt-5 overflow-hidden rounded-card p-6 text-ink shadow-[0_2px_6px_rgb(30_35_64_/_0.08),0_14px_26px_-12px_rgb(118_144_234_/_0.45)]"
-      >
-        <SakuraBranch className="absolute -end-4 -bottom-6 w-44 opacity-90 rtl:-scale-x-100" />
-        <p className="relative text-xs font-semibold tracking-[0.18em] text-ink/70 uppercase">{t.hero.kicker}</p>
-        <p className="relative mt-2 max-w-[15rem] font-display text-2xl leading-snug font-semibold">
-          {t.hero.title}
-        </p>
-        <a
-          href="#catalog"
-          className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
-        >
-          {t.hero.cta}
-          <ArrowForwardIcon width={16} height={16} />
-        </a>
-      </section>
+      <BookstoreHero kicker={t.hero.kicker} title={t.hero.title} cta={t.hero.cta} />
 
       {/* Category tabs */}
       <nav id="catalog" className="-mx-4 mt-6 scroll-mt-6 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -198,27 +179,7 @@ export function BookstoreBrowser({ products, communityHref }: { products: Produc
         </>
       )}
 
-      {/* Community banner */}
-      <section className="mt-10 flex flex-col gap-4 rounded-card bg-gradient-to-br from-sage-soft to-cream-deep p-6">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-blush shadow-soft">
-          <SparkleIcon width={24} height={24} />
-        </span>
-        <div className="flex-1">
-          <p className="font-display text-xl font-semibold">{t.community.title}</p>
-          <p className="mt-1 text-sm leading-6 text-ink-soft">{t.community.body}</p>
-        </div>
-        {communityHref && (
-          <a
-            href={communityHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-deep"
-          >
-            {t.community.cta}
-            <ArrowForwardIcon width={16} height={16} />
-          </a>
-        )}
-      </section>
+      <CommunityBanner href={communityHref} />
     </div>
   );
 }

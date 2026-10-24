@@ -11,7 +11,7 @@ export function HorizontalScrollContainer({ children, title }: HorizontalScrollC
   return (
     <div className="space-y-3">
       {title && (
-        <h2 className="text-lg font-semibold text-ink" dir="auto">
+        <h2 className="font-display text-xl font-semibold text-ink" dir="auto">
           {title}
         </h2>
       )}

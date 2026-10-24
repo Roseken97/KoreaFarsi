@@ -546,6 +546,12 @@ export const en = {
     currency: "Toman",
     shop: {
       title: "Shop",
+      tagline: "KoreaFarsi courses and books, all in one place.",
+      hero: { kicker: "KoreaFarsi Shop", title: "Learn Korean with courses and books in Persian", cta: "Browse products" },
+      search: "Search",
+      searchPlaceholder: "Search courses or books…",
+      noResults: "No products match your search. Try a different word.",
+      laneEmpty: "Products for this section are coming soon.",
       tabs: { fourSkills: "Four-skills courses", specialized: "Specialized courses", books: "Books" },
       categories: { fourSkills: "Four skills", specialized: "Specialized" },
       buy: "Buy",
@@ -554,7 +560,6 @@ export const en = {
       soon: "Coming soon",
       new: "New",
       off: "{n}% off",
-      empty: "Nothing here yet.",
     },
     checkout: {
       metaTitle: "Checkout",
@@ -568,7 +573,7 @@ export const en = {
     },
     community: {
       title: "Join the KoreaFarsi Community",
-      body: "Get exclusive discounts, early access to new books and learning tips.",
+      body: "Get exclusive discounts, early access to new courses and books, and learning tips.",
       cta: "Follow us",
     },
     product: {

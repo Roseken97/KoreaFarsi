@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { channelHref, configuredChannels } from "@/components/ContactLinks";
 import { getProducts } from "@/lib/bookstore/catalog";
 import { getCourses, getPurchasedCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
@@ -13,20 +13,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BookstorePage() {
-  const [{ m, locale }, courses, products, purchased] = await Promise.all([getMessages(), getCourses(), getProducts(), getPurchasedCourses()]);
+  const [{ locale }, courses, products, purchased] = await Promise.all([getMessages(), getCourses(), getProducts(), getPurchasedCourses()]);
 
   const ownedIds = new Set(purchased.map((c) => c.id));
   const productById = new Map(products.map((p) => [p.id, p]));
-
   const items = [
     ...courses.map((c) => courseItem(c, c.product_id ? productById.get(c.product_id) : undefined, ownedIds.has(c.id), locale)),
     ...products.filter((p) => p.category === "book" && p.is_available).map((p) => bookItem(p, locale)),
   ];
 
+  const channels = configuredChannels();
+  const community = channels.includes("instagram") ? "instagram" : channels.includes("telegram") ? "telegram" : null;
+
   return (
-    <div className="animate-fade-up max-w-4xl">
-      <SubPageHeader title={m.bookstore.shop.title} backHref="/home" backLabel={m.common.backHome} />
-      <BookstoreBrowser items={items} locale={locale} />
+    <div className="max-w-4xl">
+      <BookstoreBrowser items={items} locale={locale} communityHref={community ? channelHref(community) : null} />
     </div>
   );
 }
