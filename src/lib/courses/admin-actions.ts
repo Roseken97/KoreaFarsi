@@ -162,9 +162,15 @@ export type LessonInput = {
 
 export async function saveLesson(input: LessonInput): Promise<AdminResult> {
   const store = await guard();
-  if (!store) return { ok: false, error: "forbidden" };
+  if (!store) {
+    console.error("[admin/lessons] guard failed - no auth");
+    return { ok: false, error: "forbidden" };
+  }
   const title = input.title.trim();
-  if (!title) return { ok: false, error: "title" };
+  if (!title) {
+    console.error("[admin/lessons] no title provided");
+    return { ok: false, error: "title" };
+  }
   const row = {
     unit_id: input.unit_id,
     course_id: input.course_id,
@@ -184,8 +190,14 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
     objectives_en: input.objectives_en.trim() || null,
     materials: input.materials,
   };
-  const { error } = input.id ? await store.from("course_lessons").update(row).eq("id", input.id) : await store.from("course_lessons").insert(row);
-  if (error) return { ok: false, error: "generic" };
+  const { error, data } = input.id
+    ? await store.from("course_lessons").update(row).eq("id", input.id)
+    : await store.from("course_lessons").insert(row);
+  if (error) {
+    console.error("[admin/lessons] save failed:", error.message, error.details);
+    return { ok: false, error: "generic" };
+  }
+  console.log("[admin/lessons] saved successfully", input.id ? "update" : "create");
   revalidatePath(`/admin/courses/${input.course_id}`);
   revalidatePath(`/courses`);
   return { ok: true };

@@ -79,7 +79,15 @@ function textToVocab(text: string): VocabularyEntry[] {
 }
 
 const errorText = (r: AdminResult) =>
-  r.ok ? "" : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "title" ? "Please enter a title." : "Couldn't save. Please try again.";
+  r.ok
+    ? ""
+    : r.error === "forbidden"
+      ? "دسترسی رد شد. فقط ادمین‌های KoreaFarsi می‌توانند استفاده کنند."
+      : r.error === "title"
+        ? "لطفا عنوان فارسی را پُر کنید."
+        : r.error === "slug"
+          ? "این slug قبلاً استفاده شده است."
+          : "خطای ذخیره. لطفا دوباره امتحان کنید یا کنسول را چک کنید.";
 
 export function CourseContentAdmin({ course, units, lessons, resources }: { course: Course; units: CourseUnit[]; lessons: CourseLesson[]; resources: CourseResource[] }) {
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
