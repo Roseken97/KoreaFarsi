@@ -3,7 +3,7 @@ import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
 import { Hero } from "@/components/shell/Hero";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
-import { getCourseLessonCounts, getCourses } from "@/lib/courses/queries";
+import { getCourseLessonCounts, getCourses, getCourseOutline } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { localeAlternates, NOINDEX } from "@/lib/seo";
 import { CoursesBrowser } from "./CoursesBrowser";
@@ -19,6 +19,26 @@ export default async function CoursesPage() {
   const [{ m, locale }, courses] = await Promise.all([getMessages(), getCourses()]);
   const counts = await getCourseLessonCounts(courses.map((c) => c.id));
 
+  // Fetch course outlines for all courses to show expandable lesson lists
+  const outlines = await Promise.all(
+    courses.map(async (c) => {
+      const outline = await getCourseOutline(c.slug);
+      return { slug: c.slug, units: outline?.units ?? [] };
+    })
+  );
+
+  // Build a map of course ID to units
+  const courseUnits = courses.reduce(
+    (acc, course) => {
+      const outline = outlines.find((o) => o.slug === course.slug);
+      if (outline) {
+        acc[course.id] = outline.units;
+      }
+      return acc;
+    },
+    {} as Record<string, typeof outlines[0]["units"]>
+  );
+
   return (
     <div className="animate-fade-up">
       <SubPageHeader title={m.courses.title} backHref="/home" backLabel={m.common.backHome} />
@@ -32,7 +52,7 @@ export default async function CoursesPage() {
         </Hero>
       </div>
 
-      <CoursesBrowser courses={courses} lessonCounts={counts} />
+      <CoursesBrowser courses={courses} lessonCounts={counts} courseUnits={courseUnits} />
     </div>
   );
 }
