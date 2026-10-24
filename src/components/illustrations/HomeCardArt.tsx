@@ -35,40 +35,45 @@ export function CoursesArt(props: IllustrationProps) {
   );
 }
 
-/** Bookstore: three standing books with Hangul spines and a little shopping bag. */
-export function BookstoreArt(props: IllustrationProps) {
+/** Shop: a shopping cart holding a Hangul book, a course card (play button) and a shopping bag. */
+export function ShopArt(props: IllustrationProps) {
   const id = useId();
   return (
     <svg viewBox="0 0 200 130" fill="none" direction="ltr" aria-hidden="true" {...props}>
       <Defs id={id} />
       <ellipse cx="100" cy="70" rx="80" ry="56" fill={`url(#${id}-glow)`} />
-      <rect x="30" y="114" width="120" height="6" rx="3" fill="#FFFFFF" opacity="0.6" />
-      {/* books */}
-      <g>
-        <rect x="40" y="30" width="30" height="84" rx="6" fill={`url(#${id}-body)`} />
-        <rect x="40" y="30" width="30" height="20" rx="6" fill={`url(#${id}-gloss)`} />
-        <text x="55" y="80" textAnchor="middle" fontSize="15" fontWeight="700" fill={NAVY} fontFamily={KR_FONT} writingMode="tb">
-          한글
-        </text>
-        <rect x="72" y="42" width="26" height="72" rx="6" fill={LAVENDER} />
-        <rect x="76" y="54" width="18" height="4" rx="2" fill="#FFFFFF" opacity="0.8" />
-        <rect x="76" y="98" width="18" height="4" rx="2" fill="#FFFFFF" opacity="0.8" />
-        <g transform="rotate(12 118 76)">
-          <rect x="104" y="38" width="28" height="78" rx="6" fill={SAND} />
-          <text x="118" y="86" textAnchor="middle" fontSize="15" fontWeight="700" fill={NAVY} fontFamily={KR_FONT}>
-            책
-          </text>
-        </g>
+      <ellipse cx="108" cy="121" rx="56" ry="4.5" fill={NAVY} opacity="0.08" />
+      {/* items sitting in the cart */}
+      <rect x="62" y="12" width="28" height="48" rx="6" fill={LAVENDER} />
+      <rect x="62" y="12" width="28" height="14" rx="6" fill={`url(#${id}-gloss)`} />
+      <text x="76" y="46" textAnchor="middle" fontSize="16" fontWeight="700" fill={NAVY} fontFamily={KR_FONT}>
+        한
+      </text>
+      <g transform="rotate(8 112 36)">
+        <rect x="95" y="10" width="36" height="50" rx="7" fill={PERIWINKLE} />
+        <rect x="95" y="10" width="36" height="16" rx="7" fill={`url(#${id}-gloss)`} />
+        <circle cx="113" cy="34" r="9" fill="#FFFFFF" />
+        <path d="M110 29v10l8-5Z" fill={NAVY} />
+        <rect x="102" y="48" width="22" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.7" />
       </g>
-      {/* bag */}
       <g>
-        <path d="M150 74a12 12 0 0 1 24 0" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
-        <rect x="140" y="72" width="44" height="44" rx="10" fill={`url(#${id}-body)`} />
-        <rect x="140" y="72" width="44" height="14" rx="7" fill={`url(#${id}-gloss)`} />
-        <path d="M153 96l6 6 12-12" stroke={BLUSH} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M141 28a9 9 0 0 1 18 0" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+        <rect x="134" y="26" width="32" height="34" rx="8" fill={SAND} />
+        <path d="M143 44l5 5 9-9" stroke={BLUSH} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      <Sparkle x={168} y={34} s={0.8} />
-      <Sparkle x={24} y={52} s={0.6} />
+      {/* handle + basket */}
+      <path d="M14 36h20l9 18" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M40 58h138l-11 42H53Z" fill={`url(#${id}-body)`} stroke="#FFFFFF" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M40 58h138l-3 12H44Z" fill={`url(#${id}-gloss)`} />
+      <path d="M50 76h118M54 88h110M86 66l-3 32M110 66v32M134 66l3 32" stroke={NAVY} strokeWidth="2.5" strokeLinecap="round" opacity="0.14" />
+      <rect x="36" y="54" width="146" height="9" rx="4.5" fill={BLUSH} />
+      {/* wheels */}
+      <circle cx="76" cy="109" r="8.5" fill={NAVY} />
+      <circle cx="76" cy="109" r="3.3" fill="#FFFFFF" />
+      <circle cx="146" cy="109" r="8.5" fill={NAVY} />
+      <circle cx="146" cy="109" r="3.3" fill="#FFFFFF" />
+      <Sparkle x={178} y={20} s={0.8} />
+      <Sparkle x={20} y={70} s={0.6} />
     </svg>
   );
 }
