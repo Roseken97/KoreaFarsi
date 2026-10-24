@@ -16,7 +16,7 @@ export type PurchaseRequestInput = {
 
 export type PurchaseRequestResult =
   | { ok: true }
-  | { ok: false; error: "name" | "contact" | "empty" | "not_configured" | "generic" };
+  | { ok: false; error: "name" | "contact" | "empty" | "login" | "not_configured" | "generic" };
 
 /**
  * Stores a purchase request (Phase 1 has no payment gateway).
@@ -33,13 +33,18 @@ export async function submitPurchaseRequest(input: PurchaseRequestInput): Promis
   if (contact.length < 3) return { ok: false, error: "contact" };
   if (!isSupabaseConfigured) return { ok: false, error: "not_configured" };
 
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+
   const catalog = await getProducts();
   const items = (input.lines ?? [])
     .slice(0, 50)
     .map((line) => {
       const product = catalog.find((p) => p.slug === line.slug);
       const quantity = Math.min(Math.max(Math.floor(Number(line.quantity) || 0), 0), 20);
-      if (!product || !isPurchasable(product) || !product.format.includes(line.format) || quantity === 0) return null;
+      // Courses have no PDF/print formats: their single line is stored as the default "pdf" format.
+      const formatOk = product ? (product.format.length === 0 ? line.format === "pdf" : product.format.includes(line.format)) : false;
+      if (!product || !isPurchasable(product) || !formatOk || quantity === 0) return null;
       return {
         slug: product.slug,
         title: product.title_en ? `${product.title} / ${product.title_en}` : product.title,
@@ -51,10 +56,11 @@ export async function submitPurchaseRequest(input: PurchaseRequestInput): Promis
     .filter((i): i is NonNullable<typeof i> => i !== null);
 
   if (items.length === 0) return { ok: false, error: "empty" };
+  // Access to a course is granted to an account, so a course request must belong to one.
+  const hasCourse = items.some((i) => catalog.find((p) => p.slug === i.slug)?.category === "course");
+  if (hasCourse && !auth.user) return { ok: false, error: "login" };
   const total = items.reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
 
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
   const { error } = await supabase.from("purchase_requests").insert({
     user_id: auth.user?.id ?? null,
     name,

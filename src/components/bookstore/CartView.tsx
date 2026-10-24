@@ -145,18 +145,20 @@ export function CartView({ products, contactFallback }: { products: Product[]; c
   );
 }
 
-function RequestForm({
+export function RequestForm({
   lines,
   contactFallback,
   onDone,
+  defaultName = "",
 }: {
+  defaultName?: string;
   lines: { slug: string; format: "pdf" | "physical"; quantity: number }[];
   contactFallback: ReactNode;
   onDone: () => void;
 }) {
   const { m } = useI18n();
   const t = m.bookstore.request;
-  const [name, setName] = useState("");
+  const [name, setName] = useState(defaultName);
   const [contact, setContact] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
@@ -184,7 +186,7 @@ function RequestForm({
     if (result.ok) return onDone();
     if (result.error === "not_configured") return setNotConfigured(true);
     if (result.error === "name" || result.error === "contact") return setErrors({ [result.error]: t.errors[result.error] });
-    setFormError(t.errors[result.error === "empty" ? "empty" : "generic"]);
+    setFormError(t.errors[result.error]);
   }
 
   if (notConfigured) {

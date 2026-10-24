@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatPrice } from "@/lib/bookstore/format";
 import { compareAtFor, isPurchasable, priceFor, type Format, type Product } from "@/lib/bookstore/types";
 import { useI18n } from "@/lib/i18n/client";
+import { ButtonLink } from "@/components/ui/Button";
 import { AddToCartButton } from "./AddToCartButton";
 
 /** "Choose Format → Add to Cart" step of the sketch 13 user flow. */
@@ -51,7 +52,9 @@ export function ProductPurchase({ product }: { product: Product }) {
         </fieldset>
       )}
 
-      {purchasable ? (
+      {purchasable && product.category === "course" ? (
+        <ButtonLink href={`/shop/checkout/${product.slug}`}>{t.shop.buy}</ButtonLink>
+      ) : purchasable ? (
         <AddToCartButton slug={product.slug} format={format} />
       ) : (
         <p className="rounded-field bg-cream-deep px-4 py-3 text-sm leading-6 text-ink-soft">{t.product.comingSoonNote}</p>

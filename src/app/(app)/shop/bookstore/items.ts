@@ -44,7 +44,7 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
   if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: `/courses/${course.slug}` };
   if (!product || !isPurchasable(product)) return { ...base, price: null, compareAt: null, isNew: false, action: "soon", href: null };
   const { price, compareAt } = pricing(product);
-  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: `/bookstore/${product.slug}` };
+  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: `/shop/checkout/${product.slug}` };
 }
 
 export function bookItem(product: Product, locale: Locale): ShopItem {

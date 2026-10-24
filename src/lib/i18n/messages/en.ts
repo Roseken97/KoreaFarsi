@@ -556,6 +556,15 @@ export const en = {
       off: "{n}% off",
       empty: "Nothing here yet.",
     },
+    checkout: {
+      metaTitle: "Checkout",
+      title: "Checkout",
+      summary: "Order summary",
+      payNote: "Online payment isn't active yet; payment is arranged with the KoreaFarsi team.",
+      stepsTitle: "What happens after you send the request?",
+      steps: ["Your request is sent to the KoreaFarsi team.", "We contact you to arrange payment.", "Once payment is confirmed, the course unlocks in My Courses."],
+      successCta: "Go to My Courses",
+    },
     community: {
       title: "Join the KoreaFarsi Community",
       body: "Get exclusive discounts, early access to new books and learning tips.",
@@ -595,6 +604,7 @@ export const en = {
         contact: "Please enter a phone number, email or Telegram ID.",
         empty: "Your cart is empty.",
         generic: "Couldn't send your request. Please try again.",
+        login: "Please sign in to buy a course.",
       },
     },
   },
