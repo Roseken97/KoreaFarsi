@@ -15,6 +15,8 @@ interface HorizontalScrollCardProps {
   compareAt?: number | null;
   category?: "four-skills" | "specialized";
   isNew?: boolean;
+  /** Admin preview of an item that is switched off for users. */
+  hidden?: boolean;
   actionLabel: string;
   /** null renders a disabled button (coming soon). */
   actionHref: string | null;
@@ -29,6 +31,7 @@ export function HorizontalScrollCard({
   compareAt,
   category,
   isNew,
+  hidden,
   actionLabel,
   actionHref,
   locale,
@@ -40,7 +43,7 @@ export function HorizontalScrollCard({
   const categoryLabel = category === "specialized" ? t.categories.specialized : category === "four-skills" ? t.categories.fourSkills : null;
 
   return (
-    <div className="relative flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift">
+    <div className={`relative flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift ${hidden ? "outline-2 -outline-offset-2 outline-dashed outline-ink/40" : ""}`}>
       {image ? (
         <div className="relative h-28 w-full overflow-hidden bg-cream-deep">
           <Image src={image} alt="" fill sizes="176px" className="object-cover" />
@@ -49,8 +52,9 @@ export function HorizontalScrollCard({
         <div className="h-28 w-full bg-gradient-to-br from-blush-soft to-sage-soft" />
       )}
 
-      {(isNew || discount > 0) && (
+      {(isNew || discount > 0 || hidden) && (
         <div className="absolute start-2 top-2 flex gap-1.5">
+          {hidden && <span className="rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.hidden}</span>}
           {isNew && <span className="rounded-full bg-clay-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.new}</span>}
           {discount > 0 && (
             <span className="rounded-full bg-gold-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{fmt(t.off, { n: formatNumber(discount, locale) })}</span>

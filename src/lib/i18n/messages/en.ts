@@ -561,6 +561,9 @@ export const en = {
       soon: "Coming soon",
       new: "New",
       off: "{n}% off",
+      hidden: "Hidden",
+      preview: "Preview",
+      adminNote: "Admin view: hidden items are shown too and marked \"Hidden\". Regular users don't see them.",
     },
     checkout: {
       metaTitle: "Checkout",

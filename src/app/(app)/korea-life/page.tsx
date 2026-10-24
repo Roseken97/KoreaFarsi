@@ -6,6 +6,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { getCardImages } from "@/lib/card-images/queries";
 import { getKoreaLifePosts } from "@/lib/korealife/queries";
 import { getMessages } from "@/lib/i18n/server";
+import { isPreviewAdmin } from "@/lib/preview";
 import { pageMetadata } from "@/lib/seo";
 import { KoreaLifeBrowser } from "./KoreaLifeBrowser";
 
@@ -17,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Culture/travel/food articles, following the same list pattern as Courses. */
 export default async function KoreaLifePage() {
-  const [{ m, locale }, posts, images] = await Promise.all([getMessages(), getKoreaLifePosts(), getCardImages()]);
+  const preview = await isPreviewAdmin();
+  const [{ m, locale }, posts, images] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages()]);
   const t = m.koreaLife;
 
   return (

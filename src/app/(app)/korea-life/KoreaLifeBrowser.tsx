@@ -79,6 +79,7 @@ export function KoreaLifeBrowser({ posts, images }: { posts: KoreaLifePost[]; im
                   )}
                   <div className="min-w-0 flex-1">
                     <span className={`text-[11px] font-semibold tracking-wide uppercase ${CATEGORY_STYLE[p.category].labelText}`}>{t.categories[p.category]}</span>
+                    {!p.is_available && <span className="ms-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-white">{m.bookstore.shop.hidden}</span>}
                     <p className="truncate font-display text-base font-semibold text-ink" dir="auto">
                       {title}
                     </p>

@@ -14,8 +14,10 @@ export type ShopItem = {
   compareAt: number | null;
   isNew: boolean;
   /** "buy" opens the product page; "start" opens the owned course; "soon" is a disabled card. */
-  action: "buy" | "view" | "start" | "soon";
+  action: "buy" | "view" | "start" | "soon" | "preview";
   href: string | null;
+  /** Switched off for regular users; only an admin gets these (shown with a Hidden tag). */
+  hidden: boolean;
 };
 
 const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -41,25 +43,29 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
     description: en ? course.description_en || course.description : course.description,
     image: course.cover_image_url,
   };
-  if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: `/courses/${course.slug}` };
-  if (!product || !isPurchasable(product)) return { ...base, price: null, compareAt: null, isNew: false, action: "soon", href: null };
-  const { price, compareAt } = pricing(product);
-  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: `/shop/checkout/${product.slug}` };
+  const hidden = !course.is_available || Boolean(product && !product.is_available);
+  const { price, compareAt } = product ? pricing(product) : { price: null, compareAt: null };
+  if (hidden) return { ...base, price, compareAt, isNew: false, action: "preview", href: `/courses/${course.slug}`, hidden };
+  if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: `/courses/${course.slug}`, hidden };
+  if (!product || !isPurchasable(product)) return { ...base, price: null, compareAt: null, isNew: false, action: "soon", href: null, hidden };
+  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: `/shop/checkout/${product.slug}`, hidden };
 }
 
 export function bookItem(product: Product, locale: Locale): ShopItem {
   const { price, compareAt } = pricing(product);
   const purchasable = isPurchasable(product);
+  const hidden = !product.is_available;
   return {
     id: product.id,
     tab: "books",
     title: titles(product, locale).primary,
     description: descriptionOf(product, locale),
     image: product.cover_image_url,
-    price: purchasable ? price : null,
-    compareAt: purchasable ? compareAt : null,
+    price: purchasable || hidden ? price : null,
+    compareAt: purchasable || hidden ? compareAt : null,
     isNew: isNewProduct(product),
-    action: purchasable ? "view" : "soon",
-    href: purchasable ? `/bookstore/${product.slug}` : null,
+    action: hidden ? "preview" : purchasable ? "view" : "soon",
+    href: hidden || purchasable ? `/bookstore/${product.slug}` : null,
+    hidden,
   };
 }

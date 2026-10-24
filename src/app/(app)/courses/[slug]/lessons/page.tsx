@@ -48,7 +48,7 @@ export default async function CourseLessonsPage({ params }: { params: Promise<{ 
       <p className="mt-3 mb-6 text-sm font-medium text-ink-soft" dir="auto">
         {courseTitle} · {fmt(t.progress, { done: formatNumber(done, locale), total: formatNumber(total, locale) })}
       </p>
-      <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} />
+      <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} unlockAll={outline.preview} />
     </div>
   );
 }

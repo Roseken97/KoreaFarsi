@@ -2,10 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { isPreviewAdmin } from "@/lib/preview";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export type VideoUrlResult = { ok: true; url: string } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
+
+/** An admin previewing a hidden course may open its files without owning it. */
+async function previewsHiddenCourse(course: { is_available?: boolean } | null) {
+  return course?.is_available === false && (await isPreviewAdmin());
+}
 
 const VIDEO_URL_TTL_SECONDS = 60 * 60 * 6; // long enough to watch a full lesson without re-fetching
 
@@ -20,8 +26,8 @@ export async function getCourseVideoUrl(lessonId: string): Promise<VideoUrlResul
   const { data: lesson, error: lessonError } = await admin.from("course_lessons").select("video_path, course_id").eq("id", lessonId).single();
   if (lessonError || !lesson?.video_path) return { ok: false, error: "unavailable" };
 
-  const { data: course } = await admin.from("courses").select("product_id").eq("id", lesson.course_id).single();
-  if (course?.product_id) {
+  const { data: course } = await admin.from("courses").select("product_id, is_available").eq("id", lesson.course_id).single();
+  if (course?.product_id && !(await previewsHiddenCourse(course))) {
     const { data: entry } = await admin.from("user_library").select("id").eq("user_id", user.id).eq("product_id", course.product_id).maybeSingle();
     if (!entry) return { ok: false, error: "forbidden" };
   }
@@ -47,8 +53,8 @@ export async function getCourseResourceUrl(resourceId: string): Promise<VideoUrl
   const { data: resource, error: resourceError } = await admin.from("course_resources").select("file_path, course_id").eq("id", resourceId).single();
   if (resourceError || !resource?.file_path) return { ok: false, error: "unavailable" };
 
-  const { data: course } = await admin.from("courses").select("product_id").eq("id", resource.course_id).single();
-  if (course?.product_id) {
+  const { data: course } = await admin.from("courses").select("product_id, is_available").eq("id", resource.course_id).single();
+  if (course?.product_id && !(await previewsHiddenCourse(course))) {
     const { data: entry } = await admin.from("user_library").select("id").eq("user_id", user.id).eq("product_id", course.product_id).maybeSingle();
     if (!entry) return { ok: false, error: "forbidden" };
   }
@@ -74,8 +80,8 @@ export async function getLessonMaterialUrl(lessonId: string, filePath: string): 
   const isKnownMaterial = ((lesson.materials ?? []) as { file_path: string }[]).some((m) => m.file_path === filePath);
   if (!isKnownMaterial) return { ok: false, error: "unavailable" };
 
-  const { data: course } = await admin.from("courses").select("product_id").eq("id", lesson.course_id).single();
-  if (course?.product_id) {
+  const { data: course } = await admin.from("courses").select("product_id, is_available").eq("id", lesson.course_id).single();
+  if (course?.product_id && !(await previewsHiddenCourse(course))) {
     const { data: entry } = await admin.from("user_library").select("id").eq("user_id", user.id).eq("product_id", course.product_id).maybeSingle();
     if (!entry) return { ok: false, error: "forbidden" };
   }

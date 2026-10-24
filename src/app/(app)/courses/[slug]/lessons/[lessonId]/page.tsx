@@ -40,7 +40,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     );
   }
 
-  if (!isLessonUnlocked(outline.units, outline.progress, lessonId)) {
+  if (!outline.preview && !isLessonUnlocked(outline.units, outline.progress, lessonId)) {
     return (
       <div className="animate-fade-up max-w-2xl">
         <SubPageHeader title={courseTitle} backHref={listHref} backLabel={t.lessons.title} />

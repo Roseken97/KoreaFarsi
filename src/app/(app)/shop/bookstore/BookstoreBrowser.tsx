@@ -27,7 +27,7 @@ function matchesQuery(item: ShopItem, q: string) {
     .every((w) => hay.includes(w));
 }
 
-export function BookstoreBrowser({ items, locale, communityHref }: { items: ShopItem[]; locale: Locale; communityHref: string | null }) {
+export function BookstoreBrowser({ items, locale, communityHref, adminPreview = false }: { items: ShopItem[]; locale: Locale; communityHref: string | null; adminPreview?: boolean }) {
   const { m } = useI18n();
   const t = m.bookstore.shop;
   const [query, setQuery] = useState("");
@@ -43,6 +43,7 @@ export function BookstoreBrowser({ items, locale, communityHref }: { items: Shop
 
       <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
       <p className="mt-1 text-sm text-ink-soft">{t.tagline}</p>
+      {adminPreview && <p className="mt-3 rounded-field border border-dashed border-ink/30 bg-cream-deep px-3 py-2 text-[13px] leading-6 text-ink-soft">{t.adminNote}</p>}
 
       <BookstoreHero kicker={t.hero.kicker} title={t.hero.title} cta={t.hero.cta} />
 
@@ -82,7 +83,8 @@ export function BookstoreBrowser({ items, locale, communityHref }: { items: Shop
                     compareAt={item.compareAt}
                     category={item.tab === "books" ? undefined : item.tab}
                     isNew={item.isNew}
-                    actionLabel={t[item.action === "buy" ? "buy" : item.action === "view" ? "view" : item.action === "start" ? "start" : "soon"]}
+                    hidden={item.hidden}
+                    actionLabel={t[item.action]}
                     actionHref={item.href}
                     locale={locale}
                   />

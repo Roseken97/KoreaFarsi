@@ -1,17 +1,21 @@
 import "server-only";
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { KoreaLifePost } from "./types";
 
-/** Memoized per request: a page and its generateMetadata both read the list. */
-export const getKoreaLifePosts = cache(async function getKoreaLifePosts(): Promise<KoreaLifePost[]> {
+/**
+ * Memoized per request: a page and its generateMetadata both read the list.
+ * `includeHidden` (admin preview only) also returns posts with "Available" off; RLS hides those from
+ * the normal client, so the service role reads them.
+ */
+export const getKoreaLifePosts = cache(async function getKoreaLifePosts(includeHidden: boolean = false): Promise<KoreaLifePost[]> {
   if (!isSupabaseConfigured) return [];
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("korea_life_posts")
-    .select("*")
-    .eq("is_available", true)
+  const supabase = (includeHidden ? supabaseAdmin() : null) ?? (await createClient());
+  let query = supabase.from("korea_life_posts").select("*");
+  if (!includeHidden) query = query.eq("is_available", true);
+  const { data, error } = await query
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
   if (error) {
@@ -21,10 +25,12 @@ export const getKoreaLifePosts = cache(async function getKoreaLifePosts(): Promi
   return (data ?? []) as KoreaLifePost[];
 });
 
-export async function getKoreaLifePost(slug: string): Promise<KoreaLifePost | null> {
+export async function getKoreaLifePost(slug: string, includeHidden: boolean = false): Promise<KoreaLifePost | null> {
   if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("korea_life_posts").select("*").eq("slug", slug).eq("is_available", true).maybeSingle();
+  const supabase = (includeHidden ? supabaseAdmin() : null) ?? (await createClient());
+  let query = supabase.from("korea_life_posts").select("*").eq("slug", slug);
+  if (!includeHidden) query = query.eq("is_available", true);
+  const { data, error } = await query.maybeSingle();
   if (error) {
     console.error("[korea-life] get:", error.message);
     return null;

@@ -1,16 +1,17 @@
 import "server-only";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isPreviewAdmin } from "@/lib/preview";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { Course, CourseOutline, CourseUnit, CourseLesson, CourseResource, CourseReview, UnitWithLessons } from "./types";
 import { flattenLessons } from "./types";
 
-export async function getCourses(): Promise<Course[]> {
+/** Hidden courses ("Available" off) are left out unless `includeHidden` (admin preview) is set. */
+export async function getCourses(includeHidden = false): Promise<Course[]> {
   if (!isSupabaseConfigured) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("courses")
-    .select("*")
-    .eq("is_available", true)
+  let query = supabase.from("courses").select("*");
+  if (!includeHidden) query = query.eq("is_available", true);
+  const { data, error } = await query
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) {
@@ -52,16 +53,18 @@ async function checkAccess(courseProductId: string | null, userId: string | null
 export async function getCourseOutline(slug: string): Promise<CourseOutline | null> {
   if (!isSupabaseConfigured) return null;
   const supabase = await createClient();
-  const [{ data: course }, user] = await Promise.all([
-    supabase.from("courses").select("*").eq("slug", slug).eq("is_available", true).maybeSingle(),
-    getCurrentUser(),
-  ]);
+  const [preview, user] = await Promise.all([isPreviewAdmin(), getCurrentUser()]);
+  let courseQuery = supabase.from("courses").select("*").eq("slug", slug);
+  if (!preview) courseQuery = courseQuery.eq("is_available", true);
+  const { data: course } = await courseQuery.maybeSingle();
   if (!course) return null;
+  // An admin opening a hidden course sees it all, open and ungated, to check layout and details.
+  const previewHidden = preview && !(course as Course).is_available;
 
   const [{ data: units }, { data: lessons }, hasAccess] = await Promise.all([
     supabase.from("course_units").select("*").eq("course_id", course.id).order("sort_order", { ascending: true }),
     supabase.from("course_lessons").select("*").eq("course_id", course.id).order("sort_order", { ascending: true }),
-    checkAccess((course as Course).product_id, user?.id ?? null),
+    previewHidden ? Promise.resolve(true) : checkAccess((course as Course).product_id, user?.id ?? null),
   ]);
 
   const grouped: UnitWithLessons[] = ((units ?? []) as CourseUnit[]).map((u) => ({
@@ -78,7 +81,7 @@ export async function getCourseOutline(slug: string): Promise<CourseOutline | nu
     }
   }
 
-  return { course: course as Course, units: grouped, hasAccess, progress };
+  return { course: course as Course, units: grouped, hasAccess, progress, preview: previewHidden };
 }
 
 export type ContinueCard = { course: Course; nextLessonId: string | null; done: number; total: number };

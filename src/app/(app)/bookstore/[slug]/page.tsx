@@ -10,11 +10,12 @@ import { getProductBySlug, getProducts } from "@/lib/bookstore/catalog";
 import { levelLabel } from "@/lib/bookstore/format";
 import { descriptionOf, titles } from "@/lib/bookstore/types";
 import { getMessages } from "@/lib/i18n/server";
+import { isPreviewAdmin } from "@/lib/preview";
 import { NOINDEX, pageMetadata, snippet } from "@/lib/seo";
 
 export async function generateMetadata(props: PageProps<"/bookstore/[slug]">): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([props.params, getMessages()]);
-  const product = await getProductBySlug(slug);
+  const product = await getProductBySlug(slug, await isPreviewAdmin());
   if (!product) return {};
   // The app-shell copy of a shop product: canonical is the website URL.
   const title = titles(product, locale).primary;
@@ -23,7 +24,7 @@ export async function generateMetadata(props: PageProps<"/bookstore/[slug]">): P
 
 export default async function ProductPage(props: PageProps<"/bookstore/[slug]">) {
   const [{ slug }, { m, locale }] = await Promise.all([props.params, getMessages()]);
-  const products = await getProducts();
+  const products = await getProducts(await isPreviewAdmin());
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
 
@@ -47,6 +48,7 @@ export default async function ProductPage(props: PageProps<"/bookstore/[slug]">)
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
               {level && <span className="text-xs font-medium text-blush">{level}</span>}
+              {!product.is_available && <Badge tone="soon">{t.shop.hidden}</Badge>}
               {product.is_coming_soon && <Badge tone="soon">{t.comingSoon}</Badge>}
               {product.is_sample && <Badge tone="sample">{t.sample}</Badge>}
             </div>

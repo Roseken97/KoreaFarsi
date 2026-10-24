@@ -32,6 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
       <Link href={href} className="relative block">
         <ProductCover product={product} sizes="(min-width: 1024px) 220px, 45vw" />
         <span className="absolute start-2 top-2 flex flex-col items-start gap-1">
+          {!product.is_available && <Badge tone="soon">{t.shop.hidden}</Badge>}
           {product.is_coming_soon && <Badge tone="soon">{t.comingSoon}</Badge>}
           {discount > 0 && <Badge tone="discount">{fmt(t.off, { n: formatNumber(discount, locale) })}</Badge>}
         </span>

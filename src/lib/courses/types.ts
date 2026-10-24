@@ -85,6 +85,8 @@ export type CourseOutline = {
   units: UnitWithLessons[];
   hasAccess: boolean;
   progress: Record<string, boolean>; // lesson_id -> is_done
+  /** An admin looking at a hidden course: content is open and lessons are not gated. */
+  preview?: boolean;
 };
 
 export type LevelBucket = "beginner" | "intermediate" | "advanced";

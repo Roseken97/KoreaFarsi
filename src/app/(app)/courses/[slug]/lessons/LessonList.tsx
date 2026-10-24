@@ -14,7 +14,7 @@ const UNIT_COLORS = [
   { badge: "bg-gold", ring: "border-gold" },
 ] as const;
 
-export function LessonList({ courseSlug, units, progress, locale, emptyLabel }: { courseSlug: string; units: UnitWithLessons[]; progress: Record<string, boolean>; locale: Locale; emptyLabel: string }) {
+export function LessonList({ courseSlug, units, progress, locale, emptyLabel, unlockAll = false }: { courseSlug: string; units: UnitWithLessons[]; progress: Record<string, boolean>; locale: Locale; emptyLabel: string; unlockAll?: boolean }) {
   if (units.length === 0) {
     return <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{emptyLabel}</p>;
   }
@@ -38,7 +38,7 @@ export function LessonList({ courseSlug, units, progress, locale, emptyLabel }: 
               {unit.lessons.map((lesson, i, arr) => {
                 const isDone = Boolean(progress[lesson.id]);
                 const isCurrent = !isDone && lesson.id === firstOpenId;
-                const unlocked = isDone || isLessonUnlocked(units, progress, lesson.id);
+                const unlocked = unlockAll || isDone || isLessonUnlocked(units, progress, lesson.id);
                 const litSegments = isDone ? 3 : isCurrent ? 1 : 0;
                 const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 shadow-soft";
                 const content = (

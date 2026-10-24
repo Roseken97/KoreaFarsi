@@ -15,7 +15,8 @@ const SAMPLE_CATALOG: Product[] = (samples as Omit<Product, "id" | "currency" | 
 );
 
 /** Memoized per request: a page and its generateMetadata both read the catalogue. */
-export const getProducts = cache(async function getProducts(): Promise<Product[]> {
+/** Hidden products ("Available" off) are left out unless `includeHidden` (admin preview) is set. */
+export const getProducts = cache(async function getProducts(includeHidden: boolean = false): Promise<Product[]> {
   if (!isSupabaseConfigured) return SAMPLE_CATALOG;
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -27,10 +28,10 @@ export const getProducts = cache(async function getProducts(): Promise<Product[]
     console.error("[bookstore] failed to load products:", error.message);
     return [];
   }
-  return (data ?? []) as Product[];
+  return ((data ?? []) as Product[]).filter((p) => includeHidden || p.is_available);
 });
 
-export async function getProductBySlug(slug: string) {
-  const products = await getProducts();
+export async function getProductBySlug(slug: string, includeHidden: boolean = false) {
+  const products = await getProducts(includeHidden);
   return products.find((p) => p.slug === slug) ?? null;
 }
