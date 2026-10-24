@@ -7,7 +7,7 @@ import { ChevronIcon, LayersIcon, LevelIcon, PlayIcon, TargetIcon, WatchIcon } f
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { getLessonWithCourse, isLessonBookmarked } from "@/lib/courses/queries";
-import { isLessonUnlocked, levelBucket, type CourseLesson } from "@/lib/courses/types";
+import { isLessonUnlocked, levelBucket, completedCount, type CourseLesson } from "@/lib/courses/types";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -81,8 +81,8 @@ export default async function LessonOverviewPage({ params }: { params: Promise<{
 
   // Calculate progress
   const totalLessons = outline.units.reduce((acc, u) => acc + u.lessons.length, 0);
-  const completedCount = outline.progress?.completedLessonIds?.length ?? 0;
-  const progressPercentage = totalLessons > 0 ? (completedCount / totalLessons) * 100 : 0;
+  const completedLessons = completedCount(outline.units, outline.progress);
+  const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
 
   // Find previous and next lessons
   const allLessons = outline.units.flatMap((u) => u.lessons);

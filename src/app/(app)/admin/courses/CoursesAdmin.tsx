@@ -49,6 +49,8 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [inlineEditing, setInlineEditing] = useState<string | null>(null);
+  const [inlineForms, setInlineForms] = useState<Record<string, { title: string; title_en: string }>>({});
 
   const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.");
 
@@ -83,6 +85,46 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
     if (!result.ok) return setStatus({ tone: "error", text: errorText(result) });
     setStatus({ tone: "success", text: form.id ? "Course updated." : "Course created." });
     setForm(EMPTY);
+  }
+
+  async function saveInlineTitle(courseId: string) {
+    const inlineForm = inlineForms[courseId];
+    if (!inlineForm || !inlineForm.title.trim()) {
+      setStatus({ tone: "error", text: "Title cannot be empty." });
+      return;
+    }
+
+    setSaving(true);
+    const course = courses.find((c) => c.id === courseId);
+    if (!course) return;
+
+    const result = await saveCourse({
+      id: courseId,
+      slug: course.slug,
+      title: inlineForm.title,
+      title_en: inlineForm.title_en,
+      description: course.description ?? "",
+      description_en: course.description_en ?? "",
+      level: course.level ?? "",
+      product_id: course.product_id,
+      cover_image_url: course.cover_image_url,
+      is_available: course.is_available,
+      sort_order: course.sort_order,
+      skills: course.skills ?? [],
+    });
+
+    setSaving(false);
+    if (!result.ok) {
+      setStatus({ tone: "error", text: errorText(result) });
+    } else {
+      setStatus({ tone: "success", text: "Course title updated." });
+      setInlineEditing(null);
+      setInlineForms((f) => {
+        const next = { ...f };
+        delete next[courseId];
+        return next;
+      });
+    }
   }
 
   return (
@@ -161,38 +203,96 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
           <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">No courses yet. Create the first one above.</p>
         ) : (
           <ul className="flex flex-col gap-3">
-            {courses.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 rounded-card bg-surface p-4 shadow-soft">
-                <div className="min-w-0">
-                  <p className="font-semibold" dir="auto">
-                    {c.title} <span className="font-normal text-ink-faint">({c.slug})</span>
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-soft">
-                    {c.product_id ? "Gated by product" : "Open to everyone"}
-                    {!c.is_available && " · hidden"}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Link href={`/admin/courses/${c.id}`} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
-                    Manage content →
-                  </Link>
-                  <button onClick={() => setForm(toInput(c))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
-                    Edit
-                  </button>
-                  <button
-                    onClick={async () => {
-                      if (!confirm(`Delete "${c.title}" and all its units/lessons?`)) return;
-                      const result = await deleteCourse(c.id);
-                      if (!result.ok) setStatus({ tone: "error", text: errorText(result) });
-                    }}
-                    aria-label="Delete"
-                    className="grid size-8 place-items-center rounded-full text-ink-faint hover:bg-danger-soft hover:text-danger"
-                  >
-                    <TrashIcon width={16} height={16} />
-                  </button>
-                </div>
-              </li>
-            ))}
+            {courses.map((c) => {
+              const isEditing = inlineEditing === c.id;
+              const inlineForm = inlineForms[c.id] || { title: c.title, title_en: c.title_en ?? "" };
+
+              return (
+                <li key={c.id} className={`flex flex-col gap-3 rounded-card bg-surface p-4 shadow-soft ${isEditing ? "border-2 border-teal-400" : ""}`}>
+                  {isEditing ? (
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        placeholder="Title (Persian)"
+                        value={inlineForm.title}
+                        onChange={(e) => setInlineForms((f) => ({ ...f, [c.id]: { ...inlineForm, title: e.target.value } }))}
+                        dir="auto"
+                        className="h-9 w-full rounded-field border border-line bg-cream px-3 text-sm outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Title (English)"
+                        value={inlineForm.title_en}
+                        onChange={(e) => setInlineForms((f) => ({ ...f, [c.id]: { ...inlineForm, title_en: e.target.value } }))}
+                        dir="ltr"
+                        className="h-9 w-full rounded-field border border-line bg-cream px-3 text-sm outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
+                      />
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-ink-faint font-medium">{c.slug}</span>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => saveInlineTitle(c.id)}
+                            disabled={saving}
+                            className="rounded-field border border-line px-3 py-1.5 text-xs font-medium bg-teal-100 text-teal-900 hover:bg-teal-200 disabled:opacity-50"
+                          >
+                            {saving ? "Saving…" : "Save"}
+                          </button>
+                          <button
+                            onClick={() => setInlineEditing(null)}
+                            className="rounded-field border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold" dir="auto">
+                            {c.title} <span className="font-normal text-ink-faint">({c.slug})</span>
+                          </p>
+                          {c.title_en && <p className="mt-0.5 text-sm text-ink-soft" dir="ltr">{c.title_en}</p>}
+                          <p className="mt-1 text-xs text-ink-soft">
+                            {c.product_id ? "Gated by product" : "Open to everyone"}
+                            {!c.is_available && " · hidden"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link href={`/admin/courses/${c.id}`} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
+                          Manage content →
+                        </Link>
+                        <button
+                          onClick={() => {
+                            setInlineEditing(c.id);
+                            setInlineForms((f) => ({ ...f, [c.id]: { title: c.title, title_en: c.title_en ?? "" } }));
+                          }}
+                          className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream"
+                        >
+                          Edit title
+                        </button>
+                        <button onClick={() => setForm(toInput(c))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
+                          Full edit
+                        </button>
+                        <button
+                          onClick={async () => {
+                            if (!confirm(`Delete "${c.title}" and all its units/lessons?`)) return;
+                            const result = await deleteCourse(c.id);
+                            if (!result.ok) setStatus({ tone: "error", text: errorText(result) });
+                          }}
+                          aria-label="Delete"
+                          className="grid size-8 place-items-center rounded-full text-ink-faint hover:bg-danger-soft hover:text-danger"
+                        >
+                          <TrashIcon width={16} height={16} />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
