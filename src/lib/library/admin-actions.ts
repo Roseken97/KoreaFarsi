@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
+import { fmt } from "@/lib/i18n/config";
 import { issueLicence } from "@/lib/licences/server";
+import { messagesFor, openTicketForUser } from "@/lib/tickets/system";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type GrantResult = { ok: true; licenceCode: string | null } | { ok: false; error: "forbidden" | "no_account" | "generic" };
@@ -23,7 +25,7 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
 
   const { data: request, error: fetchError } = await admin
     .from("purchase_requests")
-    .select("id, user_id, name, items")
+    .select("id, user_id, name, items, locale")
     .eq("id", requestId)
     .single();
   if (fetchError || !request) return { ok: false, error: "generic" };
@@ -66,6 +68,17 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
     issuedBy: adminUser.id,
   });
   if (!issued) return { ok: false, error: "generic" };
+
+  // Send the licence code and activation steps to the buyer as a ticket (only for a newly issued licence).
+  if (issued.created) {
+    const m = await messagesFor(request.locale);
+    await openTicketForUser(admin, {
+      userId: request.user_id,
+      category: "billing",
+      subject: m.systemTickets.licenceSubject,
+      body: fmt(m.systemTickets.licenceBody, { name: request.name, code: issued.licence.code }),
+    }).catch((err) => console.error("[admin/orders] licence ticket:", err));
+  }
 
   await admin.from("purchase_requests").update({ status: "done" }).eq("id", requestId);
   revalidatePath("/admin/orders");

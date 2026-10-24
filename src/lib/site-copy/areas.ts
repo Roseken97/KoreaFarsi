@@ -17,10 +17,10 @@ export const COPY_AREAS: CopyArea[] = [
   { id: "korea-life", label: { en: "Korea Life", fa: "زندگی در کره" }, sections: ["koreaLife"] },
   { id: "dictionary", label: { en: "Dictionary", fa: "دیکشنری" }, sections: ["dictionaryPage"] },
   { id: "notifications", label: { en: "Notifications", fa: "اعلان‌ها" }, sections: ["notifications"] },
-  { id: "account", label: { en: "Account & settings", fa: "حساب کاربری و تنظیمات" }, sections: ["account", "language"] },
+  { id: "account", label: { en: "Account & settings", fa: "حساب کاربری و تنظیمات" }, sections: ["account", "language", "systemTickets"] },
   { id: "guide", label: { en: "App guide", fa: "راهنمای اپ" }, sections: ["guide"] },
   { id: "general", label: { en: "General & errors", fa: "عمومی و پیام‌های خطا" }, sections: ["common", "errors", "placeholders", "notFound"] },
-  { id: "admin", label: { en: "Admin pages", fa: "صفحه‌های ادمین" }, sections: ["admin", "productsAdmin", "coursesAdmin"] },
+  { id: "admin", label: { en: "Admin pages", fa: "صفحه‌های ادمین" }, sections: ["admin", "productsAdmin", "coursesAdmin", "usersAdmin"] },
 ];
 
 const GENERAL = "general";

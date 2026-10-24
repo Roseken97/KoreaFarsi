@@ -283,3 +283,33 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Notification bell with unread items: a short ring every few seconds to draw the eye. */
+@keyframes kf-bell {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0);
+  }
+  6%,
+  18%,
+  30%,
+  42% {
+    transform: rotate(16deg);
+  }
+  12%,
+  24%,
+  36%,
+  48% {
+    transform: rotate(-16deg);
+  }
+}
+.kf-bell-ring {
+  transform-origin: 50% 8%;
+  animation: kf-bell 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kf-bell-ring {
+    animation: none;
+  }
+}

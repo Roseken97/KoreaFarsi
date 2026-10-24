@@ -22,10 +22,17 @@ export function HeaderIconLink({ href, label, children, badge = false }: { href:
     <Link
       href={href}
       aria-label={label}
-      className="relative grid size-10 place-items-center rounded-full border border-line bg-surface text-ink-soft shadow-soft transition hover:text-ink"
+      className={`relative grid size-10 place-items-center rounded-full border shadow-soft transition ${
+        badge ? "border-danger/40 bg-danger-soft text-danger" : "border-line bg-surface text-ink-soft hover:text-ink"
+      }`}
     >
-      {children}
-      {badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-danger ring-2 ring-surface" aria-hidden="true" />}
+      <span className={`grid place-items-center ${badge ? "kf-bell-ring" : ""}`}>{children}</span>
+      {badge && (
+        <span className="absolute end-1 top-1 flex size-2.5" aria-hidden="true">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-danger opacity-70 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-danger ring-2 ring-surface" />
+        </span>
+      )}
     </Link>
   );
 }

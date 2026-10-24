@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Notice } from "@/components/ui/Notice";
+import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { getMessages } from "@/lib/i18n/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getUserDetail } from "@/lib/users/admin";
+import { appAdminAccess } from "../../guard";
+import { UserDetailView } from "./UserDetailView";
+
+export const metadata: Metadata = { robots: { index: false } };
+
+/** One user: licence, counters, the activity log recorded under their licence ID, their tickets, and a form to open a ticket with them. */
+export default async function UserDetailPage(props: PageProps<"/admin/users/[id]">) {
+  const [{ m }, { id }] = await Promise.all([getMessages(), props.params]);
+  const t = m.usersAdmin;
+  const access = await appAdminAccess(`/admin/users/${id}`);
+
+  if (access !== "ok") {
+    return (
+      <div className="animate-fade-up max-w-3xl">
+        <SubPageHeader title={t.title} backHref="/admin/users" backLabel={t.detail.back} />
+        <Notice tone={access === "forbidden" ? "error" : undefined}>{access === "forbidden" ? t.forbidden : t.notConfigured}</Notice>
+      </div>
+    );
+  }
+
+  const detail = await getUserDetail(supabaseAdmin()!, id);
+  if (!detail) notFound();
+  return <UserDetailView detail={detail} id={id} />;
+}

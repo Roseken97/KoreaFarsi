@@ -3,6 +3,9 @@
 import { getProducts } from "@/lib/bookstore/catalog";
 import { isPurchasable, priceFor, type Format } from "@/lib/bookstore/types";
 import { getLocale } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { messagesFor, openTicketForUser } from "@/lib/tickets/system";
+import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -74,6 +77,19 @@ export async function submitPurchaseRequest(input: PurchaseRequestInput): Promis
   if (error) {
     console.error("[bookstore] purchase request failed:", error.message);
     return { ok: false, error: "generic" };
+  }
+
+  // No payment gateway yet: open a ticket with the payment steps so the buyer knows what happens next.
+  // Best effort only: the request is already saved, so a failure here never fails it.
+  if (auth.user && hasServiceRole()) {
+    const locale = await getLocale();
+    const m = await messagesFor(locale);
+    await openTicketForUser(supabaseAdmin()!, {
+      userId: auth.user.id,
+      category: "billing",
+      subject: m.systemTickets.paymentSubject,
+      body: fmt(m.systemTickets.paymentBody, { name }),
+    }).catch((err) => console.error("[bookstore] payment ticket:", err));
   }
   return { ok: true };
 }

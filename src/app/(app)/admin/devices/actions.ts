@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { generateLicenceCode } from "@/lib/licences/code";
+import { fmt } from "@/lib/i18n/config";
 import { issueLicence } from "@/lib/licences/server";
+import { messagesFor, openTicketForUser } from "@/lib/tickets/system";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type AdminResult = { ok: true; code?: string } | { ok: false; error: "forbidden" | "no_account" | "generic" };
@@ -65,6 +67,15 @@ export async function issueLicenceByEmail(email: string, holderName: string): Pr
   if (typeof userId !== "string") return { ok: false, error: "no_account" };
   const issued = await issueLicence(ctx.store, { userId, holderName, issuedBy: ctx.admin.id });
   if (!issued) return { ok: false, error: "generic" };
+  if (issued.created) {
+    const m = await messagesFor(null);
+    await openTicketForUser(ctx.store, {
+      userId,
+      category: "billing",
+      subject: m.systemTickets.licenceSubject,
+      body: fmt(m.systemTickets.licenceBody, { name: issued.licence.holder_name, code: issued.licence.code }),
+    }).catch((err) => console.error("[admin/devices] licence ticket:", err));
+  }
   revalidatePath("/admin/devices");
   return { ok: true, code: issued.licence.code };
 }
