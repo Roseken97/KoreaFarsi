@@ -140,3 +140,35 @@ export async function isLessonBookmarked(lessonId: string): Promise<boolean> {
   const { data } = await supabase.from("lesson_bookmarks").select("id").eq("user_id", user.id).eq("lesson_id", lessonId).maybeSingle();
   return Boolean(data);
 }
+
+/** Get purchased courses for the signed-in user */
+export async function getPurchasedCourses(): Promise<Course[]> {
+  if (!isSupabaseConfigured) return [];
+  const user = await getCurrentUser();
+  if (!user) return [];
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_library")
+    .select("product_id")
+    .eq("user_id", user.id);
+
+  if (error || !data || data.length === 0) return [];
+
+  const productIds = data.map((row) => row.product_id);
+
+  // Get courses linked to these products
+  const { data: courses, error: courseError } = await supabase
+    .from("courses")
+    .select("*")
+    .in("product_id", productIds)
+    .eq("is_available", true)
+    .order("sort_order", { ascending: true });
+
+  if (courseError) {
+    console.error("[purchased-courses]:", courseError.message);
+    return [];
+  }
+
+  return (courses ?? []) as Course[];
+}

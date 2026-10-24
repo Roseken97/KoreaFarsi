@@ -23,6 +23,7 @@ export type Course = {
   is_available: boolean;
   sort_order: number;
   skills: CourseSkill[];
+  category?: "four-skills" | "specialized";
 };
 
 export type CourseUnit = {

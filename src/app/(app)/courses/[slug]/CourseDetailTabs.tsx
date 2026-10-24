@@ -12,6 +12,7 @@ import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { ResourcesTab } from "./ResourcesTab";
 import { ReviewsTab } from "./ReviewsTab";
+import { ExpandableLessonCard } from "./ExpandableLessonCard";
 
 type Tab = "overview" | "lessons" | "resources" | "reviews";
 
@@ -220,24 +221,34 @@ export function CourseDetailTabs({
           {units.length === 0 ? (
             <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.empty}</p>
           ) : (
-            units.map((unit) => (
-              <section key={unit.id}>
-                <div className="mb-3 flex items-center gap-4">
-                  <span className="size-4 shrink-0 rounded-full border-[3px] border-line bg-surface" aria-hidden="true" />
-                  <h2 className="flex-1 font-display text-lg font-semibold" dir="auto">
-                    {locale === "en" ? unit.title_en || unit.title : unit.title}
-                  </h2>
-                  <ChevronIcon width={16} height={16} className="shrink-0 rotate-90 text-ink-faint rtl:-rotate-90" />
-                </div>
-                <ul className="flex flex-col gap-4">
-                  {unit.lessons.map((lesson, i, arr) => (
-                    <li key={lesson.id}>
-                      <LessonRow lesson={{ ...lesson, unitTitle: unit.title, unitTitleEn: unit.title_en, unitIcon: unit.icon }} isLast={i === arr.length - 1} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+            units.map((unit, unitIdx) => {
+              const color = UNIT_COLORS[unitIdx % UNIT_COLORS.length];
+              return (
+                <section key={unit.id}>
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="size-4 shrink-0 rounded-full border-[3px] border-line bg-surface" aria-hidden="true" />
+                    <h2 className="flex-1 font-display text-base font-semibold" dir="auto">
+                      {locale === "en" ? unit.title_en || unit.title : unit.title}
+                    </h2>
+                  </div>
+                  <ul className="flex flex-col gap-3">
+                    {unit.lessons.map((lesson) => (
+                      <li key={lesson.id}>
+                        <ExpandableLessonCard
+                          lesson={{ ...lesson, unitTitle: unit.title, unitTitleEn: unit.title_en, unitIcon: unit.icon }}
+                          unit={unit}
+                          units={units}
+                          progress={progress}
+                          locale={locale}
+                          courseSlug={course.slug}
+                          unitColor={color}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })
           )}
         </div>
       )}
