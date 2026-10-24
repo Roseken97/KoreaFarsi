@@ -756,7 +756,7 @@ export const fa: Messages = {
     lockedBody: "از فروشگاه دسترسی بگیر، یا اگر قبلاً خریده‌ای با کوریافارسی تماس بگیر.",
     getAccessCta: "دیدن در فروشگاه",
     detail: {
-      tabs: { overview: "معرفی", lessons: "درس‌ها", resources: "منابع", reviews: "نظرات" },
+      tabs: { overview: "معرفی", reviews: "نظرات" },
       keyInfo: { lessons: "درس", level: "سطح", duration: "زمان یادگیری", minutes: "{n} دقیقه", selfPaced: "خودآموز", selfPacedBody: "با سرعت خودت پیش برو" },
       about: "درباره‌ی این دوره",
       readMore: "بیشتر بخوان",
@@ -769,8 +769,8 @@ export const fa: Messages = {
         speaking: { title: "صحبت کردن", body: "در موقعیت‌های واقعی با اعتمادبه‌نفس صحبت کن" },
       },
       courseContent: "محتوای دوره",
-      lessonCard: { outcomes: "موارد آموزشی", notStarted: "شروع نشده" },
-      viewAllLessons: "دیدن همه‌ی درس‌ها",
+      resourcesTitle: "منابع دوره",
+      lessonsCta: "ورود به لیست درس‌ها",
       resources: { empty: "هنوز منبعی برای این دوره ثبت نشده.", download: "دانلود", preparing: "در حال آماده‌سازی…" },
       reviews: {
         empty: "هنوز نظری ثبت نشده. اولین نفری باش که تجربه‌اش را می‌نویسد.",
@@ -785,6 +785,10 @@ export const fa: Messages = {
         saved: "ممنون از نظری که ثبت کردی!",
         errors: { forbidden: "فقط زبان‌آموزانی که به این دوره دسترسی دارند می‌توانند نظر بدهند.", generic: "ثبت نظر انجام نشد. دوباره تلاش کن." },
       },
+    },
+    lessons: {
+      title: "لیست درس‌ها",
+      subtitle: "درس‌ها را به ترتیب جلو برو؛ هر درس بعد از تمام شدن درس قبلی باز می‌شود.",
     },
     lesson: {
       tabs: { video: "ویدیو", slides: "اسلاید", script: "متن درس", vocabulary: "واژگان", notes: "نکات" },
@@ -801,6 +805,8 @@ export const fa: Messages = {
       noVocabulary: "واژگانی برای این درس ثبت نشده.",
       noNotes: "نکته‌ای برای این درس ثبت نشده.",
       continueSection: "ادامه",
+      nextCta: "درس بعد",
+      finishCta: "پایان دوره؛ بازگشت به لیست درس‌ها",
       pathTitle: "مسیر یادگیری",
       pathHints: {
         content: "تماشا کن و همراه با توضیح یاد بگیر",
@@ -818,12 +824,9 @@ export const fa: Messages = {
         lessonLabel: "درس {n}",
         objectivesTitle: "در این درس یاد می‌گیری",
         objectivesEmpty: "اهداف یادگیری این درس هنوز ثبت نشده.",
-        meta: { time: "زمان تقریبی", level: "سطح", activities: "ساختار درس" },
-        activitiesCount: "{n} بخش",
         materialsTitle: "منابع مفید",
         materialsEmpty: "هنوز فایلی برای دانلود در این درس ثبت نشده.",
         materials: { downloadKeep: "دانلود و نگه‌داری کن", listenOffline: "آفلاین گوش بده" },
-        startLesson: "شروع درس",
       },
     },
   },

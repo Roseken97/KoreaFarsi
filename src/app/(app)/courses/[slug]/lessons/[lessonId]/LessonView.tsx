@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type ComponentType, type SVGProps } from "react";
 import { CheckIcon, ChevronIcon, DictionaryIcon, PencilIcon, PlayIcon, ShieldIcon, TagIcon } from "@/components/icons";
 import { HangulBreakdown } from "@/components/courses/HangulBreakdown";
@@ -13,6 +14,8 @@ import type { CourseLesson } from "@/lib/courses/types";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { playSound } from "@/lib/ui/sound";
+import { BookmarkButton } from "./BookmarkButton";
+import { LessonMaterials } from "./LessonMaterials";
 
 type VideoError = "unauthenticated" | "forbidden" | "unavailable" | "generic" | null;
 type StepKey = "content" | "script" | "vocabulary" | "notes";
@@ -27,6 +30,11 @@ export function LessonView({
   videoError,
   prevHref,
   nextHref,
+  listHref,
+  lessonNumber,
+  unitTitle,
+  objectives,
+  bookmarked,
 }: {
   lesson: CourseLesson;
   courseSlug: string;
@@ -36,8 +44,15 @@ export function LessonView({
   videoError: VideoError;
   prevHref: string | null;
   nextHref: string | null;
+  listHref: string;
+  lessonNumber: number;
+  unitTitle: string;
+  objectives: string[];
+  bookmarked: boolean;
 }) {
   const { m } = useI18n();
+  const router = useRouter();
+  const [going, setGoing] = useState(false);
   const t = m.courses.lesson;
   const isSlides = lesson.content_type === "slides";
   const [slideIndex, setSlideIndex] = useState(0);
@@ -64,6 +79,21 @@ export function LessonView({
       const result = await toggleLessonDone(lesson.id, next, courseSlug);
       if (!result.ok) setDone(!next);
     });
+  }
+
+  /** The quick button: finishing the lesson unlocks the next one, so mark it done first, then move on. */
+  async function goNext() {
+    setGoing(true);
+    if (!done) {
+      const result = await toggleLessonDone(lesson.id, true, courseSlug).catch(() => ({ ok: false }));
+      if (!result.ok) {
+        setGoing(false);
+        return;
+      }
+      setDone(true);
+      playSound("success");
+    }
+    router.push(nextHref ?? listHref);
   }
 
   /** Called once the current step has actually been seen (video ended, last slide/flashcard, or the reader taps Next). */
@@ -158,6 +188,47 @@ export function LessonView({
         </div>
       )}
 
+      {/* Lesson card: which lesson this is, its title and what it teaches */}
+      <section className="rounded-card bg-surface p-4 shadow-soft">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-teal-deep" dir="auto">
+              {[fmt(t.overview.lessonLabel, { n: formatNumber(lessonNumber, locale) }), unitTitle].filter(Boolean).join("  ›  ")}
+            </p>
+            {lesson.title_ko ? (
+              <>
+                <h1 lang="ko" className="mt-1 font-display text-xl leading-tight font-bold text-ink">
+                  {lesson.title_ko}
+                </h1>
+                <p className="mt-0.5 text-sm text-ink-soft" dir="auto">
+                  {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
+                </p>
+              </>
+            ) : (
+              <h1 className="mt-1 font-display text-xl leading-tight font-bold text-ink" dir="auto">
+                {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
+              </h1>
+            )}
+            {lesson.duration_minutes > 0 && (
+              <p className="mt-1 text-xs text-ink-faint">{fmt(m.courses.detail.keyInfo.minutes, { n: formatNumber(lesson.duration_minutes, locale) })}</p>
+            )}
+          </div>
+          <BookmarkButton lessonId={lesson.id} initialBookmarked={bookmarked} />
+        </div>
+        {objectives.length > 0 && (
+          <div className="mt-3 rounded-field bg-sage-soft p-3">
+            <p className="text-[13px] font-semibold text-ink">{t.overview.objectivesTitle}</p>
+            <ul className="mt-1.5 flex flex-col gap-1 text-[13px] leading-6 text-ink-soft">
+              {objectives.map((line, i) => (
+                <li key={i} dir="auto">
+                  • {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
       {/* Learning path — vertical, connected; each box shows its own topic + details, next stays locked until the current one has been seen */}
       {steps.length > 1 && (
         <div>
@@ -215,27 +286,29 @@ export function LessonView({
         </div>
       )}
 
-      <Button variant={done ? "secondary" : "primary"} onClick={toggle} disabled={pending} data-sound="off">
+      {lesson.materials.length > 0 && (
+        <section>
+          <h2 className="mb-2 text-xs font-semibold text-ink-faint">{t.overview.materialsTitle}</h2>
+          <LessonMaterials lessonId={lesson.id} materials={lesson.materials} locale={locale} />
+        </section>
+      )}
+
+      <Button variant={done ? "secondary" : "primary"} onClick={toggle} disabled={pending || going} data-sound="off">
         <CheckIcon width={18} height={18} />
         {done ? t.markNotDone : t.markDone}
       </Button>
 
-      <div className="mt-2 flex items-center justify-between">
-        {prevHref ? (
-          <Link href={prevHref} className="flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink">
-            <ChevronIcon width={16} height={16} className="rotate-180 rtl:rotate-0" />
-            {t.prev}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {nextHref && (
-          <Link href={nextHref} className="flex items-center gap-1 text-sm font-medium text-teal-deep">
-            {t.next}
-            <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
-          </Link>
-        )}
-      </div>
+      <Button variant="dark" onClick={goNext} loading={going} data-sound="off">
+        {nextHref ? t.nextCta : t.finishCta}
+        <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
+      </Button>
+
+      {prevHref && (
+        <Link href={prevHref} className="flex items-center gap-1 self-start text-sm font-medium text-ink-soft hover:text-ink">
+          <ChevronIcon width={16} height={16} className="rotate-180 rtl:rotate-0" />
+          {t.prev}
+        </Link>
+      )}
     </div>
   );
 }

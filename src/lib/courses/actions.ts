@@ -163,6 +163,6 @@ export async function toggleLessonDone(lessonId: string, done: boolean, courseSl
     console.error("[courses] toggle progress:", error.message);
     return { ok: false };
   }
-  revalidatePath(`/courses/${courseSlug}`);
+  revalidatePath(`/courses/${courseSlug}`, "layout");
   return { ok: true };
 }

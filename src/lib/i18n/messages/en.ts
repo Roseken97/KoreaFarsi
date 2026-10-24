@@ -767,7 +767,7 @@ export const en = {
     lockedBody: "Get access from the Shop, or contact KoreaFarsi if you've already purchased it.",
     getAccessCta: "View in Shop",
     detail: {
-      tabs: { overview: "Overview", lessons: "Lessons", resources: "Resources", reviews: "Reviews" },
+      tabs: { overview: "Overview", reviews: "Reviews" },
       keyInfo: { lessons: "Lessons", level: "Level", duration: "Study time", minutes: "{n} min", selfPaced: "Self-paced", selfPacedBody: "Learn at your own speed" },
       about: "About This Course",
       readMore: "Read More",
@@ -780,8 +780,8 @@ export const en = {
         speaking: { title: "Speaking", body: "Build confidence in real situations" },
       },
       courseContent: "Course Content",
-      lessonCard: { outcomes: "What you will learn", notStarted: "Not started" },
-      viewAllLessons: "View All Lessons",
+      resourcesTitle: "Course resources",
+      lessonsCta: "Go to the lesson list",
       resources: { empty: "No resources yet for this course.", download: "Download", preparing: "Preparing…" },
       reviews: {
         empty: "No reviews yet. Be the first to share your experience.",
@@ -796,6 +796,10 @@ export const en = {
         saved: "Thanks for your review!",
         errors: { forbidden: "Only enrolled learners can review this course.", generic: "Couldn't save your review. Please try again." },
       },
+    },
+    lessons: {
+      title: "Lessons",
+      subtitle: "Work through the lessons in order; each one opens once you finish the one before it.",
     },
     lesson: {
       tabs: { video: "Video", slides: "Slides", script: "Script", vocabulary: "Vocabulary", notes: "Notes" },
@@ -812,6 +816,8 @@ export const en = {
       noVocabulary: "No vocabulary for this lesson yet.",
       noNotes: "No notes for this lesson yet.",
       continueSection: "Continue",
+      nextCta: "Next lesson",
+      finishCta: "Course complete: back to the lesson list",
       pathTitle: "Learning Path",
       pathHints: {
         content: "Watch and learn with explanation",
@@ -829,12 +835,9 @@ export const en = {
         lessonLabel: "Lesson {n}",
         objectivesTitle: "In this lesson, you will be able to",
         objectivesEmpty: "Learning objectives for this lesson haven't been added yet.",
-        meta: { time: "Estimated time", level: "Level", activities: "Lesson structure" },
-        activitiesCount: "{n} Activities",
         materialsTitle: "Useful Materials",
         materialsEmpty: "No downloadable materials for this lesson yet.",
         materials: { downloadKeep: "Download and keep", listenOffline: "Listen offline" },
-        startLesson: "Start Lesson",
       },
     },
   },
