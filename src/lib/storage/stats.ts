@@ -69,10 +69,7 @@ export async function getFileStats(): Promise<FileStats> {
 
     for (const bucket of buckets || []) {
       try {
-        const { data: files, error: filesError } = await supabase.storage.from(bucket.name).list("", {
-          limit: 1000,
-          recursive: true,
-        });
+        const { data: files, error: filesError } = await supabase.storage.from(bucket.name).list("", { limit: 1000 });
 
         if (filesError) {
           serverLogger.dbWarn(`Failed to list files in bucket ${bucket.name}`, { error: filesError.message });
@@ -99,7 +96,7 @@ export async function getFileStats(): Promise<FileStats> {
           }
         }
       } catch (err) {
-        serverLogger.dbWarn(`Error processing bucket ${bucket.name}`, {}, err as Error);
+        serverLogger.dbWarn(`Error processing bucket ${bucket.name}`, { error: (err as Error).message });
       }
     }
 

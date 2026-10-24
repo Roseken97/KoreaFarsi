@@ -142,6 +142,12 @@ export const serverLogger = {
   perfWarn: (message: string, data?: Record<string, any>) => log("warn", "PERF", message, data),
   perfError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "PERF", message, data, error),
 
+  // User actions
+  userDebug: (message: string, data?: Record<string, any>) => log("debug", "USER", message, data),
+  userInfo: (message: string, data?: Record<string, any>) => log("info", "USER", message, data),
+  userWarn: (message: string, data?: Record<string, any>) => log("warn", "USER", message, data),
+  userError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "USER", message, data, error),
+
   // Generic
   debug: (category: LogCategory, message: string, data?: Record<string, any>) => log("debug", category, message, data),
   info: (category: LogCategory, message: string, data?: Record<string, any>) => log("info", category, message, data),
