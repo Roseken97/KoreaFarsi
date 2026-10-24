@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Notice } from "@/components/ui/Notice";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { isAdminEmail } from "@/lib/admin";
 import { getMessages } from "@/lib/i18n/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getUserDetail } from "@/lib/users/admin";
@@ -25,7 +26,8 @@ export default async function UserDetailPage(props: PageProps<"/admin/users/[id]
     );
   }
 
-  const detail = await getUserDetail(supabaseAdmin()!, id);
+  const store = supabaseAdmin()!;
+  const [detail, { data: products }] = await Promise.all([getUserDetail(store, id), store.from("products").select("id, title").eq("is_available", true).order("sort_order", { ascending: true })]);
   if (!detail) notFound();
-  return <UserDetailView detail={detail} id={id} />;
+  return <UserDetailView detail={detail} id={id} products={(products ?? []) as { id: string; title: string }[]} protectedAccount={isAdminEmail(detail.row.email)} />;
 }

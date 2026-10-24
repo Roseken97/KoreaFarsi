@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PencilIcon, ShieldIcon } from "@/components/icons";
+import { PencilIcon, PeopleIcon, ShieldIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.account.adminHub.title, robots: { index: false } };
 }
 
-/** Admin home: two groups first (App Admin, Admin Panel), each opening its own sections. */
+/** Admin home: three groups (App Admin, User control, Admin Panel), each opening its own sections. */
 export default async function AdminHubPage() {
   const [{ m }, access] = await Promise.all([getMessages(), appAdminAccess("/admin")]);
   const t = m.account.adminHub;
@@ -22,6 +22,7 @@ export default async function AdminHubPage() {
       {access === "ok" ? (
         <ListGroup>
           <ListRow href="/admin/app" Icon={PencilIcon} title={t.appAdmin.title} body={t.appAdmin.body} tone="bg-violet text-white" />
+          <ListRow href="/admin/users" Icon={PeopleIcon} title={t.users.title} body={t.users.body} tone="bg-violet text-white" />
           <ListRow href="/admin/panel" Icon={ShieldIcon} title={t.panel.title} body={t.panel.body} tone="bg-violet text-white" />
         </ListGroup>
       ) : (

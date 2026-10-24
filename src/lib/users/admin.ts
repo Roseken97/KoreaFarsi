@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type UserStatus = "unconfirmed" | "awaiting" | "active" | "revoked" | "none";
-export const USER_STATUSES: UserStatus[] = ["unconfirmed", "awaiting", "active", "revoked", "none"];
+export type UserStatus = "suspended" | "unconfirmed" | "awaiting" | "active" | "revoked" | "none";
+export const USER_STATUSES: UserStatus[] = ["suspended", "unconfirmed", "awaiting", "active", "revoked", "none"];
 
 export type AdminUserRow = {
   id: string;
@@ -19,7 +19,9 @@ export type AdminUserRow = {
   status: UserStatus;
 };
 
-type AuthUser = { id: string; email?: string; created_at: string; email_confirmed_at?: string | null; last_sign_in_at?: string | null };
+type AuthUser = { id: string; email?: string; created_at: string; email_confirmed_at?: string | null; last_sign_in_at?: string | null; banned_until?: string | null };
+
+const isBanned = (u: AuthUser) => Boolean(u.banned_until && new Date(u.banned_until) > new Date());
 
 const PAGE = 200;
 const MAX_USERS = 2000;
@@ -72,7 +74,7 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
       const licence = licenceBy.get(u.id);
       const confirmed = Boolean(u.email_confirmed_at);
       const pendingRequests = pending.get(u.id) ?? 0;
-      const status: UserStatus = !confirmed ? "unconfirmed" : licence ? licence.status : pendingRequests > 0 ? "awaiting" : "none";
+      const status: UserStatus = isBanned(u) ? "suspended" : !confirmed ? "unconfirmed" : licence ? licence.status : pendingRequests > 0 ? "awaiting" : "none";
       return {
         id: u.id,
         email: u.email ?? "",
@@ -97,6 +99,8 @@ export type UserEvent = { at: string; kind: UserEventKind; detail: string };
 export type UserDetail = {
   row: AdminUserRow;
   licence: { code: string; status: "active" | "revoked"; holderName: string; issuedAt: string; activatedAt: string | null } | null;
+  banned: boolean;
+  library: { productId: string; title: string }[];
   counters: { lessons: number; plannerDone: number; bookmarks: number; reviews: number; products: number };
   tickets: { id: string; subject: string; status: "open" | "answered" | "closed"; updatedAt: string }[];
   events: UserEvent[];
@@ -114,7 +118,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     admin.from("profiles").select("name").eq("id", id).maybeSingle(),
     admin.from("licences").select("code, status, holder_name, issued_at, activated_at").eq("user_id", id).maybeSingle(),
     admin.from("purchase_requests").select("items, total, status, created_at").eq("user_id", id),
-    admin.from("user_library").select("granted_at, product:products(title)").eq("user_id", id),
+    admin.from("user_library").select("granted_at, product_id, product:products(title)").eq("user_id", id),
     admin.from("lesson_progress").select("lesson_id, completed_at").eq("user_id", id).eq("is_done", true),
     admin.from("lesson_bookmarks").select("lesson_id, created_at").eq("user_id", id),
     admin.from("course_reviews").select("rating, comment, created_at").eq("user_id", id),
@@ -142,7 +146,8 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     const titles = (r.items ?? []).map((i) => `${i.title ?? ""}${i.quantity && i.quantity > 1 ? ` ×${i.quantity}` : ""}`).join("; ");
     events.push({ at: r.created_at, kind: "request", detail: `${titles} | ${r.total} | ${r.status}` });
   }
-  for (const l of (library.data ?? []) as unknown as { granted_at: string; product: { title: string } | null }[]) {
+  const libraryRows = (library.data ?? []) as unknown as { granted_at: string; product_id: string; product: { title: string } | null }[];
+  for (const l of libraryRows) {
     events.push({ at: l.granted_at, kind: "libraryGrant", detail: l.product?.title ?? "" });
   }
   for (const p of (progress.data ?? []) as { lesson_id: string; completed_at: string | null }[]) {
@@ -164,7 +169,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
   const plannerRows = (planner.data ?? []) as { is_done: boolean }[];
   const confirmed = Boolean(user.email_confirmed_at);
   const pendingRequests = ((requests.data ?? []) as { status: string }[]).filter((r) => r.status === "new" || r.status === "contacted").length;
-  const status: UserStatus = !confirmed ? "unconfirmed" : lic ? lic.status : pendingRequests > 0 ? "awaiting" : "none";
+  const status: UserStatus = isBanned(user) ? "suspended" : !confirmed ? "unconfirmed" : lic ? lic.status : pendingRequests > 0 ? "awaiting" : "none";
 
   return {
     row: {
@@ -182,6 +187,8 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
       status,
     },
     licence: lic ? { code: lic.code, status: lic.status, holderName: lic.holder_name, issuedAt: lic.issued_at, activatedAt: lic.activated_at } : null,
+    banned: isBanned(user),
+    library: libraryRows.map((l) => ({ productId: l.product_id, title: l.product?.title ?? "" })),
     counters: {
       lessons: (progress.data ?? []).length,
       plannerDone: plannerRows.filter((p) => p.is_done).length,
@@ -191,5 +198,28 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     },
     tickets: ticketRows.map((t) => ({ id: t.id, subject: t.subject, status: t.status, updatedAt: t.updated_at })),
     events,
+  };
+}
+
+export type QueueRequest = { id: string; items: string; total: number; status: string; createdAt: string };
+export type ApprovalQueue = {
+  awaiting: { user: AdminUserRow; requests: QueueRequest[] }[];
+  unconfirmed: AdminUserRow[];
+};
+
+/** Everything that is waiting for an admin: open purchase requests (with the user they belong to) and accounts whose email is unconfirmed. */
+export async function getApprovalQueue(admin: SupabaseClient): Promise<ApprovalQueue> {
+  const [users, requests] = await Promise.all([
+    listUsersForAdmin(admin),
+    admin.from("purchase_requests").select("id, user_id, items, total, status, created_at").in("status", ["new", "contacted"]).not("user_id", "is", null).order("created_at", { ascending: true }).limit(ROW_CAP),
+  ]);
+  const byUser = new Map<string, QueueRequest[]>();
+  for (const r of (requests.data ?? []) as { id: string; user_id: string; items: Item[]; total: number; status: string; created_at: string }[]) {
+    const items = (r.items ?? []).map((i) => `${i.title ?? ""}${i.quantity && i.quantity > 1 ? ` ×${i.quantity}` : ""}`).join("; ");
+    byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), { id: r.id, items, total: r.total, status: r.status, createdAt: r.created_at }]);
+  }
+  return {
+    awaiting: users.filter((u) => byUser.has(u.id) && u.status !== "suspended").map((user) => ({ user, requests: byUser.get(user.id)! })),
+    unconfirmed: users.filter((u) => u.status === "unconfirmed"),
   };
 }

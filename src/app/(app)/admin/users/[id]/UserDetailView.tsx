@@ -5,8 +5,9 @@ import { getMessages } from "@/lib/i18n/server";
 import type { UserDetail } from "@/lib/users/admin";
 import { StatusBadge, formatDate } from "../StatusBadge";
 import { SendTicketForm } from "./SendTicketForm";
+import { UserControls } from "./UserControls";
 
-export async function UserDetailView({ detail, id }: { detail: UserDetail; id: string }) {
+export async function UserDetailView({ detail, id, products, protectedAccount }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean }) {
   const { m, locale } = await getMessages();
   const t = m.usersAdmin;
   const { row, licence, counters, tickets, events } = detail;
@@ -99,6 +100,20 @@ export async function UserDetailView({ detail, id }: { detail: UserDetail; id: s
             <p className="mt-0.5 text-[11px] leading-4 text-ink-soft">{label}</p>
           </div>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <UserControls
+          userId={id}
+          email={row.email}
+          defaultHolder={row.name ?? ""}
+          banned={detail.banned}
+          confirmed={row.confirmed}
+          protectedAccount={protectedAccount}
+          licenceStatus={licence?.status ?? null}
+          library={detail.library}
+          products={products}
+        />
       </div>
 
       <div className="mt-6">

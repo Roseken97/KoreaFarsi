@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { AdminNav } from "@/components/admin/AdminNav";
 import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { USER_STATUSES, type AdminUserRow, type UserStatus } from "@/lib/users/admin";
@@ -31,7 +30,6 @@ export async function UsersView({ all, status, query }: { all: AdminUserRow[]; s
 
   return (
     <div className="animate-fade-up max-w-3xl">
-      <AdminNav active="users" />
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold">{t.title}</h1>

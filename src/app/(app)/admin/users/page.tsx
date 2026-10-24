@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AdminNav } from "@/components/admin/AdminNav";
 import { Notice } from "@/components/ui/Notice";
 import { getMessages } from "@/lib/i18n/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -23,8 +22,7 @@ export default async function UsersAdminPage(props: PageProps<"/admin/users">) {
   if (access !== "ok") {
     return (
       <div className="animate-fade-up max-w-3xl">
-        <AdminNav active="users" />
-        <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
+          <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
         <div className="mt-6">
           <Notice tone={access === "forbidden" ? "error" : undefined}>{access === "forbidden" ? t.forbidden : t.notConfigured}</Notice>
         </div>

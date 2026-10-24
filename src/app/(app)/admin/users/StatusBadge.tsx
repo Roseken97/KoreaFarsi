@@ -1,6 +1,7 @@
 import type { UserStatus } from "@/lib/users/admin";
 
 const STYLE: Record<UserStatus, string> = {
+  suspended: "bg-danger text-white",
   unconfirmed: "bg-gold-soft text-gold-deep",
   awaiting: "bg-clay-soft text-clay-deep",
   active: "bg-success-soft text-success",
