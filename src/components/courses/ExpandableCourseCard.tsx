@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { BooksStackIcon, ChevronIcon, LayersIcon, PlayIcon, BookmarkIcon, PencilIcon } from "@/components/icons";
@@ -37,10 +38,10 @@ export function ExpandableCourseCard({ course, lessonCount, units }: ExpandableC
 
   return (
     <div className="space-y-2">
-      {/* Course Header Card */}
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="w-full text-start transition hover:opacity-80 focus:outline-none"
+      {/* Course Header Card — Link to course page */}
+      <Link
+        href={`/courses/${course.slug}`}
+        className="block w-full transition hover:opacity-80"
       >
         <div className="flex items-center gap-4 rounded-2xl bg-surface py-3.5 pe-4 ps-3 shadow-soft">
           {course.cover_image_url ? (
@@ -98,15 +99,20 @@ export function ExpandableCourseCard({ course, lessonCount, units }: ExpandableC
               </div>
             </div>
           </div>
-          <span
-            className={`grid size-8 shrink-0 place-items-center rounded-full bg-cream-deep text-ink-faint transition-transform ${
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              setExpanded(!expanded);
+            }}
+            className={`grid size-8 shrink-0 place-items-center rounded-full bg-cream-deep text-ink-faint hover:bg-cream-soft transition-transform ${
               expanded ? "rotate-180" : ""
             }`}
+            aria-label={expanded ? "Hide lessons" : "Show lessons"}
           >
             <ChevronIcon width={16} height={16} className="rtl:-scale-x-100" />
-          </span>
+          </button>
         </div>
-      </button>
+      </Link>
 
       {/* Expanded Content - Lessons */}
       {expanded && (
