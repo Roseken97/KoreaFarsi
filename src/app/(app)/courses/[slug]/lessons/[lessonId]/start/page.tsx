@@ -31,7 +31,7 @@ export default async function LessonStartPage({ params }: { params: Promise<{ sl
       <div className="animate-fade-up max-w-2xl">
         <SubPageHeader title={t.title} backHref={`/courses/${slug}/lessons/${lessonId}`} backLabel={t.title} />
         <Notice tone="error">{user ? m.courses.lesson.errors.forbidden : m.courses.lesson.errors.unauthenticated}</Notice>
-        <ButtonLink href={user ? "/bookstore" : "/auth/login"} className="mt-4 w-auto! px-8">
+        <ButtonLink href={user ? "/shop/bookstore" : "/auth/login"} className="mt-4 w-auto! px-8">
           {user ? t.getAccessCta : m.auth.login.submit}
         </ButtonLink>
       </div>

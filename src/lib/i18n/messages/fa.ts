@@ -339,7 +339,7 @@ export const fa: Messages = {
     hero: { message: "قدم‌های کوچک، تغییرهای بزرگ.", ko: "작은 걸음, 큰 변화" },
     cards: {
       courses: { title: "دوره‌های من", ko: "내 강좌", body: "یادگیری را به سمت هدفت ادامه بده" },
-      bookstore: { title: "کتاب‌فروشی", ko: "서점", body: "کتاب‌ها، PDFها و منابع آموزشی" },
+      bookstore: { title: "فروشگاه", ko: "상점", body: "دوره‌ها، کتاب‌ها و منابع آموزشی" },
       aiHub: { title: "دستیار هوشمند", ko: "AI 도우미", body: "از هوش مصنوعی کوریافارسی بپرس" },
       koreaLife: { title: "زندگی در کره", ko: "한국 생활", body: "فرهنگ، سفر، غذا و بیشتر" },
     },
@@ -748,8 +748,8 @@ export const fa: Messages = {
     startCta: "شروع دوره",
     progress: "{done} از {total} درس",
     lockedTitle: "این دوره هنوز باز نشده",
-    lockedBody: "از کتاب‌فروشی دسترسی بگیر، یا اگر قبلاً خریده‌ای با کوریافارسی تماس بگیر.",
-    getAccessCta: "دیدن در کتاب‌فروشی",
+    lockedBody: "از فروشگاه دسترسی بگیر، یا اگر قبلاً خریده‌ای با کوریافارسی تماس بگیر.",
+    getAccessCta: "دیدن در فروشگاه",
     detail: {
       tabs: { overview: "معرفی", lessons: "درس‌ها", resources: "منابع", reviews: "نظرات" },
       keyInfo: { lessons: "درس", level: "سطح", duration: "زمان یادگیری", minutes: "{n} دقیقه", selfPaced: "خودآموز", selfPacedBody: "با سرعت خودت پیش برو" },
@@ -828,7 +828,7 @@ export const fa: Messages = {
     subtitle: "کتاب‌ها و PDFهایی که به آن‌ها دسترسی داری",
     empty: "کتابخانه‌ی تو فعلاً خالی است.",
     emptyHint: "به‌محض تأیید خرید، کتاب‌هایت خودکار همین‌جا نمایش داده می‌شوند.",
-    browseCta: "رفتن به کتاب‌فروشی",
+    browseCta: "رفتن به فروشگاه",
     download: "دانلود",
     preparing: "در حال آماده‌سازی…",
     grantedOn: "افزوده‌شده در {date}",

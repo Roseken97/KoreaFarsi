@@ -52,7 +52,7 @@ type CardKey = keyof Messages["home"]["cards"];
 type SvgComponent = ComponentType<SVGProps<SVGSVGElement>>;
 const CARDS: { key: CardKey; href: string; Icon: SvgComponent; Art: SvgComponent; color: keyof typeof MESH; text: string; noChip?: boolean }[] = [
   { key: "courses", href: "/courses", Icon: BooksStackIcon, Art: CoursesArt, color: "violet", text: "text-ink" },
-  { key: "bookstore", href: "/bookstore", Icon: ShoppingBagIcon, Art: BookstoreArt, color: "clay", text: "text-ink" },
+  { key: "bookstore", href: "/shop/bookstore", Icon: ShoppingBagIcon, Art: BookstoreArt, color: "clay", text: "text-ink" },
   { key: "aiHub", href: "/ai-hub", Icon: RobotIcon, Art: AiHubArt, color: "indigo", text: "text-ink", noChip: true },
   { key: "koreaLife", href: "/korea-life", Icon: LanternIcon, Art: KoreaLifeArt, color: "mint", text: "text-ink" },
 ];

@@ -37,7 +37,7 @@ export default async function LibraryPage() {
           </span>
           <p className="mt-4 font-medium text-ink">{t.empty}</p>
           <p className="mt-1 max-w-xs text-sm text-ink-soft">{t.emptyHint}</p>
-          <ButtonLink href="/bookstore" variant="secondary" className="mt-6 w-auto! px-8">
+          <ButtonLink href="/shop/bookstore" variant="secondary" className="mt-6 w-auto! px-8">
             {t.browseCta}
           </ButtonLink>
         </div>

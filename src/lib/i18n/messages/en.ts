@@ -350,7 +350,7 @@ export const en = {
     hero: { message: "Small steps, big changes.", ko: "작은 걸음, 큰 변화" },
     cards: {
       courses: { title: "My Courses", ko: "내 강좌", body: "Continue learning towards your goals" },
-      bookstore: { title: "Bookstore", ko: "서점", body: "Books, PDFs and learning materials" },
+      bookstore: { title: "Shop", ko: "상점", body: "Courses, books and learning materials" },
       aiHub: { title: "AI Hub", ko: "AI 도우미", body: "Ask KoreaFarsi AI" },
       koreaLife: { title: "Korea Life", ko: "한국 생활", body: "Explore culture, travel, food and more" },
     },
@@ -759,8 +759,8 @@ export const en = {
     startCta: "Start course",
     progress: "{done}/{total} lessons",
     lockedTitle: "This course isn't unlocked yet",
-    lockedBody: "Get access from the Bookstore, or contact KoreaFarsi if you've already purchased it.",
-    getAccessCta: "View in Bookstore",
+    lockedBody: "Get access from the Shop, or contact KoreaFarsi if you've already purchased it.",
+    getAccessCta: "View in Shop",
     detail: {
       tabs: { overview: "Overview", lessons: "Lessons", resources: "Resources", reviews: "Reviews" },
       keyInfo: { lessons: "Lessons", level: "Level", duration: "Study time", minutes: "{n} min", selfPaced: "Self-paced", selfPacedBody: "Learn at your own speed" },
@@ -839,7 +839,7 @@ export const en = {
     subtitle: "Books and PDFs you have access to",
     empty: "Your library is empty for now.",
     emptyHint: "Once a purchase is confirmed, your books appear here automatically.",
-    browseCta: "Browse the Bookstore",
+    browseCta: "Browse the Shop",
     download: "Download",
     preparing: "Preparing…",
     grantedOn: "Added {date}",

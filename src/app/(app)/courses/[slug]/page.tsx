@@ -86,7 +86,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
           <ShieldIcon width={28} height={28} className="text-ink-faint" />
           <p className="font-semibold text-ink">{t.lockedTitle}</p>
           <p className="text-sm text-ink-soft">{t.lockedBody}</p>
-          <ButtonLink href="/bookstore" className="mt-2 w-auto! px-8">
+          <ButtonLink href="/shop/bookstore" className="mt-2 w-auto! px-8">
             {t.getAccessCta}
           </ButtonLink>
         </div>

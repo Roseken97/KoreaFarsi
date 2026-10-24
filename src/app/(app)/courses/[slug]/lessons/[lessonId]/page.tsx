@@ -45,7 +45,7 @@ export default async function LessonOverviewPage({ params }: { params: Promise<{
       <div className="animate-fade-up max-w-2xl">
         <OverviewBackHeader backHref={`/courses/${slug}`} />
         <Notice tone="error">{user ? t.lesson.errors.forbidden : t.lesson.errors.unauthenticated}</Notice>
-        <ButtonLink href={user ? "/bookstore" : "/auth/login"} className="mt-4 w-auto! px-8">
+        <ButtonLink href={user ? "/shop/bookstore" : "/auth/login"} className="mt-4 w-auto! px-8">
           {user ? t.getAccessCta : m.auth.login.submit}
         </ButtonLink>
       </div>
