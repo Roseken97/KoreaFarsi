@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { catalogueClient, isCreator } from "@/lib/preview";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -61,15 +63,16 @@ export async function getCourseOutline(slug: string): Promise<CourseOutline | nu
   // An admin opening a preview course (Available off, Preview on) sees it all, open and ungated, to check layout and details.
   const previewHidden = preview && !(course as Course).is_available;
 
-  const [{ data: units }, { data: lessons }, hasAccess] = await Promise.all([
+  const [{ data: units }, { data: lessonRows }, hasAccess] = await Promise.all([
     supabase.from("course_units").select("*").eq("course_id", course.id).order("sort_order", { ascending: true }),
-    supabase.from("course_lessons").select("*").eq("course_id", course.id).order("sort_order", { ascending: true }),
+    supabase.from("course_lessons").select(LESSON_STRUCTURE_COLUMNS).eq("course_id", course.id).order("sort_order", { ascending: true }),
     previewHidden ? Promise.resolve(true) : checkAccess((course as Course).product_id, user?.id ?? null),
   ]);
+  const lessons = ((lessonRows ?? []) as unknown as LessonStructure[]).map(withoutContent);
 
   const grouped: UnitWithLessons[] = ((units ?? []) as CourseUnit[]).map((u) => ({
     ...u,
-    lessons: ((lessons ?? []) as CourseLesson[]).filter((l) => l.unit_id === u.id),
+    lessons: lessons.filter((l) => l.unit_id === u.id),
   }));
 
   let progress: Record<string, boolean> = {};
@@ -126,11 +129,49 @@ export async function getCourseReviews(courseId: string): Promise<CourseReview[]
   return (data ?? []) as CourseReview[];
 }
 
+/** Lesson fields the public API may return (see migration 0030): enough to list and open a lesson, none of its content. */
+const LESSON_STRUCTURE_COLUMNS = "id, unit_id, course_id, title, title_en, title_ko, sort_order, duration_minutes, content_type, objectives, objectives_en";
+type LessonStructure = Pick<CourseLesson, "id" | "unit_id" | "course_id" | "title" | "title_en" | "title_ko" | "sort_order" | "duration_minutes" | "content_type" | "objectives" | "objectives_en">;
+
+/** A lesson as listed in an outline: the content fields exist but are empty until getLessonWithCourse loads them for an entitled user. */
+function withoutContent(l: LessonStructure): CourseLesson {
+  return { ...l, video_path: null, slides: [], script: null, script_en: null, vocabulary: [], notes: null, materials: [], parts: [] };
+}
+
+type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts">;
+
+/**
+ * The teaching material of one lesson. Read with the service role because the public API no longer
+ * exposes these columns — so the caller must already have checked the user may open the course.
+ */
+const getLessonContent = cache(async (lessonId: string): Promise<LessonContent | null> => {
+  const store = supabaseAdmin();
+  if (!store) {
+    console.error("[courses] lesson content needs SUPABASE_SERVICE_ROLE_KEY");
+    return null;
+  }
+  const { data, error } = await store
+    .from("course_lessons")
+    .select("video_path, slides, script, script_en, vocabulary, notes, materials, parts")
+    .eq("id", lessonId)
+    .maybeSingle();
+  if (error) {
+    console.error("[courses] lesson content:", error.message);
+    return null;
+  }
+  return (data as LessonContent | null) ?? null;
+});
+
 export async function getLessonWithCourse(courseSlug: string, lessonId: string) {
   const outline = await getCourseOutline(courseSlug);
   if (!outline) return null;
-  const lesson = outline.units.flatMap((u) => u.lessons).find((l) => l.id === lessonId);
-  if (!lesson) return null;
+  const listed = outline.units.flatMap((u) => u.lessons).find((l) => l.id === lessonId);
+  if (!listed) return null;
+  // Content only for someone who may open the course; everyone else gets the empty shell and the locked screen.
+  const content = outline.hasAccess ? await getLessonContent(lessonId) : null;
+  const lesson: CourseLesson = content
+    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [] }
+    : listed;
   return { outline, lesson };
 }
 
