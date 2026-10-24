@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { Course } from "@/lib/courses/types";
 import type { Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -22,9 +23,9 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-ink-soft mb-4">دوره‌ای خریداری نشده است</p>
-        <a href="/shop/bookstore" className="text-clay-deep font-semibold hover:underline">
+        <Link href="/shop/bookstore" className="text-clay-deep font-semibold hover:underline">
           مرور فروشگاه
-        </a>
+        </Link>
       </div>
     );
   }

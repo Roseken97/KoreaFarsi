@@ -2,6 +2,24 @@ export type VocabularyEntry = { ko: string; fa: string; en?: string };
 export type SlideContent = { title: string; title_en?: string; body: string; body_en?: string; ko?: string; chart?: "consonants" | "vowels" };
 export type LessonMaterial = { title: string; title_en?: string; file_path: string };
 
+/** One part of a lesson, defined by the teacher: a title and one uploaded file. */
+export type LessonPart = { id: string; title: string; file_path: string | null };
+export type PartKind = "video" | "audio" | "image" | "pdf" | "file";
+
+const EXT: Record<Exclude<PartKind, "file">, string[]> = {
+  video: [".mp4", ".mov", ".webm", ".m4v"],
+  audio: [".mp3", ".wav", ".m4a", ".aac", ".ogg"],
+  image: [".png", ".jpg", ".jpeg", ".webp", ".gif"],
+  pdf: [".pdf"],
+};
+
+/** What a part's file is, from its extension (drives how the lesson page shows it). */
+export function partKind(filePath: string | null | undefined): PartKind {
+  const p = (filePath ?? "").toLowerCase();
+  for (const [kind, exts] of Object.entries(EXT) as [Exclude<PartKind, "file">, string[]][]) if (exts.some((e) => p.endsWith(e))) return kind;
+  return "file";
+}
+
 /** Preset icon choices for a course's "What You Will Learn" row (mapped to real icons in skillIcons.tsx). */
 export type SkillIconKey = "listening" | "reading" | "writing" | "speaking" | "vocabulary" | "grammar" | "pronunciation" | "culture";
 export type CourseSkill = { icon: SkillIconKey; title: string; title_en?: string };
@@ -56,6 +74,7 @@ export type CourseLesson = {
   objectives: string | null;
   objectives_en: string | null;
   materials: LessonMaterial[];
+  parts: LessonPart[];
 };
 
 export type UnitWithLessons = CourseUnit & { lessons: CourseLesson[] };

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
-import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
+import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
 
 export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "generic" };
 export type UploadTicketResult = { ok: true; path: string; token: string; bucket: "courses" } | { ok: false; error: "forbidden" | "generic" };
@@ -141,6 +141,8 @@ export async function deleteUnit(id: string, courseId: string): Promise<AdminRes
   return { ok: true };
 }
 
+const MAX_PARTS = 30;
+
 export type LessonInput = {
   id: string | null;
   unit_id: string;
@@ -160,6 +162,7 @@ export type LessonInput = {
   objectives: string;
   objectives_en: string;
   materials: LessonMaterial[];
+  parts: LessonPart[];
 };
 
 export async function saveLesson(input: LessonInput): Promise<AdminResult> {
@@ -191,6 +194,10 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
     objectives: input.objectives.trim() || null,
     objectives_en: input.objectives_en.trim() || null,
     materials: input.materials,
+    parts: (input.parts ?? [])
+      .filter((p) => p.title.trim() || p.file_path)
+      .slice(0, MAX_PARTS)
+      .map((p) => ({ id: p.id || crypto.randomUUID(), title: p.title.trim().slice(0, 120), file_path: p.file_path })),
   };
   const { error, data } = input.id
     ? await store.from("course_lessons").update(row).eq("id", input.id)

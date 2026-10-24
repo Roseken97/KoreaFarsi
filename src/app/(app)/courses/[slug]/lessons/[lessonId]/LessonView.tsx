@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ComponentType, type SVGProps } from "react";
-import { CheckIcon, ChevronIcon, DictionaryIcon, PencilIcon, PlayIcon, ShieldIcon, TagIcon } from "@/components/icons";
+import { CheckIcon, ChevronIcon, DictionaryIcon, DownloadIcon, HeadphonesIcon, ImageIcon, PencilIcon, PlayIcon, ShieldIcon, TagIcon } from "@/components/icons";
 import { HangulBreakdown } from "@/components/courses/HangulBreakdown";
 import { HangulChart } from "@/components/courses/HangulChart";
 import { VocabFlashcards } from "@/components/courses/VocabFlashcards";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { toggleLessonDone } from "@/lib/courses/actions";
-import type { CourseLesson } from "@/lib/courses/types";
+import { partKind, type CourseLesson, type PartKind } from "@/lib/courses/types";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { playSound } from "@/lib/ui/sound";
 import { BookmarkButton } from "./BookmarkButton";
 import { LessonMaterials } from "./LessonMaterials";
+import { PartDisplay } from "./PartDisplay";
 
 type VideoError = "unauthenticated" | "forbidden" | "unavailable" | "generic" | null;
-type StepKey = "content" | "script" | "vocabulary" | "notes";
+type StepKey = "content" | "script" | "vocabulary" | "notes" | `part:${string}`;
+const PART_ICONS: Record<PartKind, ComponentType<SVGProps<SVGSVGElement>>> = { video: PlayIcon, audio: HeadphonesIcon, image: ImageIcon, pdf: DownloadIcon, file: DownloadIcon };
 type Step = { key: StepKey; title: string; subtitle: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
 
 export function LessonView({
@@ -64,12 +66,19 @@ export function LessonView({
   const script = locale === "en" ? lesson.script_en || lesson.script : lesson.script;
   const slide = lesson.slides[slideIndex];
 
-  const steps: Step[] = [{ key: "content", title: isSlides ? t.tabs.slides : t.tabs.video, subtitle: t.pathHints.content, Icon: PlayIcon }];
-  if (script) steps.push({ key: "script", title: t.tabs.script, subtitle: t.pathHints.script, Icon: PencilIcon });
-  if (lesson.vocabulary.length > 0) {
+  // A lesson with teacher-defined parts shows those; one without keeps the older fixed content.
+  const partsMode = lesson.parts.length > 0;
+  const steps: Step[] = partsMode
+    ? lesson.parts.map((part, i) => {
+        const kind = partKind(part.file_path);
+        return { key: `part:${part.id}` as const, title: part.title || fmt(t.partLabel, { n: formatNumber(i + 1, locale) }), subtitle: part.file_path ? t.partKinds[kind] : t.partEmpty, Icon: PART_ICONS[kind] };
+      })
+    : [{ key: "content", title: isSlides ? t.tabs.slides : t.tabs.video, subtitle: t.pathHints.content, Icon: PlayIcon }];
+  if (!partsMode && script) steps.push({ key: "script", title: t.tabs.script, subtitle: t.pathHints.script, Icon: PencilIcon });
+  if (!partsMode && lesson.vocabulary.length > 0) {
     steps.push({ key: "vocabulary", title: t.tabs.vocabulary, subtitle: fmt(t.pathHints.vocabulary, { n: formatNumber(lesson.vocabulary.length, locale) }), Icon: TagIcon });
   }
-  if (lesson.notes) steps.push({ key: "notes", title: t.tabs.notes, subtitle: t.pathHints.notes, Icon: DictionaryIcon });
+  if (!partsMode && lesson.notes) steps.push({ key: "notes", title: t.tabs.notes, subtitle: t.pathHints.notes, Icon: DictionaryIcon });
 
   function toggle() {
     const next = !done;
@@ -109,6 +118,8 @@ export function LessonView({
   return (
     <div className="flex flex-col gap-4">
       {/* Display — content switches to whichever step is active in the path below */}
+      {partsMode && <PartDisplay key={activeKey} lessonId={lesson.id} part={lesson.parts[activeIndex]} isLastStep={isLastStep} onFinished={advance} />}
+
       {activeKey === "content" &&
         (isSlides ? (
           lesson.slides.length === 0 ? (

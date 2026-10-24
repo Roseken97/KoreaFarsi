@@ -17,7 +17,7 @@ import {
   type LessonInput,
   type ResourceInput,
 } from "@/lib/courses/admin-actions";
-import type { Course, CourseLesson, CourseResource, CourseUnit, LessonMaterial, SlideContent, UnitIconKey, VocabularyEntry } from "@/lib/courses/types";
+import { partKind, type Course, type CourseLesson, type CourseResource, type CourseUnit, type LessonMaterial, type LessonPart, type SlideContent, UnitIconKey, VocabularyEntry } from "@/lib/courses/types";
 import { UNIT_ICON_KEYS, UNIT_ICONS } from "@/lib/courses/unitIcons";
 import { UploadProgress, useUpload } from "./useUpload";
 
@@ -40,6 +40,7 @@ const EMPTY_LESSON = (unitId: string, courseId: string, sortOrder: number): Less
   objectives: "",
   objectives_en: "",
   materials: [],
+  parts: [],
 });
 
 function toLessonInput(l: CourseLesson): LessonInput {
@@ -62,6 +63,7 @@ function toLessonInput(l: CourseLesson): LessonInput {
     objectives: l.objectives ?? "",
     objectives_en: l.objectives_en ?? "",
     materials: l.materials,
+    parts: l.parts ?? [],
   };
 }
 
@@ -265,6 +267,7 @@ function ResourceForm({
 function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; course: Course; lessons: CourseLesson[]; onError: (text: string) => void }) {
   const [addingLesson, setAddingLesson] = useState(false);
   const [editing, setEditing] = useState<LessonInput | null>(null);
+  const [contentFor, setContentFor] = useState<LessonInput | null>(null);
   const [savingIcon, setSavingIcon] = useState(false);
   const Icon = UNIT_ICONS[unit.icon];
 
@@ -304,15 +307,35 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
         </button>
       </div>
 
-      <ul className="mt-3 flex flex-col gap-2">
+      <h4 className="mt-4 text-sm font-semibold">Lesson cards</h4>
+      <ul className="mt-2 flex flex-col gap-2">
         {lessons.map((l) => (
-          <li key={l.id} className="flex items-center justify-between gap-3 rounded-field bg-cream px-3 py-2">
-            <span className="min-w-0 truncate text-sm font-medium" dir="auto">
-              {l.title} {l.video_path ? "" : "· no video"}
+          <li key={l.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-field bg-cream px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">
+              {l.title}
+              <span className={`ms-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${l.parts.length > 0 ? "bg-success-soft text-success" : "bg-cream-deep text-ink-faint"}`}>
+                {l.parts.length > 0 ? `${l.parts.length} parts` : l.video_path ? "old video" : "no content"}
+              </span>
             </span>
-            <div className="flex shrink-0 items-center gap-2">
-              <button onClick={() => setEditing(toLessonInput(l))} className="text-xs font-medium text-teal-deep">
-                Edit
+            <div className="flex shrink-0 items-center gap-3">
+              <button
+                onClick={() => {
+                  setAddingLesson(false);
+                  setEditing(null);
+                  setContentFor(toLessonInput(l));
+                }}
+                className="text-xs font-medium text-violet"
+              >
+                Add content
+              </button>
+              <button
+                onClick={() => {
+                  setContentFor(null);
+                  setEditing(toLessonInput(l));
+                }}
+                className="text-xs font-medium text-teal-deep"
+              >
+                Edit card
               </button>
               <button
                 onClick={async () => {
@@ -330,7 +353,9 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
         ))}
       </ul>
 
-      {editing ? (
+      {contentFor ? (
+        <LessonContentForm key={contentFor.id} input={contentFor} courseSlug={course.slug} onCancel={() => setContentFor(null)} onSaved={() => setContentFor(null)} onError={onError} />
+      ) : editing ? (
         <LessonForm
           key={editing.id ?? "new"}
           input={editing}
@@ -350,7 +375,7 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
         />
       ) : (
         <button onClick={() => setAddingLesson(true)} className="mt-3 text-sm font-medium text-teal-deep">
-          + Add lesson
+          + Add lesson card
         </button>
       )}
     </section>
@@ -407,7 +432,7 @@ function LessonForm({
     <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-4 rounded-field border border-line bg-cream p-3">
       <FormSection
         title="Lesson card"
-        hint="The lesson's own information: shown on the lesson list card and at the top of the lesson page, under the video. No uploads here."
+        hint="The lesson's own information: shown on the lesson list card and at the top of the lesson page, under the video. Add the lesson's videos and files with “Add content” on the lesson row."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Title (Persian)" value={form.title} onChange={(e) => set("title", e.target.value)} required />
@@ -425,12 +450,12 @@ function LessonForm({
         </label>
       </FormSection>
 
-      <div className="flex flex-col gap-1">
-        <h3 className="font-display text-base font-semibold">Parts</h3>
-        <p className="text-xs leading-5 text-ink-soft">
-          The learner works through these in order, as a connected path under the video. A part only appears if it has content. Part names (Video, Script, Vocabulary, Notes) can be renamed in App Admin.
-        </p>
-      </div>
+      <details className="rounded-field border border-line bg-surface p-3">
+        <summary className="cursor-pointer text-sm font-semibold">Old fixed content (video, script, vocabulary, notes, downloads)</summary>
+        <div className="mt-3 flex flex-col gap-4">
+      <p className="text-xs leading-5 text-ink-soft">
+        The older fixed content. Learners only see it when the lesson has no content parts (use &quot;Add content&quot; on the lesson row to define parts of your own).
+      </p>
 
       <FormSection step={1} title="Part 1: Video or slides" hint="The main content, always shown first. Upload the lesson video here, or build slides if there is no recording." filled={part1Filled}>
         <div className="flex gap-2">
@@ -496,6 +521,9 @@ function LessonForm({
         <MaterialsEditor materials={form.materials} courseSlug={courseSlug} onChange={(materials) => set("materials", materials)} onError={onError} />
       </FormSection>
 
+        </div>
+      </details>
+
       <div className="flex gap-2">
         <Button type="submit" loading={saving} disabled={uploading} className="w-auto! px-6">
           Save lesson
@@ -505,6 +533,182 @@ function LessonForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** The teacher defines how many parts a lesson has; each part is only a title and one uploaded file. */
+function LessonContentForm({
+  input,
+  courseSlug,
+  onCancel,
+  onSaved,
+  onError,
+}: {
+  input: LessonInput;
+  courseSlug: string;
+  onCancel: () => void;
+  onSaved: () => void;
+  onError: (text: string) => void;
+}) {
+  const router = useRouter();
+  // A lesson with only the older single video starts with that video as part 1; saving switches it to parts.
+  const imported = input.parts.length === 0 && Boolean(input.video_path);
+  const [parts, setParts] = useState<LessonPart[]>(imported ? [{ id: crypto.randomUUID(), title: "", file_path: input.video_path }] : input.parts);
+  const [busy, setBusy] = useState(0);
+  const [saving, setSaving] = useState(false);
+
+  function setCount(n: number) {
+    const count = Math.max(0, Math.min(30, Math.round(n) || 0));
+    if (count < parts.length) {
+      const dropped = parts.slice(count);
+      if (dropped.some((p) => p.title.trim() || p.file_path) && !confirm(`Remove ${dropped.length} part(s) that already have a title or file?`)) return;
+      setParts(parts.slice(0, count));
+    } else {
+      setParts([...parts, ...Array.from({ length: count - parts.length }, () => ({ id: crypto.randomUUID(), title: "", file_path: null }))]);
+    }
+  }
+  function update(i: number, patch: Partial<LessonPart>) {
+    setParts((list) => list.map((p, idx) => (idx === i ? { ...p, ...patch } : p)));
+  }
+  function move(i: number, dir: -1 | 1) {
+    const j = i + dir;
+    if (j < 0 || j >= parts.length) return;
+    setParts((list) => {
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  }
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const result = await saveLesson({ ...input, parts });
+    setSaving(false);
+    if (!result.ok) return onError(errorText(result));
+    router.refresh();
+    onSaved();
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-3 rounded-field border border-line bg-cream p-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h4 className="text-sm font-semibold" dir="auto">
+            Content for: {input.title}
+          </h4>
+          <p className="mt-1 text-xs leading-5 text-ink-soft">
+            Choose how many parts this lesson has. Each part is a title and one file (video, audio, PDF or image). Learners go through them in order, under the lesson card.
+          </p>
+        </div>
+        <label className="flex flex-col gap-1 text-xs font-medium">
+          Number of parts
+          <input type="number" min={0} max={30} value={parts.length} onChange={(e) => setCount(Number(e.target.value))} className={`${inputClass} w-24`} dir="ltr" />
+        </label>
+      </div>
+
+      {imported && <p className="rounded-field bg-gold-soft px-3 py-2 text-xs leading-5 text-gold-deep">This lesson has an older single video. It is filled in as part 1. Give it a title and save to switch the lesson to parts.</p>}
+
+      {parts.length === 0 ? (
+        <p className="rounded-field border border-dashed border-line p-4 text-center text-sm text-ink-soft">No parts yet. Set the number above or press &quot;Add part&quot;.</p>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {parts.map((part, i) => (
+            <PartRow
+              key={part.id}
+              index={i}
+              total={parts.length}
+              part={part}
+              courseSlug={courseSlug}
+              onChange={(patch) => update(i, patch)}
+              onMove={(dir) => move(i, dir)}
+              onRemove={() => setParts((list) => list.filter((_, idx) => idx !== i))}
+              onBusy={(delta) => setBusy((n) => n + delta)}
+              onError={onError}
+            />
+          ))}
+        </ol>
+      )}
+
+      <button type="button" onClick={() => setCount(parts.length + 1)} disabled={parts.length >= 30} className="self-start text-sm font-medium text-teal-deep disabled:opacity-40">
+        + Add part
+      </button>
+
+      <div className="flex gap-2">
+        <Button type="submit" loading={saving} disabled={busy > 0} className="w-auto! px-6">
+          Save content
+        </Button>
+        <Button type="button" variant="secondary" onClick={onCancel} className="w-auto! px-6">
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function PartRow({
+  index,
+  total,
+  part,
+  courseSlug,
+  onChange,
+  onMove,
+  onRemove,
+  onBusy,
+  onError,
+}: {
+  index: number;
+  total: number;
+  part: LessonPart;
+  courseSlug: string;
+  onChange: (patch: Partial<LessonPart>) => void;
+  onMove: (dir: -1 | 1) => void;
+  onRemove: () => void;
+  onBusy: (delta: number) => void;
+  onError: (text: string) => void;
+}) {
+  const { upload, progress, fileName, uploading } = useUpload(courseSlug, onError);
+
+  async function onFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    onBusy(1);
+    const path = await upload(file, partKind(file.name));
+    onBusy(-1);
+    if (path) onChange({ file_path: path });
+  }
+
+  return (
+    <li className="flex flex-col gap-2 rounded-field border border-line bg-surface p-3">
+      <div className="flex items-center gap-2">
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-violet text-xs font-semibold text-white">{index + 1}</span>
+        <input value={part.title} onChange={(e) => onChange({ title: e.target.value })} placeholder="Part title" maxLength={120} dir="auto" className={`${inputClass} min-w-0 flex-1`} aria-label={`Title of part ${index + 1}`} />
+        <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move up" className="px-1 text-ink-soft disabled:opacity-30">
+          ↑
+        </button>
+        <button type="button" onClick={() => onMove(1)} disabled={index === total - 1} aria-label="Move down" className="px-1 text-ink-soft disabled:opacity-30">
+          ↓
+        </button>
+        <button type="button" onClick={onRemove} aria-label="Remove part" className="grid size-7 shrink-0 place-items-center rounded-full text-ink-faint hover:bg-danger-soft hover:text-danger">
+          <TrashIcon width={14} height={14} />
+        </button>
+      </div>
+      {part.file_path ? (
+        <div className="flex items-center gap-2 rounded-field border border-line bg-cream px-3 py-2 text-xs text-ink-soft">
+          <span className="shrink-0 rounded-full bg-cream-deep px-2 py-0.5 font-semibold uppercase">{partKind(part.file_path)}</span>
+          <span className="min-w-0 flex-1 truncate" dir="ltr">
+            {part.file_path}
+          </span>
+          <button type="button" onClick={() => onChange({ file_path: null })} className="shrink-0 font-medium text-danger">
+            Remove
+          </button>
+        </div>
+      ) : (
+        <input type="file" onChange={onFile} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
+      )}
+      <UploadProgress progress={progress} fileName={fileName} />
+    </li>
   );
 }
 

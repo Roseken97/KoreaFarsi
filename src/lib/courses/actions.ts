@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { partKind, type LessonPart, type PartKind } from "@/lib/courses/types";
 import { isCreator } from "@/lib/preview";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -41,6 +42,37 @@ export async function getCourseVideoUrl(lessonId: string): Promise<VideoUrlResul
 }
 
 const RESOURCE_URL_TTL_SECONDS = 60 * 10;
+
+export type PartUrlResult = { ok: true; url: string; kind: PartKind } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
+
+/** Signed URL for the file of one lesson part, gated the same way lesson video access is. */
+export async function getLessonPartUrl(lessonId: string, partId: string): Promise<PartUrlResult> {
+  if (!isSupabaseConfigured) return { ok: false, error: "unauthenticated" };
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "unauthenticated" };
+  if (!hasServiceRole()) return { ok: false, error: "generic" };
+
+  const admin = supabaseAdmin()!;
+  const { data: lesson, error: lessonError } = await admin.from("course_lessons").select("parts, course_id").eq("id", lessonId).single();
+  if (lessonError || !lesson) return { ok: false, error: "unavailable" };
+  const part = ((lesson.parts ?? []) as LessonPart[]).find((p) => p.id === partId);
+  if (!part?.file_path) return { ok: false, error: "unavailable" };
+
+  const { data: course } = await admin.from("courses").select("product_id, is_available, is_preview").eq("id", lesson.course_id).single();
+  if (course?.product_id && !(await previewsHiddenCourse(course))) {
+    const { data: entry } = await admin.from("user_library").select("id").eq("user_id", user.id).eq("product_id", course.product_id).maybeSingle();
+    if (!entry) return { ok: false, error: "forbidden" };
+  }
+
+  const kind = partKind(part.file_path);
+  const ttl = kind === "video" || kind === "audio" ? VIDEO_URL_TTL_SECONDS : RESOURCE_URL_TTL_SECONDS;
+  const { data: signed, error: signError } = await admin.storage.from("courses").createSignedUrl(part.file_path, ttl);
+  if (signError || !signed) {
+    console.error("[courses] failed to sign part URL:", signError?.message);
+    return { ok: false, error: "generic" };
+  }
+  return { ok: true, url: signed.signedUrl, kind };
+}
 
 /** Signed download URL for a Resources-tab file, gated the same way lesson video access is. */
 export async function getCourseResourceUrl(resourceId: string): Promise<VideoUrlResult> {
