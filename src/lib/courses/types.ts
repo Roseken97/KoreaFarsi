@@ -21,6 +21,8 @@ export type Course = {
   level: string | null;
   cover_image_url: string | null;
   is_available: boolean;
+  /** Shown to admins only (while Available is off). */
+  is_preview: boolean;
   sort_order: number;
   skills: CourseSkill[];
   category?: "four-skills" | "specialized";

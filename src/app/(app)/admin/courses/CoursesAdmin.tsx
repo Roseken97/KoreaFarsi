@@ -23,6 +23,7 @@ const EMPTY: CourseInput = {
   level: "",
   cover_image_url: null,
   is_available: true,
+  is_preview: false,
   sort_order: 0,
   skills: [],
 };
@@ -39,6 +40,7 @@ function toInput(c: Course): CourseInput {
     level: c.level ?? "",
     cover_image_url: c.cover_image_url,
     is_available: c.is_available,
+    is_preview: c.is_preview,
     sort_order: c.sort_order,
     skills: c.skills ?? [],
   };
@@ -109,6 +111,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
       product_id: course.product_id,
       cover_image_url: course.cover_image_url,
       is_available: course.is_available,
+      is_preview: course.is_preview,
       sort_order: course.sort_order,
       skills: course.skills ?? [],
     });
@@ -191,6 +194,10 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
           <input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-4" />
           Available
         </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.is_preview} onChange={(e) => set("is_preview", e.target.checked)} className="size-4" />
+          Preview (admins only)
+        </label>
 
         <Button type="submit" loading={saving} disabled={uploading}>
           {form.id ? "Save changes" : "Create course"}
@@ -256,7 +263,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
                           {c.title_en && <p className="mt-0.5 text-sm text-ink-soft" dir="ltr">{c.title_en}</p>}
                           <p className="mt-1 text-xs text-ink-soft">
                             {c.product_id ? "Gated by product" : "Open to everyone"}
-                            {!c.is_available && " · hidden"}
+                            {!c.is_available && (c.is_preview ? " · preview" : " · hidden")}
                           </p>
                         </div>
                       </div>

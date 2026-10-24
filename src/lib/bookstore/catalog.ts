@@ -11,11 +11,11 @@ import type { Product } from "./types";
  * - Not connected      → the bundled sample catalog, so the Bookstore can be reviewed offline.
  */
 const SAMPLE_CATALOG: Product[] = (samples as Omit<Product, "id" | "currency" | "cover_image_url" | "is_sample">[]).map(
-  (p) => ({ ...p, id: p.slug, currency: "IRT", cover_image_url: null, is_sample: true }) as Product,
+  (p) => ({ ...p, id: p.slug, currency: "IRT", cover_image_url: null, is_sample: true, is_preview: false }) as Product,
 );
 
 /** Memoized per request: a page and its generateMetadata both read the catalogue. */
-/** Hidden products ("Available" off) are left out unless `includeHidden` (admin preview) is set. */
+/** Products with "Available" off are left out; an admin preview (`includeHidden`) also gets the ones marked "Preview". */
 export const getProducts = cache(async function getProducts(includeHidden: boolean = false): Promise<Product[]> {
   if (!isSupabaseConfigured) return SAMPLE_CATALOG;
   const supabase = await createClient();
@@ -28,7 +28,7 @@ export const getProducts = cache(async function getProducts(includeHidden: boole
     console.error("[bookstore] failed to load products:", error.message);
     return [];
   }
-  return ((data ?? []) as Product[]).filter((p) => includeHidden || p.is_available);
+  return ((data ?? []) as Product[]).filter((p) => p.is_available || (includeHidden && p.is_preview));
 });
 
 export async function getProductBySlug(slug: string, includeHidden: boolean = false) {

@@ -13,5 +13,7 @@ export type KoreaLifePost = {
   body_en: string | null;
   cover_image_url: string | null;
   is_available: boolean;
+  /** Shown to admins only (while Available is off). */
+  is_preview: boolean;
   sort_order: number;
 };

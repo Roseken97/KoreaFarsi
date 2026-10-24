@@ -68,6 +68,7 @@ export type ProductInput = {
   cover_image_url: string | null;
   digital_file_path: string | null;
   is_available: boolean;
+  is_preview: boolean;
   is_coming_soon: boolean;
   is_featured: boolean;
   sort_order: number;
@@ -100,6 +101,7 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
     cover_image_url: input.cover_image_url,
     digital_file_path: input.digital_file_path,
     is_available: input.is_available,
+    is_preview: input.is_preview,
     is_coming_soon: input.is_coming_soon,
     is_featured: input.is_featured,
     sort_order: input.sort_order,

@@ -27,6 +27,8 @@ export type Product = {
   is_featured: boolean;
   sort_order: number;
   is_sample: boolean;
+  /** Shown to admins only (while Available is off). */
+  is_preview: boolean;
   created_at?: string;
 };
 

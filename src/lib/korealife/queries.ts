@@ -7,14 +7,14 @@ import type { KoreaLifePost } from "./types";
 
 /**
  * Memoized per request: a page and its generateMetadata both read the list.
- * `includeHidden` (admin preview only) also returns posts with "Available" off; RLS hides those from
- * the normal client, so the service role reads them.
+ * `includeHidden` (admin preview only) also returns posts marked "Preview" (Available off); RLS hides
+ * those from the normal client, so the service role reads them.
  */
 export const getKoreaLifePosts = cache(async function getKoreaLifePosts(includeHidden: boolean = false): Promise<KoreaLifePost[]> {
   if (!isSupabaseConfigured) return [];
   const supabase = (includeHidden ? supabaseAdmin() : null) ?? (await createClient());
   let query = supabase.from("korea_life_posts").select("*");
-  if (!includeHidden) query = query.eq("is_available", true);
+  query = includeHidden ? query.or("is_available.eq.true,is_preview.eq.true") : query.eq("is_available", true);
   const { data, error } = await query
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
@@ -29,7 +29,7 @@ export async function getKoreaLifePost(slug: string, includeHidden: boolean = fa
   if (!isSupabaseConfigured) return null;
   const supabase = (includeHidden ? supabaseAdmin() : null) ?? (await createClient());
   let query = supabase.from("korea_life_posts").select("*").eq("slug", slug);
-  if (!includeHidden) query = query.eq("is_available", true);
+  query = includeHidden ? query.or("is_available.eq.true,is_preview.eq.true") : query.eq("is_available", true);
   const { data, error } = await query.maybeSingle();
   if (error) {
     console.error("[korea-life] get:", error.message);

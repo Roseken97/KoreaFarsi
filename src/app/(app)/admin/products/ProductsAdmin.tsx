@@ -32,6 +32,7 @@ const EMPTY: ProductInput = {
   cover_image_url: null,
   digital_file_path: null,
   is_available: true,
+  is_preview: false,
   is_coming_soon: false,
   is_featured: false,
   sort_order: 0,
@@ -57,6 +58,7 @@ function toInput(p: Product): ProductInput {
     cover_image_url: p.cover_image_url,
     digital_file_path: (p as unknown as { digital_file_path: string | null }).digital_file_path ?? null,
     is_available: p.is_available,
+    is_preview: p.is_preview,
     is_coming_soon: p.is_coming_soon,
     is_featured: p.is_featured,
     sort_order: p.sort_order,
@@ -268,6 +270,10 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
             Available
           </label>
           <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.is_preview} onChange={(e) => set("is_preview", e.target.checked)} className="size-4" />
+            Preview (admins only)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.is_coming_soon} onChange={(e) => set("is_coming_soon", e.target.checked)} className="size-4" />
             Coming soon
           </label>
@@ -296,7 +302,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">
                     {p.category} · {p.price.toLocaleString()} {p.currency}
-                    {!p.is_available && " · hidden"}
+                    {!p.is_available && (p.is_preview ? " · preview" : " · hidden")}
                     {p.is_coming_soon && " · coming soon"}
                   </p>
                 </div>

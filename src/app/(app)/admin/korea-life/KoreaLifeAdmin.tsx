@@ -22,6 +22,7 @@ const EMPTY: PostInput = {
   body_en: "",
   cover_image_url: null,
   is_available: true,
+  is_preview: false,
   sort_order: 0,
 };
 
@@ -38,6 +39,7 @@ function toInput(p: KoreaLifePost): PostInput {
     body_en: p.body_en ?? "",
     cover_image_url: p.cover_image_url,
     is_available: p.is_available,
+    is_preview: p.is_preview,
     sort_order: p.sort_order,
   };
 }
@@ -151,6 +153,10 @@ export function KoreaLifeAdmin({ posts }: { posts: KoreaLifePost[] }) {
           <input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-4" />
           Available
         </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.is_preview} onChange={(e) => set("is_preview", e.target.checked)} className="size-4" />
+          Preview (admins only)
+        </label>
 
         <Button type="submit" loading={saving} disabled={uploading}>
           {form.id ? "Save changes" : "Create article"}
@@ -171,7 +177,7 @@ export function KoreaLifeAdmin({ posts }: { posts: KoreaLifePost[] }) {
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">
                     {p.category}
-                    {!p.is_available && " · hidden"}
+                    {!p.is_available && (p.is_preview ? " · preview" : " · hidden")}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">

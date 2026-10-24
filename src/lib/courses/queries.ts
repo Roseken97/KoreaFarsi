@@ -5,12 +5,12 @@ import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { Course, CourseOutline, CourseUnit, CourseLesson, CourseResource, CourseReview, UnitWithLessons } from "./types";
 import { flattenLessons } from "./types";
 
-/** Hidden courses ("Available" off) are left out unless `includeHidden` (admin preview) is set. */
+/** Courses with "Available" off are left out; an admin preview (`includeHidden`) also gets the ones marked "Preview". */
 export async function getCourses(includeHidden = false): Promise<Course[]> {
   if (!isSupabaseConfigured) return [];
   const supabase = await createClient();
   let query = supabase.from("courses").select("*");
-  if (!includeHidden) query = query.eq("is_available", true);
+  query = includeHidden ? query.or("is_available.eq.true,is_preview.eq.true") : query.eq("is_available", true);
   const { data, error } = await query
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
@@ -55,10 +55,10 @@ export async function getCourseOutline(slug: string): Promise<CourseOutline | nu
   const supabase = await createClient();
   const [preview, user] = await Promise.all([isPreviewAdmin(), getCurrentUser()]);
   let courseQuery = supabase.from("courses").select("*").eq("slug", slug);
-  if (!preview) courseQuery = courseQuery.eq("is_available", true);
+  courseQuery = preview ? courseQuery.or("is_available.eq.true,is_preview.eq.true") : courseQuery.eq("is_available", true);
   const { data: course } = await courseQuery.maybeSingle();
   if (!course) return null;
-  // An admin opening a hidden course sees it all, open and ungated, to check layout and details.
+  // An admin opening a preview course (Available off, Preview on) sees it all, open and ungated, to check layout and details.
   const previewHidden = preview && !(course as Course).is_available;
 
   const [{ data: units }, { data: lessons }, hasAccess] = await Promise.all([

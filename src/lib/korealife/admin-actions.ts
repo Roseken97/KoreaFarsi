@@ -35,6 +35,7 @@ export type PostInput = {
   body_en: string;
   cover_image_url: string | null;
   is_available: boolean;
+  is_preview: boolean;
   sort_order: number;
 };
 
@@ -57,6 +58,7 @@ export async function savePost(input: PostInput): Promise<AdminResult> {
     body_en: input.body_en.trim() || null,
     cover_image_url: input.cover_image_url,
     is_available: input.is_available,
+    is_preview: input.is_preview,
     sort_order: input.sort_order,
   };
 
