@@ -3,7 +3,8 @@ export type SlideContent = { title: string; title_en?: string; body: string; bod
 export type LessonMaterial = { title: string; title_en?: string; file_path: string };
 
 /** One part of a lesson, defined by the teacher: a title and one uploaded file. */
-export type LessonPart = { id: string; title: string; file_path: string | null };
+/** title_en is optional and falls back to title, so parts saved before it existed still show. */
+export type LessonPart = { id: string; title: string; title_en?: string | null; file_path: string | null };
 export type PartKind = "video" | "audio" | "image" | "pdf" | "file";
 
 const EXT: Record<Exclude<PartKind, "file">, string[]> = {

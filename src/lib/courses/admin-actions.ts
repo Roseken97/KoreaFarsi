@@ -197,7 +197,12 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
     parts: (input.parts ?? [])
       .filter((p) => p.title.trim() || p.file_path)
       .slice(0, MAX_PARTS)
-      .map((p) => ({ id: p.id || crypto.randomUUID(), title: p.title.trim().slice(0, 120), file_path: p.file_path })),
+      .map((p) => ({
+        id: p.id || crypto.randomUUID(),
+        title: p.title.trim().slice(0, 120),
+        title_en: (p.title_en ?? "").trim().slice(0, 120) || null,
+        file_path: p.file_path,
+      })),
   };
   const { error, data } = input.id
     ? await store.from("course_lessons").update(row).eq("id", input.id)

@@ -553,7 +553,7 @@ function LessonContentForm({
   const router = useRouter();
   // A lesson with only the older single video starts with that video as part 1; saving switches it to parts.
   const imported = input.parts.length === 0 && Boolean(input.video_path);
-  const [parts, setParts] = useState<LessonPart[]>(imported ? [{ id: crypto.randomUUID(), title: "", file_path: input.video_path }] : input.parts);
+  const [parts, setParts] = useState<LessonPart[]>(imported ? [{ id: crypto.randomUUID(), title: "", title_en: "", file_path: input.video_path }] : input.parts);
   const [busy, setBusy] = useState(0);
   const [saving, setSaving] = useState(false);
 
@@ -564,7 +564,7 @@ function LessonContentForm({
       if (dropped.some((p) => p.title.trim() || p.file_path) && !confirm(`Remove ${dropped.length} part(s) that already have a title or file?`)) return;
       setParts(parts.slice(0, count));
     } else {
-      setParts([...parts, ...Array.from({ length: count - parts.length }, () => ({ id: crypto.randomUUID(), title: "", file_path: null }))]);
+      setParts([...parts, ...Array.from({ length: count - parts.length }, () => ({ id: crypto.randomUUID(), title: "", title_en: "", file_path: null }))]);
     }
   }
   function update(i: number, patch: Partial<LessonPart>) {
@@ -683,7 +683,10 @@ function PartRow({
     <li className="flex flex-col gap-2 rounded-field border border-line bg-surface p-3">
       <div className="flex items-center gap-2">
         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-violet text-xs font-semibold text-white">{index + 1}</span>
-        <input value={part.title} onChange={(e) => onChange({ title: e.target.value })} placeholder="Part title" maxLength={120} dir="auto" className={`${inputClass} min-w-0 flex-1`} aria-label={`Title of part ${index + 1}`} />
+        <div className="grid min-w-0 flex-1 gap-1.5 sm:grid-cols-2">
+          <input value={part.title} onChange={(e) => onChange({ title: e.target.value })} placeholder="Part title (Persian)" maxLength={120} dir="auto" className={`${inputClass} min-w-0`} aria-label={`Persian title of part ${index + 1}`} />
+          <input value={part.title_en ?? ""} onChange={(e) => onChange({ title_en: e.target.value })} placeholder="Part title (English)" maxLength={120} dir="ltr" className={`${inputClass} min-w-0`} aria-label={`English title of part ${index + 1}`} />
+        </div>
         <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move up" className="px-1 text-ink-soft disabled:opacity-30">
           ↑
         </button>

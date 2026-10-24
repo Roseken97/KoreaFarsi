@@ -71,7 +71,7 @@ export function LessonView({
   const steps: Step[] = partsMode
     ? lesson.parts.map((part, i) => {
         const kind = partKind(part.file_path);
-        return { key: `part:${part.id}` as const, title: part.title || fmt(t.partLabel, { n: formatNumber(i + 1, locale) }), subtitle: part.file_path ? t.partKinds[kind] : t.partEmpty, Icon: PART_ICONS[kind] };
+        return { key: `part:${part.id}` as const, title: (locale === "en" ? part.title_en || part.title : part.title) || fmt(t.partLabel, { n: formatNumber(i + 1, locale) }), subtitle: part.file_path ? t.partKinds[kind] : t.partEmpty, Icon: PART_ICONS[kind] };
       })
     : [{ key: "content", title: isSlides ? t.tabs.slides : t.tabs.video, subtitle: t.pathHints.content, Icon: PlayIcon }];
   if (!partsMode && script) steps.push({ key: "script", title: t.tabs.script, subtitle: t.pathHints.script, Icon: PencilIcon });

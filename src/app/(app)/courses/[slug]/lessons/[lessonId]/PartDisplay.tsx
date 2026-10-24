@@ -9,8 +9,9 @@ import { useI18n } from "@/lib/i18n/client";
 
 /** Shows the file of the active lesson part: a video or audio player, an image, or a button to open a PDF or other file. */
 export function PartDisplay({ lessonId, part, isLastStep, onFinished }: { lessonId: string; part: LessonPart; isLastStep: boolean; onFinished: () => void }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
   const t = m.courses.lesson;
+  const title = (locale === "en" ? part.title_en || part.title : part.title) || part.title;
   const [result, setResult] = useState<PartUrlResult | null>(null);
   const kind = partKind(part.file_path);
 
@@ -70,7 +71,7 @@ export function PartDisplay({ lessonId, part, isLastStep, onFinished }: { lesson
         </div>
       ) : kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL, not a build-time asset
-        <img src={result.url} alt={part.title} className="w-full rounded-card bg-surface shadow-soft" />
+        <img src={result.url} alt={title} className="w-full rounded-card bg-surface shadow-soft" />
       ) : (
         <a href={result.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-card bg-surface p-5 text-sm font-semibold text-teal-deep shadow-soft">
           <DownloadIcon width={18} height={18} />
