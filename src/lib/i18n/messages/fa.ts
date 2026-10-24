@@ -741,6 +741,7 @@ export const fa: Messages = {
         speaking: { title: "صحبت کردن", body: "در موقعیت‌های واقعی با اعتمادبه‌نفس صحبت کن" },
       },
       courseContent: "محتوای دوره",
+      lessonCard: { outcomes: "موارد آموزشی", notStarted: "شروع نشده" },
       viewAllLessons: "دیدن همه‌ی درس‌ها",
       resources: { empty: "هنوز منبعی برای این دوره ثبت نشده.", download: "دانلود", preparing: "در حال آماده‌سازی…" },
       reviews: {

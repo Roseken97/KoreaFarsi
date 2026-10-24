@@ -1,12 +1,13 @@
 "use client";
 
 import type { Course } from "@/lib/courses/types";
+import type { Locale } from "@/lib/i18n/config";
 import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
 import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
 
 interface MyCoursesViewProps {
   courses: Course[];
-  locale: string;
+  locale: Locale;
 }
 
 export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
@@ -18,7 +19,7 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-ink-soft mb-4">دوره‌ای خریداری نشده است</p>
-        <a href="/shop/bookstore" className="text-rose-500 font-semibold hover:underline">
+        <a href="/shop/bookstore" className="text-clay-deep font-semibold hover:underline">
           مرور فروشگاه
         </a>
       </div>
@@ -40,7 +41,7 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
                   ? course.description_en || course.description
                   : course.description
               }
-              image={course.cover_image_url || undefined}
+              image={course.cover_image_url}
               price={0}
               category="four-skills"
               actionLabel="شروع دوره"
@@ -64,7 +65,7 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
                   ? course.description_en || course.description
                   : course.description
               }
-              image={course.cover_image_url || undefined}
+              image={course.cover_image_url}
               price={0}
               category="specialized"
               actionLabel="شروع دوره"

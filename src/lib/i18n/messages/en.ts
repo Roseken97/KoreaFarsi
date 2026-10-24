@@ -752,6 +752,7 @@ export const en = {
         speaking: { title: "Speaking", body: "Build confidence in real situations" },
       },
       courseContent: "Course Content",
+      lessonCard: { outcomes: "What you will learn", notStarted: "Not started" },
       viewAllLessons: "View All Lessons",
       resources: { empty: "No resources yet for this course.", download: "Download", preparing: "Preparing…" },
       reviews: {

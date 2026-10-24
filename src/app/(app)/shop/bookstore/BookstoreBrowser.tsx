@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Course } from "@/lib/courses/types";
+import type { Locale } from "@/lib/i18n/config";
 import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
 import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
 
@@ -10,7 +11,7 @@ type Tab = "four-skills" | "specialized" | "books";
 interface BookstoreBrowserProps {
   fourSkillsCourses: Course[];
   specializedCourses: Course[];
-  locale: string;
+  locale: Locale;
 }
 
 const tabLabels: Record<Tab, string> = {
@@ -62,7 +63,7 @@ export function BookstoreBrowser({
                     ? course.description_en || course.description
                     : course.description
                 }
-                image={course.cover_image_url || undefined}
+                image={course.cover_image_url}
                 price={29900} // TODO: Get from product table
                 category="four-skills"
                 actionLabel="خرید"
@@ -85,7 +86,7 @@ export function BookstoreBrowser({
                     ? course.description_en || course.description
                     : course.description
                 }
-                image={course.cover_image_url || undefined}
+                image={course.cover_image_url}
                 price={49900} // TODO: Get from product table
                 category="specialized"
                 actionLabel="خرید"

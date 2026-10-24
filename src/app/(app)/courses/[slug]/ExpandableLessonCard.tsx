@@ -6,7 +6,7 @@ import { ChevronIcon, PlayIcon, ShieldIcon } from "@/components/icons";
 import { UNIT_ICONS } from "@/lib/courses/unitIcons";
 import type { CourseLesson, CourseUnit } from "@/lib/courses/types";
 import { isLessonUnlocked, type UnitWithLessons } from "@/lib/courses/types";
-import { fmt, type Locale } from "@/lib/i18n/config";
+import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 
 interface ExpandableLessonCardProps {
@@ -45,6 +45,7 @@ export function ExpandableLessonCard({
       <button
         onClick={() => unlocked && setExpanded(!expanded)}
         disabled={!unlocked}
+        aria-expanded={expanded}
         className={`w-full px-4 py-3.5 flex items-center gap-3 transition ${!unlocked ? "cursor-not-allowed opacity-60" : ""}`}
       >
         {/* Unit badge */}
@@ -69,12 +70,12 @@ export function ExpandableLessonCard({
           {unlocked ? (
             <div className="flex flex-col items-end gap-1">
               <span className="text-xs font-medium text-ink-soft">
-                {lesson.duration_minutes}m
+                {fmt(m.courses.detail.keyInfo.minutes, { n: formatNumber(lesson.duration_minutes, locale) })}
               </span>
               <ChevronIcon
                 width={14}
                 height={14}
-                className={`transition text-ink-soft ${expanded ? "rotate-180" : ""}`}
+                className={`text-ink-soft transition ${expanded ? "rotate-90" : "-rotate-90"} rtl:scale-x-[-1]`}
               />
             </div>
           ) : (
@@ -92,12 +93,12 @@ export function ExpandableLessonCard({
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className={`h-1.5 w-3 rounded-full ${i === 0 ? unitColor.badge : isDone ? unitColor.badge : "bg-line"}`}
+                  className={`h-1.5 w-3 rounded-full ${isDone ? unitColor.badge : "bg-line"}`}
                 />
               ))}
             </div>
             <span className="text-xs font-medium text-ink-soft">
-              {isDone ? m.courses.lesson.done : "شروع نشده"}
+              {isDone ? m.courses.lesson.done : m.courses.detail.lessonCard.notStarted}
             </span>
           </div>
 
@@ -105,7 +106,7 @@ export function ExpandableLessonCard({
           {objectives && (
             <div>
               <h4 className="text-xs font-semibold text-ink-soft uppercase tracking-wide mb-2">
-                موارد آموزشی
+                {m.courses.detail.lessonCard.outcomes}
               </h4>
               <p className="text-[13px] leading-6 text-ink-faint whitespace-pre-wrap" dir="auto">
                 {objectives}
@@ -131,7 +132,7 @@ export function ExpandableLessonCard({
             className="mt-3 flex items-center justify-center gap-2 rounded-card bg-teal-deep text-white font-medium text-sm py-2.5 px-4 hover:bg-teal-deep/90 transition"
           >
             <PlayIcon width={16} height={16} />
-            {isDone ? m.courses.lesson.continueCta || m.courses.continueCta : m.courses.lesson.overview.startLesson}
+            {isDone ? m.courses.continueCta : m.courses.lesson.overview.startLesson}
           </Link>
         </div>
       )}
