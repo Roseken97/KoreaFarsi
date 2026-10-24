@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import {
-  createVideoUploadTicket,
   deleteLesson,
   deleteResource,
   deleteUnit,
@@ -20,7 +19,7 @@ import {
 } from "@/lib/courses/admin-actions";
 import type { Course, CourseLesson, CourseResource, CourseUnit, LessonMaterial, SlideContent, UnitIconKey, VocabularyEntry } from "@/lib/courses/types";
 import { UNIT_ICON_KEYS, UNIT_ICONS } from "@/lib/courses/unitIcons";
-import { createClient } from "@/lib/supabase/client";
+import { UploadProgress, useUpload } from "./useUpload";
 
 const EMPTY_LESSON = (unitId: string, courseId: string, sortOrder: number): LessonInput => ({
   id: null,
@@ -143,8 +142,8 @@ function ResourcesSection({ course, resources, onError }: { course: Course; reso
 
   return (
     <section className="rounded-card border border-line bg-surface p-4 shadow-soft">
-      <h3 className="font-display text-lg font-semibold">Resources (Resources tab)</h3>
-      <p className="mt-0.5 text-xs text-ink-soft">Downloadable files (PDF, audio, worksheets, …) shown on the course&apos;s Resources tab.</p>
+      <h3 className="font-display text-lg font-semibold">Course resources</h3>
+      <p className="mt-0.5 text-xs text-ink-soft">Downloadable files (PDF, audio, worksheets, …) for the whole course, shown on the course overview page under &quot;Course resources&quot;. Lesson-specific downloads go in that lesson&apos;s form.</p>
 
       {resources.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2">
@@ -203,7 +202,7 @@ function ResourceForm({
   const router = useRouter();
   const [form, setForm] = useState(input);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const { upload, progress, fileName, uploading } = useUpload(courseSlug, onError);
 
   function set<K extends keyof ResourceInput>(key: K, value: ResourceInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -213,17 +212,8 @@ function ResourceForm({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setUploading(true);
-    const ticket = await createVideoUploadTicket(courseSlug, file.name);
-    if (!ticket.ok) {
-      setUploading(false);
-      return onError("Couldn't start the file upload.");
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(false);
-    if (error) return onError(`Upload failed: ${error.message}`);
-    set("file_path", ticket.path);
+    const path = await upload(file);
+    if (path) set("file_path", path);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -257,7 +247,7 @@ function ResourceForm({
         ) : (
           <input type="file" onChange={onFile} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
         )}
-        {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
+        <UploadProgress progress={progress} fileName={fileName} />
       </label>
 
       <div className="flex gap-2">
@@ -384,7 +374,7 @@ function LessonForm({
   const [form, setForm] = useState(input);
   const [vocabText, setVocabText] = useState(vocabToText(input.vocabulary));
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const { upload, progress, fileName, uploading } = useUpload(courseSlug, onError);
 
   function set<K extends keyof LessonInput>(key: K, value: LessonInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -394,17 +384,8 @@ function LessonForm({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setUploading(true);
-    const ticket = await createVideoUploadTicket(courseSlug, file.name);
-    if (!ticket.ok) {
-      setUploading(false);
-      return onError("Couldn't start the video upload.");
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(false);
-    if (error) return onError(`Video upload failed: ${error.message}`);
-    set("video_path", ticket.path);
+    const path = await upload(file, "video");
+    if (path) set("video_path", path);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -417,26 +398,41 @@ function LessonForm({
     onSaved();
   }
 
+  const part1Filled = form.content_type === "video" ? Boolean(form.video_path) : form.slides.length > 0;
+  const part2Filled = Boolean(form.script.trim() || form.script_en.trim());
+  const part3Filled = vocabText.trim() !== "";
+  const part4Filled = Boolean(form.notes.trim());
+
   return (
-    <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-3 rounded-field border border-line bg-cream p-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Title (Persian)" value={form.title} onChange={(e) => set("title", e.target.value)} required />
-        <Field label="Title (English)" value={form.title_en} onChange={(e) => set("title_en", e.target.value)} ltr />
-        <Field label="Korean phrase (shown big on Lesson Overview, optional)" value={form.title_ko} onChange={(e) => set("title_ko", e.target.value)} ltr />
-        <Field label="Duration (minutes)" type="number" value={form.duration_minutes} onChange={(e) => set("duration_minutes", Number(e.target.value))} ltr />
+    <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-4 rounded-field border border-line bg-cream p-3">
+      <FormSection
+        title="Lesson card"
+        hint="The lesson's own information: shown on the lesson list card and at the top of the lesson page, under the video. No uploads here."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Title (Persian)" value={form.title} onChange={(e) => set("title", e.target.value)} required />
+          <Field label="Title (English)" value={form.title_en} onChange={(e) => set("title_en", e.target.value)} ltr />
+          <Field label="Korean title (shown big on the lesson card, optional)" value={form.title_ko} onChange={(e) => set("title_ko", e.target.value)} ltr />
+          <Field label="Duration (minutes)" type="number" value={form.duration_minutes} onChange={(e) => set("duration_minutes", Number(e.target.value))} ltr />
+        </div>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">&quot;In this lesson you will learn&quot; (Persian), one per line</span>
+          <textarea rows={3} value={form.objectives} onChange={(e) => set("objectives", e.target.value)} dir="auto" className={textareaClass} />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">&quot;In this lesson you will learn&quot; (English), one per line</span>
+          <textarea rows={3} value={form.objectives_en} onChange={(e) => set("objectives_en", e.target.value)} dir="ltr" className={textareaClass} />
+        </label>
+      </FormSection>
+
+      <div className="flex flex-col gap-1">
+        <h3 className="font-display text-base font-semibold">Parts</h3>
+        <p className="text-xs leading-5 text-ink-soft">
+          The learner works through these in order, as a connected path under the video. A part only appears if it has content. Part names (Video, Script, Vocabulary, Notes) can be renamed in App Admin.
+        </p>
       </div>
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Learning objectives (Persian) — one per line, &quot;In this lesson you will be able to…&quot;</span>
-        <textarea rows={3} value={form.objectives} onChange={(e) => set("objectives", e.target.value)} dir="auto" className={textareaClass} />
-      </label>
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Learning objectives (English) — one per line</span>
-        <textarea rows={3} value={form.objectives_en} onChange={(e) => set("objectives_en", e.target.value)} dir="ltr" className={textareaClass} />
-      </label>
-
-      <div className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Content</span>
+      <FormSection step={1} title="Part 1: Video or slides" hint="The main content, always shown first. Upload the lesson video here, or build slides if there is no recording." filled={part1Filled}>
         <div className="flex gap-2">
           {(["video", "slides"] as const).map((ct) => (
             <button
@@ -449,47 +445,56 @@ function LessonForm({
             </button>
           ))}
         </div>
-      </div>
+        {form.content_type === "video" ? (
+          <div className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Video file</span>
+            {form.video_path ? (
+              <div className="flex items-center gap-2 rounded-field border border-line bg-surface px-3 py-2 text-xs text-ink-soft">
+                <span className="min-w-0 flex-1 truncate" dir="ltr">
+                  {form.video_path}
+                </span>
+                <button type="button" onClick={() => set("video_path", null)} className="shrink-0 font-medium text-danger">
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <input type="file" accept="video/*" onChange={onVideo} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
+            )}
+            <UploadProgress progress={progress} fileName={fileName} />
+          </div>
+        ) : (
+          <SlideEditor slides={form.slides} onChange={(slides) => set("slides", slides)} />
+        )}
+      </FormSection>
 
-      {form.content_type === "video" ? (
+      <FormSection step={2} title="Part 2: Script" hint="The lesson text the learner reads after the video. Leave both empty to hide this part." filled={part2Filled}>
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">Video</span>
-          {form.video_path ? (
-            <div className="flex items-center gap-2 rounded-field border border-line bg-surface px-3 py-2 text-xs text-ink-soft">
-              <span className="min-w-0 flex-1 truncate" dir="ltr">
-                {form.video_path}
-              </span>
-              <button type="button" onClick={() => set("video_path", null)} className="shrink-0 font-medium text-danger">
-                Remove
-              </button>
-            </div>
-          ) : (
-            <input type="file" accept="video/*" onChange={onVideo} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
-          )}
-          {uploading && <span className="text-xs text-ink-faint">Uploading video…</span>}
+          <span className="font-medium">Script (Persian)</span>
+          <textarea rows={3} value={form.script} onChange={(e) => set("script", e.target.value)} dir="auto" className={textareaClass} />
         </label>
-      ) : (
-        <SlideEditor slides={form.slides} onChange={(slides) => set("slides", slides)} />
-      )}
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">Script (English)</span>
+          <textarea rows={3} value={form.script_en} onChange={(e) => set("script_en", e.target.value)} dir="ltr" className={textareaClass} />
+        </label>
+      </FormSection>
 
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Script (Persian)</span>
-        <textarea rows={3} value={form.script} onChange={(e) => set("script", e.target.value)} dir="auto" className={textareaClass} />
-      </label>
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Script (English)</span>
-        <textarea rows={3} value={form.script_en} onChange={(e) => set("script_en", e.target.value)} dir="ltr" className={textareaClass} />
-      </label>
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Vocabulary — one per line: korean | persian | english (optional)</span>
-        <textarea rows={4} value={vocabText} onChange={(e) => setVocabText(e.target.value)} dir="ltr" className={textareaClass} placeholder={"안녕하세요 | سلام | hello"} />
-      </label>
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">Notes</span>
-        <textarea rows={2} value={form.notes} onChange={(e) => set("notes", e.target.value)} dir="auto" className={textareaClass} />
-      </label>
+      <FormSection step={3} title="Part 3: Vocabulary" hint="Becomes flashcards. Leave empty to hide this part." filled={part3Filled}>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">One word per line: korean | persian | english (optional)</span>
+          <textarea rows={4} value={vocabText} onChange={(e) => setVocabText(e.target.value)} dir="ltr" className={textareaClass} placeholder={"안녕하세요 | سلام | hello"} />
+        </label>
+      </FormSection>
 
-      <MaterialsEditor materials={form.materials} courseSlug={courseSlug} onChange={(materials) => set("materials", materials)} onError={onError} />
+      <FormSection step={4} title="Part 4: Notes" hint="Extra tips for the lesson. Leave empty to hide this part." filled={part4Filled}>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium">Notes</span>
+          <textarea rows={2} value={form.notes} onChange={(e) => set("notes", e.target.value)} dir="auto" className={textareaClass} />
+        </label>
+      </FormSection>
+
+      <FormSection title="Lesson files (downloads)" hint="Files the learner can download, shown under the parts: PDFs, audio and so on. These are not one of the parts.">
+        <MaterialsEditor materials={form.materials} courseSlug={courseSlug} onChange={(materials) => set("materials", materials)} onError={onError} />
+      </FormSection>
 
       <div className="flex gap-2">
         <Button type="submit" loading={saving} disabled={uploading} className="w-auto! px-6">
@@ -500,6 +505,27 @@ function LessonForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** A boxed group in the lesson form: what it is, where learners see it, and (for parts) whether it has content yet. */
+function FormSection({ step, title, hint, filled, children }: { step?: number; title: string; hint: string; filled?: boolean; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-field border border-line bg-surface p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h4 className="flex items-center gap-2 text-sm font-semibold">
+            {step !== undefined && <span className="grid size-5 shrink-0 place-items-center rounded-full bg-violet text-[11px] text-white">{step}</span>}
+            {title}
+          </h4>
+          <p className="mt-1 text-xs leading-5 text-ink-soft">{hint}</p>
+        </div>
+        {filled !== undefined && (
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${filled ? "bg-success-soft text-success" : "bg-cream-deep text-ink-faint"}`}>{filled ? "Has content" : "Empty"}</span>
+        )}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -581,7 +607,7 @@ function MaterialsEditor({
   onChange: (materials: LessonMaterial[]) => void;
   onError: (text: string) => void;
 }) {
-  const [uploading, setUploading] = useState(false);
+  const { upload, progress, fileName, uploading } = useUpload(courseSlug, onError);
 
   function update(i: number, patch: Partial<LessonMaterial>) {
     onChange(materials.map((m, idx) => (idx === i ? { ...m, ...patch } : m)));
@@ -594,22 +620,13 @@ function MaterialsEditor({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setUploading(true);
-    const ticket = await createVideoUploadTicket(courseSlug, file.name);
-    if (!ticket.ok) {
-      setUploading(false);
-      return onError("Couldn't start the file upload.");
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(false);
-    if (error) return onError(`Upload failed: ${error.message}`);
-    onChange([...materials, { title: file.name, file_path: ticket.path }]);
+    const path = await upload(file);
+    if (path) onChange([...materials, { title: file.name, file_path: path }]);
   }
 
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <span className="font-medium">Useful Materials (PDF, audio, …) shown on the Lesson Overview screen</span>
+      <span className="text-xs text-ink-faint">Downloads shown under the lesson (PDF, audio, …). Each one needs a title.</span>
       {materials.map((mat, i) => (
         <div key={i} className="flex flex-col gap-2 rounded-field border border-line bg-surface p-3">
           <div className="flex items-center justify-between gap-2">
@@ -627,7 +644,7 @@ function MaterialsEditor({
         </div>
       ))}
       <input type="file" onChange={addFile} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
-      {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
+      <UploadProgress progress={progress} fileName={fileName} />
     </div>
   );
 }
