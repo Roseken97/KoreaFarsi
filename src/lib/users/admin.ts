@@ -1,6 +1,13 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+/** A signup this recent is tagged "New" in the user panel. */
+export const NEW_USER_DAYS = 7;
+
+export function isNewUser(createdAt: string, now: number = Date.now()) {
+  return now - new Date(createdAt).getTime() < NEW_USER_DAYS * 24 * 60 * 60 * 1000;
+}
+
 export type UserStatus = "suspended" | "unconfirmed" | "awaiting" | "active" | "revoked" | "none";
 export const USER_STATUSES: UserStatus[] = ["suspended", "unconfirmed", "awaiting", "active", "revoked", "none"];
 
@@ -9,6 +16,8 @@ export type AdminUserRow = {
   email: string;
   name: string | null;
   createdAt: string;
+  /** Signed up within NEW_USER_DAYS. */
+  isNew: boolean;
   lastSignInAt: string | null;
   lastActivityAt: string | null;
   confirmed: boolean;
@@ -80,6 +89,7 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
         email: u.email ?? "",
         name: names.get(u.id) ?? null,
         createdAt: u.created_at,
+        isNew: isNewUser(u.created_at),
         lastSignInAt: u.last_sign_in_at ?? null,
         lastActivityAt: latest(latest(null, u.last_sign_in_at), lastDone.get(u.id)),
         confirmed,
@@ -180,6 +190,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
       email: user.email ?? "",
       name: (profile.data as { name: string | null } | null)?.name ?? null,
       createdAt: user.created_at,
+      isNew: isNewUser(user.created_at),
       lastSignInAt: user.last_sign_in_at ?? null,
       lastActivityAt: events.find((e) => e.kind !== "signup" && e.kind !== "licenceIssued" && e.kind !== "libraryGrant")?.at ?? user.last_sign_in_at ?? null,
       confirmed,

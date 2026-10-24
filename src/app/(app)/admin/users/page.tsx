@@ -18,6 +18,7 @@ export default async function UsersAdminPage(props: PageProps<"/admin/users">) {
   const query = (typeof params.q === "string" ? params.q : "").trim();
   const statusParam = typeof params.status === "string" ? params.status : "";
   const status = USER_STATUSES.includes(statusParam as UserStatus) ? (statusParam as UserStatus) : null;
+  const newOnly = params.new === "1";
 
   if (access !== "ok") {
     return (
@@ -31,5 +32,5 @@ export default async function UsersAdminPage(props: PageProps<"/admin/users">) {
   }
 
   const all = await listUsersForAdmin(supabaseAdmin()!);
-  return <UsersView all={all} status={status} query={query} />;
+  return <UsersView all={all} status={status} newOnly={newOnly} query={query} />;
 }

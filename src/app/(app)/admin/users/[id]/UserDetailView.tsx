@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import type { UserDetail } from "@/lib/users/admin";
@@ -24,6 +25,12 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
   return (
     <div className="animate-fade-up max-w-3xl">
       <SubPageHeader title={row.name || t.noName} backHref="/admin/users" backLabel={d.back} />
+      <div className="-mt-3 mb-4 flex flex-wrap gap-2">
+        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${row.licence ? "bg-success-soft text-success" : "bg-cream-deep text-ink-soft"}`}>
+          {row.licence ? t.tags.licensed : t.tags.regular}
+        </span>
+        {row.isNew && <span className="rounded-full bg-clay-soft px-2.5 py-1 text-[11px] font-semibold text-clay-deep">{t.tags.new}</span>}
+      </div>
 
       <section className="rounded-card bg-surface p-5 shadow-soft">
         <div className="flex items-start justify-between gap-3">
@@ -49,6 +56,14 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
             <dd className="text-ink">{row.confirmed ? "✓" : d.emailUnconfirmed}</dd>
           </div>
           <div>
+            <dt className="text-ink-faint">{d.lastActivity}</dt>
+            <dd className="text-ink">{formatDate(row.lastActivityAt, locale) ?? t.never}</dd>
+          </div>
+          <div>
+            <dt className="text-ink-faint">{d.lessonsDone}</dt>
+            <dd className="text-ink">{n(row.lessonsDone)}</dd>
+          </div>
+          <div>
             <dt className="text-ink-faint">{d.pendingRequests}</dt>
             <dd className="text-ink">{n(row.pendingRequests)}</dd>
           </div>
@@ -66,8 +81,11 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           <dl className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
             <div className="col-span-2">
               <dt className="text-ink-faint">{d.code}</dt>
-              <dd className="font-mono text-base font-semibold text-ink" dir="ltr">
-                {licence.code}
+              <dd className="flex items-center justify-between gap-3">
+                <span className="font-mono text-base font-semibold text-ink" dir="ltr">
+                  {licence.code}
+                </span>
+                <CopyButton value={licence.code} label={m.common.copyText} copiedLabel={m.common.copiedText} />
               </dd>
             </div>
             <div>

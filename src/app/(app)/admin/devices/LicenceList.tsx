@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { describeDevice } from "@/lib/devices/describe";
@@ -111,9 +112,12 @@ function LicenceRow({ licence: l }: { licence: AdminLicence }) {
           {m.devices.page.statusLabel[l.status]}
         </span>
       </div>
-      <p className="mt-2 font-mono text-sm font-semibold tracking-wide text-ink" dir="ltr">
-        {l.code}
-      </p>
+      <div className="mt-2 flex items-center gap-3">
+        <p className="font-mono text-sm font-semibold tracking-wide text-ink" dir="ltr">
+          {l.code}
+        </p>
+        <CopyButton value={l.code} label={m.common.copyText} copiedLabel={m.common.copiedText} />
+      </div>
       <p className="mt-1 text-xs text-ink-soft">
         {t.issuedOn} {date(l.issued_at)} ·{" "}
         {l.device ? `${t.activeOn} ${describeDevice(l.device.label) || m.devices.page.unknown} (${date(l.device.lastSeenAt)})` : t.notActivated}

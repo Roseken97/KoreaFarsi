@@ -8,6 +8,7 @@ import { deviceRequestInfo, getMyDevices } from "@/lib/devices/server";
 import { fmt } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getMyLicence } from "@/lib/licences/server";
+import { CopyButton } from "@/components/ui/CopyButton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -36,8 +37,11 @@ export default async function LicencePage() {
             </div>
             <div>
               <dt className="text-xs text-ink-soft">{t.code}</dt>
-              <dd className="font-mono font-semibold tracking-wide text-ink" dir="ltr">
-                {licence.code}
+              <dd className="flex items-center justify-between gap-3">
+                <span className="font-mono font-semibold tracking-wide text-ink" dir="ltr">
+                  {licence.code}
+                </span>
+                <CopyButton value={licence.code} label={m.common.copyText} copiedLabel={m.common.copiedText} />
               </dd>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">

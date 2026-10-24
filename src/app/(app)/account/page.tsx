@@ -13,6 +13,7 @@ import {
   PencilIcon,
   PlannerIcon,
   SettingsIcon,
+  PeopleIcon,
   ShieldIcon,
   SparkleIcon,
   StarIcon,
@@ -114,6 +115,7 @@ export default async function AccountPage() {
             <ListRow href="/planner" Icon={PlannerIcon} title={t.items.planner.title} body={t.items.planner.body} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/account/achievements" Icon={TrophyIcon} title={t.items.achievements.title} body={t.items.achievements.body} tone="bg-sage-soft text-teal-deep" />
             {isAdmin && <ListRow href="/admin" Icon={ShieldIcon} title={t.items.admin.title} body={t.items.admin.body} tone="bg-violet text-white" />}
+            {isAdmin && <ListRow href="/admin/users" Icon={PeopleIcon} title={t.items.usersPanel.title} body={t.items.usersPanel.body} tone="bg-violet text-white" />}
           </ListGroup>
 
           <ListGroup>
