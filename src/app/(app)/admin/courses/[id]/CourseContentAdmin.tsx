@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -191,6 +192,7 @@ function ResourceForm({
   onSaved: () => void;
   onError: (text: string) => void;
 }) {
+  const router = useRouter();
   const [form, setForm] = useState(input);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -222,6 +224,7 @@ function ResourceForm({
     const result = await saveResource(form);
     setSaving(false);
     if (!result.ok) return onError(errorText(result));
+    router.refresh();
     onSaved();
   }
 
@@ -369,6 +372,7 @@ function LessonForm({
   onSaved: () => void;
   onError: (text: string) => void;
 }) {
+  const router = useRouter();
   const [form, setForm] = useState(input);
   const [vocabText, setVocabText] = useState(vocabToText(input.vocabulary));
   const [saving, setSaving] = useState(false);
@@ -401,6 +405,7 @@ function LessonForm({
     const result = await saveLesson({ ...form, vocabulary: textToVocab(vocabText) });
     setSaving(false);
     if (!result.ok) return onError(errorText(result));
+    router.refresh();
     onSaved();
   }
 
