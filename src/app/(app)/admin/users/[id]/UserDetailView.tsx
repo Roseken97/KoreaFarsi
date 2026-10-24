@@ -7,7 +7,7 @@ import { StatusBadge, formatDate } from "../StatusBadge";
 import { SendTicketForm } from "./SendTicketForm";
 import { UserControls } from "./UserControls";
 
-export async function UserDetailView({ detail, id, products, protectedAccount }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean }) {
+export async function UserDetailView({ detail, id, products, protectedAccount, callerIsCreator }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean; callerIsCreator: boolean }) {
   const { m, locale } = await getMessages();
   const t = m.usersAdmin;
   const { row, licence, counters, tickets, events } = detail;
@@ -113,6 +113,8 @@ export async function UserDetailView({ detail, id, products, protectedAccount }:
           licenceStatus={licence?.status ?? null}
           library={detail.library}
           products={products}
+          creator={detail.creator}
+          callerIsCreator={callerIsCreator}
         />
       </div>
 

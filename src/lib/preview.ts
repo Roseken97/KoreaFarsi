@@ -1,16 +1,28 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
-import { getAdminUser } from "@/lib/admin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 /**
- * True when the signed-in user is an admin. Admins see hidden items (products, courses, articles
- * with "Available" off and "Preview" on) on the app pages so they can check layout and details;
- * everyone else never does. Memoized per request.
+ * True when the signed-in user is a creator (a row in public.creators). Creators see items
+ * marked "Preview" (Available off) on the app pages; nobody else does, and the database
+ * itself no longer returns those rows to anyone but the server. Being an admin is not enough.
+ * Memoized per request.
  */
-export const isPreviewAdmin = cache(async (): Promise<boolean> => {
-  try {
-    return Boolean(await getAdminUser());
-  } catch {
-    return false;
-  }
+export const isCreator = cache(async (): Promise<boolean> => {
+  const store = supabaseAdmin();
+  if (!store) return false;
+  const user = await getCurrentUser();
+  if (!user) return false;
+  const { data } = await store.from("creators").select("user_id").eq("user_id", user.id).maybeSingle();
+  return Boolean(data);
 });
+
+/**
+ * The client for reading catalogue rows. With `includePreview` (a creator) it is the service role,
+ * because row-level security only lets the normal client read items that are Available.
+ */
+export async function catalogueClient(includePreview: boolean): Promise<SupabaseClient> {
+  return (includePreview ? supabaseAdmin() : null) ?? (await createClient());
+}

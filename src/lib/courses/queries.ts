@@ -1,6 +1,6 @@
 import "server-only";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { isPreviewAdmin } from "@/lib/preview";
+import { catalogueClient, isCreator } from "@/lib/preview";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { Course, CourseOutline, CourseUnit, CourseLesson, CourseResource, CourseReview, UnitWithLessons } from "./types";
 import { flattenLessons } from "./types";
@@ -8,7 +8,7 @@ import { flattenLessons } from "./types";
 /** Courses with "Available" off are left out; an admin preview (`includeHidden`) also gets the ones marked "Preview". */
 export async function getCourses(includeHidden = false): Promise<Course[]> {
   if (!isSupabaseConfigured) return [];
-  const supabase = await createClient();
+  const supabase = await catalogueClient(includeHidden);
   let query = supabase.from("courses").select("*");
   query = includeHidden ? query.or("is_available.eq.true,is_preview.eq.true") : query.eq("is_available", true);
   const { data, error } = await query
@@ -52,8 +52,8 @@ async function checkAccess(courseProductId: string | null, userId: string | null
 
 export async function getCourseOutline(slug: string): Promise<CourseOutline | null> {
   if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
-  const [preview, user] = await Promise.all([isPreviewAdmin(), getCurrentUser()]);
+  const [preview, user] = await Promise.all([isCreator(), getCurrentUser()]);
+  const supabase = await catalogueClient(preview);
   let courseQuery = supabase.from("courses").select("*").eq("slug", slug);
   courseQuery = preview ? courseQuery.or("is_available.eq.true,is_preview.eq.true") : courseQuery.eq("is_available", true);
   const { data: course } = await courseQuery.maybeSingle();
@@ -106,7 +106,7 @@ export async function getContinueCard(): Promise<ContinueCard | null> {
 /** Resources tab: metadata only — the file itself needs a signed URL from getCourseResourceUrl (actions.ts). */
 export async function getCourseResources(courseId: string): Promise<CourseResource[]> {
   if (!isSupabaseConfigured) return [];
-  const supabase = await createClient();
+  const supabase = await catalogueClient(await isCreator());
   const { data, error } = await supabase.from("course_resources").select("*").eq("course_id", courseId).order("sort_order", { ascending: true });
   if (error) {
     console.error("[courses] resources:", error.message);

@@ -2,15 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
-import { isPreviewAdmin } from "@/lib/preview";
+import { isCreator } from "@/lib/preview";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export type VideoUrlResult = { ok: true; url: string } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
 
-/** An admin previewing a preview course (Available off, Preview on) may open its files without owning it. */
+/** A creator previewing a preview course (Available off, Preview on) may open its files without owning it. */
 async function previewsHiddenCourse(course: { is_available?: boolean; is_preview?: boolean } | null) {
-  return course?.is_available === false && course.is_preview === true && (await isPreviewAdmin());
+  return course?.is_available === false && course.is_preview === true && (await isCreator());
 }
 
 const VIDEO_URL_TTL_SECONDS = 60 * 60 * 6; // long enough to watch a full lesson without re-fetching
@@ -120,7 +120,9 @@ export async function submitCourseReview(courseId: string, courseSlug: string, r
   if (!auth.user) return { ok: false, error: "unauthenticated" };
 
   const { data: course } = await supabase.from("courses").select("product_id").eq("id", courseId).maybeSingle();
-  if (course?.product_id) {
+  // Row-level security only returns courses that are Available; a course we cannot see cannot be reviewed.
+  if (!course) return { ok: false, error: "forbidden" };
+  if (course.product_id) {
     const { data: entry } = await supabase.from("user_library").select("id").eq("user_id", auth.user.id).eq("product_id", course.product_id).maybeSingle();
     if (!entry) return { ok: false, error: "forbidden" };
   }

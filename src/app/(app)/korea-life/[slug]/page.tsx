@@ -5,12 +5,12 @@ import { LanternIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { getKoreaLifePost } from "@/lib/korealife/queries";
 import { getMessages } from "@/lib/i18n/server";
-import { isPreviewAdmin } from "@/lib/preview";
+import { isCreator } from "@/lib/preview";
 import { pageMetadata, snippet } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([params, getMessages()]);
-  const post = await getKoreaLifePost(slug, await isPreviewAdmin());
+  const post = await getKoreaLifePost(slug, await isCreator());
   if (!post) return { title: "Korea Life" };
   const title = locale === "en" ? post.title_en || post.title : post.title;
   const description = (locale === "en" ? post.excerpt_en || post.excerpt : post.excerpt) ?? undefined;
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function KoreaLifePostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [{ m, locale }, post] = await Promise.all([getMessages(), isPreviewAdmin().then((preview) => getKoreaLifePost(slug, preview))]);
+  const [{ m, locale }, post] = await Promise.all([getMessages(), isCreator().then((preview) => getKoreaLifePost(slug, preview))]);
   if (!post) notFound();
   const t = m.koreaLife;
 

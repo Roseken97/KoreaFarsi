@@ -4,6 +4,7 @@ import { Notice } from "@/components/ui/Notice";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { isAdminEmail } from "@/lib/admin";
 import { getMessages } from "@/lib/i18n/server";
+import { isCreator } from "@/lib/preview";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getUserDetail } from "@/lib/users/admin";
 import { appAdminAccess } from "../../guard";
@@ -27,7 +28,7 @@ export default async function UserDetailPage(props: PageProps<"/admin/users/[id]
   }
 
   const store = supabaseAdmin()!;
-  const [detail, { data: products }] = await Promise.all([getUserDetail(store, id), store.from("products").select("id, title").eq("is_available", true).order("sort_order", { ascending: true })]);
+  const [detail, callerIsCreator, { data: products }] = await Promise.all([getUserDetail(store, id), isCreator(), store.from("products").select("id, title").eq("is_available", true).order("sort_order", { ascending: true })]);
   if (!detail) notFound();
-  return <UserDetailView detail={detail} id={id} products={(products ?? []) as { id: string; title: string }[]} protectedAccount={isAdminEmail(detail.row.email)} />;
+  return <UserDetailView detail={detail} id={id} products={(products ?? []) as { id: string; title: string }[]} protectedAccount={isAdminEmail(detail.row.email)} callerIsCreator={callerIsCreator} />;
 }

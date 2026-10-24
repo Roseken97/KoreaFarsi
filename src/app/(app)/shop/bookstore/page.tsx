@@ -3,7 +3,7 @@ import { channelHref, configuredChannels } from "@/components/ContactLinks";
 import { getProducts } from "@/lib/bookstore/catalog";
 import { getCourses, getPurchasedCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
-import { isPreviewAdmin } from "@/lib/preview";
+import { isCreator } from "@/lib/preview";
 import { NOINDEX } from "@/lib/seo";
 import { BookstoreBrowser } from "./BookstoreBrowser";
 import { bookItem, courseItem } from "./items";
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BookstorePage() {
-  const preview = await isPreviewAdmin();
+  const preview = await isCreator();
   const [{ locale }, courses, products, purchased] = await Promise.all([getMessages(), getCourses(preview), getProducts(preview), getPurchasedCourses()]);
 
   const ownedIds = new Set(purchased.map((c) => c.id));

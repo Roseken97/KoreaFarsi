@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { catalogueClient } from "@/lib/preview";
 import samples from "./sample-products.json";
 import type { Product } from "./types";
 
@@ -15,10 +15,10 @@ const SAMPLE_CATALOG: Product[] = (samples as Omit<Product, "id" | "currency" | 
 );
 
 /** Memoized per request: a page and its generateMetadata both read the catalogue. */
-/** Products with "Available" off are left out; an admin preview (`includeHidden`) also gets the ones marked "Preview". */
+/** Products with "Available" off are left out; a creator's preview (`includeHidden`) also gets the ones marked "Preview". */
 export const getProducts = cache(async function getProducts(includeHidden: boolean = false): Promise<Product[]> {
   if (!isSupabaseConfigured) return SAMPLE_CATALOG;
-  const supabase = await createClient();
+  const supabase = await catalogueClient(includeHidden);
   const { data, error } = await supabase
     .from("products")
     .select("*")

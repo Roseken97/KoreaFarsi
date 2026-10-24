@@ -6,7 +6,7 @@ import { Notice } from "@/components/ui/Notice";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { issueLicenceByEmail, renewLicenceCode, resetAccountDevices, setLicenceStatus, type AdminResult } from "../../devices/actions";
-import { confirmUserEmail, grantProductAccess, revokeProductAccess, sendPasswordReset, setUserSuspended, type ControlResult } from "../actions";
+import { confirmUserEmail, grantProductAccess, revokeProductAccess, sendPasswordReset, setCreatorAccess, setUserSuspended, type ControlResult } from "../actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
 
@@ -24,6 +24,8 @@ export function UserControls({
   licenceStatus,
   library,
   products,
+  creator,
+  callerIsCreator,
 }: {
   userId: string;
   email: string;
@@ -34,6 +36,8 @@ export function UserControls({
   licenceStatus: "active" | "revoked" | null;
   library: { productId: string; title: string }[];
   products: { id: string; title: string }[];
+  creator: boolean;
+  callerIsCreator: boolean;
 }) {
   const { m } = useI18n();
   const t = m.usersAdmin.controls;
@@ -44,7 +48,7 @@ export function UserControls({
   const [productId, setProductId] = useState("");
 
   function errorText(error: string) {
-    return error === "forbidden" ? t.errors.forbidden : error === "self" ? t.errors.self : error === "invalid" || error === "no_account" ? t.errors.invalid : t.errors.generic;
+    return error === "forbidden" ? t.errors.forbidden : error === "notCreator" ? t.errors.notCreator : error === "last" ? t.errors.last : error === "self" ? t.errors.self : error === "invalid" || error === "no_account" ? t.errors.invalid : t.errors.generic;
   }
 
   /** Runs one admin action, shows the outcome, and refreshes the page data. */
@@ -122,6 +126,27 @@ export function UserControls({
           </div>
         )}
       </div>
+
+      {callerIsCreator && (
+        <div className="border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-ink">{t.creatorTitle}</h3>
+          <p className="mt-1 text-[13px] leading-6 text-ink-soft">{t.creatorNote}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            {creator ? (
+              <>
+                <span className="rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-success">{t.creatorOn}</span>
+                <button className={danger} disabled={pending} onClick={() => run(() => setCreatorAccess(userId, false), t.confirmRevokeCreator)}>
+                  {t.revokeCreator}
+                </button>
+              </>
+            ) : (
+              <button className={btn} disabled={pending} onClick={() => run(() => setCreatorAccess(userId, true))}>
+                {t.grantCreator}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-line pt-4">
         <h3 className="text-sm font-semibold text-ink">{t.accessTitle}</h3>

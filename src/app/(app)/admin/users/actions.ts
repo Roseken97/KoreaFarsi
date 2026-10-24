@@ -2,13 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminUser, isAdminEmail } from "@/lib/admin";
+import { isCreator } from "@/lib/preview";
 import { SITE_URL } from "@/lib/seo";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { openTicketForUser } from "@/lib/tickets/system";
 import type { TicketCategory } from "@/lib/tickets/types";
 
 export type SendTicketResult = { ok: true } | { ok: false; error: "forbidden" | "invalid" | "generic" };
-export type ControlResult = { ok: true } | { ok: false; error: "forbidden" | "self" | "invalid" | "generic" };
+export type ControlResult = { ok: true } | { ok: false; error: "forbidden" | "self" | "invalid" | "generic" | "notCreator" | "last" };
 
 const CATEGORIES: TicketCategory[] = ["technical", "billing", "courses", "account", "other"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -137,5 +138,36 @@ export async function rejectPurchaseRequest(requestId: string): Promise<ControlR
   }
   revalidatePath("/admin/users", "layout");
   revalidatePath("/admin/orders");
+  return { ok: true };
+}
+
+/**
+ * Gives or takes away creator access (seeing items marked Preview). Only a creator can change it,
+ * and the last creator can't be removed, so the preview never gets locked out.
+ */
+export async function setCreatorAccess(userId: string, enabled: boolean): Promise<ControlResult> {
+  const ctx = await guard();
+  if (!ctx) return { ok: false, error: "forbidden" };
+  if (!UUID.test(userId)) return { ok: false, error: "invalid" };
+  if (!(await isCreator())) return { ok: false, error: "notCreator" };
+
+  if (enabled) {
+    const { data } = await ctx.store.auth.admin.getUserById(userId);
+    if (!data.user) return { ok: false, error: "invalid" };
+    const { error } = await ctx.store.from("creators").upsert({ user_id: userId, granted_by: ctx.admin.id }, { onConflict: "user_id" });
+    if (error) {
+      console.error("[admin/users] grant creator:", error.message);
+      return { ok: false, error: "generic" };
+    }
+  } else {
+    const { count } = await ctx.store.from("creators").select("user_id", { count: "exact", head: true });
+    if ((count ?? 0) <= 1) return { ok: false, error: "last" };
+    const { error } = await ctx.store.from("creators").delete().eq("user_id", userId);
+    if (error) {
+      console.error("[admin/users] revoke creator:", error.message);
+      return { ok: false, error: "generic" };
+    }
+  }
+  revalidatePath(`/admin/users/${userId}`);
   return { ok: true };
 }

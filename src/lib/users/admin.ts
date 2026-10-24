@@ -100,6 +100,8 @@ export type UserDetail = {
   row: AdminUserRow;
   licence: { code: string; status: "active" | "revoked"; holderName: string; issuedAt: string; activatedAt: string | null } | null;
   banned: boolean;
+  /** Can see items marked Preview (a row in public.creators). */
+  creator: boolean;
   library: { productId: string; title: string }[];
   counters: { lessons: number; plannerDone: number; bookmarks: number; reviews: number; products: number };
   tickets: { id: string; subject: string; status: "open" | "answered" | "closed"; updatedAt: string }[];
@@ -114,7 +116,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
   const user = auth?.user as AuthUser | undefined;
   if (!user) return null;
 
-  const [profile, licence, requests, library, progress, bookmarks, reviews, planner, devices, tickets] = await Promise.all([
+  const [profile, licence, requests, library, progress, bookmarks, reviews, planner, devices, tickets, creator] = await Promise.all([
     admin.from("profiles").select("name").eq("id", id).maybeSingle(),
     admin.from("licences").select("code, status, holder_name, issued_at, activated_at").eq("user_id", id).maybeSingle(),
     admin.from("purchase_requests").select("items, total, status, created_at").eq("user_id", id),
@@ -125,6 +127,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     admin.from("planner_tasks").select("is_done").eq("user_id", id).limit(ROW_CAP),
     admin.from("device_events").select("kind, user_agent, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(200),
     admin.from("support_tickets").select("id, subject, status, created_at, updated_at").eq("user_id", id).order("updated_at", { ascending: false }),
+    admin.from("creators").select("user_id").eq("user_id", id).maybeSingle(),
   ]);
 
   const lessonIds = [...new Set([...(progress.data ?? []), ...(bookmarks.data ?? [])].map((r) => r.lesson_id as string))];
@@ -188,6 +191,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     },
     licence: lic ? { code: lic.code, status: lic.status, holderName: lic.holder_name, issuedAt: lic.issued_at, activatedAt: lic.activated_at } : null,
     banned: isBanned(user),
+    creator: Boolean(creator.data),
     library: libraryRows.map((l) => ({ productId: l.product_id, title: l.product?.title ?? "" })),
     counters: {
       lessons: (progress.data ?? []).length,
