@@ -27,7 +27,8 @@ export default async function VerifyDevicePage(props: PageProps<"/auth/verify-de
       holderName={licence.holder_name}
       revoked={licence.status !== "active"}
       thisDevice={describeDevice(userAgent)}
-      activeDevice={devices[0] ? describeDevice(devices[0].user_agent) : null}
+      maxDevices={licence.max_devices}
+      activeDevices={devices.map((d) => describeDevice(d.user_agent))}
     />
   );
 }

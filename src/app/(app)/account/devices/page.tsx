@@ -15,12 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.devices.page.metaTitle };
 }
 
-/** The account's licence: who it is issued to, its code, and the one device it is active on. */
+/** The account's licence: who it is issued to, its code, and the device(s) it is active on. */
 export default async function LicencePage() {
   const [{ m, locale }, licence, devices, { deviceId }] = await Promise.all([getMessages(), getMyLicence(), getMyDevices(), deviceRequestInfo()]);
   const t = m.devices.page;
   const dateFmt = (iso: string) => new Date(iso).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US");
-  const device = devices[0];
 
   return (
     <div className="animate-fade-up max-w-lg">
@@ -29,7 +28,7 @@ export default async function LicencePage() {
         <p className="rounded-card border border-dashed border-line p-6 text-sm leading-6 text-ink-soft">{t.none}</p>
       ) : (
         <>
-          <p className="mb-4 text-sm leading-6 text-ink-soft">{t.intro}</p>
+          <p className="mb-4 text-sm leading-6 text-ink-soft">{fmt(t.intro, { limit: licence.max_devices === 1 ? m.devices.limit.one : m.devices.limit.two })}</p>
           <dl className="mb-4 grid gap-3 rounded-card bg-surface p-4 shadow-soft text-sm">
             <div>
               <dt className="text-xs text-ink-soft">{t.holder}</dt>
@@ -55,9 +54,11 @@ export default async function LicencePage() {
               </div>
             </div>
           </dl>
-          {device && (
+          <p className="mb-2 text-xs font-semibold text-ink-soft">{fmt(t.devicesUsed, { used: String(devices.length), max: String(licence.max_devices) })}</p>
+          {devices.length > 0 && (
             <ListGroup>
-              <li className="flex items-center gap-3 px-4 py-3.5">
+              {devices.map((device) => (
+              <li key={device.id} className="flex items-center gap-3 px-4 py-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-cream-deep text-ink">
                   <ShieldIcon width={20} height={20} />
                 </span>
@@ -71,6 +72,7 @@ export default async function LicencePage() {
                   </span>
                 </span>
               </li>
+              ))}
             </ListGroup>
           )}
           <p className="mt-4 text-sm leading-6 text-ink-soft">{t.changeDevice}</p>

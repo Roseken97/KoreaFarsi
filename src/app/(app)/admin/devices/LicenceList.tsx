@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Field } from "@/components/ui/Field";
@@ -8,7 +9,7 @@ import { Notice } from "@/components/ui/Notice";
 import { describeDevice } from "@/lib/devices/describe";
 import { useI18n } from "@/lib/i18n/client";
 import type { AdminLicence } from "@/lib/licences/server";
-import { issueLicenceByEmail, renewLicenceCode, resetAccountDevices, setLicenceStatus, type AdminResult } from "./actions";
+import { issueLicenceByEmail, resetAccountDevices, setLicenceStatus, type AdminResult } from "./actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
 
@@ -119,11 +120,13 @@ function LicenceRow({ licence: l }: { licence: AdminLicence }) {
         <CopyButton value={l.code} label={m.common.copyText} copiedLabel={m.common.copiedText} />
       </div>
       <p className="mt-1 text-xs text-ink-soft">
-        {t.issuedOn} {date(l.issued_at)} ·{" "}
-        {l.device ? `${t.activeOn} ${describeDevice(l.device.label) || m.devices.page.unknown} (${date(l.device.lastSeenAt)})` : t.notActivated}
+        {t.issuedOn} {date(l.issued_at)} · {l.max_devices === 1 ? m.devices.limit.one : m.devices.limit.two} ·{" "}
+        {l.devices.length > 0
+          ? `${t.activeOn} ${l.devices.map((d) => `${describeDevice(d.label) || m.devices.page.unknown} (${date(d.lastSeenAt)})`).join("، ")}`
+          : t.notActivated}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {l.device && (
+        {l.devices.length > 0 && (
           <button
             type="button"
             disabled={pending}
@@ -133,14 +136,9 @@ function LicenceRow({ licence: l }: { licence: AdminLicence }) {
             {t.reset}
           </button>
         )}
-        <button
-          type="button"
-          disabled={pending}
-          className={button}
-          onClick={() => window.confirm(t.renewConfirm) && run(() => renewLicenceCode(l.user_id), (r) => `${t.renewed}: ${r.code}`)}
-        >
-          {t.renew}
-        </button>
+        <Link href={`/admin/users/${l.user_id}`} className={button}>
+          {t.manage}
+        </Link>
         <button
           type="button"
           disabled={pending}

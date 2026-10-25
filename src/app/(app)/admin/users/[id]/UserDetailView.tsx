@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { formatNumber } from "@/lib/i18n/config";
+import { fmt, formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import type { UserDetail } from "@/lib/users/admin";
 import { StatusBadge, formatDate } from "../StatusBadge";
@@ -11,7 +11,7 @@ import { UserControls } from "./UserControls";
 export async function UserDetailView({ detail, id, products, protectedAccount, callerIsCreator }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean; callerIsCreator: boolean }) {
   const { m, locale } = await getMessages();
   const t = m.usersAdmin;
-  const { row, licence, counters, tickets, events } = detail;
+  const { row, licence, counters, tickets, events, licenceHistory } = detail;
   const d = t.detail;
   const n = (v: number) => formatNumber(v, locale);
   const counterItems = [
@@ -98,13 +98,32 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
               <dt className="text-ink-faint">{t.status[licence.status === "active" ? "active" : "revoked"]}</dt>
               <dd className="text-ink">{formatDate(licence.issuedAt, locale)}</dd>
             </div>
-            <div className="col-span-2">
+            <div>
+              <dt className="text-ink-faint">{d.maxDevices}</dt>
+              <dd className="text-ink">{licence.maxDevices === 1 ? m.devices.limit.one : m.devices.limit.two}</dd>
+            </div>
+            <div>
               <dt className="text-ink-faint">{d.activated}</dt>
               <dd className="text-ink">{formatDate(licence.activatedAt, locale) ?? d.notActivated}</dd>
             </div>
           </dl>
         ) : (
           <p className="mt-2 text-sm text-ink-soft">{d.noLicence}</p>
+        )}
+        {licenceHistory.length > 0 && (
+          <div className="mt-4 border-t border-line pt-3">
+            <p className="text-[13px] font-semibold text-ink">{d.history}</p>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {licenceHistory.map((h) => (
+                <li key={h.code} className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-soft">
+                  <span className="font-mono line-through" dir="ltr">
+                    {h.code}
+                  </span>
+                  <span>{fmt(d.burnedOn, { date: formatDate(h.replacedAt, locale) ?? "—" })}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         <Link href={`/admin/devices${row.email ? `?q=${encodeURIComponent(row.email)}` : ""}`} className="mt-3 inline-block text-sm font-semibold text-teal-deep">
           {d.goLicences} →
@@ -129,6 +148,8 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           confirmed={row.confirmed}
           protectedAccount={protectedAccount}
           licenceStatus={licence?.status ?? null}
+          maxDevices={licence?.maxDevices ?? 2}
+          devices={detail.devices}
           library={detail.library}
           products={products}
           creator={detail.creator}

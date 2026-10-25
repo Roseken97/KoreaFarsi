@@ -23,7 +23,7 @@ export async function deviceRequestInfo() {
   };
 }
 
-/** The signed-in user's activated device(s): one while the licence is active on a device, none otherwise. */
+/** The signed-in user's activated devices: up to the licence's limit (one or two), none before activation. */
 export async function getMyDevices(): Promise<DeviceRow[]> {
   if (!isSupabaseConfigured) return [];
   const supabase = await createClient();

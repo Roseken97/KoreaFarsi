@@ -43,7 +43,7 @@ export default async function OrdersPage() {
   const requests = (data ?? []) as PurchaseRequestRow[];
   const userIds = [...new Set(requests.map((r) => r.user_id).filter((id): id is string => Boolean(id)))];
   const { data: licences } = userIds.length
-    ? await admin.from("licences").select("user_id, code").in("user_id", userIds)
+    ? await admin.from("licences").select("user_id, code").neq("status", "replaced").in("user_id", userIds)
     : { data: [] };
   const codes = Object.fromEntries(((licences ?? []) as { user_id: string; code: string }[]).map((l) => [l.user_id, l.code]));
 

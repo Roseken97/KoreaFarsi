@@ -5,7 +5,9 @@ import { useState, useTransition } from "react";
 import { Notice } from "@/components/ui/Notice";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
-import { issueLicenceByEmail, renewLicenceCode, resetAccountDevices, setLicenceStatus, type AdminResult } from "../../devices/actions";
+import { describeDevice } from "@/lib/devices/describe";
+import type { MaxDevices } from "@/lib/devices/limits";
+import { issueLicenceByEmail, removeLicenceDevice, replaceUserLicence, resetAccountDevices, setLicenceMaxDevices, setLicenceStatus, type AdminResult } from "../../devices/actions";
 import { confirmUserEmail, grantProductAccess, revokeProductAccess, sendPasswordReset, setCreatorAccess, setUserSuspended, type ControlResult } from "../actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
@@ -22,6 +24,8 @@ export function UserControls({
   confirmed,
   protectedAccount,
   licenceStatus,
+  maxDevices,
+  devices,
   library,
   products,
   creator,
@@ -34,31 +38,34 @@ export function UserControls({
   confirmed: boolean;
   protectedAccount: boolean;
   licenceStatus: "active" | "revoked" | null;
+  maxDevices: MaxDevices;
+  devices: { id: string; label: string | null; lastSeenAt: string }[];
   library: { productId: string; title: string }[];
   products: { id: string; title: string }[];
   creator: boolean;
   callerIsCreator: boolean;
 }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
   const t = m.usersAdmin.controls;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [holder, setHolder] = useState(defaultHolder);
   const [productId, setProductId] = useState("");
+  const [keepDevices, setKeepDevices] = useState(true);
 
   function errorText(error: string) {
     return error === "forbidden" ? t.errors.forbidden : error === "notCreator" ? t.errors.notCreator : error === "last" ? t.errors.last : error === "self" ? t.errors.self : error === "invalid" || error === "no_account" ? t.errors.invalid : t.errors.generic;
   }
 
   /** Runs one admin action, shows the outcome, and refreshes the page data. */
-  function run(action: () => Promise<ControlResult | AdminResult>, confirmText?: string, success?: (r: { code?: string }) => string) {
+  function run(action: () => Promise<ControlResult | AdminResult>, confirmText?: string, success?: (r: { code?: string; removed?: number }) => string) {
     if (confirmText && !window.confirm(confirmText)) return;
     setFeedback(null);
     startTransition(async () => {
       const result = await action().catch(() => ({ ok: false, error: "generic" }) as const);
       if (result.ok) {
-        setFeedback({ tone: "success", text: success ? success(result as { code?: string }) : t.ok });
+        setFeedback({ tone: "success", text: success ? success(result as { code?: string; removed?: number }) : t.ok });
         router.refresh();
       } else {
         setFeedback({ tone: "error", text: errorText(result.error) });
@@ -107,7 +114,58 @@ export function UserControls({
             </button>
           </div>
         ) : (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <>
+          <div className="mt-3">
+            <p className="text-[13px] font-semibold text-ink">{t.deviceModeTitle}</p>
+            <div role="group" aria-label={t.deviceModeTitle} className="mt-2 inline-flex rounded-full bg-cream-deep p-1">
+              {([1, 2] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={maxDevices === value}
+                  disabled={pending || maxDevices === value}
+                  onClick={() =>
+                    run(
+                      () => setLicenceMaxDevices(userId, value),
+                      value === 1 && devices.length > 1 ? t.confirmModeOne : undefined,
+                      (r) => (r.removed ? fmt(t.modeSavedFreed, { n: String(r.removed) }) : t.modeSaved),
+                    )
+                  }
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${maxDevices === value ? "bg-teal-deep text-white shadow-soft" : "text-ink-soft hover:text-ink"} disabled:cursor-default`}
+                >
+                  {value === 1 ? t.deviceModeOne : t.deviceModeTwo}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[13px] text-ink-soft">{fmt(t.deviceModeNote, { used: String(devices.length), max: String(maxDevices) })}</p>
+          </div>
+
+          <div className="mt-4">
+            <p className="text-[13px] font-semibold text-ink">{t.devicesTitle}</p>
+            {devices.length === 0 ? (
+              <p className="mt-1 text-[13px] text-ink-soft">{t.noDevices}</p>
+            ) : (
+              <ul className="mt-2 flex flex-col gap-2">
+                {devices.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between gap-3 rounded-field border border-line px-3 py-2">
+                    <span className="min-w-0 text-sm text-ink">
+                      <span className="block truncate" dir="auto">
+                        {describeDevice(d.label) || m.devices.page.unknown}
+                      </span>
+                      <span className="block text-xs text-ink-faint">
+                        {t.lastSeen} {new Date(d.lastSeenAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")}
+                      </span>
+                    </span>
+                    <button className="shrink-0 text-xs font-semibold text-danger disabled:opacity-50" disabled={pending} onClick={() => run(() => removeLicenceDevice(userId, d.id), t.confirmRemoveDevice)}>
+                      {t.removeDevice}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
             {licenceStatus === "active" ? (
               <button className={danger} disabled={pending} onClick={() => run(() => setLicenceStatus(userId, "revoked"), t.confirmRevoke)}>
                 {t.revoke}
@@ -120,10 +178,24 @@ export function UserControls({
             <button className={btn} disabled={pending} onClick={() => run(() => resetAccountDevices(userId), t.confirmReset)}>
               {t.resetDevice}
             </button>
-            <button className={btn} disabled={pending} onClick={() => run(() => renewLicenceCode(userId), t.confirmRenew, (r) => (r.code ? fmt(t.newCode, { code: r.code }) : t.ok))}>
-              {t.renew}
+          </div>
+
+          <div className="mt-4 rounded-field border border-line p-3">
+            <p className="text-[13px] font-semibold text-ink">{t.replaceTitle}</p>
+            <p className="mt-1 text-[13px] leading-6 text-ink-soft">{t.replaceNote}</p>
+            <label className="mt-2 flex cursor-pointer items-start gap-2 text-[13px] text-ink">
+              <input type="checkbox" checked={keepDevices} onChange={(e) => setKeepDevices(e.target.checked)} className="mt-1 size-4 shrink-0 accent-ink" />
+              <span>{t.keepDevices}</span>
+            </label>
+            <button
+              className={`${danger} mt-3`}
+              disabled={pending}
+              onClick={() => run(() => replaceUserLicence(userId, keepDevices), keepDevices ? t.confirmReplaceKeep : t.confirmReplaceReset, (r) => (r.code ? fmt(t.replaced, { code: r.code }) : t.ok))}
+            >
+              {t.replace}
             </button>
           </div>
+          </>
         )}
       </div>
 

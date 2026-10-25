@@ -15,25 +15,28 @@ import { createClient } from "@/lib/supabase/client";
 import { activateLicence } from "./actions";
 
 /**
- * Licence code + this device → the licence is activated here. If it is already
- * active on another device, or revoked, only support can help.
+ * Licence code + this device → the licence is activated here. If every device slot of the
+ * licence is taken, or it is revoked, only support can help.
  */
 export function VerifyDeviceForm({
   next,
   holderName,
   revoked,
   thisDevice,
-  activeDevice,
+  maxDevices,
+  activeDevices,
 }: {
   next: string;
   holderName: string;
   revoked: boolean;
   thisDevice: string;
-  activeDevice: string | null;
+  maxDevices: 1 | 2;
+  activeDevices: string[];
 }) {
   const router = useRouter();
   const { m } = useI18n();
   const t = m.devices.verify;
+  const limit = maxDevices === 1 ? m.devices.limit.one : m.devices.limit.two;
   const [step, setStep] = useState<"activate" | "taken" | "revoked">(revoked ? "revoked" : "activate");
   const [code, setCode] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -92,7 +95,7 @@ export function VerifyDeviceForm({
   if (step === "revoked" || step === "taken") {
     return (
       <StatusScreen icon={<ShieldIcon width={30} height={30} />} title={step === "revoked" ? t.revokedTitle : t.takenTitle}>
-        <p>{step === "revoked" ? t.revokedBody : fmt(t.takenBody, { device: activeDevice || m.devices.page.unknown })}</p>
+        <p>{step === "revoked" ? t.revokedBody : fmt(t.takenBody, { device: activeDevices.filter(Boolean).join("، ") || m.devices.page.unknown, limit })}</p>
         {support}
         {footer}
       </StatusScreen>
@@ -101,7 +104,7 @@ export function VerifyDeviceForm({
 
   return (
     <StatusScreen icon={<ShieldIcon width={30} height={30} />} title={t.title}>
-      <p>{fmt(t.intro, { name: holderName })}</p>
+      <p>{fmt(t.intro, { name: holderName, limit })}</p>
       <form onSubmit={onActivate} noValidate className="mt-6 flex flex-col gap-4 text-start">
         <Field
           label={t.codeLabel}
