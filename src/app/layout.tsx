@@ -82,8 +82,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${playfair.variable} ${inter.variable} ${vazirmatn.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        {/* App host: keep the browser's install offer so a button can open the install window on the first tap. */}
-        {installMode !== "off" && <script dangerouslySetInnerHTML={{ __html: EARLY_INSTALL_SCRIPT }} />}
+        {/* Holds the browser's install offer: on the app host a button opens it on the first tap; on the website it is never
+            shown, so nobody installs the website's address by accident. */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INSTALL_SCRIPT }} />
         <I18nProvider locale={locale} overrides={overrides}>
           {children}
           <InstallPrompt mode={installMode} />

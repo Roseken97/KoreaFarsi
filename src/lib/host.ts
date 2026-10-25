@@ -51,13 +51,16 @@ export const OLD_INSTALL_START = "/launch";
 /** The app host's install page: one button that opens the device's install window. */
 export const APP_INSTALL_PATH = "/install";
 
+/** On the website, the page old installed apps start on: it opens the new app inside them (src/app/continue). */
+export const OLD_INSTALL_CONTINUE = "/continue";
+
 /**
  * Where the website sends this path instead; null = serve it here. A full URL means the app host's install page:
- * app-only sections lead straight to it ("Install the app"), and apps installed from the website before the split
- * (they start at /launch) get it as "Update the app".
+ * app-only sections lead straight to it ("Install the app"). Apps installed from the website before the split start
+ * at /launch and go to /continue, which keeps them working by opening the new app in the same window.
  */
 export function siteRedirect(path: string): string | null {
-  if (path === OLD_INSTALL_START) return installUrl(true);
+  if (path === OLD_INSTALL_START) return OLD_INSTALL_CONTINUE;
   if (path === APP_INSTALL_PATH) return installUrl();
   if (SITE_TWINS[path]) return SITE_TWINS[path];
   if (APP_ONLY_PREFIXES.some((p) => under(path, p))) return installUrl();

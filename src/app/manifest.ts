@@ -4,12 +4,26 @@ import { hostShell } from "@/lib/host";
 
 /** Web App Manifest — makes the site installable ("Add to Home Screen") as a standalone app. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  // The website host must not be installable: the app is installed from the app host (lib/host.ts), so the install
-  // prompt and "Add to Home Screen" only ever install the app's own origin.
+  // The website host keeps exactly the manifest of the app installed here before the split (same id, start address,
+  // standalone), so browsers updating those old installs keep them as apps: they start at /launch, which opens the new
+  // app inside them (/continue). The website never offers its own install (the root layout's script swallows the
+  // browser's install offer there, and every install button goes to the app host).
   if (hostShell((await headers()).get("host")) === "site") {
-    // Same id and start address as the app installed here before the split, so a browser updating such an install keeps
-    // opening /launch, which now shows the "the app has moved" page; display "browser" keeps new installs away.
-    return { id: "/", name: "KoreaFarsi — کوریافارسی", short_name: "KoreaFarsi", display: "browser", start_url: "/launch", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }] };
+    return {
+      id: "/",
+      name: "KoreaFarsi — کوریافارسی",
+      short_name: "KoreaFarsi",
+      start_url: "/launch",
+      scope: "/",
+      display: "standalone",
+      background_color: "#fff9f2",
+      theme_color: "#ffffff",
+      icons: [
+        { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
+    };
   }
   return {
     id: "/",
