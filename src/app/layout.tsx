@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Vazirmatn } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
-import { InstallGate } from "@/components/shell/InstallGate";
+import { InstallPrompt } from "@/components/shell/InstallPrompt";
 import { UiSounds } from "@/components/shell/UiSounds";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dirOf } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/server";
-import { needsInstallGate } from "@/lib/shell";
+import { requestInstallPromptMode } from "@/lib/shell";
 import { BRAND, IS_INDEXABLE_DEPLOYMENT, SITE_URL, siteNameOf } from "@/lib/seo";
 import { getCopyOverrides } from "@/lib/site-copy/queries";
 import "./globals.css";
@@ -73,7 +73,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const overrides = await getCopyOverrides(locale);
-  const gate = await needsInstallGate();
+  const installMode = await requestInstallPromptMode();
   return (
     <html
       lang={locale}
@@ -83,7 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <I18nProvider locale={locale} overrides={overrides}>
           {children}
-          <InstallGate enabled={gate} />
+          <InstallPrompt mode={installMode} />
         </I18nProvider>
         <ServiceWorkerRegister />
         <UiSounds />

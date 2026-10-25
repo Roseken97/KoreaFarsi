@@ -7,8 +7,9 @@
  *     group (account, tickets, licence, admin panels…) are shown in the website's shell. The learning
  *     sections (courses, lessons, planner, dictionary…) do not open there: they lead to the install page
  *     (/app), because the app is entered only through its install link.
- *   - on APP_HOST itself, a normal browser tab shows an install gate; only the installed app (standalone
- *     display mode) gets through. APP_REQUIRE_INSTALL=off turns the gate off.
+ *   - on APP_HOST itself the app also works in a normal browser tab, with an invitation to install it
+ *     (a banner, and a full install sheet when opened from an install link). APP_REQUIRE_INSTALL=on makes
+ *     the sheet a wall that only the installed app gets past.
  * With APP_HOST unset nothing changes: one host, always the app shell.
  *
  * Plain module (no server-only) because the proxy uses it too.
@@ -48,13 +49,17 @@ export function siteRedirect(path: string): string | null {
   return null;
 }
 
-/** True when browser tabs on this host must install the app first (the app host, unless APP_REQUIRE_INSTALL=off). */
-export function installGateHost(host: string | null | undefined): boolean {
-  return Boolean(APP_HOST) && (host ?? "").trim().toLowerCase() === APP_HOST && process.env.APP_REQUIRE_INSTALL !== "off";
+export type InstallPromptMode = "off" | "soft" | "hard";
+
+/** How a browser tab on this host is asked to install the app: not at all (website, previews), invited (app host), or walled (APP_REQUIRE_INSTALL=on). */
+export function installPromptMode(host: string | null | undefined): InstallPromptMode {
+  if (!APP_HOST || (host ?? "").trim().toLowerCase() !== APP_HOST) return "off";
+  return process.env.APP_REQUIRE_INSTALL === "on" ? "hard" : "soft";
 }
 
 /** Where the website's install button goes: the app host, where the browser can really install the app (null with the split off). */
 export function installUrl(): string | null {
   if (!APP_HOST) return null;
-  return `${process.env.NODE_ENV === "production" ? "https" : "http"}://${APP_HOST}/launch`;
+  // ?install=1 opens the install sheet right away on the app host.
+  return `${process.env.NODE_ENV === "production" ? "https" : "http"}://${APP_HOST}/launch?install=1`;
 }

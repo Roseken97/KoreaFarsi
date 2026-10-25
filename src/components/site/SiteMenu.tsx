@@ -30,6 +30,14 @@ import styles from "@/components/homepage/homepage.module.css";
 
 const noopSubscribe = () => () => {};
 
+function DownloadGlyph() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v12M6 11l6 6 6-6M5 20h14" />
+    </svg>
+  );
+}
+
 type Item = { href: string; label: string; icon: ReactNode; color: string; badge?: number };
 
 /**
@@ -38,7 +46,7 @@ type Item = { href: string; label: string; icon: ReactNode; color: string; badge
  * and desktop. Rendered into <body> so the hero's stacking and overflow never
  * clip it. Needs a CartProvider above it (SiteHeader's callers provide one).
  */
-export function SiteMenu({ signedIn, isAdmin = false }: { signedIn: boolean; isAdmin?: boolean }) {
+export function SiteMenu({ signedIn, isAdmin = false, installHref = "/app" }: { signedIn: boolean; isAdmin?: boolean; installHref?: string }) {
   const { m, locale } = useI18n();
   const t = m.homepage.menu;
   const { count, hydrated } = useCart();
@@ -67,7 +75,11 @@ export function SiteMenu({ signedIn, isAdmin = false }: { signedIn: boolean; isA
   const groups: { title: string; items: Item[] }[] = [
     {
       title: "",
-      items: [{ href: "/", label: t.home, icon: <HomeIcon width={20} height={20} />, color: "#6FF3EE" }],
+      items: [
+        { href: "/", label: t.home, icon: <HomeIcon width={20} height={20} />, color: "#6FF3EE" },
+        // The app's install link: the app host (where the browser can install it) once the website and app are split, else the app page.
+        { href: installHref, label: m.homepage.hero.download, icon: <DownloadGlyph />, color: "#34D399" },
+      ],
     },
     {
       title: t.shop,

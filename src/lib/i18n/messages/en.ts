@@ -128,6 +128,12 @@ export const en = {
     already: "Already installed? Open the app from your home screen or your computer's app list, not from the browser.",
     unsupported: "If the install button doesn't work, open this page in Chrome or Edge (computer and Android) or Safari (iPhone).",
     website: "Go to the website",
+    softBody: "Installed, KoreaFarsi opens full screen and faster, and sits next to your other apps like a real app.",
+    banner: "Install the KoreaFarsi app: it opens full screen and faster.",
+    bannerCta: "Install",
+    dismiss: "Close",
+    continueBrowser: "Continue in the browser for now",
+    inApp: "This page is open inside another app's browser (like Telegram or Instagram), where installing isn't possible. Open the ⋮ or ••• menu, choose \u201cOpen in Chrome\u201d or \u201cOpen in Safari\u201d, then tap the install button again.",
   },
   marketing: {
     metaTitle: "KoreaFarsi — A Bridge to a Brighter You",
