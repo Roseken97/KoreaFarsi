@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { AppFrame } from "@/components/shell/AppFrame";
 import { BottomNav } from "@/components/shell/BottomNav";
+import { UpdatePrompt } from "@/components/shell/UpdatePrompt";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { SiteAppFrame } from "@/components/site/SiteAppFrame";
 import { CartProvider } from "@/lib/bookstore/cart";
@@ -16,6 +17,7 @@ export default async function AppShellLayout({ children }: LayoutProps<"/">) {
           <PageTransition>{children}</PageTransition>
         </main>
         <BottomNav />
+        <UpdatePrompt />
       </AppFrame>
     </CartProvider>
   );

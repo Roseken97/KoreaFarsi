@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { StatusScreen } from "@/components/auth/StatusScreen";
@@ -76,12 +77,17 @@ export function VerifyDeviceForm({
   }
 
   const footer = (
-    <p className="mt-8 text-sm text-ink-soft">
+    <>
+    <Link href="/home" className="mt-6 inline-block text-sm font-semibold text-violet-deep hover:underline">
+      {t.back}
+    </Link>
+    <p className="mt-4 text-sm text-ink-soft">
       {t.notYou}{" "}
       <button type="button" onClick={signOut} className="font-semibold text-violet-deep hover:underline">
         {t.signOut}
       </button>
     </p>
+    </>
   );
 
   const support = (

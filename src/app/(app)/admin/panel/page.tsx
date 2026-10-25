@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ComponentType, SVGProps } from "react";
-import { BooksStackIcon, BookmarkIcon, ImageIcon, LanternIcon, LayersIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon } from "@/components/icons";
+import { BooksStackIcon, BookmarkIcon, ImageIcon, LanternIcon, LayersIcon, PlayIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.account.adminHub.panel.title, robots: { index: false } };
 }
 
-const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "tickets" | "orders" | "knowledge" | "devices"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "tickets" | "orders" | "knowledge" | "devices" | "updates"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { key: "products", href: "/admin/products", Icon: ShoppingBagIcon },
   { key: "courses", href: "/admin/courses", Icon: BooksStackIcon },
   { key: "announcements", href: "/admin/announcements", Icon: SparkleIcon },
@@ -23,6 +23,7 @@ const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "c
   { key: "orders", href: "/admin/orders", Icon: BookmarkIcon },
   { key: "knowledge", href: "/admin/knowledge", Icon: LayersIcon },
   { key: "devices", href: "/admin/devices", Icon: ShieldIcon },
+  { key: "updates", href: "/admin/updates", Icon: PlayIcon },
 ];
 
 /** Admin Panel group: links to the existing internal admin pages. */

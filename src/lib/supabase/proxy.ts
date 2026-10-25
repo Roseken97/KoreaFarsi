@@ -18,6 +18,15 @@ const ADMIN_MFA_PATH = "/admin/mfa";
 
 /** Holds the session id that last passed device_check(), so the check runs at most once a minute. */
 const DEVICE_OK_COOKIE = "kf_device_ok";
+/** Holds the session id that device_check() last found on an unactivated device, so the rest of the app skips the check for a minute. */
+const DEVICE_UNVERIFIED_COOKIE = "kf_device_unverified";
+
+/**
+ * Where the licence applies: inside a course (its page, lessons and their files, whose server actions post to these
+ * same paths). The course list and the rest of the app work on any device; only entering a course asks an
+ * unactivated device for the licence code.
+ */
+const isLicensedPath = (path: string) => /^\/courses\/[^/]+/.test(path);
 const DEVICE_CHECK_SECONDS = 60;
 
 // Mirrors LOCALE_COOKIE / LOCALES in lib/i18n/config (not imported: that module pulls in every message file).
@@ -92,7 +101,8 @@ export async function updateSession(request: NextRequest) {
   let isSignedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
-  // Account licence (migrations 0025, 0026): a licensed account works only on its activated device; another browser enters the licence code first.
+  // Account licence (migrations 0025, 0026, 0031, 0032): a licensed account enters its courses only on its activated devices;
+  // another browser enters the licence code first. The rest of the app is open on any device.
   const deviceId = request.cookies.get(DEVICE_COOKIE)?.value || crypto.randomUUID();
   const sessionId = typeof data?.claims?.session_id === "string" ? data.claims.session_id : "";
   const secure = request.nextUrl.protocol === "https:";
@@ -104,7 +114,9 @@ export async function updateSession(request: NextRequest) {
   setDeviceCookie();
   let deviceChecked = false;
   // The website host has no licensed content (purchases, account, support), so it skips the device lock; the app host enforces it.
-  if (isSignedIn && sessionId && shell !== "site" && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId) {
+  const licensedArea = isLicensedPath(pathname);
+  const knownUnverified = request.cookies.get(DEVICE_UNVERIFIED_COOKIE)?.value === sessionId;
+  if (isSignedIn && sessionId && shell !== "site" && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId && (licensedArea || !knownUnverified)) {
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip");
     const { data: status, error } = await supabase.rpc("device_check", {
       p_device_id: deviceId,
@@ -123,20 +135,16 @@ export async function updateSession(request: NextRequest) {
         return redirectPreservingCookies(request, response, site ? "/login" : "/auth/login", pathname, "other_device");
       }
     } else if (status === "unverified") {
-      if (pathname.startsWith("/api/")) {
-        const denied = NextResponse.json({ error: "device_not_verified" }, { status: 403 });
-        response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie));
-        return denied;
-      }
-      if (pathname !== VERIFY_DEVICE_PATH && pathname !== "/auth/callback") {
-        return redirectPreservingCookies(request, response, VERIFY_DEVICE_PATH, pathname);
-      }
+      response.cookies.set(DEVICE_UNVERIFIED_COOKIE, sessionId, { path: "/", maxAge: DEVICE_CHECK_SECONDS, sameSite: "lax", httpOnly: true, secure });
+      // Only a course needs the licence: everywhere else an unactivated device just carries on.
+      if (licensedArea) return redirectPreservingCookies(request, response, VERIFY_DEVICE_PATH, pathname);
     } else {
       deviceChecked = !error;
     }
   }
   if (deviceChecked) {
     response.cookies.set(DEVICE_OK_COOKIE, sessionId, { path: "/", maxAge: DEVICE_CHECK_SECONDS, sameSite: "lax", httpOnly: true, secure });
+    if (knownUnverified) response.cookies.set(DEVICE_UNVERIFIED_COOKIE, "", { path: "/", maxAge: 0 });
   }
 
   if (!isSignedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
