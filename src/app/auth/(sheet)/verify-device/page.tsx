@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/auth/validation";
 import { describeDevice } from "@/lib/devices/describe";
+import { devicePlatform } from "@/lib/devices/limits";
 import { deviceRequestInfo, getMyDevices } from "@/lib/devices/server";
 import { getMessages } from "@/lib/i18n/server";
 import { getMyLicence } from "@/lib/licences/server";
@@ -28,6 +29,8 @@ export default async function VerifyDevicePage(props: PageProps<"/auth/verify-de
       revoked={licence.status !== "active"}
       thisDevice={describeDevice(userAgent)}
       maxDevices={licence.max_devices}
+      platformMode={licence.platform_mode}
+      thisPlatform={devicePlatform(userAgent)}
       activeDevices={devices.map((d) => describeDevice(d.user_agent))}
     />
   );

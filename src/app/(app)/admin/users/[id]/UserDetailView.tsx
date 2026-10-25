@@ -103,6 +103,10 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
               <dd className="text-ink">{licence.maxDevices === 1 ? m.devices.limit.one : m.devices.limit.two}</dd>
             </div>
             <div>
+              <dt className="text-ink-faint">{d.platform}</dt>
+              <dd className="text-ink">{m.devices.platformMode[licence.platformMode]}</dd>
+            </div>
+            <div>
               <dt className="text-ink-faint">{d.activated}</dt>
               <dd className="text-ink">{formatDate(licence.activatedAt, locale) ?? d.notActivated}</dd>
             </div>
@@ -149,6 +153,7 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           protectedAccount={protectedAccount}
           licenceStatus={licence?.status ?? null}
           maxDevices={licence?.maxDevices ?? 2}
+          platformMode={licence?.platformMode ?? "any"}
           devices={detail.devices}
           library={detail.library}
           products={products}

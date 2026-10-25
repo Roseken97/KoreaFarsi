@@ -6,8 +6,8 @@ import { Notice } from "@/components/ui/Notice";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { describeDevice } from "@/lib/devices/describe";
-import type { MaxDevices } from "@/lib/devices/limits";
-import { issueLicenceByEmail, removeLicenceDevice, replaceUserLicence, resetAccountDevices, setLicenceMaxDevices, setLicenceStatus, type AdminResult } from "../../devices/actions";
+import { PLATFORM_MODES, type DevicePlatform, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
+import { issueLicenceByEmail, removeLicenceDevice, replaceUserLicence, resetAccountDevices, setLicenceMaxDevices, setLicencePlatformMode, setLicenceStatus, type AdminResult } from "../../devices/actions";
 import { confirmUserEmail, grantProductAccess, revokeProductAccess, sendPasswordReset, setCreatorAccess, setUserSuspended, type ControlResult } from "../actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
@@ -25,6 +25,7 @@ export function UserControls({
   protectedAccount,
   licenceStatus,
   maxDevices,
+  platformMode,
   devices,
   library,
   products,
@@ -39,7 +40,8 @@ export function UserControls({
   protectedAccount: boolean;
   licenceStatus: "active" | "revoked" | null;
   maxDevices: MaxDevices;
-  devices: { id: string; label: string | null; lastSeenAt: string }[];
+  platformMode: PlatformMode;
+  devices: { id: string; label: string | null; platform: DevicePlatform | null; lastSeenAt: string }[];
   library: { productId: string; title: string }[];
   products: { id: string; title: string }[];
   creator: boolean;
@@ -51,6 +53,8 @@ export function UserControls({
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [holder, setHolder] = useState(defaultHolder);
+  const [issueMax, setIssueMax] = useState<MaxDevices>(2);
+  const [issueMode, setIssueMode] = useState<PlatformMode>("any");
   const [productId, setProductId] = useState("");
   const [keepDevices, setKeepDevices] = useState(true);
 
@@ -71,6 +75,13 @@ export function UserControls({
         setFeedback({ tone: "error", text: errorText(result.error) });
       }
     });
+  }
+
+  /** Would switching to this mode free a device that is registered now? (The database does the freeing; this only decides whether to ask first.) */
+  function wouldFree(mode: PlatformMode) {
+    if (mode === "mobile" || mode === "desktop") return devices.some((d) => d.platform !== mode);
+    if (mode === "split") return (["mobile", "desktop"] as const).some((p) => devices.filter((d) => d.platform === p).length > 1);
+    return false;
   }
 
   const owned = new Set(library.map((l) => l.productId));
@@ -107,9 +118,22 @@ export function UserControls({
       <div className="border-t border-line pt-4">
         <h3 className="text-sm font-semibold text-ink">{t.licenceTitle}</h3>
         {licenceStatus === null ? (
-          <div className="mt-3 flex gap-2">
-            <input value={holder} onChange={(e) => setHolder(e.target.value)} placeholder={t.holderName} maxLength={120} className="min-w-0 flex-1 rounded-field border border-line bg-white px-4 py-2.5 text-sm" dir="auto" />
-            <button className={btn} disabled={pending || !holder.trim() || !email} onClick={() => run(() => issueLicenceByEmail(email, holder))}>
+          <div className="mt-3 flex flex-col gap-2">
+            <input value={holder} onChange={(e) => setHolder(e.target.value)} placeholder={t.holderName} maxLength={120} className="min-w-0 rounded-field border border-line bg-white px-4 py-2.5 text-sm" dir="auto" />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <select aria-label={t.issueDevices} value={issueMode === "split" ? 2 : issueMax} disabled={issueMode === "split"} onChange={(e) => setIssueMax(Number(e.target.value) === 1 ? 1 : 2)} className="min-w-0 flex-1 rounded-field border border-line bg-white px-3 py-2.5 text-sm">
+                <option value={1}>{t.deviceModeOne}</option>
+                <option value={2}>{t.deviceModeTwo}</option>
+              </select>
+              <select aria-label={t.issueMode} value={issueMode} onChange={(e) => setIssueMode(e.target.value as PlatformMode)} className="min-w-0 flex-1 rounded-field border border-line bg-white px-3 py-2.5 text-sm">
+                {PLATFORM_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {m.devices.platformMode[mode]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button className={`${btn} self-start`} disabled={pending || !holder.trim() || !email} onClick={() => run(() => issueLicenceByEmail(email, holder, { maxDevices: issueMax, platformMode: issueMode }))}>
               {t.issue}
             </button>
           </div>
@@ -145,6 +169,35 @@ export function UserControls({
           </div>
 
           <div className="mt-4">
+            <p className="text-[13px] font-semibold text-ink">{t.platformTitle}</p>
+            <div role="radiogroup" aria-label={t.platformTitle} className="mt-2 grid gap-2 sm:grid-cols-2">
+              {PLATFORM_MODES.map((mode) => (
+                <label
+                  key={mode}
+                  className={`flex cursor-pointer items-center gap-3 rounded-field border px-4 py-2.5 text-sm transition ${platformMode === mode ? "border-teal-deep bg-sage-soft text-ink" : "border-line text-ink-soft hover:bg-cream-deep"} ${pending ? "opacity-60" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="platformMode"
+                    checked={platformMode === mode}
+                    disabled={pending}
+                    onChange={() =>
+                      run(
+                        () => setLicencePlatformMode(userId, mode),
+                        wouldFree(mode) ? t.confirmPlatformFree : undefined,
+                        (r) => (r.removed ? fmt(t.platformSavedFreed, { n: String(r.removed) }) : t.platformSaved),
+                      )
+                    }
+                    className="size-4 accent-ink"
+                  />
+                  {m.devices.platformMode[mode]}
+                </label>
+              ))}
+            </div>
+            <p className="mt-2 text-[13px] leading-6 text-ink-soft">{t.platformNote}</p>
+          </div>
+
+          <div className="mt-4">
             <p className="text-[13px] font-semibold text-ink">{t.devicesTitle}</p>
             {devices.length === 0 ? (
               <p className="mt-1 text-[13px] text-ink-soft">{t.noDevices}</p>
@@ -155,6 +208,7 @@ export function UserControls({
                     <span className="min-w-0 text-sm text-ink">
                       <span className="block truncate" dir="auto">
                         {describeDevice(d.label) || m.devices.page.unknown}
+                        {d.platform && <span className="ms-2 rounded-full bg-cream-deep px-2 py-0.5 text-[11px] font-semibold text-ink-soft">{m.devices.platform[d.platform]}</span>}
                       </span>
                       <span className="block text-xs text-ink-faint">
                         {t.lastSeen} {new Date(d.lastSeenAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")}
