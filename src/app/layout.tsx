@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Vazirmatn } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { InstallPrompt } from "@/components/shell/InstallPrompt";
+import { EARLY_INSTALL_SCRIPT } from "@/lib/install-client";
 import { UiSounds } from "@/components/shell/UiSounds";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dirOf } from "@/lib/i18n/config";
@@ -81,6 +82,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${playfair.variable} ${inter.variable} ${vazirmatn.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        {/* App host: keep the browser's install offer so a button can open the install window on the first tap. */}
+        {installMode !== "off" && <script dangerouslySetInnerHTML={{ __html: EARLY_INSTALL_SCRIPT }} />}
         <I18nProvider locale={locale} overrides={overrides}>
           {children}
           <InstallPrompt mode={installMode} />

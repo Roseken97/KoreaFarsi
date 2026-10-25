@@ -48,11 +48,19 @@ export const INSTALL_PATH = "/app";
  */
 export const OLD_INSTALL_START = "/launch";
 
-/** Where the website sends this path instead (a twin page or the install page, possibly with a query); null = serve it here. */
+/** The app host's install page: one button that opens the device's install window. */
+export const APP_INSTALL_PATH = "/install";
+
+/**
+ * Where the website sends this path instead; null = serve it here. A full URL means the app host's install page:
+ * app-only sections lead straight to it ("Install the app"), and apps installed from the website before the split
+ * (they start at /launch) get it as "Update the app".
+ */
 export function siteRedirect(path: string): string | null {
-  if (path === OLD_INSTALL_START) return `${INSTALL_PATH}?moved=1`;
+  if (path === OLD_INSTALL_START) return installUrl(true);
+  if (path === APP_INSTALL_PATH) return installUrl();
   if (SITE_TWINS[path]) return SITE_TWINS[path];
-  if (APP_ONLY_PREFIXES.some((p) => under(path, p))) return INSTALL_PATH;
+  if (APP_ONLY_PREFIXES.some((p) => under(path, p))) return installUrl();
   return null;
 }
 
@@ -64,9 +72,8 @@ export function installPromptMode(host: string | null | undefined): InstallPromp
   return process.env.APP_REQUIRE_INSTALL === "on" ? "hard" : "soft";
 }
 
-/** Where the website's install button goes: the app host, where the browser can really install the app (null with the split off). */
-export function installUrl(): string | null {
+/** The app host's install page (where the browser can really install the app); null with the split off. `update` labels it for people moving from the old app. */
+export function installUrl(update = false): string | null {
   if (!APP_HOST) return null;
-  // ?install=1 opens the install sheet right away on the app host.
-  return `${process.env.NODE_ENV === "production" ? "https" : "http"}://${APP_HOST}/launch?install=1`;
+  return `${process.env.NODE_ENV === "production" ? "https" : "http"}://${APP_HOST}${APP_INSTALL_PATH}${update ? "?update=1" : ""}`;
 }
