@@ -1,9 +1,14 @@
+import { headers } from "next/headers";
 import { AppFrame } from "@/components/shell/AppFrame";
 import { BottomNav } from "@/components/shell/BottomNav";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { SiteAppFrame } from "@/components/site/SiteAppFrame";
 import { CartProvider } from "@/lib/bookstore/cart";
+import { hostShell } from "@/lib/host";
 
-export default function AppShellLayout({ children }: LayoutProps<"/">) {
+export default async function AppShellLayout({ children }: LayoutProps<"/">) {
+  // On the website host these pages get the website's frame instead of the phone shell (lib/host.ts).
+  if (hostShell((await headers()).get("host")) === "site") return <SiteAppFrame>{children}</SiteAppFrame>;
   return (
     <CartProvider>
       <AppFrame>

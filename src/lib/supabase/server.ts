@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
+import { COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 
 /**
@@ -18,6 +18,7 @@ export const createClient = cache(async function createClient() {
   const sessionOnly = cookieStore.get(SESSION_ONLY_COOKIE)?.value === "1";
 
   return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions: COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return cookieStore.getAll();

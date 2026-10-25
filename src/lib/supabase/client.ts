@@ -1,10 +1,11 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { parseCookie, stringifySetCookie } from "cookie";
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
+import { COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 
 export function createClient() {
   return createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions: COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return Object.entries(parseCookie(document.cookie)).map(([name, value]) => ({ name, value: value ?? "" }));

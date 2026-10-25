@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEVICE_COOKIE, VERIFY_DEVICE_PATH } from "@/lib/devices/limits";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
+import { APP_HOST, hostShell, siteRedirect } from "@/lib/host";
+import { COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 
 /** Routes that require a signed-in user. Everything else is open to guests. */
@@ -29,8 +30,26 @@ export async function updateSession(request: NextRequest) {
   const lang = request.nextUrl.searchParams.get("lang");
   if (isLocale(lang)) request.cookies.set(LOCALE_COOKIE, lang);
 
+  // Website host: learning sections open on the app host, app screens with a website twin go to the twin.
+  const shell = hostShell(request.headers.get("host"));
+  if (APP_HOST && shell === "site") {
+    const target = siteRedirect(request.nextUrl.pathname);
+    if (target) {
+      const url = request.nextUrl.clone();
+      if ("toApp" in target) url.host = APP_HOST;
+      else url.pathname = target.path;
+      return NextResponse.redirect(url);
+    }
+  }
+  // The app host has no marketing page: its root is the app's start screen.
+  if (APP_HOST && (request.headers.get("host") ?? "").toLowerCase() === APP_HOST && request.nextUrl.pathname === "/" && !request.nextUrl.searchParams.has("code")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/launch";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
-  if (isLocale(lang)) response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  if (isLocale(lang)) response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", domain: COOKIE_OPTIONS?.domain });
 
   // Supabase falls back to the Site URL (the marketing page) when the
   // requested redirectTo isn't on its allow list, so an OAuth code can land on
@@ -48,6 +67,7 @@ export async function updateSession(request: NextRequest) {
   const sessionOnly = request.cookies.get(SESSION_ONLY_COOKIE)?.value === "1";
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions: COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -55,7 +75,7 @@ export async function updateSession(request: NextRequest) {
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        if (isLocale(lang)) response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+        if (isLocale(lang)) response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", domain: COOKIE_OPTIONS?.domain });
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, applyRememberPolicy(options, sessionOnly)),
         );
@@ -80,7 +100,8 @@ export async function updateSession(request: NextRequest) {
   };
   setDeviceCookie();
   let deviceChecked = false;
-  if (isSignedIn && sessionId && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId) {
+  // The website host has no licensed content (purchases, account, support), so it skips the device lock; the app host enforces it.
+  if (isSignedIn && sessionId && shell !== "site" && request.cookies.get(DEVICE_OK_COOKIE)?.value !== sessionId) {
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || request.headers.get("x-real-ip");
     const { data: status, error } = await supabase.rpc("device_check", {
       p_device_id: deviceId,
@@ -116,7 +137,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!isSignedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
-    return redirectPreservingCookies(request, response, pathname.startsWith("/my-account") ? "/login" : "/auth/login", pathname);
+    return redirectPreservingCookies(request, response, pathname.startsWith("/my-account") || shell === "site" ? "/login" : "/auth/login", pathname);
   }
 
   // Admins finish the second factor (authenticator code) before any /admin page.
