@@ -4,6 +4,13 @@ import type { Locale } from "@/lib/i18n/config";
 
 export type ShopTab = "four-skills" | "specialized" | "books";
 
+/**
+ * Where the shop is shown. "app": product and checkout pages of the app. "site": the website's own product page
+ * (/shop/<slug>, which has its purchase form), and owned courses point to the app's install page, because
+ * courses are taken in the app.
+ */
+export type ShopTarget = "app" | "site";
+
 export type ShopItem = {
   id: string;
   tab: ShopTab;
@@ -20,6 +27,23 @@ export type ShopItem = {
   hidden: boolean;
 };
 
+export const SHOP_LANES: { key: ShopTab; label: "fourSkills" | "specialized" | "books" }[] = [
+  { key: "four-skills", label: "fourSkills" },
+  { key: "specialized", label: "specialized" },
+  { key: "books", label: "books" },
+];
+
+/** Every word of the search has to appear in the title or description. */
+export function matchesQuery(item: ShopItem, q: string) {
+  if (!q) return true;
+  const hay = `${item.title} ${item.description ?? ""}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => hay.includes(w));
+}
+
 const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 function isNewProduct(p: Product | undefined) {
@@ -34,7 +58,7 @@ function pricing(p: Product) {
   return { price: priceFor(p, cheapest), compareAt: compareAtFor(p, cheapest) };
 }
 
-export function courseItem(course: Course, product: Product | undefined, owned: boolean, locale: Locale): ShopItem {
+export function courseItem(course: Course, product: Product | undefined, owned: boolean, locale: Locale, target: ShopTarget = "app"): ShopItem {
   const en = locale === "en";
   const base = {
     id: course.id,
@@ -45,13 +69,14 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
   };
   const hidden = !course.is_available || Boolean(product && !product.is_available);
   const { price, compareAt } = product ? pricing(product) : { price: null, compareAt: null };
-  if (hidden) return { ...base, price, compareAt, isNew: false, action: "preview", href: `/courses/${course.slug}`, hidden };
-  if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: `/courses/${course.slug}`, hidden };
+  const site = target === "site";
+  if (hidden) return { ...base, price, compareAt, isNew: false, action: "preview", href: site ? (product ? `/shop/${product.slug}` : null) : `/courses/${course.slug}`, hidden };
+  if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: site ? "/app" : `/courses/${course.slug}`, hidden };
   if (!product || !isPurchasable(product)) return { ...base, price: null, compareAt: null, isNew: false, action: "soon", href: null, hidden };
-  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: `/shop/checkout/${product.slug}`, hidden };
+  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: site ? `/shop/${product.slug}` : `/shop/checkout/${product.slug}`, hidden };
 }
 
-export function bookItem(product: Product, locale: Locale): ShopItem {
+export function bookItem(product: Product, locale: Locale, target: ShopTarget = "app"): ShopItem {
   const { price, compareAt } = pricing(product);
   const purchasable = isPurchasable(product);
   const hidden = !product.is_available;
@@ -65,7 +90,7 @@ export function bookItem(product: Product, locale: Locale): ShopItem {
     compareAt: purchasable || hidden ? compareAt : null,
     isNew: isNewProduct(product),
     action: hidden ? "preview" : purchasable ? "view" : "soon",
-    href: hidden || purchasable ? `/bookstore/${product.slug}` : null,
+    href: hidden || purchasable ? `${target === "site" ? "/shop" : "/bookstore"}/${product.slug}` : null,
     hidden,
   };
 }

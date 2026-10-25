@@ -9,23 +9,7 @@ import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
 import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
 import { useI18n } from "@/lib/i18n/client";
 import type { Locale } from "@/lib/i18n/config";
-import type { ShopItem, ShopTab } from "./items";
-
-const LANES: { key: ShopTab; label: "fourSkills" | "specialized" | "books" }[] = [
-  { key: "four-skills", label: "fourSkills" },
-  { key: "specialized", label: "specialized" },
-  { key: "books", label: "books" },
-];
-
-function matchesQuery(item: ShopItem, q: string) {
-  if (!q) return true;
-  const hay = `${item.title} ${item.description ?? ""}`.toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => hay.includes(w));
-}
+import { SHOP_LANES, matchesQuery, type ShopItem } from "@/lib/bookstore/shop-items";
 
 export function BookstoreBrowser({ items, locale, communityHref, adminPreview = false }: { items: ShopItem[]; locale: Locale; communityHref: string | null; adminPreview?: boolean }) {
   const { m } = useI18n();
@@ -35,7 +19,7 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
   const searching = q !== "";
 
   const visible = useMemo(() => items.filter((i) => matchesQuery(i, q)), [items, q]);
-  const lanes = LANES.map((lane) => ({ ...lane, items: visible.filter((i) => i.tab === lane.key) })).filter((lane) => !searching || lane.items.length > 0);
+  const lanes = SHOP_LANES.map((lane) => ({ ...lane, items: visible.filter((i) => i.tab === lane.key) })).filter((lane) => !searching || lane.items.length > 0);
 
   return (
     <div className="animate-fade-up">

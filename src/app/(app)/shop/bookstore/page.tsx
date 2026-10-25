@@ -6,7 +6,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { NOINDEX } from "@/lib/seo";
 import { BookstoreBrowser } from "./BookstoreBrowser";
-import { bookItem, courseItem } from "./items";
+import { bookItem, courseItem } from "@/lib/bookstore/shop-items";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();

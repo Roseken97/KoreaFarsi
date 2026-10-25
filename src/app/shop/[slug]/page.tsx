@@ -12,10 +12,11 @@ import { getCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { langUrl, NOINDEX, pageMetadata, SITE_URL, snippet } from "@/lib/seo";
 import { APP_HOST } from "@/lib/host";
+import { isCreator } from "@/lib/preview";
 
 export async function generateMetadata(props: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([props.params, getMessages()]);
-  const product = await getProductBySlug(slug);
+  const product = await getProductBySlug(slug, await isCreator());
   if (!product) return {};
   const title = titles(product, locale).primary;
   return pageMetadata({ locale, path: `/shop/${slug}`, title, description: snippet(descriptionOf(product, locale)), image: product.cover_image_url, imageAlt: title, robots: product.is_sample ? NOINDEX : undefined });
@@ -23,7 +24,8 @@ export async function generateMetadata(props: PageProps<"/shop/[slug]">): Promis
 
 /** Website product page: same product row as the app's bookstore, shown in the site's look. */
 export default async function ShopProductPage(props: PageProps<"/shop/[slug]">) {
-  const [{ slug }, { m, locale }, products] = await Promise.all([props.params, getMessages(), getProducts()]);
+  const preview = await isCreator();
+  const [{ slug }, { m, locale }, products] = await Promise.all([props.params, getMessages(), getProducts(preview)]);
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
 
