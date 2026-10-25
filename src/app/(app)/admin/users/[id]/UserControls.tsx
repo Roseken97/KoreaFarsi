@@ -117,24 +117,28 @@ export function UserControls({
           <>
           <div className="mt-3">
             <p className="text-[13px] font-semibold text-ink">{t.deviceModeTitle}</p>
-            <div role="group" aria-label={t.deviceModeTitle} className="mt-2 inline-flex rounded-full bg-cream-deep p-1">
+            <div role="radiogroup" aria-label={t.deviceModeTitle} className="mt-2 flex flex-col gap-2 sm:flex-row">
               {([1, 2] as const).map((value) => (
-                <button
+                <label
                   key={value}
-                  type="button"
-                  aria-pressed={maxDevices === value}
-                  disabled={pending || maxDevices === value}
-                  onClick={() =>
-                    run(
-                      () => setLicenceMaxDevices(userId, value),
-                      value === 1 && devices.length > 1 ? t.confirmModeOne : undefined,
-                      (r) => (r.removed ? fmt(t.modeSavedFreed, { n: String(r.removed) }) : t.modeSaved),
-                    )
-                  }
-                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${maxDevices === value ? "bg-teal-deep text-white shadow-soft" : "text-ink-soft hover:text-ink"} disabled:cursor-default`}
+                  className={`flex cursor-pointer items-center gap-3 rounded-field border px-4 py-2.5 text-sm transition ${maxDevices === value ? "border-teal-deep bg-sage-soft text-ink" : "border-line text-ink-soft hover:bg-cream-deep"} ${pending ? "opacity-60" : ""}`}
                 >
+                  <input
+                    type="radio"
+                    name="deviceMode"
+                    checked={maxDevices === value}
+                    disabled={pending}
+                    onChange={() =>
+                      run(
+                        () => setLicenceMaxDevices(userId, value),
+                        value === 1 && devices.length > 1 ? t.confirmModeOne : undefined,
+                        (r) => (r.removed ? fmt(t.modeSavedFreed, { n: String(r.removed) }) : t.modeSaved),
+                      )
+                    }
+                    className="size-4 accent-ink"
+                  />
                   {value === 1 ? t.deviceModeOne : t.deviceModeTwo}
-                </button>
+                </label>
               ))}
             </div>
             <p className="mt-2 text-[13px] text-ink-soft">{fmt(t.deviceModeNote, { used: String(devices.length), max: String(maxDevices) })}</p>

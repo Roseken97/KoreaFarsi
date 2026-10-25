@@ -8,7 +8,7 @@ import { issueLicence, replaceLicence } from "@/lib/licences/server";
 import { messagesFor, openTicketForUser } from "@/lib/tickets/system";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export type AdminResult = { ok: true; code?: string; removed?: number } | { ok: false; error: "forbidden" | "no_account" | "invalid" | "generic" };
+export type AdminResult = { ok: true; code?: string; removed?: number; count?: number } | { ok: false; error: "forbidden" | "no_account" | "invalid" | "generic" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -64,6 +64,88 @@ export async function setLicenceMaxDevices(userId: string, max: MaxDevices): Pro
   revalidatePath(`/admin/users/${userId}`);
   revalidatePath("/admin/devices");
   return { ok: true, removed: data };
+}
+
+/** Bulk actions take the user ids to change, or "all" for every current licence. */
+export type LicenceScope = string[] | "all";
+const CHUNK = 100;
+const MAX_TARGETS = 5000;
+
+const chunks = <T,>(items: T[], size = CHUNK) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+/** The account ids whose current (not burned) licence a bulk action applies to. */
+async function licenceTargets(store: NonNullable<ReturnType<typeof supabaseAdmin>>, scope: LicenceScope): Promise<string[] | null> {
+  if (scope !== "all" && (!Array.isArray(scope) || scope.length > MAX_TARGETS || !scope.every((id) => UUID.test(id)))) return null;
+  if (scope === "all") {
+    const { data, error } = await store.from("licences").select("user_id").neq("status", "replaced").limit(MAX_TARGETS);
+    return error ? null : (data ?? []).map((r) => r.user_id as string);
+  }
+  const found: string[] = [];
+  for (const part of chunks([...new Set(scope)])) {
+    const { data, error } = await store.from("licences").select("user_id").neq("status", "replaced").in("user_id", part);
+    if (error) return null;
+    found.push(...(data ?? []).map((r) => r.user_id as string));
+  }
+  return found;
+}
+
+/** Switches many licences (or all of them) between one and two devices; licences going to one device free their extra device. */
+export async function setLicenceMaxDevicesBulk(scope: LicenceScope, max: MaxDevices): Promise<AdminResult> {
+  const ctx = await context();
+  if (!ctx) return { ok: false, error: "forbidden" };
+  if (max !== 1 && max !== 2) return { ok: false, error: "invalid" };
+  const targets = await licenceTargets(ctx.store, scope);
+  if (!targets) return { ok: false, error: "invalid" };
+
+  let removed = 0;
+  if (max === 1) {
+    // A licence with two active devices goes through the database function so its extra device is freed atomically.
+    const crowded = new Map<string, number>();
+    for (const part of chunks(targets)) {
+      const { data } = await ctx.store.from("account_devices").select("user_id").is("removed_at", null).in("user_id", part);
+      for (const d of data ?? []) crowded.set(d.user_id as string, (crowded.get(d.user_id as string) ?? 0) + 1);
+    }
+    const multi = [...crowded].filter(([, n]) => n > 1).map(([id]) => id);
+    for (const part of chunks(multi, 10)) {
+      const results = await Promise.all(part.map((id) => ctx.store.rpc("admin_set_max_devices", { p_user: id, p_max: 1 })));
+      for (const r of results) {
+        if (r.error || typeof r.data !== "number" || r.data < 0) {
+          console.error("[admin] bulk max devices:", r.error?.message);
+          return { ok: false, error: "generic" };
+        }
+        removed += r.data;
+      }
+    }
+  }
+  for (const part of chunks(targets)) {
+    const { error } = await ctx.store.from("licences").update({ max_devices: max }).in("user_id", part).neq("status", "replaced");
+    if (error) {
+      console.error("[admin] bulk max devices:", error.message);
+      return { ok: false, error: "generic" };
+    }
+  }
+  revalidatePath("/admin/users", "layout");
+  revalidatePath("/admin/devices");
+  return { ok: true, count: targets.length, removed };
+}
+
+/** Activates (restores) or deactivates (revokes) many licences, or all of them, at once. */
+export async function setLicenceStatusBulk(scope: LicenceScope, status: "active" | "revoked"): Promise<AdminResult> {
+  const ctx = await context();
+  if (!ctx) return { ok: false, error: "forbidden" };
+  if (status !== "active" && status !== "revoked") return { ok: false, error: "invalid" };
+  const targets = await licenceTargets(ctx.store, scope);
+  if (!targets) return { ok: false, error: "invalid" };
+  for (const part of chunks(targets)) {
+    const { error } = await ctx.store.from("licences").update({ status }).in("user_id", part).neq("status", "replaced");
+    if (error) {
+      console.error("[admin] bulk licence status:", error.message);
+      return { ok: false, error: "generic" };
+    }
+  }
+  revalidatePath("/admin/users", "layout");
+  revalidatePath("/admin/devices");
+  return { ok: true, count: targets.length };
 }
 
 /** Frees one registered device of a licence (by its device row) and signs that browser out. */

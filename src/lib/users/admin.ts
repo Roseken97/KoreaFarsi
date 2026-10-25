@@ -226,6 +226,37 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
   };
 }
 
+export type LicenceControlRow = {
+  userId: string;
+  email: string;
+  holder: string;
+  code: string;
+  status: "active" | "revoked";
+  maxDevices: MaxDevices;
+  devices: number;
+};
+
+/** Every current licence with its owner's email and how many devices it is active on, for the bulk licence page. */
+export async function listLicencesForControl(admin: SupabaseClient): Promise<LicenceControlRow[]> {
+  const [{ data: licences }, { data: seats }, users] = await Promise.all([
+    admin.from("licences").select("user_id, code, holder_name, status, max_devices, issued_at").neq("status", "replaced").order("issued_at", { ascending: false }).limit(ROW_CAP),
+    admin.from("account_devices").select("user_id").is("removed_at", null).limit(ROW_CAP),
+    allAuthUsers(admin),
+  ]);
+  const emails = new Map(users.map((u) => [u.id, u.email ?? ""]));
+  const used = new Map<string, number>();
+  for (const s of (seats ?? []) as { user_id: string }[]) used.set(s.user_id, (used.get(s.user_id) ?? 0) + 1);
+  return ((licences ?? []) as { user_id: string; code: string; holder_name: string; status: "active" | "revoked"; max_devices: number }[]).map((l) => ({
+    userId: l.user_id,
+    email: emails.get(l.user_id) ?? "",
+    holder: l.holder_name,
+    code: l.code,
+    status: l.status,
+    maxDevices: asMaxDevices(l.max_devices),
+    devices: used.get(l.user_id) ?? 0,
+  }));
+}
+
 export type QueueRequest = { id: string; items: string; total: number; status: string; createdAt: string };
 export type ApprovalQueue = {
   awaiting: { user: AdminUserRow; requests: QueueRequest[] }[];
