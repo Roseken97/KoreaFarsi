@@ -20,6 +20,7 @@ import {
   SettingsIcon,
   ShoppingBagIcon,
   SparkleIcon,
+  TicketIcon,
   UserIcon,
 } from "@/components/icons";
 import { LanguageSwitch } from "@/components/shell/LanguageSwitch";
@@ -82,11 +83,13 @@ export function SiteMenu({ signedIn, isAdmin = false, installHref = "/app" }: { 
       ],
     },
     {
-      title: t.shop,
+      // The shop and what the visitor bought; the cart stays one tap away in the header.
+      title: t.shopGroup,
       items: [
-        { href: "/shop/courses", label: t.courses, icon: <PlayIcon width={20} height={20} />, color: "#B79CFF" },
-        { href: "/shop/books", label: t.books, icon: <BooksStackIcon width={20} height={20} />, color: "#FF8FC7" },
-        { href: "/shop/cart", label: t.cart, icon: <ShoppingBagIcon width={20} height={20} />, color: "#FFC59A", badge: cartCount },
+        { href: "/shop", label: t.shop, icon: <ShoppingBagIcon width={20} height={20} />, color: "#FFC59A", badge: cartCount },
+        { href: "/my-account#courses", label: t.myCourses, icon: <PlayIcon width={20} height={20} />, color: "#B79CFF" },
+        { href: "/my-account#books", label: t.myBooks, icon: <BooksStackIcon width={20} height={20} />, color: "#FF8FC7" },
+        { href: "/my-account#orders", label: t.orders, icon: <TicketIcon width={20} height={20} />, color: "#2FE6E0" },
       ],
     },
     {

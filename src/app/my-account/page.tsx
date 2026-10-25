@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProductCover } from "@/components/bookstore/ProductCover";
@@ -8,8 +9,10 @@ import { SiteSignOut } from "@/components/site/auth/SiteSignOut";
 import { SitePage } from "@/components/site/SitePage";
 import { isAdminEmail } from "@/lib/admin";
 import { titles } from "@/lib/bookstore/types";
-import { fmt } from "@/lib/i18n/config";
+import { fmt, formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
+import { getMyOrders } from "@/lib/bookstore/orders";
+import { getPurchasedCourses } from "@/lib/courses/queries";
 import { getMyLibrary } from "@/lib/library/queries";
 import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -21,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STATUS_COLOR = { open: "#FF8FC7", answered: "#2FE6E0", closed: "#A99FC4" } as const;
+const ORDER_COLOR = { new: "#FFB72B", contacted: "#B79CFF", done: "#2FE6E0", cancelled: "#A99FC4" } as const;
 
 /**
  * The website's own account page, separate from the app's /account: purchases, tickets,
@@ -29,7 +33,7 @@ const STATUS_COLOR = { open: "#FF8FC7", answered: "#2FE6E0", closed: "#A99FC4" }
 export default async function MyAccountPage() {
   const [{ m, locale }, profile] = await Promise.all([getMessages(), getProfile()]);
   if (isSupabaseConfigured && !profile) redirect("/login?next=/my-account");
-  const [library, tickets] = await Promise.all([getMyLibrary(), getMyTickets()]);
+  const [library, tickets, courses, orders] = await Promise.all([getMyLibrary(), getMyTickets(), getPurchasedCourses(), getMyOrders()]);
   const t = m.site.account;
   const tk = m.account.helpPage.tickets;
 
@@ -73,7 +77,42 @@ export default async function MyAccountPage() {
           </Link>
         )}
 
-        <section className="relative flex flex-col gap-4">
+        <section id="courses" className="relative flex scroll-mt-24 flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="m-0 text-xl font-black text-white">{t.myCourses}</h2>
+            {courses.length > 0 && (
+              <Link href="/app" className="text-sm font-bold text-[#6FF3EE] hover:underline">
+                {t.openCourses}
+              </Link>
+            )}
+          </div>
+          {courses.length === 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[26px] border border-white/12 bg-white/[0.04] p-6">
+              <p className="m-0 text-[#C9BEE3]">{t.myCoursesEmpty}</p>
+              <Link href="/shop" className="rounded-full bg-white/90 px-5 py-2.5 text-sm font-extrabold text-[#1C1336] hover:bg-white">
+                {t.browse}
+              </Link>
+            </div>
+          ) : (
+            <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">
+              {courses.map((course) => (
+                <li key={course.id}>
+                  {/* Courses are taken in the app, so a course card leads to the app's install/open page. */}
+                  <Link href="/app" className="flex flex-col gap-2 rounded-[22px] border border-white/10 bg-white/[0.04] p-3 transition hover:border-white/25">
+                    <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-gradient-to-br from-[#B79CFF]/30 to-[#2FE6E0]/20">
+                      {course.cover_image_url && <Image src={course.cover_image_url} alt="" fill sizes="200px" className="object-cover" />}
+                    </span>
+                    <span className="line-clamp-2 text-sm font-bold text-white" dir="auto">
+                      {locale === "en" ? course.title_en || course.title : course.title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section id="books" className="relative flex scroll-mt-24 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="m-0 text-xl font-black text-white">{t.library}</h2>
             {library.length > 0 && (
@@ -99,6 +138,31 @@ export default async function MyAccountPage() {
                       {titles(entry.product, locale).primary}
                     </span>
                   </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section id="orders" className="relative flex scroll-mt-24 flex-col gap-4">
+          <h2 className="m-0 text-xl font-black text-white">{t.orders}</h2>
+          {orders.length === 0 ? (
+            <p className="m-0 rounded-[26px] border border-white/12 bg-white/[0.04] p-6 text-[#C9BEE3]">{t.ordersEmpty}</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {orders.map((order) => (
+                <li key={order.id} className="flex flex-wrap items-center gap-3 rounded-[20px] border border-white/12 bg-white/[0.04] p-4">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-bold text-white" dir="auto">
+                      {order.items.map((i) => `${i.title ?? ""}${i.quantity && i.quantity > 1 ? ` ×${formatNumber(i.quantity, locale)}` : ""}`).join("، ")}
+                    </span>
+                    <span className="text-xs text-[#A99FC4]">
+                      {new Date(order.createdAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")} · {t.orderTotal}: {formatNumber(order.total, locale)} {m.bookstore.currency}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full px-3 py-1 text-xs font-extrabold" style={{ color: ORDER_COLOR[order.status], background: `${ORDER_COLOR[order.status]}1F` }}>
+                    {t.orderStatus[order.status]}
+                  </span>
                 </li>
               ))}
             </ul>
