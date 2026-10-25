@@ -17,7 +17,7 @@ export function UsersNav() {
     { href: "/admin/users/queue", label: t.queue, active: inQueue },
   ];
   return (
-    <nav className="-mx-4 mb-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" aria-label={m.usersAdmin.title}>
+    <nav data-section-nav className="-mx-4 mb-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" aria-label={m.usersAdmin.title}>
       <div className="flex w-max gap-2">
         <Link href="/admin" className="shrink-0 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium whitespace-nowrap text-ink-soft transition hover:text-ink">
           {t.admin}

@@ -35,7 +35,7 @@ export function LicenceList({ licences, query }: { licences: AdminLicence[]; que
       {licences.length === 0 ? (
         <p className="rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.noLicences}</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-4 xl:grid xl:grid-cols-2">
           {licences.map((l) => (
             <LicenceRow key={l.id} licence={l} />
           ))}

@@ -211,7 +211,7 @@ export function LicencesView({ licences }: { licences: LicenceControlRow[] }) {
             {t.selectVisible} ({n(visible.length)})
             {picked.size > 0 && <span className="text-ink-soft">· {fmt(t.selectedCount, { n: n(picked.size) })}</span>}
           </label>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-3 xl:grid xl:grid-cols-2">
             {visible.map((l) => (
               <li key={l.userId} className={`rounded-card bg-surface p-4 shadow-soft ${picked.has(l.userId) ? "ring-2 ring-teal-deep/40" : ""}`}>
                 <div className="flex items-start gap-3">

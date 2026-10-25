@@ -85,6 +85,11 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Admin pages on the website host: the sidebar (SiteAdminNav) replaces the app's per-section tab strips. */
+[data-site-admin] [data-section-nav] {
+  display: none;
+}
+
 /* Persian: no serif display face; Vazirmatn carries both roles. */
 html[lang="fa"] {
   --font-sans: var(--font-vazirmatn), system-ui, sans-serif;

@@ -79,7 +79,7 @@ export async function UsersView({ all, status, newOnly, query }: { all: AdminUse
       {users.length === 0 ? (
         <p className="mt-6 rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.empty}</p>
       ) : (
-        <ul className="mt-5 flex flex-col gap-3">
+        <ul className="mt-5 flex flex-col gap-3 xl:grid xl:grid-cols-2">
           {users.map((u) => (
             <li key={u.id}>
               <Link href={`/admin/users/${u.id}`} className="flex items-center justify-between gap-3 rounded-card bg-surface p-4 shadow-soft transition hover:shadow-lift">

@@ -942,7 +942,7 @@ export const en = {
     openTickets: "open tickets",
     notConfigured: "This page needs the Supabase service role.",
     forbidden: "Only admins can open this page.",
-    nav: { admin: "Admin", users: "All users", queue: "Approval queue", licences: "Licences" },
+    nav: { admin: "Admin", users: "All users", queue: "Approval queue", licences: "Licences", devicesAdmin: "Issue licences & suspicious accounts" },
     licences: {
       title: "Licence control",
       subtitle: "Every licence on one page: switch between one and two devices and activate or deactivate, for a few licences or for all of them at once.",
