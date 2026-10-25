@@ -18,12 +18,17 @@ type GoogleButtonProps = {
 };
 
 /**
- * Uses Google's in-page button when its client ID is configured, so an
- * installed app stays in its own window; otherwise the OAuth redirect flow.
+ * Google's in-page button needs every address the site runs on (koreafarsi.ir, www, app.koreafarsi.ir, the vercel.app
+ * domain) listed as an "Authorized JavaScript origin" on the Google OAuth client; on an address that isn't, Google
+ * shows an error and no sign-in happens. So the default is our own button with the OAuth redirect flow, which only
+ * needs Supabase's redirect list. Set NEXT_PUBLIC_GOOGLE_GSI=on once all origins are authorized to use Google's
+ * in-page button again (it keeps an installed app in its own window).
  */
+const USE_GSI = process.env.NEXT_PUBLIC_GOOGLE_GSI === "on";
+
 export function GoogleButton({ remember = true, round = false, ...props }: GoogleButtonProps) {
   const redirect = <GoogleRedirectButton {...props} remember={remember} round={round} />;
-  if (!GOOGLE_CLIENT_ID || !isSupabaseConfigured) return redirect;
+  if (!USE_GSI || !GOOGLE_CLIENT_ID || !isSupabaseConfigured) return redirect;
   return <GoogleIdentityButton {...props} remember={remember} round={round} fallback={redirect} />;
 }
 
