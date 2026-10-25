@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -29,11 +29,17 @@ export function InstallCta({
   iosTitle,
   iosInstructions,
   closeLabel,
+  installHref,
+  unavailable,
 }: {
   label: string;
   iosTitle: string;
   iosInstructions: string;
   closeLabel: string;
+  /** The website passes the app host's address: the install happens there, so the button is a plain link to it. */
+  installHref?: string | null;
+  /** Shown instead of the "open the app" link when this browser can't install (the install gate uses it). */
+  unavailable?: ReactNode;
 }) {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const isIOS = useSyncExternalStore(noopSubscribe, iosNotInstalled, () => false);
@@ -61,7 +67,17 @@ export function InstallCta({
     </svg>
   );
 
+  if (installHref) {
+    return (
+      <a href={installHref} className={className}>
+        {icon}
+        {label}
+      </a>
+    );
+  }
+
   if (!deferred && !isIOS) {
+    if (unavailable !== undefined) return <>{unavailable}</>;
     return (
       <Link href="/launch" className={className}>
         {icon}

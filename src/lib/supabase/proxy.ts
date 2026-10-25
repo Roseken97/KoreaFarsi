@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEVICE_COOKIE, VERIFY_DEVICE_PATH } from "@/lib/devices/limits";
-import { APP_HOST, hostShell, siteRedirect } from "@/lib/host";
+import { APP_HOST, INSTALL_PATH, hostShell, siteRedirect } from "@/lib/host";
 import { COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 
@@ -36,8 +36,9 @@ export async function updateSession(request: NextRequest) {
     const target = siteRedirect(request.nextUrl.pathname);
     if (target) {
       const url = request.nextUrl.clone();
-      if ("toApp" in target) url.host = APP_HOST;
-      else url.pathname = target.path;
+      url.pathname = target;
+      // Redirected to the install page, the old page's query (next=, code=…) is of no use there.
+      if (target === INSTALL_PATH) url.search = "";
       return NextResponse.redirect(url);
     }
   }

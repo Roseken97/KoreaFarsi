@@ -122,6 +122,13 @@ export const en = {
       rights: "© KoreaFarsi · All rights reserved",
     },
   },
+  installGate: {
+    title: "Install the app",
+    body: "KoreaFarsi opens only from the installed app. Tap the button below to install it on this device, then open it from your phone's home screen or your computer's app list.",
+    already: "Already installed? Open the app from your home screen or your computer's app list, not from the browser.",
+    unsupported: "If the install button doesn't work, open this page in Chrome or Edge (computer and Android) or Safari (iPhone).",
+    website: "Go to the website",
+  },
   marketing: {
     metaTitle: "KoreaFarsi — A Bridge to a Brighter You",
     nav: { login: "Log in", start: "Get Started", features: "Features" },

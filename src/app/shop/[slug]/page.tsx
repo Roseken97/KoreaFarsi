@@ -11,6 +11,7 @@ import { descriptionOf, isPurchasable, lowestPrice, titles } from "@/lib/booksto
 import { getCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { langUrl, NOINDEX, pageMetadata, SITE_URL, snippet } from "@/lib/seo";
+import { APP_HOST } from "@/lib/host";
 
 export async function generateMetadata(props: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([props.params, getMessages()]);
@@ -109,7 +110,8 @@ export default async function ShopProductPage(props: PageProps<"/shop/[slug]">) 
               {isPurchasable(product) && <p className="m-0 mt-4 text-[13px] leading-6 text-[#A99FC4]">{t.accountNote}</p>}
             </div>
 
-            {course && (
+            {/* With the website/app split the course page is app-only, so the link is left out there. */}
+            {course && !APP_HOST && (
               <Link href={`/courses/${course.slug}`} className="inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#6FF3EE] hover:text-white">
                 {t.viewCourse}
                 <ChevronIcon width={16} height={16} />

@@ -16,6 +16,7 @@ import { CONTACT, CONTACT_LINKS } from "@/config/contact";
 import { TEACHER_PHOTO } from "@/config/media";
 import { SEJONG_LEVEL_TEST_URL } from "@/config/links";
 import { getMessages } from "@/lib/i18n/server";
+import { websiteInstallUrl } from "@/lib/shell";
 import { BRAND, pageMetadata, SITE_URL } from "@/lib/seo";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["200", "300", "500"] });
@@ -76,6 +77,7 @@ export default async function HomePage() {
       iosTitle={t.hero.iosTitle}
       iosInstructions={m.marketing.hero.install.iosInstructions}
       closeLabel={t.hero.close}
+      installHref={await websiteInstallUrl()}
     />
   );
 

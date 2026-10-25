@@ -5,6 +5,7 @@ import { InstallCta } from "@/components/homepage/InstallCta";
 import { SiteIntro } from "@/components/site/SiteIntro";
 import { SitePage } from "@/components/site/SitePage";
 import { getMessages } from "@/lib/i18n/server";
+import { websiteInstallUrl } from "@/lib/shell";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +18,7 @@ const FEATURES = ["courses", "vocab", "ai", "speaking", "progress", "motivation"
 /** Website page about the app: what it does, three real screens and the install button. The app itself lives at /launch. */
 export default async function AppIntroPage() {
   const { m } = await getMessages();
+  const installHref = await websiteInstallUrl();
   const a = m.homepage.app;
   const f = m.homepage.features;
   const t = m.site.app;
@@ -31,10 +33,10 @@ export default async function AppIntroPage() {
     <SitePage>
       <SiteIntro kicker={t.kicker} title={a.title} subtitle={a.body} ko="앱" accent="#5D8FE8">
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <InstallCta label={m.homepage.hero.download} iosTitle={m.homepage.hero.iosTitle} iosInstructions={m.marketing.hero.install.iosInstructions} closeLabel={m.homepage.hero.close} />
-          <Link href="/launch" className="rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 text-[15px] font-bold text-white hover:bg-white/[0.1]">
+          <InstallCta label={m.homepage.hero.download} iosTitle={m.homepage.hero.iosTitle} iosInstructions={m.marketing.hero.install.iosInstructions} closeLabel={m.homepage.hero.close} installHref={installHref} />
+          {!installHref && <Link href="/launch" className="rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 text-[15px] font-bold text-white hover:bg-white/[0.1]">
             {t.open}
-          </Link>
+          </Link>}
         </div>
       </SiteIntro>
 

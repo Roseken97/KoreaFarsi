@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProductCover } from "@/components/bookstore/ProductCover";
-import { ChatBubbleIcon, PlannerIcon, SettingsIcon, SparkleIcon } from "@/components/icons";
+import { ChatBubbleIcon, SettingsIcon, SparkleIcon } from "@/components/icons";
 import { SiteNameForm, SitePasswordForm } from "@/components/site/auth/SiteAccountForms";
 import { SiteSignOut } from "@/components/site/auth/SiteSignOut";
 import { SitePage } from "@/components/site/SitePage";
@@ -33,10 +33,8 @@ export default async function MyAccountPage() {
   const t = m.site.account;
   const tk = m.account.helpPage.tickets;
 
-  const quick = [
-    { href: "/home", label: t.links.app, icon: <SparkleIcon width={20} height={20} />, color: "#5D8FE8" },
-    { href: "/planner", label: t.links.planner, icon: <PlannerIcon width={20} height={20} />, color: "#FFB72B" },
-  ];
+  // The app is entered only through its install link (/app), so there is one link to it, not one per section.
+  const quick = [{ href: "/app", label: t.links.app, icon: <SparkleIcon width={20} height={20} />, color: "#5D8FE8" }];
   const isAdmin = isAdminEmail(profile?.user.email);
 
   return (

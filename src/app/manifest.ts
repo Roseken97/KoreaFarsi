@@ -1,7 +1,14 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
+import { hostShell } from "@/lib/host";
 
 /** Web App Manifest — makes the site installable ("Add to Home Screen") as a standalone app. */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  // The website host must not be installable: the app is installed from the app host (lib/host.ts), so the install
+  // prompt and "Add to Home Screen" only ever install the app's own origin.
+  if (hostShell((await headers()).get("host")) === "site") {
+    return { name: "KoreaFarsi — کوریافارسی", short_name: "KoreaFarsi", display: "browser", start_url: "/", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }] };
+  }
   return {
     id: "/",
     name: "KoreaFarsi — کوریافارسی",
