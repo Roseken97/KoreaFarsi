@@ -36,9 +36,11 @@ export async function updateSession(request: NextRequest) {
     const target = siteRedirect(request.nextUrl.pathname);
     if (target) {
       const url = request.nextUrl.clone();
-      url.pathname = target;
+      const [path, query] = target.split("?");
+      url.pathname = path;
       // Redirected to the install page, the old page's query (next=, code=…) is of no use there.
-      if (target === INSTALL_PATH) url.search = "";
+      if (query !== undefined) url.search = `?${query}`;
+      else if (path === INSTALL_PATH) url.search = "";
       return NextResponse.redirect(url);
     }
   }
@@ -96,7 +98,7 @@ export async function updateSession(request: NextRequest) {
   const secure = request.nextUrl.protocol === "https:";
   const setDeviceCookie = () => {
     if (!request.cookies.get(DEVICE_COOKIE)) {
-      response.cookies.set(DEVICE_COOKIE, deviceId, { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure });
+      response.cookies.set(DEVICE_COOKIE, deviceId, { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure, domain: COOKIE_OPTIONS?.domain });
     }
   };
   setDeviceCookie();
@@ -158,7 +160,38 @@ export async function updateSession(request: NextRequest) {
     return redirectPreservingCookies(request, response, "/my-account");
   }
 
+  if (shell === "site") shareLegacyCookies(request, response, secure, sessionOnly);
   return response;
+}
+
+/** Set (domain-wide) once a browser's older website-only cookies have been moved; see shareLegacyCookies. */
+const SHARED_MARKER = "kf_shared";
+const isLegacyCookie = (name: string) => name === DEVICE_COOKIE || name === LOCALE_COOKIE || name === SESSION_ONLY_COOKIE || /^sb-.+-auth-token/.test(name);
+
+/**
+ * Moves a browser's cookies from before the website/app split (set for koreafarsi.ir only) to the shared domain, once,
+ * so the app host sees the same sign-in and, above all, the same device id: an app reinstalled from the app host on the
+ * same phone or computer (same browser profile) is then still the licence's activated device instead of a new one.
+ * Each cookie is copied with the shared domain and its host-only copy deleted, so the two never disagree later.
+ * Runs on the website host only, as the last step: the deletions are raw Set-Cookie headers that a later
+ * response.cookies change would drop.
+ */
+function shareLegacyCookies(request: NextRequest, response: NextResponse, secure: boolean, sessionOnly: boolean) {
+  const domain = COOKIE_OPTIONS?.domain;
+  if (!domain || request.cookies.get(SHARED_MARKER)) return;
+  const legacy = request.cookies.getAll().filter((c) => isLegacyCookie(c.name));
+  for (const { name, value } of legacy) {
+    // Supabase may have just written a fresher token in this response (already domain-wide); keep that one.
+    if (!response.cookies.get(name)) {
+      const lifetime =
+        name === DEVICE_COOKIE ? 60 * 60 * 24 * 365 * 2 : name === LOCALE_COOKIE ? 60 * 60 * 24 * 365 : name === SESSION_ONLY_COOKIE || sessionOnly ? undefined : 60 * 60 * 24 * 400;
+      response.cookies.set(name, value, { path: "/", sameSite: "lax", secure, domain, httpOnly: name === DEVICE_COOKIE, ...(lifetime ? { maxAge: lifetime } : {}) });
+    }
+  }
+  response.cookies.set(SHARED_MARKER, "1", { path: "/", sameSite: "lax", secure, domain, maxAge: 60 * 60 * 24 * 365 * 2 });
+  for (const { name } of legacy) {
+    response.headers.append("Set-Cookie", `${name}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secure ? "; Secure" : ""}`);
+  }
 }
 
 function redirectPreservingCookies(

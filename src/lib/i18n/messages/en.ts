@@ -133,6 +133,12 @@ export const en = {
     bannerCta: "Install",
     dismiss: "Close",
     continueBrowser: "Continue in the browser for now",
+    movedTitle: "The KoreaFarsi app has moved",
+    movedBody: "This installed copy won't be updated any more. Install the new one: your account, purchases and licence are waiting there, and on this same phone or computer the licence doesn't need activating again.",
+    movedCta: "Install the new app",
+    movedStep1: "Tap the button above; the new app opens in your browser, install it there.",
+    movedStep2: "Then remove the old icon: press and hold it and choose Remove or Uninstall.",
+    movedIos: "On iPhone: open Safari, go to app.koreafarsi.ir and use Share → Add to Home Screen. On iPhone the new app may ask you to sign in and activate the licence once.",
     inApp: "This page is open inside another app's browser (like Telegram or Instagram), where installing isn't possible. Open the ⋮ or ••• menu, choose \u201cOpen in Chrome\u201d or \u201cOpen in Safari\u201d, then tap the install button again.",
   },
   marketing: {

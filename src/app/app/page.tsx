@@ -16,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const FEATURES = ["courses", "vocab", "ai", "speaking", "progress", "motivation"] as const;
 
 /** Website page about the app: what it does, three real screens and the install button. The app itself lives at /launch. */
-export default async function AppIntroPage() {
-  const { m } = await getMessages();
+export default async function AppIntroPage(props: PageProps<"/app">) {
+  const [{ m }, { moved }] = await Promise.all([getMessages(), props.searchParams]);
   const installHref = await websiteInstallUrl();
   const a = m.homepage.app;
   const f = m.homepage.features;
@@ -31,6 +31,28 @@ export default async function AppIntroPage() {
 
   return (
     <SitePage>
+      {moved === "1" && installHref && (
+        // An app installed from the website before the split opens here (its /launch now redirects to /app?moved=1).
+        <section className="mx-auto mt-8 max-w-[1200px] px-5 sm:px-6">
+          <div className="flex flex-col gap-4 rounded-[28px] border border-[#34D399]/40 bg-[#34D399]/[0.08] p-6 sm:p-8">
+            <h2 className="m-0 text-2xl font-black text-white">{m.installGate.movedTitle}</h2>
+            <p className="m-0 max-w-[760px] text-[16px] text-[#DCD3F0]">{m.installGate.movedBody}</p>
+            <a
+              href={installHref}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex min-h-[54px] items-center gap-3 self-start rounded-full bg-[#34D399] px-7 text-[17px] font-black text-[#052E1C] shadow-[0_10px_30px_rgba(52,211,153,0.4)] transition hover:bg-[#4ADEA8]"
+            >
+              {m.installGate.movedCta}
+            </a>
+            <ol className="m-0 flex list-decimal flex-col gap-1.5 ps-5 text-[15px] text-[#C9BEE3]">
+              <li>{m.installGate.movedStep1}</li>
+              <li>{m.installGate.movedStep2}</li>
+            </ol>
+            <p className="m-0 text-[14px] text-[#A99FC4]">{m.installGate.movedIos}</p>
+          </div>
+        </section>
+      )}
       <SiteIntro kicker={t.kicker} title={a.title} subtitle={a.body} ko="앱" accent="#5D8FE8">
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <InstallCta label={m.homepage.hero.download} iosTitle={m.homepage.hero.iosTitle} iosInstructions={m.marketing.hero.install.iosInstructions} closeLabel={m.homepage.hero.close} installHref={installHref} />

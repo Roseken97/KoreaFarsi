@@ -42,8 +42,15 @@ const under = (path: string, prefix: string) => path === prefix || path.startsWi
 /** The website's page about the app and its install button. */
 export const INSTALL_PATH = "/app";
 
-/** Where the website sends this path instead (a twin page or the install page); null = serve it here. */
+/**
+ * The start address of apps installed from the website before the split. On the website it opens the install page
+ * with a "the app has moved" notice, which is how those old installs are moved to the app host.
+ */
+export const OLD_INSTALL_START = "/launch";
+
+/** Where the website sends this path instead (a twin page or the install page, possibly with a query); null = serve it here. */
 export function siteRedirect(path: string): string | null {
+  if (path === OLD_INSTALL_START) return `${INSTALL_PATH}?moved=1`;
   if (SITE_TWINS[path]) return SITE_TWINS[path];
   if (APP_ONLY_PREFIXES.some((p) => under(path, p))) return INSTALL_PATH;
   return null;
