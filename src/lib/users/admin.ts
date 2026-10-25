@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { asMaxDevices, type MaxDevices } from "@/lib/devices/limits";
+import { asDevicePlatform, asMaxDevices, asPlatformMode, type DevicePlatform, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { getLicenceHistory } from "@/lib/licences/server";
 
 /** A signup this recent is tagged "New" in the user panel. */
@@ -110,9 +110,9 @@ export type UserEvent = { at: string; kind: UserEventKind; detail: string };
 
 export type UserDetail = {
   row: AdminUserRow;
-  licence: { code: string; status: "active" | "revoked"; holderName: string; issuedAt: string; activatedAt: string | null; maxDevices: MaxDevices } | null;
+  licence: { code: string; status: "active" | "revoked"; holderName: string; issuedAt: string; activatedAt: string | null; maxDevices: MaxDevices; platformMode: PlatformMode } | null;
   /** Devices the licence is active on right now (at most its limit). */
-  devices: { id: string; label: string | null; activatedAt: string; lastSeenAt: string }[];
+  devices: { id: string; label: string | null; platform: DevicePlatform | null; activatedAt: string; lastSeenAt: string }[];
   /** Licences burned by a replacement, newest first. */
   licenceHistory: { code: string; issuedAt: string; replacedAt: string | null }[];
   banned: boolean;
@@ -134,7 +134,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
 
   const [profile, licence, requests, library, progress, bookmarks, reviews, planner, devices, tickets, creator, seats, licenceHistory] = await Promise.all([
     admin.from("profiles").select("name").eq("id", id).maybeSingle(),
-    admin.from("licences").select("code, status, holder_name, max_devices, issued_at, activated_at").eq("user_id", id).neq("status", "replaced").maybeSingle(),
+    admin.from("licences").select("code, status, holder_name, max_devices, platform_mode, issued_at, activated_at").eq("user_id", id).neq("status", "replaced").maybeSingle(),
     admin.from("purchase_requests").select("items, total, status, created_at").eq("user_id", id),
     admin.from("user_library").select("granted_at, product_id, product:products(title)").eq("user_id", id),
     admin.from("lesson_progress").select("lesson_id, completed_at").eq("user_id", id).eq("is_done", true),
@@ -144,7 +144,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     admin.from("device_events").select("kind, user_agent, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(200),
     admin.from("support_tickets").select("id, subject, status, created_at, updated_at").eq("user_id", id).order("updated_at", { ascending: false }),
     admin.from("creators").select("user_id").eq("user_id", id).maybeSingle(),
-    admin.from("account_devices").select("id, user_agent, created_at, last_seen_at").eq("user_id", id).is("removed_at", null).order("created_at", { ascending: true }),
+    admin.from("account_devices").select("id, user_agent, platform, created_at, last_seen_at").eq("user_id", id).is("removed_at", null).order("created_at", { ascending: true }),
     getLicenceHistory(admin, id),
   ]);
 
@@ -158,7 +158,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
 
   const events: UserEvent[] = [{ at: user.created_at, kind: "signup", detail: user.email ?? "" }];
   if (user.email_confirmed_at) events.push({ at: user.email_confirmed_at, kind: "confirmed", detail: "" });
-  const lic = licence.data as { code: string; status: "active" | "revoked"; holder_name: string; max_devices: number; issued_at: string; activated_at: string | null } | null;
+  const lic = licence.data as { code: string; status: "active" | "revoked"; holder_name: string; max_devices: number; platform_mode: string; issued_at: string; activated_at: string | null } | null;
   if (lic) {
     events.push({ at: lic.issued_at, kind: "licenceIssued", detail: lic.code });
     if (lic.activated_at) events.push({ at: lic.activated_at, kind: "licenceActivated", detail: lic.code });
@@ -208,8 +208,8 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
       openTickets: ticketRows.filter((t) => t.status === "open").length,
       status,
     },
-    licence: lic ? { code: lic.code, status: lic.status, holderName: lic.holder_name, issuedAt: lic.issued_at, activatedAt: lic.activated_at, maxDevices: asMaxDevices(lic.max_devices) } : null,
-    devices: ((seats.data ?? []) as { id: string; user_agent: string | null; created_at: string; last_seen_at: string }[]).map((d) => ({ id: d.id, label: d.user_agent, activatedAt: d.created_at, lastSeenAt: d.last_seen_at })),
+    licence: lic ? { code: lic.code, status: lic.status, holderName: lic.holder_name, issuedAt: lic.issued_at, activatedAt: lic.activated_at, maxDevices: asMaxDevices(lic.max_devices), platformMode: asPlatformMode(lic.platform_mode) } : null,
+    devices: ((seats.data ?? []) as { id: string; user_agent: string | null; platform: string | null; created_at: string; last_seen_at: string }[]).map((d) => ({ id: d.id, label: d.user_agent, platform: asDevicePlatform(d.platform), activatedAt: d.created_at, lastSeenAt: d.last_seen_at })),
     licenceHistory,
     banned: isBanned(user),
     creator: Boolean(creator.data),
@@ -233,26 +233,28 @@ export type LicenceControlRow = {
   code: string;
   status: "active" | "revoked";
   maxDevices: MaxDevices;
+  platformMode: PlatformMode;
   devices: number;
 };
 
 /** Every current licence with its owner's email and how many devices it is active on, for the bulk licence page. */
 export async function listLicencesForControl(admin: SupabaseClient): Promise<LicenceControlRow[]> {
   const [{ data: licences }, { data: seats }, users] = await Promise.all([
-    admin.from("licences").select("user_id, code, holder_name, status, max_devices, issued_at").neq("status", "replaced").order("issued_at", { ascending: false }).limit(ROW_CAP),
+    admin.from("licences").select("user_id, code, holder_name, status, max_devices, platform_mode, issued_at").neq("status", "replaced").order("issued_at", { ascending: false }).limit(ROW_CAP),
     admin.from("account_devices").select("user_id").is("removed_at", null).limit(ROW_CAP),
     allAuthUsers(admin),
   ]);
   const emails = new Map(users.map((u) => [u.id, u.email ?? ""]));
   const used = new Map<string, number>();
   for (const s of (seats ?? []) as { user_id: string }[]) used.set(s.user_id, (used.get(s.user_id) ?? 0) + 1);
-  return ((licences ?? []) as { user_id: string; code: string; holder_name: string; status: "active" | "revoked"; max_devices: number }[]).map((l) => ({
+  return ((licences ?? []) as { user_id: string; code: string; holder_name: string; status: "active" | "revoked"; max_devices: number; platform_mode: string }[]).map((l) => ({
     userId: l.user_id,
     email: emails.get(l.user_id) ?? "",
     holder: l.holder_name,
     code: l.code,
     status: l.status,
     maxDevices: asMaxDevices(l.max_devices),
+    platformMode: asPlatformMode(l.platform_mode),
     devices: used.get(l.user_id) ?? 0,
   }));
 }

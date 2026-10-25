@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Notice } from "@/components/ui/Notice";
-import type { MaxDevices } from "@/lib/devices/limits";
+import { PLATFORM_MODES, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import type { LicenceControlRow } from "@/lib/users/admin";
-import { setLicenceMaxDevices, setLicenceMaxDevicesBulk, setLicenceStatusBulk, type AdminResult, type LicenceScope } from "../../devices/actions";
+import { setLicenceMaxDevices, setLicenceMaxDevicesBulk, setLicencePlatformMode, setLicencePlatformModeBulk, setLicenceStatusBulk, type AdminResult, type LicenceScope } from "../../devices/actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
 type StatusFilter = "all" | "active" | "revoked";
@@ -102,6 +102,15 @@ export function LicencesView({ licences }: { licences: LicenceControlRow[] }) {
     );
   }
 
+  function bulkPlatform(next: PlatformMode) {
+    if (targetCount === 0) return setFeedback({ tone: "error", text: t.nothingSelected });
+    run(
+      () => setLicencePlatformModeBulk(bulkScope(), next),
+      fmt(t.confirmPlatform, { n: n(targetCount), mode: m.devices.platformMode[next] }),
+      (r) => (r.removed ? fmt(t.donePlatformFreed, { n: n(r.count ?? 0), freed: n(r.removed) }) : fmt(t.donePlatform, { n: n(r.count ?? 0) })),
+    );
+  }
+
   function bulkStatus(next: "active" | "revoked") {
     if (targetCount === 0) return setFeedback({ tone: "error", text: t.nothingSelected });
     if (next === "revoked" && scope === "all" && !window.confirm(t.confirmRevokeAll)) return;
@@ -148,6 +157,17 @@ export function LicencesView({ licences }: { licences: LicenceControlRow[] }) {
             <button className={btn} disabled={pending} onClick={() => bulkMode(2)}>
               {t.setTwo}
             </button>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-[13px] font-semibold text-ink">{t.platformLabel}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {PLATFORM_MODES.map((mode) => (
+              <button key={mode} className={btn} disabled={pending} onClick={() => bulkPlatform(mode)}>
+                {m.devices.platformMode[mode]}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -236,6 +256,22 @@ export function LicencesView({ licences }: { licences: LicenceControlRow[] }) {
                           {value === 1 ? c.deviceModeOne : c.deviceModeTwo}
                         </label>
                       ))}
+                      <select
+                        aria-label={t.platformLabel}
+                        value={l.platformMode}
+                        disabled={pending}
+                        onChange={(e) => {
+                          const next = e.target.value as PlatformMode;
+                          run(() => setLicencePlatformMode(l.userId, next), null, (r) => (r.removed ? fmt(c.platformSavedFreed, { n: n(r.removed) }) : c.platformSaved));
+                        }}
+                        className="rounded-field border border-line bg-white px-2 py-1 text-xs"
+                      >
+                        {PLATFORM_MODES.map((mode) => (
+                          <option key={mode} value={mode}>
+                            {m.devices.platformMode[mode]}
+                          </option>
+                        ))}
+                      </select>
                       <span className="text-xs text-ink-soft">{fmt(t.devicesUsed, { used: n(l.devices), max: n(l.maxDevices) })}</span>
                       <Link href={`/admin/users/${l.userId}`} className="text-xs font-semibold text-teal-deep">
                         {t.openUser} →

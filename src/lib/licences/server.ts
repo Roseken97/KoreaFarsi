@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import { asMaxDevices, type MaxDevices } from "@/lib/devices/limits";
+import { asMaxDevices, asPlatformMode, type DevicePlatform, asDevicePlatform, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { generateLicenceCode } from "./code";
 
 export type Licence = {
@@ -13,15 +13,16 @@ export type Licence = {
   /** A burned (replaced) licence is never returned by these helpers; see getLicenceHistory. */
   status: "active" | "revoked";
   max_devices: MaxDevices;
+  platform_mode: PlatformMode;
   issued_at: string;
   activated_at: string | null;
 };
 
-const LICENCE_COLUMNS = "id, user_id, code, holder_name, status, max_devices, issued_at, activated_at";
+const LICENCE_COLUMNS = "id, user_id, code, holder_name, status, max_devices, platform_mode, issued_at, activated_at";
 
 const toLicence = (row: unknown): Licence => {
   const l = row as Licence;
-  return { ...l, max_devices: asMaxDevices(l.max_devices) };
+  return { ...l, max_devices: asMaxDevices(l.max_devices), platform_mode: asPlatformMode(l.platform_mode) };
 };
 
 /** The signed-in user's licence, or null (no licence yet, or Supabase not configured). */
@@ -39,7 +40,14 @@ export async function getMyLicence(): Promise<Licence | null> {
  */
 export async function issueLicence(
   admin: SupabaseClient,
-  { userId, holderName, purchaseRequestId, issuedBy }: { userId: string; holderName: string; purchaseRequestId?: string | null; issuedBy: string },
+  {
+    userId,
+    holderName,
+    purchaseRequestId,
+    issuedBy,
+    maxDevices,
+    platformMode,
+  }: { userId: string; holderName: string; purchaseRequestId?: string | null; issuedBy: string; maxDevices?: MaxDevices; platformMode?: PlatformMode },
 ): Promise<{ licence: Licence; created: boolean } | null> {
   const { data: existing } = await admin.from("licences").select(LICENCE_COLUMNS).eq("user_id", userId).neq("status", "replaced").maybeSingle();
   if (existing) return { licence: toLicence(existing), created: false };
@@ -53,6 +61,9 @@ export async function issueLicence(
         holder_name: holderName.trim().slice(0, 120) || "-",
         purchase_request_id: purchaseRequestId ?? null,
         issued_by: issuedBy,
+        // "One mobile and one desktop" needs two seats.
+        max_devices: platformMode === "split" ? 2 : (maxDevices ?? 2),
+        platform_mode: platformMode ?? "any",
       })
       .select(LICENCE_COLUMNS)
       .single();
@@ -114,7 +125,7 @@ export async function getLicenceHistory(admin: SupabaseClient, userId: string): 
   return ((data ?? []) as { code: string; issued_at: string; replaced_at: string | null }[]).map((l) => ({ code: l.code, issuedAt: l.issued_at, replacedAt: l.replaced_at }));
 }
 
-export type AdminLicence = Licence & { email: string; devices: { label: string | null; lastSeenAt: string }[] };
+export type AdminLicence = Licence & { email: string; devices: { label: string | null; platform: DevicePlatform | null; lastSeenAt: string }[] };
 
 /** Newest licences for /admin/devices (service role), optionally filtered by email, code or holder name. */
 export async function getLicencesForAdmin(admin: SupabaseClient, query = "", limit = 50): Promise<AdminLicence[]> {
@@ -135,12 +146,12 @@ export async function getLicencesForAdmin(admin: SupabaseClient, query = "", lim
 
   const ids = licences.map((l) => l.user_id);
   const [{ data: seats }, users] = await Promise.all([
-    admin.from("account_devices").select("user_id, user_agent, last_seen_at").in("user_id", ids).is("removed_at", null),
+    admin.from("account_devices").select("user_id, user_agent, platform, last_seen_at").in("user_id", ids).is("removed_at", null),
     Promise.all(ids.map((id) => admin.auth.admin.getUserById(id).then(({ data }) => [id, data.user?.email ?? ""] as const))),
   ]);
-  const devices = new Map<string, { label: string | null; lastSeenAt: string }[]>();
-  for (const s of (seats ?? []) as { user_id: string; user_agent: string | null; last_seen_at: string }[]) {
-    devices.set(s.user_id, [...(devices.get(s.user_id) ?? []), { label: s.user_agent, lastSeenAt: s.last_seen_at }]);
+  const devices = new Map<string, AdminLicence["devices"]>();
+  for (const s of (seats ?? []) as { user_id: string; user_agent: string | null; platform: string | null; last_seen_at: string }[]) {
+    devices.set(s.user_id, [...(devices.get(s.user_id) ?? []), { label: s.user_agent, platform: asDevicePlatform(s.platform), lastSeenAt: s.last_seen_at }]);
   }
   const emails = new Map(users);
   return licences.map((l) => ({ ...l, email: emails.get(l.user_id) ?? "", devices: devices.get(l.user_id) ?? [] }));

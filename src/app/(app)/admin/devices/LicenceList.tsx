@@ -7,6 +7,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { describeDevice } from "@/lib/devices/describe";
+import { PLATFORM_MODES, licenceLimitText, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { useI18n } from "@/lib/i18n/client";
 import type { AdminLicence } from "@/lib/licences/server";
 import { issueLicenceByEmail, resetAccountDevices, setLicenceStatus, type AdminResult } from "./actions";
@@ -65,13 +66,15 @@ function IssueForm() {
   const t = m.devices.admin;
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [max, setMax] = useState<MaxDevices>(2);
+  const [mode, setMode] = useState<PlatformMode>("any");
   const { pending, feedback, run } = useAdminAction();
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!email.trim() || !name.trim()) return;
     run(
-      () => issueLicenceByEmail(email, name),
+      () => issueLicenceByEmail(email, name, { maxDevices: max, platformMode: mode }),
       (r) => `${t.issued}: ${r.code}`,
     );
   }
@@ -82,6 +85,17 @@ function IssueForm() {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t.email} type="email" ltr value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label={t.holder} value={name} onChange={(e) => setName(e.target.value)} />
+        <select aria-label={m.usersAdmin.controls.issueDevices} value={mode === "split" ? 2 : max} disabled={mode === "split"} onChange={(e) => setMax(Number(e.target.value) === 1 ? 1 : 2)} className="rounded-field border border-line bg-white px-3 py-2.5 text-sm">
+          <option value={1}>{m.usersAdmin.controls.deviceModeOne}</option>
+          <option value={2}>{m.usersAdmin.controls.deviceModeTwo}</option>
+        </select>
+        <select aria-label={m.usersAdmin.controls.issueMode} value={mode} onChange={(e) => setMode(e.target.value as PlatformMode)} className="rounded-field border border-line bg-white px-3 py-2.5 text-sm">
+          {PLATFORM_MODES.map((value) => (
+            <option key={value} value={value}>
+              {m.devices.platformMode[value]}
+            </option>
+          ))}
+        </select>
       </div>
       {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
       <Button type="submit" variant="navy" loading={pending} className="self-start">
@@ -120,9 +134,9 @@ function LicenceRow({ licence: l }: { licence: AdminLicence }) {
         <CopyButton value={l.code} label={m.common.copyText} copiedLabel={m.common.copiedText} />
       </div>
       <p className="mt-1 text-xs text-ink-soft">
-        {t.issuedOn} {date(l.issued_at)} · {l.max_devices === 1 ? m.devices.limit.one : m.devices.limit.two} ·{" "}
+        {t.issuedOn} {date(l.issued_at)} · {licenceLimitText(m, l.max_devices, l.platform_mode)} ·{" "}
         {l.devices.length > 0
-          ? `${t.activeOn} ${l.devices.map((d) => `${describeDevice(d.label) || m.devices.page.unknown} (${date(d.lastSeenAt)})`).join("، ")}`
+          ? `${t.activeOn} ${l.devices.map((d) => `${describeDevice(d.label) || m.devices.page.unknown}${d.platform ? ` [${m.devices.platform[d.platform]}]` : ""} (${date(d.lastSeenAt)})`).join("، ")}`
           : t.notActivated}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
-import type { MaxDevices } from "@/lib/devices/limits";
+import { PLATFORM_MODES, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { fmt } from "@/lib/i18n/config";
 import { issueLicence, replaceLicence } from "@/lib/licences/server";
 import { messagesFor, openTicketForUser } from "@/lib/tickets/system";
@@ -118,10 +118,36 @@ export async function setLicenceMaxDevicesBulk(scope: LicenceScope, max: MaxDevi
     }
   }
   for (const part of chunks(targets)) {
+    // "One mobile and one desktop" needs two seats: a licence going to one device goes back to "any".
+    if (max === 1) await ctx.store.from("licences").update({ platform_mode: "any" }).in("user_id", part).eq("platform_mode", "split");
     const { error } = await ctx.store.from("licences").update({ max_devices: max }).in("user_id", part).neq("status", "replaced");
     if (error) {
       console.error("[admin] bulk max devices:", error.message);
       return { ok: false, error: "generic" };
+    }
+  }
+  revalidatePath("/admin/users", "layout");
+  revalidatePath("/admin/devices");
+  return { ok: true, count: targets.length, removed };
+}
+
+/** Sets the install place (any / mobile / desktop / split) on many licences, or all of them; unfitting devices are freed. */
+export async function setLicencePlatformModeBulk(scope: LicenceScope, mode: PlatformMode): Promise<AdminResult> {
+  const ctx = await context();
+  if (!ctx) return { ok: false, error: "forbidden" };
+  if (!PLATFORM_MODES.includes(mode)) return { ok: false, error: "invalid" };
+  const targets = await licenceTargets(ctx.store, scope);
+  if (!targets) return { ok: false, error: "invalid" };
+
+  let removed = 0;
+  for (const part of chunks(targets, 10)) {
+    const results = await Promise.all(part.map((id) => ctx.store.rpc("admin_set_platform_mode", { p_user: id, p_mode: mode })));
+    for (const r of results) {
+      if (r.error || typeof r.data !== "number" || r.data < 0) {
+        console.error("[admin] bulk platform mode:", r.error?.message);
+        return { ok: false, error: "generic" };
+      }
+      removed += r.data;
     }
   }
   revalidatePath("/admin/users", "layout");
@@ -146,6 +172,24 @@ export async function setLicenceStatusBulk(scope: LicenceScope, status: "active"
   revalidatePath("/admin/users", "layout");
   revalidatePath("/admin/devices");
   return { ok: true, count: targets.length };
+}
+
+/**
+ * Sets where a licence may be installed: any, mobile only, desktop only, or one of each ("split", which also
+ * makes it two-device). Devices that no longer fit are freed (the count comes back as `removed`).
+ */
+export async function setLicencePlatformMode(userId: string, mode: PlatformMode): Promise<AdminResult> {
+  const ctx = await context();
+  if (!ctx) return { ok: false, error: "forbidden" };
+  if (!UUID.test(userId) || !PLATFORM_MODES.includes(mode)) return { ok: false, error: "invalid" };
+  const { data, error } = await ctx.store.rpc("admin_set_platform_mode", { p_user: userId, p_mode: mode });
+  if (error || typeof data !== "number" || data < 0) {
+    if (error) console.error("[admin] licence platform mode:", error.message);
+    return { ok: false, error: "generic" };
+  }
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/admin/devices");
+  return { ok: true, removed: data };
 }
 
 /** Frees one registered device of a licence (by its device row) and signs that browser out. */
@@ -194,12 +238,14 @@ export async function replaceUserLicence(userId: string, keepDevices: boolean): 
 }
 
 /** Issues a licence by hand (a payment confirmed outside /admin/orders, or an earlier buyer). */
-export async function issueLicenceByEmail(email: string, holderName: string): Promise<AdminResult> {
+export async function issueLicenceByEmail(email: string, holderName: string, options?: { maxDevices?: MaxDevices; platformMode?: PlatformMode }): Promise<AdminResult> {
   const ctx = await context();
   if (!ctx) return { ok: false, error: "forbidden" };
   const { data: userId } = await ctx.store.rpc("user_id_by_email", { p_email: email });
   if (typeof userId !== "string") return { ok: false, error: "no_account" };
-  const issued = await issueLicence(ctx.store, { userId, holderName, issuedBy: ctx.admin.id });
+  const maxDevices = options?.maxDevices === 1 ? 1 : 2;
+  const platformMode = PLATFORM_MODES.includes(options?.platformMode as PlatformMode) ? (options!.platformMode as PlatformMode) : "any";
+  const issued = await issueLicence(ctx.store, { userId, holderName, issuedBy: ctx.admin.id, maxDevices, platformMode });
   if (!issued) return { ok: false, error: "generic" };
   if (issued.created) {
     const m = await messagesFor(null);

@@ -4,6 +4,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup } from "@/components/ui/ListRow";
 import { CONTACT, CONTACT_LINKS } from "@/config/contact";
 import { describeDevice } from "@/lib/devices/describe";
+import { licenceLimitText } from "@/lib/devices/limits";
 import { deviceRequestInfo, getMyDevices } from "@/lib/devices/server";
 import { fmt } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
@@ -28,7 +29,7 @@ export default async function LicencePage() {
         <p className="rounded-card border border-dashed border-line p-6 text-sm leading-6 text-ink-soft">{t.none}</p>
       ) : (
         <>
-          <p className="mb-4 text-sm leading-6 text-ink-soft">{fmt(t.intro, { limit: licence.max_devices === 1 ? m.devices.limit.one : m.devices.limit.two })}</p>
+          <p className="mb-4 text-sm leading-6 text-ink-soft">{fmt(t.intro, { limit: licenceLimitText(m, licence.max_devices, licence.platform_mode) })}</p>
           <dl className="mb-4 grid gap-3 rounded-card bg-surface p-4 shadow-soft text-sm">
             <div>
               <dt className="text-xs text-ink-soft">{t.holder}</dt>
@@ -65,6 +66,7 @@ export default async function LicencePage() {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-center gap-2 font-semibold text-ink">
                     {describeDevice(device.user_agent) || t.unknown}
+                    {device.platform && <span className="rounded-full bg-cream-deep px-2 py-0.5 text-[11px] text-ink-soft">{m.devices.platform[device.platform]}</span>}
                     {device.device_id === deviceId && <span className="rounded-full bg-sage-soft px-2 py-0.5 text-[11px] text-teal-deep">{t.thisDevice}</span>}
                   </span>
                   <span className="text-xs text-ink-soft">

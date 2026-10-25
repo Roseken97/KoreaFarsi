@@ -8,6 +8,7 @@ export type DeviceRow = {
   id: string;
   device_id: string;
   user_agent: string | null;
+  platform: "mobile" | "desktop" | null;
   last_ip: string | null;
   created_at: string;
   last_seen_at: string;
@@ -29,7 +30,7 @@ export async function getMyDevices(): Promise<DeviceRow[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("account_devices")
-    .select("id, device_id, user_agent, last_ip, created_at, last_seen_at")
+    .select("id, device_id, user_agent, platform, last_ip, created_at, last_seen_at")
     .is("removed_at", null)
     .order("created_at", { ascending: true });
   return (data ?? []) as DeviceRow[];

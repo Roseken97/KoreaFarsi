@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { CONTACT, CONTACT_LINKS } from "@/config/contact";
+import { licenceLimitText, type DevicePlatform, type PlatformMode } from "@/lib/devices/limits";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { asciiDigits } from "@/lib/licences/code";
@@ -24,6 +25,8 @@ export function VerifyDeviceForm({
   revoked,
   thisDevice,
   maxDevices,
+  platformMode,
+  thisPlatform,
   activeDevices,
 }: {
   next: string;
@@ -31,13 +34,15 @@ export function VerifyDeviceForm({
   revoked: boolean;
   thisDevice: string;
   maxDevices: 1 | 2;
+  platformMode: PlatformMode;
+  thisPlatform: DevicePlatform;
   activeDevices: string[];
 }) {
   const router = useRouter();
   const { m } = useI18n();
   const t = m.devices.verify;
-  const limit = maxDevices === 1 ? m.devices.limit.one : m.devices.limit.two;
-  const [step, setStep] = useState<"activate" | "taken" | "revoked">(revoked ? "revoked" : "activate");
+  const limit = licenceLimitText(m, maxDevices, platformMode);
+  const [step, setStep] = useState<"activate" | "taken" | "revoked" | "wrongPlatform" | "platformTaken">(revoked ? "revoked" : "activate");
   const [code, setCode] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
@@ -57,6 +62,8 @@ export function VerifyDeviceForm({
     }
     setLoading(false);
     if (result === "device_taken") return setStep("taken");
+    if (result === "wrong_platform") return setStep("wrongPlatform");
+    if (result === "platform_taken") return setStep("platformTaken");
     if (result === "revoked") return setStep("revoked");
     setError(result === "invalid_code" ? t.invalidCode : t.generic);
   }
@@ -92,10 +99,17 @@ export function VerifyDeviceForm({
     </p>
   );
 
-  if (step === "revoked" || step === "taken") {
+  if (step !== "activate") {
+    const platform = m.devices.platform[thisPlatform];
+    const screens = {
+      revoked: { title: t.revokedTitle, body: t.revokedBody },
+      taken: { title: t.takenTitle, body: fmt(t.takenBody, { device: activeDevices.filter(Boolean).join("، ") || m.devices.page.unknown, limit }) },
+      wrongPlatform: { title: t.wrongPlatformTitle, body: fmt(t.wrongPlatformBody, { mode: m.devices.platformMode[platformMode], platform }) },
+      platformTaken: { title: t.platformTakenTitle, body: fmt(t.platformTakenBody, { platform }) },
+    } as const;
     return (
-      <StatusScreen icon={<ShieldIcon width={30} height={30} />} title={step === "revoked" ? t.revokedTitle : t.takenTitle}>
-        <p>{step === "revoked" ? t.revokedBody : fmt(t.takenBody, { device: activeDevices.filter(Boolean).join("، ") || m.devices.page.unknown, limit })}</p>
+      <StatusScreen icon={<ShieldIcon width={30} height={30} />} title={screens[step].title}>
+        <p>{screens[step].body}</p>
         {support}
         {footer}
       </StatusScreen>
