@@ -3,6 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
+/** How long a slide without video stays before the next one. */
+const SLIDE_MS = 3000;
+/** A video that won't start (blocked autoplay, broken file) gives way after this long. */
+const STUCK_VIDEO_MS = 6000;
 import { ChevronIcon } from "@/components/icons";
 import type { Announcement } from "@/lib/announcements/types";
 import type { Locale } from "@/lib/i18n/config";
@@ -44,16 +49,26 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
     setIndex(Math.round(pos) % count);
   }
 
-  // Auto-advance forever so users notice there's more than one announcement; paused while a finger or pointer is down.
+  /** Next slide (the copy of the first after the last, which then jumps back); waits while a finger is down or the tab is hidden. */
+  function advance() {
+    const el = trackRef.current;
+    if (!el) return;
+    if (holdRef.current || document.hidden) {
+      window.setTimeout(advance, 1000);
+      return;
+    }
+    scrollToSlide(el, Math.round(position(el)) + 1, true);
+  }
+
+  // Image and text slides move on after SLIDE_MS; a video slide moves on when its video ends (Card calls onDone).
+  const current = items[index];
   useEffect(() => {
-    if (!loop) return;
-    const id = setInterval(() => {
-      const el = trackRef.current;
-      if (!el || holdRef.current || document.hidden) return;
-      scrollToSlide(el, Math.round(position(el)) + 1, true);
-    }, 3000);
-    return () => clearInterval(id);
-  }, [loop]);
+    if (!loop || current?.video_url) return;
+    const id = window.setTimeout(advance, SLIDE_MS);
+    return () => window.clearTimeout(id);
+    // advance only reads refs, so a new closure each render is fine.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loop, index, current?.video_url]);
 
   return (
     <div className={`relative overflow-hidden rounded-hero shadow-lift ${height}`}>
@@ -71,12 +86,12 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
         }}
         className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {items.map((a) => (
-          <Card key={a.id} announcement={a} locale={locale} />
+        {items.map((a, i) => (
+          <Card key={a.id} announcement={a} locale={locale} active={i === index} single={!loop} onDone={advance} />
         ))}
         {loop && (
           <div aria-hidden="true" className="h-full w-full shrink-0 snap-start" inert>
-            <Card announcement={items[0]} locale={locale} />
+            <Card announcement={items[0]} locale={locale} active={false} single={false} onDone={() => {}} />
           </div>
         )}
       </div>
@@ -92,7 +107,7 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
   );
 }
 
-function Card({ announcement, locale }: { announcement: Announcement; locale: Locale }) {
+function Card({ announcement, locale, active, single, onDone }: { announcement: Announcement; locale: Locale; active: boolean; single: boolean; onDone: () => void }) {
   const title = locale === "en" ? announcement.title_en || announcement.title : announcement.title;
   const body = locale === "en" ? announcement.body_en || announcement.body : announcement.body;
   const video = announcement.video_url;
@@ -101,8 +116,7 @@ function Card({ announcement, locale }: { announcement: Announcement; locale: Lo
   const inner = (
     <div className="relative h-full w-full shrink-0 snap-start overflow-hidden bg-gradient-to-br from-blush-soft via-cream to-sage-soft">
       {video ? (
-        // Muted + playsInline is what lets phones autoplay it; the image, if any, shows until the first frame loads.
-        <video src={video} poster={announcement.image_url ?? undefined} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" className="absolute inset-0 size-full object-cover" />
+        <BannerVideo src={video} poster={announcement.image_url} active={active} single={single} onDone={onDone} />
       ) : (
         announcement.image_url && <Image src={announcement.image_url} alt="" fill sizes="100vw" className="object-cover" />
       )}
@@ -141,5 +155,56 @@ function Card({ announcement, locale }: { announcement: Announcement; locale: Lo
 
   return (
     <div className="h-full w-full shrink-0 snap-start">{announcement.href ? <Link href={announcement.href} className="block h-full">{inner}</Link> : inner}</div>
+  );
+}
+
+/**
+ * A banner video. On its own it loops; in a carousel it plays from the start each time its slide becomes active, plays
+ * through once and then hands over to the next slide (onDone). Muted + playsInline is what lets phones autoplay it;
+ * the image, if any, is the poster until the first frame. If it can't start, the carousel moves on after STUCK_VIDEO_MS.
+ */
+function BannerVideo({ src, poster, active, single, onDone }: { src: string; poster: string | null; active: boolean; single: boolean; onDone: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (!active) {
+      video.pause();
+      return;
+    }
+    let started = false;
+    const onPlaying = () => {
+      started = true;
+    };
+    video.addEventListener("playing", onPlaying);
+    video.currentTime = 0;
+    video.play().catch(() => {});
+    // Autoplay blocked or the file won't load: don't hold the carousel forever.
+    const stuck = single ? 0 : window.setTimeout(() => !started && doneRef.current(), STUCK_VIDEO_MS);
+    return () => {
+      video.removeEventListener("playing", onPlaying);
+      window.clearTimeout(stuck);
+    };
+  }, [active, single]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster ?? undefined}
+      muted
+      loop={single}
+      playsInline
+      preload={active ? "auto" : "metadata"}
+      onEnded={() => active && !single && doneRef.current()}
+      onError={() => active && !single && doneRef.current()}
+      aria-hidden="true"
+      className="absolute inset-0 size-full object-cover"
+    />
   );
 }
