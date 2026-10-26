@@ -7,47 +7,84 @@ import { ChevronIcon } from "@/components/icons";
 import type { Announcement } from "@/lib/announcements/types";
 import type { Locale } from "@/lib/i18n/config";
 
-/** Multiple active announcements shown back-to-back: swipe/scroll-snap carousel with dot indicators. */
+/** Scroll position in slides (RTL tracks report a negative scrollLeft). */
+const position = (el: HTMLDivElement) => Math.abs(el.scrollLeft) / el.clientWidth;
+
+function scrollToSlide(el: HTMLDivElement, i: number, smooth: boolean) {
+  const sign = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+  el.scrollTo({ left: sign * i * el.clientWidth, behavior: smooth ? "smooth" : "instant" });
+}
+
+/**
+ * Multiple active announcements shown back-to-back: swipe/scroll-snap carousel with dot indicators that loops
+ * endlessly. A copy of the first card sits after the last one; when the track settles on that copy it jumps back to
+ * the real first card without animation, so the slides keep moving forward with no visible rewind.
+ */
 export function AnnouncementCarousel({ items, locale, height }: { items: Announcement[]; locale: Locale; height: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const holdRef = useRef(false);
   const [index, setIndex] = useState(0);
+  const count = items.length;
+  const loop = count > 1;
+
+  function slideTo(i: number, smooth = true) {
+    if (trackRef.current) scrollToSlide(trackRef.current, i, smooth);
+  }
 
   function onScroll() {
     const el = trackRef.current;
     if (!el) return;
-    setIndex(Math.round(el.scrollLeft / el.clientWidth));
+    const pos = position(el);
+    // Settled on the copy of the first card: jump to the real one.
+    if (loop && Math.abs(pos - count) < 0.02) {
+      slideTo(0, false);
+      setIndex(0);
+      return;
+    }
+    setIndex(Math.round(pos) % count);
   }
 
-  function goTo(i: number) {
-    const el = trackRef.current;
-    if (!el) return;
-    el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
-  }
-
-  // Auto-advance so users notice there's more than one announcement.
+  // Auto-advance forever so users notice there's more than one announcement; paused while a finger or pointer is down.
   useEffect(() => {
-    if (items.length < 2) return;
+    if (!loop) return;
     const id = setInterval(() => {
       const el = trackRef.current;
-      if (!el) return;
-      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % items.length;
-      el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+      if (!el || holdRef.current || document.hidden) return;
+      scrollToSlide(el, Math.round(position(el)) + 1, true);
     }, 3000);
     return () => clearInterval(id);
-  }, [items.length]);
+  }, [loop]);
 
   return (
     <div className={`relative overflow-hidden rounded-hero shadow-lift ${height}`}>
-      <div ref={trackRef} onScroll={onScroll} className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth">
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        onPointerDown={() => {
+          holdRef.current = true;
+        }}
+        onPointerUp={() => {
+          holdRef.current = false;
+        }}
+        onPointerCancel={() => {
+          holdRef.current = false;
+        }}
+        className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {items.map((a) => (
           <Card key={a.id} announcement={a} locale={locale} />
         ))}
+        {loop && (
+          <div aria-hidden="true" className="h-full w-full shrink-0 snap-start" inert>
+            <Card announcement={items[0]} locale={locale} />
+          </div>
+        )}
       </div>
 
-      {items.length > 1 && (
+      {loop && (
         <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
           {items.map((_, i) => (
-            <button key={i} onClick={() => goTo(i)} aria-label={`${i + 1}`} className={`size-1.5 rounded-full transition ${i === index ? "w-4 bg-ink" : "bg-ink/25"}`} />
+            <button key={i} onClick={() => slideTo(i)} aria-label={`${i + 1}`} className={`size-1.5 rounded-full transition ${i === index ? "w-4 bg-ink" : "bg-ink/25"}`} />
           ))}
         </div>
       )}
