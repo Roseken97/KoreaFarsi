@@ -10,6 +10,8 @@ export type Announcement = {
   body_en: string | null;
   href: string | null;
   image_url: string | null;
+  /** Optional banner video (public URL); plays muted on a loop, with image_url as its poster. */
+  video_url: string | null;
   is_active: boolean;
   sort_order: number;
 };

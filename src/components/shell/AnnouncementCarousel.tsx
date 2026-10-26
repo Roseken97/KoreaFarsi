@@ -58,11 +58,17 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
 function Card({ announcement, locale }: { announcement: Announcement; locale: Locale }) {
   const title = locale === "en" ? announcement.title_en || announcement.title : announcement.title;
   const body = locale === "en" ? announcement.body_en || announcement.body : announcement.body;
-  const hasImage = Boolean(announcement.image_url);
+  const video = announcement.video_url;
+  const hasImage = Boolean(announcement.image_url) || Boolean(video);
 
   const inner = (
     <div className="relative h-full w-full shrink-0 snap-start overflow-hidden bg-gradient-to-br from-blush-soft via-cream to-sage-soft">
-      {hasImage && <Image src={announcement.image_url!} alt="" fill sizes="100vw" className="object-cover" />}
+      {video ? (
+        // Muted + playsInline is what lets phones autoplay it; the image, if any, shows until the first frame loads.
+        <video src={video} poster={announcement.image_url ?? undefined} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" className="absolute inset-0 size-full object-cover" />
+      ) : (
+        announcement.image_url && <Image src={announcement.image_url} alt="" fill sizes="100vw" className="object-cover" />
+      )}
 
       {hasImage ? (
         // Image speaks for itself — only a small tap-target chip in the corner, no text laid over the artwork.
