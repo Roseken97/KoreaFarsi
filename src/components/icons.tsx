@@ -480,3 +480,9 @@ export const DownloadIcon = (p: IconProps) => (
     <path d="M5 17.5v2a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-2" />
   </Base>
 );
+
+export const NumberIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M9.5 4.5 8 19.5M16 4.5l-1.5 15M5 9h15M4 15h15" />
+  </Base>
+);

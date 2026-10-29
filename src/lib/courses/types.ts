@@ -26,7 +26,7 @@ export type SkillIconKey = "listening" | "reading" | "writing" | "speaking" | "v
 export type CourseSkill = { icon: SkillIconKey; title: string; title_en?: string };
 
 /** Preset icon choices for a course unit's badge on the Lessons timeline (mapped to real icons in unitIcons.tsx). */
-export type UnitIconKey = "book" | "sparkle" | "chat" | "people" | "food" | "palette" | "globe" | "mic" | "headphones" | "pencil" | "tag" | "flame";
+export type UnitIconKey = "book" | "sparkle" | "chat" | "people" | "food" | "palette" | "globe" | "mic" | "headphones" | "pencil" | "tag" | "flame" | "number";
 
 /** Mirrors public.courses (supabase/migrations/0009_courses.sql, skills added in 0015). */
 export type Course = {

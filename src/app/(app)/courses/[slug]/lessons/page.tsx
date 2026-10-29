@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LayersIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { getCourseOutline } from "@/lib/courses/queries";
 import { completedCount, lessonCount } from "@/lib/courses/types";
-import { fmt, formatNumber } from "@/lib/i18n/config";
+import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -45,9 +46,19 @@ export default async function CourseLessonsPage({ params }: { params: Promise<{ 
     <div className="animate-fade-up max-w-2xl">
       <SubPageHeader title={t.lessons.title} backHref={`/courses/${slug}`} backLabel={courseTitle} />
       <p className="text-sm text-ink-soft">{t.lessons.subtitle}</p>
-      <p className="mt-3 mb-6 text-sm font-medium text-ink-soft" dir="auto">
-        {courseTitle} · {fmt(t.progress, { done: formatNumber(done, locale), total: formatNumber(total, locale) })}
-      </p>
+      {/* Course name, then the lesson counter: completed first (right in RTL), total after (left in RTL). */}
+      <div className="mt-4 mb-6 flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate font-display text-base font-semibold text-ink" dir="auto">
+          {courseTitle}
+        </p>
+        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm shadow-soft" aria-label={t.lessons.counterLabel}>
+          <LayersIcon width={16} height={16} className="text-ink-faint" />
+          <span className="font-bold text-teal-deep">{formatNumber(done, locale)}</span>
+          <span className="text-ink-faint">/</span>
+          <span className="font-medium text-ink-soft">{formatNumber(total, locale)}</span>
+          <span className="text-xs text-ink-soft">{t.detail.keyInfo.lessons}</span>
+        </span>
+      </div>
       <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} unlockAll={outline.preview} />
     </div>
   );

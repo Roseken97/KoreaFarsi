@@ -839,6 +839,7 @@ export const fa: Messages = {
     lessons: {
       title: "لیست درس‌ها",
       subtitle: "درس‌ها را به ترتیب جلو برو؛ هر درس بعد از تمام شدن درس قبلی باز می‌شود.",
+      counterLabel: "درس‌های تکمیل‌شده از کل درس‌ها",
     },
     lesson: {
       tabs: { video: "ویدیو", slides: "اسلاید", script: "متن درس", vocabulary: "واژگان", notes: "نکات" },

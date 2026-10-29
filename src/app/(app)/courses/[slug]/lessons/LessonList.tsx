@@ -4,7 +4,7 @@ import { ShieldIcon } from "@/components/icons";
 import { MotionCard } from "@/components/motion/MotionCard";
 import { flattenLessons, isLessonUnlocked, type UnitWithLessons } from "@/lib/courses/types";
 import { UNIT_ICONS } from "@/lib/courses/unitIcons";
-import type { Locale } from "@/lib/i18n/config";
+import { formatNumber, type Locale } from "@/lib/i18n/config";
 
 // Each unit gets one identity color so its timeline ring and its lessons' badges read as one group.
 const UNIT_COLORS = [
@@ -19,13 +19,17 @@ export function LessonList({ courseSlug, units, progress, locale, emptyLabel, un
     return <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{emptyLabel}</p>;
   }
 
-  const firstOpenId = flattenLessons(units).find((l) => !progress[l.id])?.id ?? null;
+  const flat = flattenLessons(units);
+  const firstOpenId = flat.find((l) => !progress[l.id])?.id ?? null;
+  // Course-wide 1-based position, used by units whose icon is "number".
+  const lessonNumber = new Map(flat.map((l, i) => [l.id, i + 1]));
 
   return (
     <div className="flex flex-col gap-6">
       {units.map((unit, unitIndex) => {
         const color = UNIT_COLORS[unitIndex % UNIT_COLORS.length];
-        const Icon = UNIT_ICONS[unit.icon ?? "book"];
+        const iconKey = unit.icon ?? "book";
+        const Icon = UNIT_ICONS[iconKey];
         return (
           <section key={unit.id}>
             <div className="mb-3 flex items-center gap-4">
@@ -50,7 +54,11 @@ export function LessonList({ courseSlug, units, progress, locale, emptyLabel, un
                     >
                       <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
                       <span className="absolute end-2.5 bottom-2.5 size-1.5 rounded-full bg-white/20" aria-hidden="true" />
-                      <Icon width={20} height={20} className="relative rotate-[4deg]" />
+                      {iconKey === "number" ? (
+                        <span className="relative rotate-[4deg] font-display text-xl leading-none font-bold">{formatNumber(lessonNumber.get(lesson.id) ?? i + 1, locale)}</span>
+                      ) : (
+                        <Icon width={20} height={20} className="relative rotate-[4deg]" />
+                      )}
                     </span>
                     <span className={`min-w-0 flex-1 truncate text-[15px] font-bold ${unlocked ? "text-ink" : "text-ink-faint"}`} dir="auto">
                       {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
