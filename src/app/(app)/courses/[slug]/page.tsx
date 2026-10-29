@@ -6,7 +6,7 @@ import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
 import { BooksStackIcon, LayersIcon, LevelIcon, ShieldIcon, WatchIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
-import { completedCount, lessonCount, levelBucket } from "@/lib/courses/types";
+import { lessonCount, levelBucket } from "@/lib/courses/types";
 import { getCourseOutline, getCourseResources, getCourseReviews } from "@/lib/courses/queries";
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
@@ -28,13 +28,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const [{ m, locale }, outline] = await Promise.all([getMessages(), getCourseOutline(slug)]);
   if (!outline) notFound();
-  const { course, units, hasAccess, progress } = outline;
+  const { course, units, hasAccess } = outline;
   const t = m.courses;
 
   const title = locale === "en" ? course.title_en || course.title : course.title;
   const description = locale === "en" ? course.description_en || course.description : course.description;
   const total = lessonCount(units);
-  const done = completedCount(units, progress);
   const totalMinutes = units.reduce((sum, u) => sum + u.lessons.reduce((n, l) => n + l.duration_minutes, 0), 0);
   const levelLabel = course.level ? t.levels[levelBucket(course.level) ?? "beginner"] || course.level : null;
   const hasCover = Boolean(course.cover_image_url);
@@ -93,12 +92,8 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       ) : (
         <CourseDetailTabs
           course={course}
-          units={units}
-          progress={progress}
           locale={locale}
           description={description}
-          total={total}
-          done={done}
           resources={resources}
           reviews={reviews}
           currentUserId={currentUserId}

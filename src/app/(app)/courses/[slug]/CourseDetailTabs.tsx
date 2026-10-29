@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ChevronIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
 import type { CourseResource, CourseReview } from "@/lib/courses/types";
-import { flattenLessons, type CourseOutline } from "@/lib/courses/types";
-import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
+import type { CourseOutline } from "@/lib/courses/types";
+import type { Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { ResourcesTab } from "./ResourcesTab";
 import { ReviewsTab } from "./ReviewsTab";
@@ -16,23 +15,15 @@ type Tab = "overview" | "reviews";
 /** Step 1 of a course: general info and the course's resources, then a button into the lesson list (its own page). */
 export function CourseDetailTabs({
   course,
-  units,
-  progress,
   locale,
   description,
-  total,
-  done,
   resources,
   reviews,
   currentUserId,
 }: {
   course: CourseOutline["course"];
-  units: CourseOutline["units"];
-  progress: CourseOutline["progress"];
   locale: Locale;
   description: string | null;
-  total: number;
-  done: number;
   resources: CourseResource[];
   reviews: CourseReview[];
   currentUserId: string | null;
@@ -42,21 +33,9 @@ export function CourseDetailTabs({
   const [tab, setTab] = useState<Tab>("overview");
   const [expanded, setExpanded] = useState(false);
 
-  const flat = flattenLessons(units);
-  const firstOpenId = flat.find((l) => !progress[l.id])?.id ?? flat[0]?.id ?? null;
-
   return (
     <>
-      <div className="mt-6 flex items-center justify-between text-sm">
-        <span className="font-medium text-ink-soft">{fmt(t.progress, { done: formatNumber(done, locale), total: formatNumber(total, locale) })}</span>
-        {firstOpenId && (
-          <Link href={`/courses/${course.slug}/lessons/${firstOpenId}`} className="font-semibold text-teal-deep">
-            {done > 0 ? t.continueCta : t.startCta}
-          </Link>
-        )}
-      </div>
-
-      <div className="mt-4 flex gap-1 rounded-full bg-surface p-1 shadow-soft">
+      <div className="mt-3 flex gap-1 rounded-full bg-surface p-1 shadow-soft">
         {(["overview", "reviews"] as Tab[]).map((key) => (
           <button
             key={key}
@@ -94,7 +73,7 @@ export function CourseDetailTabs({
 
           <ButtonLink href={`/courses/${course.slug}/lessons`} variant="dark">
             {t.detail.lessonsCta}
-            <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
+            <ChevronIcon width={18} height={18} className="shrink-0 rtl:order-first" />
           </ButtonLink>
         </div>
       )}
