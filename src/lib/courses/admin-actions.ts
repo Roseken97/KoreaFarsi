@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
+import { isLessonKind } from "./lessonKinds";
+import type { LessonKind } from "./types";
 import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
 
 export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "generic" };
@@ -153,6 +155,8 @@ export type LessonInput = {
   sort_order: number;
   duration_minutes: number;
   content_type: "video" | "slides";
+  /** Left out of the save while undefined, so lessons still save before migration 0035 has run. */
+  kind?: LessonKind | null;
   video_path: string | null;
   slides: SlideContent[];
   script: string;
@@ -185,6 +189,7 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
     sort_order: input.sort_order,
     duration_minutes: input.duration_minutes,
     content_type: input.content_type,
+    ...(input.kind !== undefined && { kind: isLessonKind(input.kind) ? input.kind : null }),
     video_path: input.video_path,
     slides: input.slides,
     script: input.script.trim() || null,
