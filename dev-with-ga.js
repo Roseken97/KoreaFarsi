@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- plain CommonJS launcher run directly by node */
 // Bootstrap global-agent to intercept all HTTP(S) requests
 require('global-agent/bootstrap');
 

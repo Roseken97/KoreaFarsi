@@ -7,7 +7,7 @@ export interface LogContext {
   level: LogLevel;
   category: LogCategory;
   message: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   userId?: string;
   sessionId?: string;
   duration?: number; // milliseconds
