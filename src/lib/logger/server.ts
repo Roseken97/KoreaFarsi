@@ -38,7 +38,7 @@ function createLogEntry(
   level: LogLevel,
   category: LogCategory,
   message: string,
-  data?: Record<string, any>,
+  data?: Record<string, unknown>,
   error?: Error
 ): LogContext {
   return {
@@ -50,7 +50,7 @@ function createLogEntry(
     ...(error && {
       error: {
         message: error.message,
-        code: (error as any).code,
+        code: (error as Error & { code?: string }).code,
         stack: CONFIG.isDevelopment ? error.stack : undefined,
       },
     }),
@@ -84,7 +84,7 @@ function log(
   level: LogLevel,
   category: LogCategory,
   message: string,
-  data?: Record<string, any>,
+  data?: Record<string, unknown>,
   error?: Error
 ): void {
   const context = createLogEntry(level, category, message, data, error);
@@ -107,52 +107,52 @@ if (typeof process !== "undefined") {
 
 export const serverLogger = {
   // Auth
-  authDebug: (message: string, data?: Record<string, any>) => log("debug", "AUTH", message, data),
-  authInfo: (message: string, data?: Record<string, any>) => log("info", "AUTH", message, data),
-  authWarn: (message: string, data?: Record<string, any>) => log("warn", "AUTH", message, data),
-  authError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "AUTH", message, data, error),
+  authDebug: (message: string, data?: Record<string, unknown>) => log("debug", "AUTH", message, data),
+  authInfo: (message: string, data?: Record<string, unknown>) => log("info", "AUTH", message, data),
+  authWarn: (message: string, data?: Record<string, unknown>) => log("warn", "AUTH", message, data),
+  authError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "AUTH", message, data, error),
 
   // Profile
-  profileDebug: (message: string, data?: Record<string, any>) => log("debug", "PROFILE", message, data),
-  profileInfo: (message: string, data?: Record<string, any>) => log("info", "PROFILE", message, data),
-  profileWarn: (message: string, data?: Record<string, any>) => log("warn", "PROFILE", message, data),
-  profileError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "PROFILE", message, data, error),
+  profileDebug: (message: string, data?: Record<string, unknown>) => log("debug", "PROFILE", message, data),
+  profileInfo: (message: string, data?: Record<string, unknown>) => log("info", "PROFILE", message, data),
+  profileWarn: (message: string, data?: Record<string, unknown>) => log("warn", "PROFILE", message, data),
+  profileError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "PROFILE", message, data, error),
 
   // Planner
-  plannerDebug: (message: string, data?: Record<string, any>) => log("debug", "PLANNER", message, data),
-  plannerInfo: (message: string, data?: Record<string, any>) => log("info", "PLANNER", message, data),
-  plannerWarn: (message: string, data?: Record<string, any>) => log("warn", "PLANNER", message, data),
-  plannerError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "PLANNER", message, data, error),
+  plannerDebug: (message: string, data?: Record<string, unknown>) => log("debug", "PLANNER", message, data),
+  plannerInfo: (message: string, data?: Record<string, unknown>) => log("info", "PLANNER", message, data),
+  plannerWarn: (message: string, data?: Record<string, unknown>) => log("warn", "PLANNER", message, data),
+  plannerError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "PLANNER", message, data, error),
 
   // Database
-  dbDebug: (message: string, data?: Record<string, any>) => log("debug", "DB", message, data),
-  dbInfo: (message: string, data?: Record<string, any>) => log("info", "DB", message, data),
-  dbWarn: (message: string, data?: Record<string, any>) => log("warn", "DB", message, data),
-  dbError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "DB", message, data, error),
+  dbDebug: (message: string, data?: Record<string, unknown>) => log("debug", "DB", message, data),
+  dbInfo: (message: string, data?: Record<string, unknown>) => log("info", "DB", message, data),
+  dbWarn: (message: string, data?: Record<string, unknown>) => log("warn", "DB", message, data),
+  dbError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "DB", message, data, error),
 
   // API
-  apiDebug: (message: string, data?: Record<string, any>) => log("debug", "API", message, data),
-  apiInfo: (message: string, data?: Record<string, any>) => log("info", "API", message, data),
-  apiWarn: (message: string, data?: Record<string, any>) => log("warn", "API", message, data),
-  apiError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "API", message, data, error),
+  apiDebug: (message: string, data?: Record<string, unknown>) => log("debug", "API", message, data),
+  apiInfo: (message: string, data?: Record<string, unknown>) => log("info", "API", message, data),
+  apiWarn: (message: string, data?: Record<string, unknown>) => log("warn", "API", message, data),
+  apiError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "API", message, data, error),
 
   // Performance
-  perfDebug: (message: string, data?: Record<string, any>) => log("debug", "PERF", message, data),
-  perfInfo: (message: string, data?: Record<string, any>) => log("info", "PERF", message, data),
-  perfWarn: (message: string, data?: Record<string, any>) => log("warn", "PERF", message, data),
-  perfError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "PERF", message, data, error),
+  perfDebug: (message: string, data?: Record<string, unknown>) => log("debug", "PERF", message, data),
+  perfInfo: (message: string, data?: Record<string, unknown>) => log("info", "PERF", message, data),
+  perfWarn: (message: string, data?: Record<string, unknown>) => log("warn", "PERF", message, data),
+  perfError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "PERF", message, data, error),
 
   // User actions
-  userDebug: (message: string, data?: Record<string, any>) => log("debug", "USER", message, data),
-  userInfo: (message: string, data?: Record<string, any>) => log("info", "USER", message, data),
-  userWarn: (message: string, data?: Record<string, any>) => log("warn", "USER", message, data),
-  userError: (message: string, data?: Record<string, any>, error?: Error) => log("error", "USER", message, data, error),
+  userDebug: (message: string, data?: Record<string, unknown>) => log("debug", "USER", message, data),
+  userInfo: (message: string, data?: Record<string, unknown>) => log("info", "USER", message, data),
+  userWarn: (message: string, data?: Record<string, unknown>) => log("warn", "USER", message, data),
+  userError: (message: string, data?: Record<string, unknown>, error?: Error) => log("error", "USER", message, data, error),
 
   // Generic
-  debug: (category: LogCategory, message: string, data?: Record<string, any>) => log("debug", category, message, data),
-  info: (category: LogCategory, message: string, data?: Record<string, any>) => log("info", category, message, data),
-  warn: (category: LogCategory, message: string, data?: Record<string, any>) => log("warn", category, message, data),
-  error: (category: LogCategory, message: string, data?: Record<string, any>, error?: Error) => log("error", category, message, data, error),
+  debug: (category: LogCategory, message: string, data?: Record<string, unknown>) => log("debug", category, message, data),
+  info: (category: LogCategory, message: string, data?: Record<string, unknown>) => log("info", category, message, data),
+  warn: (category: LogCategory, message: string, data?: Record<string, unknown>) => log("warn", category, message, data),
+  error: (category: LogCategory, message: string, data?: Record<string, unknown>, error?: Error) => log("error", category, message, data, error),
 
   // Utilities
   time: (label: string): (() => void) => {

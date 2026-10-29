@@ -21,7 +21,7 @@ export async function getDatabaseStats(): Promise<DatabaseStats> {
     let totalSize = 0;
     let totalRows = 0;
 
-    const tableStats = (tables || []).map((table: any) => {
+    const tableStats = ((tables ?? []) as { table_name: string; total_bytes: number | null; row_count: number | null }[]).map((table) => {
       const size = table.total_bytes || 0;
       const rows = table.row_count || 0;
       totalSize += size;
