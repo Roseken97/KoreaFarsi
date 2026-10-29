@@ -204,7 +204,7 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
         file_path: p.file_path,
       })),
   };
-  const { error, data } = input.id
+  const { error } = input.id
     ? await store.from("course_lessons").update(row).eq("id", input.id)
     : await store.from("course_lessons").insert(row);
   if (error) {

@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { BooksStackIcon, ChevronIcon, LayersIcon, PlayIcon, BookmarkIcon, PencilIcon } from "@/components/icons";
-import { MotionCard } from "@/components/motion/MotionCard";
 import { levelBucket, type LevelBucket, type Course, type UnitWithLessons } from "@/lib/courses/types";
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
