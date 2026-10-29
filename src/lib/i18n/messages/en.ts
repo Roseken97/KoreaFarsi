@@ -851,6 +851,7 @@ export const en = {
       title: "Lessons",
       subtitle: "Work through the lessons in order; each one opens once you finish the one before it.",
       counterLabel: "Lessons completed out of total",
+      kinds: { lesson: "Lesson", vocabulary: "Vocabulary", grammar: "Grammar", listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking", pronunciation: "Pronunciation", practice: "Practice", quiz: "Quiz", review: "Review" },
     },
     lesson: {
       tabs: { video: "Video", slides: "Slides", script: "Script", vocabulary: "Vocabulary", notes: "Notes" },

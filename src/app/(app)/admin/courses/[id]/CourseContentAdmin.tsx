@@ -17,7 +17,8 @@ import {
   type LessonInput,
   type ResourceInput,
 } from "@/lib/courses/admin-actions";
-import { partKind, type Course, type CourseLesson, type CourseResource, type CourseUnit, type LessonMaterial, type LessonPart, type SlideContent, UnitIconKey, VocabularyEntry } from "@/lib/courses/types";
+import { partKind, type Course, type CourseLesson, type CourseResource, type CourseUnit, type LessonMaterial, type LessonKind, type LessonPart, type SlideContent, UnitIconKey, VocabularyEntry } from "@/lib/courses/types";
+import { LESSON_KINDS } from "@/lib/courses/lessonKinds";
 import { UNIT_ICON_KEYS, UNIT_ICONS } from "@/lib/courses/unitIcons";
 import { UploadProgress, useUpload } from "./useUpload";
 
@@ -54,6 +55,7 @@ function toLessonInput(l: CourseLesson): LessonInput {
     sort_order: l.sort_order,
     duration_minutes: l.duration_minutes,
     content_type: l.content_type,
+    kind: l.kind,
     video_path: l.video_path,
     slides: l.slides,
     script: l.script ?? "",
@@ -439,6 +441,16 @@ function LessonForm({
           <Field label="Title (English)" value={form.title_en} onChange={(e) => set("title_en", e.target.value)} ltr />
           <Field label="Korean title (shown big on the lesson card, optional)" value={form.title_ko} onChange={(e) => set("title_ko", e.target.value)} ltr />
           <Field label="Duration (minutes)" type="number" value={form.duration_minutes} onChange={(e) => set("duration_minutes", Number(e.target.value))} ltr />
+          <Labeled label="Lesson type (sets the card's icon and color)">
+            <select value={form.kind ?? ""} onChange={(e) => set("kind", e.target.value ? (e.target.value as LessonKind) : null)} className={selectClass}>
+              <option value="">— unit icon and color —</option>
+              {LESSON_KINDS.map((key) => (
+                <option key={key} value={key}>
+                  {key}
+                </option>
+              ))}
+            </select>
+          </Labeled>
         </div>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">&quot;In this lesson you will learn&quot; (Persian), one per line</span>

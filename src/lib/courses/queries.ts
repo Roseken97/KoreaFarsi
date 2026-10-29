@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -65,7 +66,7 @@ export async function getCourseOutline(slug: string): Promise<CourseOutline | nu
 
   const [{ data: units }, { data: lessonRows }, hasAccess] = await Promise.all([
     supabase.from("course_units").select("*").eq("course_id", course.id).order("sort_order", { ascending: true }),
-    supabase.from("course_lessons").select(LESSON_STRUCTURE_COLUMNS).eq("course_id", course.id).order("sort_order", { ascending: true }),
+    selectLessonStructure(supabase, course.id),
     previewHidden ? Promise.resolve(true) : checkAccess((course as Course).product_id, user?.id ?? null),
   ]);
   const lessons = ((lessonRows ?? []) as unknown as LessonStructure[]).map(withoutContent);
@@ -131,7 +132,14 @@ export async function getCourseReviews(courseId: string): Promise<CourseReview[]
 
 /** Lesson fields the public API may return (see migration 0030): enough to list and open a lesson, none of its content. */
 const LESSON_STRUCTURE_COLUMNS = "id, unit_id, course_id, title, title_en, title_ko, sort_order, duration_minutes, content_type, objectives, objectives_en";
-type LessonStructure = Pick<CourseLesson, "id" | "unit_id" | "course_id" | "title" | "title_en" | "title_ko" | "sort_order" | "duration_minutes" | "content_type" | "objectives" | "objectives_en">;
+type LessonStructure = Pick<CourseLesson, "id" | "unit_id" | "course_id" | "title" | "title_en" | "title_ko" | "sort_order" | "duration_minutes" | "content_type" | "objectives" | "objectives_en"> & Pick<Partial<CourseLesson>, "kind">;
+
+/** The outline's lesson rows, with `kind` when migration 0035 has run (without it the column, or its grant, is missing and the select fails). */
+async function selectLessonStructure(supabase: SupabaseClient, courseId: string) {
+  const query = (columns: string) => supabase.from("course_lessons").select(columns).eq("course_id", courseId).order("sort_order", { ascending: true });
+  const withKind = await query(`${LESSON_STRUCTURE_COLUMNS}, kind`);
+  return withKind.error ? query(LESSON_STRUCTURE_COLUMNS) : withKind;
+}
 
 /** A lesson as listed in an outline: the content fields exist but are empty until getLessonWithCourse loads them for an entitled user. */
 function withoutContent(l: LessonStructure): CourseLesson {
