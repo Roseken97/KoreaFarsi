@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { LanternIcon } from "@/components/icons";
 import { SiteIntro } from "@/components/site/SiteIntro";
 import { SitePage } from "@/components/site/SitePage";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { getKoreaLifePosts } from "@/lib/korealife/queries";
 import type { KoreaLifeCategory } from "@/lib/korealife/types";
 import { getMessages } from "@/lib/i18n/server";
@@ -64,8 +64,8 @@ export default async function MagazinePage(props: PageProps<"/magazine">) {
                     className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] transition hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07]"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden" style={{ background: `${color}22` }}>
-                      {p.cover_image_url ? (
-                        <Image src={p.cover_image_url} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      {p.cover_image_url || p.cover_video_url ? (
+                        <CoverMedia image={p.cover_image_url} video={p.cover_video_url} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
                       ) : (
                         <span className="grid size-full place-items-center" style={{ color }}>
                           <LanternIcon width={44} height={44} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ChangeEvent, type FormEvent } from "react";
+import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -30,6 +31,7 @@ const EMPTY: ProductInput = {
   compare_at_prices: {},
   bundle_items: [],
   cover_image_url: null,
+  cover_video_url: null,
   digital_file_path: null,
   is_available: true,
   is_preview: false,
@@ -56,6 +58,7 @@ function toInput(p: Product): ProductInput {
     compare_at_prices: p.compare_at_prices,
     bundle_items: p.bundle_items,
     cover_image_url: p.cover_image_url,
+    cover_video_url: p.cover_video_url ?? null,
     digital_file_path: (p as unknown as { digital_file_path: string | null }).digital_file_path ?? null,
     is_available: p.is_available,
     is_preview: p.is_preview,
@@ -71,9 +74,10 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<"cover" | "digital" | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.");
 
   function set<K extends keyof ProductInput>(key: K, value: ProductInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -264,6 +268,10 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
           </Labeled>
         </div>
 
+        <Labeled label={`Cover video (optional; ${COVER_VIDEO_HINT})`}>
+          <VideoUpload value={form.cover_video_url} onChange={(url) => set("cover_video_url", url)} folder={form.slug.trim().toLowerCase() || "new-product"} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        </Labeled>
+
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-4" />
@@ -283,7 +291,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
           </label>
         </div>
 
-        <Button type="submit" loading={saving} disabled={uploading !== null}>
+        <Button type="submit" loading={saving} disabled={uploading !== null || videoBusy}>
           {form.id ? "Save changes" : "Create product"}
         </Button>
       </form>

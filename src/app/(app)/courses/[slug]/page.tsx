@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
 import { BooksStackIcon, LayersIcon, LevelIcon, ShieldIcon, WatchIcon } from "@/components/icons";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { lessonCount, levelBucket } from "@/lib/courses/types";
@@ -36,7 +36,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const total = lessonCount(units);
   const totalMinutes = units.reduce((sum, u) => sum + u.lessons.reduce((n, l) => n + l.duration_minutes, 0), 0);
   const levelLabel = course.level ? t.levels[levelBucket(course.level) ?? "beginner"] || course.level : null;
-  const hasCover = Boolean(course.cover_image_url);
+  const hasCover = Boolean(course.cover_image_url || course.cover_video_url);
 
   let resources: Awaited<ReturnType<typeof getCourseResources>> = [];
   let reviews: Awaited<ReturnType<typeof getCourseReviews>> = [];
@@ -55,7 +55,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       {/* Hero — Visual Element: the course's own selected cover image (sketch 07, callout #9) */}
       <section className="relative h-56 w-full overflow-hidden rounded-hero shadow-lift">
         {hasCover ? (
-          <Image src={course.cover_image_url!} alt="" fill sizes="(min-width: 768px) 42rem, 100vw" className="object-cover" />
+          <CoverMedia image={course.cover_image_url} video={course.cover_video_url} sizes="(min-width: 768px) 42rem, 100vw" priority />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-blush-soft via-cream to-sage-soft">
             <SakuraBranch className="absolute -top-2 -end-2 w-40 rtl:-scale-x-100" />

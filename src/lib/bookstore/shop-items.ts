@@ -17,6 +17,7 @@ export type ShopItem = {
   title: string;
   description: string | null;
   image: string | null;
+  video?: string | null;
   price: number | null;
   compareAt: number | null;
   isNew: boolean;
@@ -66,6 +67,7 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
     title: en ? course.title_en || course.title : course.title,
     description: en ? course.description_en || course.description : course.description,
     image: course.cover_image_url,
+    video: course.cover_video_url,
   };
   const hidden = !course.is_available || Boolean(product && !product.is_available);
   const { price, compareAt } = product ? pricing(product) : { price: null, compareAt: null };
@@ -86,6 +88,7 @@ export function bookItem(product: Product, locale: Locale, target: ShopTarget = 
     title: titles(product, locale).primary,
     description: descriptionOf(product, locale),
     image: product.cover_image_url,
+    video: product.cover_video_url,
     price: purchasable || hidden ? price : null,
     compareAt: purchasable || hidden ? compareAt : null,
     isNew: isNewProduct(product),

@@ -45,6 +45,7 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
                   : course.description
               }
               image={course.cover_image_url}
+              video={course.cover_video_url}
               category="four-skills"
               actionLabel={m.bookstore.shop.start}
               actionHref={`/courses/${course.slug}`}
@@ -67,6 +68,7 @@ export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
                   : course.description
               }
               image={course.cover_image_url}
+              video={course.cover_video_url}
               category="specialized"
               actionLabel={m.bookstore.shop.start}
               actionHref={`/courses/${course.slug}`}

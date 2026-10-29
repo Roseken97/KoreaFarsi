@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SearchIcon } from "@/components/icons";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { SHOP_LANES, matchesQuery, type ShopItem } from "@/lib/bookstore/shop-items";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -68,7 +68,7 @@ function SiteShopCard({ item, locale }: { item: ShopItem; locale: Locale }) {
   const body = (
     <>
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-[#B79CFF]/30 to-[#2FE6E0]/20">
-        {item.image && <Image src={item.image} alt="" fill sizes="240px" className="object-cover" />}
+        <CoverMedia image={item.image} video={item.video} sizes="240px" />
         {(item.hidden || item.isNew || discount > 0) && (
           <div className="absolute start-2 top-2 flex flex-wrap gap-1">
             {item.hidden && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#1C1336]">{t.hidden}</span>}

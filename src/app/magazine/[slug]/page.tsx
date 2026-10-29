@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronIcon } from "@/components/icons";
 import { SitePage } from "@/components/site/SitePage";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { getKoreaLifePost } from "@/lib/korealife/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { breadcrumbJsonLd, jsonLdString, pageMetadata, snippet } from "@/lib/seo";
@@ -46,9 +46,9 @@ export default async function MagazinePostPage(props: PageProps<"/magazine/[slug
         <h1 className="m-0 mt-2 text-[clamp(28px,4.4vw,46px)] leading-[1.35] font-black text-white" dir="auto">
           {title}
         </h1>
-        {post.cover_image_url && (
+        {(post.cover_image_url || post.cover_video_url) && (
           <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-[28px] border border-white/10">
-            <Image src={post.cover_image_url} alt={title} fill priority sizes="(min-width: 860px) 820px, 100vw" className="object-cover" />
+            <CoverMedia image={post.cover_image_url} video={post.cover_video_url} alt={title} priority sizes="(min-width: 860px) 820px, 100vw" />
           </div>
         )}
         {body && (

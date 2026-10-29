@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { COVER_VIDEO_HINT, VideoUpload } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -10,10 +11,6 @@ import { deleteAnnouncement, saveAnnouncement, type AdminResult, type Announceme
 import type { Announcement, AnnouncementPlacement } from "@/lib/announcements/types";
 import { createUploadTicket } from "@/lib/products/admin-actions";
 import { createClient } from "@/lib/supabase/client";
-import { putWithProgress } from "../courses/[id]/useUpload";
-
-/** Bigger files make the banner slow to start on phones. */
-const MAX_VIDEO_MB = 50;
 
 const EMPTY: AnnouncementInput = {
   id: null,
@@ -56,7 +53,7 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [videoProgress, setVideoProgress] = useState<number | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
 
   const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.");
 
@@ -80,28 +77,6 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
     if (error) return setStatus({ tone: "error", text: `Upload failed: ${error.message}` });
     const { data } = supabase.storage.from("covers").getPublicUrl(ticket.path);
     set("image_url", data.publicUrl);
-  }
-
-  async function onVideo(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (file.size > MAX_VIDEO_MB * 1024 * 1024) return setStatus({ tone: "error", text: `The video is larger than ${MAX_VIDEO_MB} MB. Please compress it first.` });
-    setVideoProgress(0);
-    const ticket = await createUploadTicket("cover", `announcements/${form.id ?? Date.now()}`, file.name);
-    if (!ticket.ok) {
-      setVideoProgress(null);
-      return setStatus({ tone: "error", text: "Couldn't start the upload." });
-    }
-    try {
-      await putWithProgress(ticket, file, setVideoProgress);
-    } catch (err) {
-      setVideoProgress(null);
-      return setStatus({ tone: "error", text: `Upload failed: ${err instanceof Error ? err.message : "unknown error"}` });
-    }
-    setVideoProgress(null);
-    const { data } = createClient().storage.from("covers").getPublicUrl(ticket.path);
-    set("video_url", data.publicUrl);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -172,28 +147,8 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
           {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
         </Labeled>
 
-        <Labeled label={`Banner video (optional, MP4 or WebM, up to ${MAX_VIDEO_MB} MB; plays muted on a loop, the image above becomes its poster)`}>
-          {form.video_url ? (
-            <div className="flex items-center gap-3 rounded-field border border-line bg-cream p-2">
-              <video src={form.video_url} muted playsInline preload="metadata" className="h-14 w-24 shrink-0 rounded-xl bg-cream-deep object-cover" />
-              <span className="min-w-0 flex-1 truncate text-xs text-ink-soft" dir="ltr">
-                {form.video_url}
-              </span>
-              <button type="button" onClick={() => set("video_url", null)} className="shrink-0 text-xs font-medium text-danger">
-                Remove
-              </button>
-            </div>
-          ) : (
-            <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={onVideo} disabled={videoProgress !== null} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
-          )}
-          {videoProgress !== null && (
-            <div className="flex items-center gap-2" role="progressbar" aria-valuenow={videoProgress} aria-valuemin={0} aria-valuemax={100}>
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-cream-deep">
-                <span className="block h-full rounded-full bg-teal transition-[width]" style={{ width: `${videoProgress}%` }} />
-              </span>
-              <span className="w-10 text-end text-xs text-ink-soft tabular-nums">{videoProgress}%</span>
-            </div>
-          )}
+        <Labeled label={`Banner video (optional; ${COVER_VIDEO_HINT})`}>
+          <VideoUpload value={form.video_url} onChange={(url) => set("video_url", url)} folder={`announcements/${form.id ?? "new"}`} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
         </Labeled>
 
         <label className="flex items-center gap-2 text-sm">
@@ -201,7 +156,7 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
           Active
         </label>
 
-        <Button type="submit" loading={saving} disabled={uploading || videoProgress !== null}>
+        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
           {form.id ? "Save changes" : "Create announcement"}
         </Button>
       </form>

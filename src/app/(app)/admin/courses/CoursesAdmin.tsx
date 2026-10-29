@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -22,6 +23,7 @@ const EMPTY: CourseInput = {
   description_en: "",
   level: "",
   cover_image_url: null,
+  cover_video_url: null,
   is_available: true,
   is_preview: false,
   sort_order: 0,
@@ -39,6 +41,7 @@ function toInput(c: Course): CourseInput {
     description_en: c.description_en ?? "",
     level: c.level ?? "",
     cover_image_url: c.cover_image_url,
+    cover_video_url: c.cover_video_url ?? null,
     is_available: c.is_available,
     is_preview: c.is_preview,
     sort_order: c.sort_order,
@@ -51,10 +54,11 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [videoBusy, setVideoBusy] = useState(false);
   const [inlineEditing, setInlineEditing] = useState<string | null>(null);
   const [inlineForms, setInlineForms] = useState<Record<string, { title: string; title_en: string }>>({});
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.");
 
   function set<K extends keyof CourseInput>(key: K, value: CourseInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -110,6 +114,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
       level: course.level ?? "",
       product_id: course.product_id,
       cover_image_url: course.cover_image_url,
+      cover_video_url: course.cover_video_url ?? null,
       is_available: course.is_available,
       is_preview: course.is_preview,
       sort_order: course.sort_order,
@@ -186,6 +191,10 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
           {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
         </Labeled>
 
+        <Labeled label={`Cover video (optional; ${COVER_VIDEO_HINT})`}>
+          <VideoUpload value={form.cover_video_url} onChange={(url) => set("cover_video_url", url)} folder={form.slug.trim().toLowerCase() || "new-course"} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        </Labeled>
+
         <Labeled label="What You Will Learn (shown as a scrollable row on the course page)">
           <SkillsEditor skills={form.skills} onChange={(skills) => set("skills", skills)} />
         </Labeled>
@@ -199,7 +208,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
           Preview (admins only)
         </label>
 
-        <Button type="submit" loading={saving} disabled={uploading}>
+        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
           {form.id ? "Save changes" : "Create course"}
         </Button>
       </form>

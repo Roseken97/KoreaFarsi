@@ -63,6 +63,7 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
                     title={item.title}
                     description={item.description}
                     image={item.image}
+                    video={item.video}
                     price={item.price}
                     compareAt={item.compareAt}
                     category={item.tab === "books" ? undefined : item.tab}

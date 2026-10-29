@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
+import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { isLessonKind } from "./lessonKinds";
 import type { LessonKind } from "./types";
 import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "generic" };
 export type UploadTicketResult = { ok: true; path: string; token: string; bucket: "courses" } | { ok: false; error: "forbidden" | "generic" };
 
 async function guard() {
@@ -76,6 +77,7 @@ export type CourseInput = {
   description_en: string;
   level: string;
   cover_image_url: string | null;
+  cover_video_url: string | null;
   is_available: boolean;
   is_preview: boolean;
   sort_order: number;
@@ -99,13 +101,15 @@ export async function saveCourse(input: CourseInput): Promise<AdminResult> {
     description_en: input.description_en.trim() || null,
     level: input.level.trim() || null,
     cover_image_url: input.cover_image_url,
+    cover_video_url: input.cover_video_url,
     is_available: input.is_available,
     is_preview: input.is_preview,
     sort_order: input.sort_order,
     skills: input.skills,
   };
 
-  const { error } = input.id ? await store.from("courses").update(row).eq("id", input.id) : await store.from("courses").insert(row);
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", (r) => (input.id ? store.from("courses").update(r).eq("id", input.id) : store.from("courses").insert(r)));
+  if (needsMigration) return { ok: false, error: "video" };
   if (error) return { ok: false, error: error.code === "23505" ? "slug" : "generic" };
   revalidatePath("/admin/courses");
   revalidatePath("/courses");

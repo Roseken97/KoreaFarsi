@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -21,6 +22,7 @@ const EMPTY: PostInput = {
   body: "",
   body_en: "",
   cover_image_url: null,
+  cover_video_url: null,
   is_available: true,
   is_preview: false,
   sort_order: 0,
@@ -38,6 +40,7 @@ function toInput(p: KoreaLifePost): PostInput {
     body: p.body ?? "",
     body_en: p.body_en ?? "",
     cover_image_url: p.cover_image_url,
+    cover_video_url: p.cover_video_url ?? null,
     is_available: p.is_available,
     is_preview: p.is_preview,
     sort_order: p.sort_order,
@@ -51,8 +54,9 @@ export function KoreaLifeAdmin({ posts }: { posts: KoreaLifePost[] }) {
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [videoBusy, setVideoBusy] = useState(false);
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.");
 
   function set<K extends keyof PostInput>(key: K, value: PostInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -149,6 +153,10 @@ export function KoreaLifeAdmin({ posts }: { posts: KoreaLifePost[] }) {
           {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
         </Labeled>
 
+        <Labeled label={`Cover video (optional; ${COVER_VIDEO_HINT})`}>
+          <VideoUpload value={form.cover_video_url} onChange={(url) => set("cover_video_url", url)} folder={`korea-life/${form.slug.trim().toLowerCase() || "new"}`} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        </Labeled>
+
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-4" />
           Available
@@ -158,7 +166,7 @@ export function KoreaLifeAdmin({ posts }: { posts: KoreaLifePost[] }) {
           Preview (admins only)
         </label>
 
-        <Button type="submit" loading={saving} disabled={uploading}>
+        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
           {form.id ? "Save changes" : "Create article"}
         </Button>
       </form>

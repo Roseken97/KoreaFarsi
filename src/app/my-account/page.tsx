@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProductCover } from "@/components/bookstore/ProductCover";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { ChatBubbleIcon, SettingsIcon, SparkleIcon } from "@/components/icons";
 import { SiteNameForm, SitePasswordForm } from "@/components/site/auth/SiteAccountForms";
 import { SiteSignOut } from "@/components/site/auth/SiteSignOut";
@@ -100,7 +100,7 @@ export default async function MyAccountPage() {
                   {/* Courses are taken in the app, so a course card leads to the app's install/open page. */}
                   <Link href="/app" className="flex flex-col gap-2 rounded-[22px] border border-white/10 bg-white/[0.04] p-3 transition hover:border-white/25">
                     <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-gradient-to-br from-[#B79CFF]/30 to-[#2FE6E0]/20">
-                      {course.cover_image_url && <Image src={course.cover_image_url} alt="" fill sizes="200px" className="object-cover" />}
+                      <CoverMedia image={course.cover_image_url} video={course.cover_video_url} sizes="200px" />
                     </span>
                     <span className="line-clamp-2 text-sm font-bold text-white" dir="auto">
                       {locale === "en" ? course.title_en || course.title : course.title}

@@ -29,5 +29,6 @@ export async function getOnboardingSlides(locale: Locale): Promise<OnboardingSli
     accent: (en && r.title_accent_en) || r.title_accent || "",
     body: (en && r.body_en) || r.body || "",
     image: r.image_url,
+    video: r.video_url ?? null,
   }));
 }

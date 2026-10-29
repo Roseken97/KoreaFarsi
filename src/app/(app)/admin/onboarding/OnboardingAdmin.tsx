@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -23,6 +24,7 @@ function emptyInput(nextOrder: number): SlideInput {
     title_accent_en: "",
     body_en: "",
     image_url: null,
+    video_url: null,
     is_active: true,
     sort_order: nextOrder,
   };
@@ -40,6 +42,7 @@ function toInput(s: OnboardingSlideRow): SlideInput {
     title_accent_en: s.title_accent_en ?? "",
     body_en: s.body_en ?? "",
     image_url: s.image_url,
+    video_url: s.video_url ?? null,
     is_active: s.is_active,
     sort_order: s.sort_order,
   };
@@ -52,9 +55,10 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [videoBusy, setVideoBusy] = useState(false);
 
   const errorText = (r: AdminResult) =>
-    r.ok ? "" : r.error === "title" ? "Please enter the first headline line (Persian)." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.";
+    r.ok ? "" : r.error === "title" ? "Please enter the first headline line (Persian)." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.";
 
   function set<K extends keyof SlideInput>(key: K, value: SlideInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -144,6 +148,10 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
           {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
         </Labeled>
 
+        <Labeled label={`Video instead of the photo (optional, portrait; ${COVER_VIDEO_HINT})`}>
+          <VideoUpload value={form.video_url} onChange={(url) => set("video_url", url)} folder="onboarding" onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        </Labeled>
+
         <Labeled label="Color (top tint, second headline line, dots)">
           <div className="flex flex-wrap gap-2">
             {SLIDE_COLOR_KEYS.map((key) => (
@@ -206,7 +214,7 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
           </p>
         </div>
 
-        <Button type="submit" loading={saving} disabled={uploading}>
+        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
           {form.id ? "Save changes" : "Add slide"}
         </Button>
       </form>
@@ -228,7 +236,7 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">
                     #{s.sort_order} · {s.is_active ? "Shown" : "Hidden"}
-                    {!s.image_url && " · no photo"}
+                    {s.video_url ? " · video" : !s.image_url && " · no photo"}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
