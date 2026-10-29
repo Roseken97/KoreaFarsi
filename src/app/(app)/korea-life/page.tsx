@@ -3,7 +3,7 @@ import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
 import { Hero } from "@/components/shell/Hero";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
-import { getCardImages } from "@/lib/card-images/queries";
+import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
 import { getKoreaLifePosts } from "@/lib/korealife/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Culture/travel/food articles, following the same list pattern as Courses. */
 export default async function KoreaLifePage() {
   const preview = await isCreator();
-  const [{ m, locale }, posts, images] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages()]);
+  const [{ m, locale }, posts, images, videos] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages(), getCardVideos()]);
   const t = m.koreaLife;
 
   return (
@@ -34,7 +34,7 @@ export default async function KoreaLifePage() {
         </Hero>
       </div>
 
-      <KoreaLifeBrowser posts={posts} images={images} />
+      <KoreaLifeBrowser posts={posts} images={images} videos={videos} />
     </div>
   );
 }

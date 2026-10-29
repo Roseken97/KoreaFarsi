@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { ButtonLink } from "@/components/ui/Button";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -9,6 +9,7 @@ interface HorizontalScrollCardProps {
   title: string;
   description?: string | null;
   image?: string | null;
+  video?: string | null;
   /** Current price in Toman; omit to hide the price row (e.g. already-owned courses). */
   price?: number | null;
   /** Original price in Toman; when higher than `price` it is struck through and a discount tag is shown. */
@@ -27,6 +28,7 @@ export function HorizontalScrollCard({
   title,
   description,
   image,
+  video,
   price,
   compareAt,
   category,
@@ -44,9 +46,9 @@ export function HorizontalScrollCard({
 
   return (
     <div className={`relative flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift ${hidden ? "outline-2 -outline-offset-2 outline-dashed outline-ink/40" : ""}`}>
-      {image ? (
+      {image || video ? (
         <div className="relative h-28 w-full overflow-hidden bg-cream-deep">
-          <Image src={image} alt="" fill sizes="176px" className="object-cover" />
+          <CoverMedia image={image} video={video} sizes="176px" />
         </div>
       ) : (
         <div className="h-28 w-full bg-gradient-to-br from-blush-soft to-sage-soft" />

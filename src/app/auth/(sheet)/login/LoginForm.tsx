@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { HexHero } from "@/components/auth/HexHero";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { LockIcon, MailIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -21,11 +22,13 @@ export function LoginForm({
   callbackFailed,
   otherDevice,
   image,
+  video,
 }: {
   next: string;
   callbackFailed: boolean;
   otherDevice?: boolean;
   image?: string;
+  video?: string;
 }) {
   const router = useRouter();
   const { m } = useI18n();
@@ -71,7 +74,9 @@ export function LoginForm({
     <>
       {/* lavender panel with the 3D render, under a white sheet (soft-3D reference) */}
       <div className="relative -mx-6 -mt-[calc(env(safe-area-inset-top)+4.5rem)] h-64 shrink-0 overflow-hidden bg-[linear-gradient(160deg,#d1b6e7,#ae8ad2_55%,#8f9ee8)]">
-        {image ? (
+        {video ? (
+          <CoverMedia image={image} video={video} sizes="100vw" />
+        ) : image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={image}

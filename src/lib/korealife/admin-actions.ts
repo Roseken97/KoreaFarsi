@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import type { KoreaLifeCategory, KoreaLifePost } from "./types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "generic" };
 
 async function guard() {
   const [admin, store] = [await getAdminUser(), supabaseAdmin()];
@@ -34,6 +35,7 @@ export type PostInput = {
   body: string;
   body_en: string;
   cover_image_url: string | null;
+  cover_video_url: string | null;
   is_available: boolean;
   is_preview: boolean;
   sort_order: number;
@@ -57,12 +59,14 @@ export async function savePost(input: PostInput): Promise<AdminResult> {
     body: input.body.trim() || null,
     body_en: input.body_en.trim() || null,
     cover_image_url: input.cover_image_url,
+    cover_video_url: input.cover_video_url,
     is_available: input.is_available,
     is_preview: input.is_preview,
     sort_order: input.sort_order,
   };
 
-  const { error } = input.id ? await store.from("korea_life_posts").update(row).eq("id", input.id) : await store.from("korea_life_posts").insert(row);
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", (r) => (input.id ? store.from("korea_life_posts").update(r).eq("id", input.id) : store.from("korea_life_posts").insert(r)));
+  if (needsMigration) return { ok: false, error: "video" };
   if (error) return { ok: false, error: error.code === "23505" ? "slug" : "generic" };
   revalidatePath("/admin/korea-life");
   revalidatePath("/korea-life");

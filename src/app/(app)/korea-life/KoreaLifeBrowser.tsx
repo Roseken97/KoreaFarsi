@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { BowlIcon, ChevronIcon, GlobeIcon, LanternIcon, SparkleIcon } from "@/components/icons";
 import { MotionCard, MotionSurface } from "@/components/motion/MotionCard";
-import type { CardImages } from "@/lib/card-images/slots";
+import { CoverMedia } from "@/components/media/CoverMedia";
+import type { CardImages, CardVideos } from "@/lib/card-images/slots";
 import type { KoreaLifeCategory, KoreaLifePost } from "@/lib/korealife/types";
 import { useI18n } from "@/lib/i18n/client";
 import { MESH, MESH_SHADOW, type MeshColor } from "@/lib/ui/mesh";
@@ -18,7 +18,7 @@ const CATEGORY_STYLE: Record<KoreaLifeCategory, { mesh: MeshColor; text: string;
   life: { mesh: "gold", text: "text-ink", labelText: "text-gold-deep", Icon: SparkleIcon },
 };
 
-export function KoreaLifeBrowser({ posts, images }: { posts: KoreaLifePost[]; images: CardImages }) {
+export function KoreaLifeBrowser({ posts, images, videos }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos }) {
   const { m, locale } = useI18n();
   const t = m.koreaLife;
   const [active, setActive] = useState<KoreaLifeCategory | null>(null);
@@ -33,16 +33,17 @@ export function KoreaLifeBrowser({ posts, images }: { posts: KoreaLifePost[]; im
           const selected = active === c;
           const count = posts.filter((p) => p.category === c).length;
           const photo = images[`koreaLife.${c}`];
+          const video = videos[`koreaLife.${c}`];
           return (
             <MotionSurface
               key={c}
               onClick={() => setActive(selected ? null : c)}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
-              className={`card-grain group @container relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-3.5 transition ${photo ? "min-h-44" : "aspect-[3/2]"} ${MESH_SHADOW[mesh]} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
+              className={`card-grain group @container relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-3.5 transition ${photo || video ? "min-h-44" : "aspect-[3/2]"} ${MESH_SHADOW[mesh]} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
             >
-              {photo ? (
-                <Image src={photo} alt="" fill sizes="220px" className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" />
+              {photo || video ? (
+                <CoverMedia image={photo} video={video} sizes="220px" className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" />
               ) : (
                 <span className="absolute -end-3 -top-3 size-16 rounded-full bg-white/10" aria-hidden="true" />
               )}
@@ -68,9 +69,9 @@ export function KoreaLifeBrowser({ posts, images }: { posts: KoreaLifePost[]; im
             return (
               <li key={p.id}>
                 <MotionCard href={`/korea-life/${p.slug}`} tilt={false} className="flex items-center gap-4 rounded-card border border-line/60 bg-surface p-3.5 shadow-soft">
-                  {p.cover_image_url ? (
+                  {p.cover_image_url || p.cover_video_url ? (
                     <div className="relative size-[80px] shrink-0 overflow-hidden rounded-2xl bg-cream-deep">
-                      <Image src={p.cover_image_url} alt="" fill sizes="80px" className="object-cover" />
+                      <CoverMedia image={p.cover_image_url} video={p.cover_video_url} sizes="80px" still />
                     </div>
                   ) : (
                     <span className="grid size-[80px] shrink-0 place-items-center rounded-2xl bg-blush-soft text-blush">

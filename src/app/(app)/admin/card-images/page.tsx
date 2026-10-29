@@ -30,11 +30,11 @@ export default async function CardImagesPage() {
     );
   }
 
-  const images = await listCardImagesAdmin();
+  const { images, videos } = await listCardImagesAdmin();
 
   return (
     <Shell nav={<AdminNav active="cardImages" />}>
-      <CardImagesAdmin images={images} />
+      <CardImagesAdmin images={images} videos={videos} />
     </Shell>
   );
 }
@@ -46,7 +46,8 @@ function Shell({ nav, children }: { nav?: React.ReactNode; children: React.React
       <h1 className="font-display text-3xl font-semibold">Card photos</h1>
       <p className="mt-1 mb-6 text-sm text-ink-soft">
         Photos for the section cards and the sign-in screens. Card photos: square, subject in the upper part (the bottom fades into the card color behind
-        the title). Sign-in: a 3D render; the sign-up one is clipped to the hexagon. An empty slot keeps the built-in look.
+        the title). Sign-in: a 3D render; the sign-up one is clipped to the hexagon. An empty slot keeps the built-in look. Any card except the hexagon can
+        also take a short video: it plays muted on a loop, with the photo as its poster.
       </p>
       {children}
     </div>

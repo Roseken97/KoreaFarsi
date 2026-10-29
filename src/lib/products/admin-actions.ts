@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
+import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "generic" };
 export type UploadTicketResult =
   | { ok: true; path: string; token: string; bucket: "covers" | "library" }
   | { ok: false; error: "forbidden" | "generic" };
@@ -66,6 +67,7 @@ export type ProductInput = {
   compare_at_prices: Partial<Record<Format, number>>;
   bundle_items: string[];
   cover_image_url: string | null;
+  cover_video_url: string | null;
   digital_file_path: string | null;
   is_available: boolean;
   is_preview: boolean;
@@ -99,6 +101,7 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
     compare_at_prices: input.compare_at_prices,
     bundle_items: input.bundle_items,
     cover_image_url: input.cover_image_url,
+    cover_video_url: input.cover_video_url,
     digital_file_path: input.digital_file_path,
     is_available: input.is_available,
     is_preview: input.is_preview,
@@ -107,7 +110,8 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
     sort_order: input.sort_order,
   };
 
-  const { error } = input.id ? await store.from("products").update(row).eq("id", input.id) : await store.from("products").insert(row);
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", (r) => (input.id ? store.from("products").update(r).eq("id", input.id) : store.from("products").insert(r)));
+  if (needsMigration) return { ok: false, error: "video" };
   if (error) {
     console.error("[admin/products] save:", error.message);
     return { ok: false, error: error.code === "23505" ? "slug" : "generic" };

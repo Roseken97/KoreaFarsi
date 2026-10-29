@@ -14,6 +14,8 @@ export type OnboardingSlideRow = {
   title_accent_en: string | null;
   body_en: string | null;
   image_url: string | null;
+  /** Optional video (public URL) in place of the photo, played muted on a loop with the photo as its poster. Undefined until migration 0036 has run. */
+  video_url?: string | null;
   is_active: boolean;
 };
 
@@ -26,6 +28,7 @@ export type OnboardingSlide = {
   accent: string;
   body: string;
   image: string | null;
+  video?: string | null;
 };
 
 /**

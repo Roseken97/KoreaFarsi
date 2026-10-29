@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { useState } from "react";
 import { BooksStackIcon, ChevronIcon, LayersIcon, PlayIcon, BookmarkIcon, PencilIcon } from "@/components/icons";
 import { levelBucket, type LevelBucket, type Course, type UnitWithLessons } from "@/lib/courses/types";
@@ -43,9 +43,9 @@ export function ExpandableCourseCard({ course, lessonCount, units }: ExpandableC
         className="block w-full transition hover:opacity-80"
       >
         <div className="flex items-center gap-4 rounded-2xl bg-surface py-3.5 pe-4 ps-3 shadow-soft">
-          {course.cover_image_url ? (
+          {course.cover_image_url || course.cover_video_url ? (
             <div className="relative size-[92px] shrink-0 overflow-hidden rounded-2xl bg-cream-deep">
-              <Image src={course.cover_image_url} alt="" fill sizes="92px" className="object-cover" />
+              <CoverMedia image={course.cover_image_url} video={course.cover_video_url} sizes="92px" still />
             </div>
           ) : (
             <div

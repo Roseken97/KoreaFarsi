@@ -20,6 +20,8 @@ export type Product = {
   compare_at_prices: Partial<Record<Format, number>>;
   currency: string;
   cover_image_url: string | null;
+  /** Optional cover video (public URL), played muted on a loop with the image as its poster. Undefined until migration 0036 has run. */
+  cover_video_url?: string | null;
   format: Format[];
   bundle_items: string[];
   is_available: boolean;

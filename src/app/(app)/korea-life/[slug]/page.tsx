@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LanternIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { getKoreaLifePost } from "@/lib/korealife/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
@@ -33,8 +33,8 @@ export default async function KoreaLifePostPage({ params }: { params: Promise<{ 
       {!post.is_available && <p className="mb-4 inline-block rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">{m.bookstore.shop.hidden}</p>}
 
       <div className="relative h-52 w-full overflow-hidden rounded-hero bg-blush-soft shadow-soft">
-        {post.cover_image_url ? (
-          <Image src={post.cover_image_url} alt="" fill sizes="(min-width: 768px) 42rem, 100vw" className="object-cover" />
+        {post.cover_image_url || post.cover_video_url ? (
+          <CoverMedia image={post.cover_image_url} video={post.cover_video_url} sizes="(min-width: 768px) 42rem, 100vw" />
         ) : (
           <span className="grid h-full place-items-center text-blush">
             <LanternIcon width={48} height={48} />

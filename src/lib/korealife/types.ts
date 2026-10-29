@@ -12,6 +12,8 @@ export type KoreaLifePost = {
   body: string | null;
   body_en: string | null;
   cover_image_url: string | null;
+  /** Optional cover video (public URL), played muted on a loop with the image as its poster. Undefined until migration 0036 has run. */
+  cover_video_url?: string | null;
   is_available: boolean;
   /** Shown to admins only (while Available is off). */
   is_preview: boolean;

@@ -1,9 +1,9 @@
-import Image from "next/image";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import type { Collection, Product } from "@/lib/bookstore/types";
 import { MESH, MESH_SHADOW, type MeshColor } from "@/lib/ui/mesh";
 
 /**
- * Real cover when cover_image_url is set; otherwise a designed placeholder
+ * Real cover when cover_image_url (or a cover video) is set; otherwise a designed placeholder
  * cover in brand colors (so sample / not-yet-photographed products still look intentional).
  * The two vivid collections get the "polished colorful" mesh+grain treatment;
  * the paler collections stay flat (a mesh/grain over near-white muddies it).
@@ -29,10 +29,10 @@ export function ProductCover({
   /** Thumbnail for lists (cart, bundle contents): colored block + glyph only. */
   mini?: boolean;
 }) {
-  if (product.cover_image_url) {
+  if (product.cover_image_url || product.cover_video_url) {
     return (
       <div className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-cream-deep shadow-soft ${className}`}>
-        <Image src={product.cover_image_url} alt="" fill sizes={sizes} className="object-cover" />
+        <CoverMedia image={product.cover_image_url} video={product.cover_video_url} sizes={sizes} still={mini} />
       </div>
     );
   }

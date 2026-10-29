@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowForwardIcon } from "@/components/icons";
@@ -89,17 +89,11 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
                 </div>
 
                 <div className="relative mt-6 flex-1" aria-hidden="true">
-                  {slide.image ? (
-                    <Image
-                      src={slide.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 768px) 420px, 100vw"
-                      priority={i === 0}
-                      className="object-cover"
-                      // the photo dissolves into the tint above instead of starting on a hard edge
-                      style={{ maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" }}
-                    />
+                  {slide.image || slide.video ? (
+                    // the photo dissolves into the tint above instead of starting on a hard edge
+                    <div className="absolute inset-0" style={{ maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" }}>
+                      <CoverMedia image={slide.image} video={slide.video} sizes="(min-width: 768px) 420px, 100vw" priority={i === 0} />
+                    </div>
                   ) : (
                     <SlideArt index={i} base={c.base} />
                   )}

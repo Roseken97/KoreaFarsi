@@ -1,6 +1,7 @@
 /**
  * Photos on the section cards (Home, Korea Life) and the sign-in screens. Edited at /admin/card-images.
- * Stored as rows in `site_copy` under `cardImage.<slot>` (locale "fa"), so they ride
+ * Stored as rows in `site_copy` under `cardImage.<slot>` (locale "fa"), and an optional looping video under
+ * `cardVideo.<slot>` (the photo is its poster), so they ride
  * the same cache and need no table of their own; those keys aren't message paths,
  * so the copy editor and applyOverrides ignore them.
  */
@@ -14,23 +15,31 @@ export const CARD_IMAGE_SLOTS = [
   { slot: "koreaLife.food", group: "Korea Life", label: "Food" },
   { slot: "koreaLife.life", group: "Korea Life", label: "Everyday life" },
   { slot: "auth.login", group: "Sign-in screens", label: "Log in (top panel)" },
-  { slot: "auth.signup", group: "Sign-in screens", label: "Sign up (hexagon)" },
+  { slot: "auth.signup", group: "Sign-in screens", label: "Sign up (hexagon)", noVideo: true },
 ] as const;
 
 export type CardImageSlot = (typeof CARD_IMAGE_SLOTS)[number]["slot"];
 export type CardImages = Partial<Record<CardImageSlot, string>>;
 
+export type CardVideos = Partial<Record<CardImageSlot, string>>;
+
 export const CARD_IMAGE_PREFIX = "cardImage.";
+export const CARD_VIDEO_PREFIX = "cardVideo.";
 export const CARD_IMAGE_LOCALE = "fa";
 
 export function isCardImageSlot(slot: string): slot is CardImageSlot {
   return CARD_IMAGE_SLOTS.some((s) => s.slot === slot);
 }
 
-export function pickCardImages(overrides: Record<string, string>): CardImages {
+/** The hexagon is drawn as an SVG mask, which can't hold a video. */
+export function slotTakesVideo(slot: CardImageSlot) {
+  return !CARD_IMAGE_SLOTS.some((s) => s.slot === slot && "noVideo" in s);
+}
+
+export function pickCardImages(overrides: Record<string, string>, prefix = CARD_IMAGE_PREFIX): CardImages {
   const out: CardImages = {};
   for (const { slot } of CARD_IMAGE_SLOTS) {
-    const url = overrides[CARD_IMAGE_PREFIX + slot];
+    const url = overrides[prefix + slot];
     if (url) out[slot] = url;
   }
   return out;

@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { DEFAULT_SLIDES } from "./defaults";
 import { SLIDE_COLOR_KEYS, type OnboardingSlideRow, type SlideColor } from "./types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "video" | "generic" };
 
 async function guard() {
   const [admin, store] = [await getAdminUser(), supabaseAdmin()];
@@ -44,6 +45,7 @@ export type SlideInput = {
   title_accent_en: string;
   body_en: string;
   image_url: string | null;
+  video_url: string | null;
   is_active: boolean;
   sort_order: number;
 };
@@ -64,13 +66,13 @@ export async function saveOnboardingSlide(input: SlideInput): Promise<AdminResul
     title_accent_en: input.title_accent_en.trim() || null,
     body_en: input.body_en.trim() || null,
     image_url: input.image_url,
+    video_url: input.video_url,
     is_active: input.is_active,
     sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
   };
 
-  const { error } = input.id
-    ? await store.from("onboarding_slides").update(row).eq("id", input.id)
-    : await store.from("onboarding_slides").insert(row);
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "video_url", (r) => (input.id ? store.from("onboarding_slides").update(r).eq("id", input.id) : store.from("onboarding_slides").insert(r)));
+  if (needsMigration) return { ok: false, error: "video" };
   if (error) {
     console.error("[admin/onboarding] save:", error.message);
     return { ok: false, error: "generic" };

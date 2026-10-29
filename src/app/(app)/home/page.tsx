@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
@@ -20,7 +19,8 @@ import { HomeTodayRing } from "@/components/planner/HomeTodayRing";
 import { HeaderIconLink } from "@/components/shell/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
-import { getCardImages } from "@/lib/card-images/queries";
+import { CoverMedia } from "@/components/media/CoverMedia";
+import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
 import { getContinueCard } from "@/lib/courses/queries";
 import { fmt, formatNumber, type Locale, type Messages } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
@@ -58,13 +58,14 @@ const CARDS: { key: CardKey; href: string; Icon: SvgComponent; Art: SvgComponent
 ];
 
 export default async function HomePage() {
-  const [{ m, locale }, profile, { plan, tasks }, continueCard, unreadCount, images] = await Promise.all([
+  const [{ m, locale }, profile, { plan, tasks }, continueCard, unreadCount, images, videos] = await Promise.all([
     getMessages(),
     getProfile(),
     getTodayTasks(),
     getContinueCard(),
     getUnreadNotificationCount(),
     getCardImages(),
+    getCardVideos(),
   ]);
   const t = m.home;
   const firstName = profile?.name?.split(/\s+/)[0] ?? null;
@@ -118,23 +119,16 @@ export default async function HomePage() {
         {CARDS.map(({ key, href, Icon, Art, color, text, noChip }) => {
           const card = t.cards[key];
           const photo = images[`home.${key}`];
+          const video = videos[`home.${key}`];
           return (
             <MotionCard
               key={key}
               href={href}
               style={{ backgroundImage: MESH[color] }}
-              className={`card-grain group @container relative flex min-h-56 flex-col justify-between ${photo ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 ${MESH_SHADOW[color]}`}
+              className={`card-grain group @container relative flex min-h-56 flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 ${MESH_SHADOW[color]}`}
             >
               {/* the photo fades out toward the bottom so the title sits on the card color */}
-              {photo ? (
-                <Image
-                  src={photo}
-                  alt=""
-                  fill
-                  sizes="220px"
-                  className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]"
-                />
-              ) : null}
+              {photo || video ? <CoverMedia image={photo} video={video} sizes="220px" className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" /> : null}
               <div className="relative flex items-start justify-between">
                 {noChip ? (
                   <span />
