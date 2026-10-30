@@ -102,26 +102,24 @@ export function LessonList({
                   const kind = lesson.kind ? LESSON_KIND_STYLES[lesson.kind] : null;
                   const tone = kind?.tone ?? LESSON_TONE_CYCLE[(number - 1) % LESSON_TONE_CYCLE.length];
                   const BadgeIcon = kind?.icon ?? Icon;
-                  const rowClass = "flex min-h-[84px] min-w-0 flex-1 items-center gap-3 rounded-[22px] bg-surface pe-4 shadow-soft";
+                  const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 shadow-soft";
                   const content = (
                     <>
                       <span
-                        className={`relative -my-1.5 -ms-1 grid h-[calc(100%+12px)] min-h-24 w-24 shrink-0 -skew-x-6 place-items-center self-stretch overflow-hidden rounded-[26px_18px_26px_18px] bg-linear-to-br text-white shadow-lift ${
+                        className={`relative -my-1 -ms-5 grid size-14 shrink-0 rotate-[-4deg] place-items-center overflow-hidden rounded-tl-2xl rounded-tr-lg rounded-br-2xl rounded-bl-lg bg-linear-to-br text-white shadow-lift ${
                           unlocked ? tone.gradient : "from-line/50 to-line"
                         }`}
                       >
-                        <span className="absolute -top-6 -start-5 size-16 rounded-full bg-white/15" aria-hidden="true" />
-                        <span className="absolute top-3 end-4 size-1.5 rounded-full bg-white/40" aria-hidden="true" />
-                        <span className="absolute bottom-4 start-4 size-2 rounded-full bg-white/25" aria-hidden="true" />
-                        <span className="absolute end-3 bottom-3 size-1 rounded-full bg-white/35" aria-hidden="true" />
+                        <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
+                        <span className="absolute end-2.5 bottom-2.5 size-1.5 rounded-full bg-white/20" aria-hidden="true" />
                         {iconKey === "number" && !kind ? (
-                          <span className="relative skew-x-6 font-display text-2xl leading-none font-bold">{formatNumber(number, locale)}</span>
+                          <span className="relative rotate-[4deg] font-display text-xl leading-none font-bold">{formatNumber(number, locale)}</span>
                         ) : (
-                          <BadgeIcon width={24} height={24} className={`relative skew-x-6 ${unlocked ? "" : "opacity-80"}`} />
+                          <BadgeIcon width={20} height={20} className={`relative rotate-[4deg] ${unlocked ? "" : "opacity-80"}`} />
                         )}
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5 py-3">
-                        <span className={`line-clamp-2 text-base leading-6 font-bold ${unlocked ? "text-ink" : "text-ink-faint"}`} dir="auto">
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className={`truncate text-[15px] font-bold ${unlocked ? "text-ink" : "text-ink-faint"}`} dir="auto">
                           {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
                         </span>
                         {lesson.kind && <span className={`text-xs font-semibold ${unlocked ? tone.text : "text-ink-faint"}`}>{kindLabels[lesson.kind]}</span>}
@@ -129,7 +127,7 @@ export function LessonList({
                       {unlocked ? (
                         <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
                           {[0, 1, 2].map((s) => (
-                            <span key={s} className={`h-2 w-4 rounded-full ${s < litSegments ? tone.solid : "bg-line"}`} />
+                            <span key={s} className={`h-1.5 w-4 rounded-full ${s < litSegments ? tone.solid : "bg-line"}`} />
                           ))}
                         </div>
                       ) : (
@@ -138,7 +136,7 @@ export function LessonList({
                     </>
                   );
                   return (
-                    <li key={lesson.id} className="relative flex items-center gap-3">
+                    <li key={lesson.id} className="relative flex items-center gap-4">
                       <span className="relative z-10 grid w-9 shrink-0 place-items-center" aria-hidden="true">
                         <span className={`grid size-6 place-items-center rounded-full border-2 bg-surface ${unlocked ? tone.ring : "border-line"}`}>
                           <span className={`size-2.5 rounded-full ${unlocked ? tone.solid : "bg-line"}`} />
@@ -149,7 +147,7 @@ export function LessonList({
                           {content}
                         </MotionCard>
                       ) : (
-                        <div className={`${rowClass} cursor-not-allowed opacity-80`} aria-disabled="true">
+                        <div className={`${rowClass} cursor-not-allowed opacity-70`} aria-disabled="true">
                           {content}
                         </div>
                       )}
