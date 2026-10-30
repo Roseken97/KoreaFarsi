@@ -62,6 +62,9 @@ export function LessonView({
   const [pending, startTransition] = useTransition();
   const [activeIndex, setActiveIndex] = useState(0);
   const [unlockedIndex, setUnlockedIndex] = useState(0);
+  // The lesson counts as studied once its last step has been finished (or it was already done before); only then can
+  // it be marked done, which is what unlocks the next lesson card.
+  const [lastSeen, setLastSeen] = useState(isDone);
 
   const script = locale === "en" ? lesson.script_en || lesson.script : lesson.script;
   const slide = lesson.slides[slideIndex];
@@ -107,18 +110,30 @@ export function LessonView({
 
   /** Called once the current step has actually been seen (video ended, last slide/flashcard, or the reader taps Next). */
   function advance() {
-    const next = Math.min(activeIndex + 1, steps.length - 1);
+    if (activeIndex === steps.length - 1) {
+      setLastSeen(true);
+      return;
+    }
+    const next = activeIndex + 1;
     setUnlockedIndex((u) => Math.max(u, next));
     setActiveIndex(next);
   }
 
   const activeKey = steps[activeIndex].key;
   const isLastStep = activeIndex === steps.length - 1;
+  const canFinish = done || lastSeen;
+  /** Under text and files with no end of their own: "Continue", or on the last step "I've finished this part". */
+  const stepDone = (isLastStep && lastSeen) ? null : (
+    <button onClick={advance} className="mt-4 flex items-center gap-1 text-sm font-semibold text-teal-deep">
+      {isLastStep ? t.finishSection : t.continueSection}
+      <ChevronIcon width={14} height={14} className="rtl:-scale-x-100" />
+    </button>
+  );
 
   return (
     <div className="flex flex-col gap-4">
       {/* Display — content switches to whichever step is active in the path below */}
-      {partsMode && <PartDisplay key={activeKey} lessonId={lesson.id} part={lesson.parts[activeIndex]} isLastStep={isLastStep} onFinished={advance} />}
+      {partsMode && <PartDisplay key={activeKey} lessonId={lesson.id} part={lesson.parts[activeIndex]} isLastStep={isLastStep} finished={isLastStep && lastSeen} onFinished={advance} />}
 
       {activeKey === "content" &&
         (isSlides ? (
@@ -151,7 +166,7 @@ export function LessonView({
                 </div>
                 <button
                   onClick={() => (slideIndex === lesson.slides.length - 1 ? advance() : setSlideIndex((i) => i + 1))}
-                  disabled={slideIndex === lesson.slides.length - 1 && isLastStep}
+                  disabled={slideIndex === lesson.slides.length - 1 && isLastStep && lastSeen}
                   className="grid size-9 place-items-center rounded-full border border-line text-ink-soft disabled:opacity-30"
                 >
                   <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
@@ -160,12 +175,14 @@ export function LessonView({
             </div>
           )
         ) : videoUrl ? (
-          <video src={videoUrl} controls onEnded={isLastStep ? undefined : advance} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
+          <video src={videoUrl} controls onEnded={advance} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
         ) : (
           <div className="grid aspect-video w-full place-items-center rounded-card bg-cream-deep">
             <Notice tone={videoError === "generic" ? "error" : "info"}>
               {videoError === "unauthenticated" ? t.errors.unauthenticated : videoError === "forbidden" ? t.errors.forbidden : videoError === "generic" ? t.errors.generic : t.noVideo}
             </Notice>
+            {/* Nothing to watch: don't leave the lesson unfinishable. */}
+            {stepDone}
           </div>
         ))}
 
@@ -174,28 +191,18 @@ export function LessonView({
           <p className="text-[15px] leading-7 whitespace-pre-line text-ink-soft" dir="auto">
             {script || t.noScript}
           </p>
-          {!isLastStep && (
-            <button onClick={advance} className="mt-4 flex items-center gap-1 text-sm font-semibold text-teal-deep">
-              {t.continueSection}
-              <ChevronIcon width={14} height={14} className="rtl:-scale-x-100" />
-            </button>
-          )}
+          {stepDone}
         </div>
       )}
 
-      {activeKey === "vocabulary" && <VocabFlashcards entries={lesson.vocabulary} locale={locale} onFinished={isLastStep ? undefined : advance} />}
+      {activeKey === "vocabulary" && <VocabFlashcards entries={lesson.vocabulary} locale={locale} onFinished={isLastStep && lastSeen ? undefined : advance} />}
 
       {activeKey === "notes" && (
         <div className="rounded-card bg-surface p-4 shadow-soft">
           <p className="text-[15px] leading-7 whitespace-pre-line text-ink-soft" dir="auto">
             {lesson.notes || t.noNotes}
           </p>
-          {!isLastStep && (
-            <button onClick={advance} className="mt-4 flex items-center gap-1 text-sm font-semibold text-teal-deep">
-              {t.continueSection}
-              <ChevronIcon width={14} height={14} className="rtl:-scale-x-100" />
-            </button>
-          )}
+          {stepDone}
         </div>
       )}
 
@@ -304,12 +311,14 @@ export function LessonView({
         </section>
       )}
 
-      <Button variant={done ? "secondary" : "primary"} onClick={toggle} disabled={pending || going} data-sound="off">
+      {!canFinish && <p className="rounded-field bg-cream-deep px-4 py-3 text-[13px] leading-6 text-ink-soft">{t.finishAllFirst}</p>}
+
+      <Button variant={done ? "secondary" : "primary"} onClick={toggle} disabled={pending || going || !canFinish} data-sound="off">
         <CheckIcon width={18} height={18} />
         {done ? t.markNotDone : t.markDone}
       </Button>
 
-      <Button variant="dark" onClick={goNext} loading={going} data-sound="off">
+      <Button variant="dark" onClick={goNext} loading={going} disabled={!canFinish} data-sound="off">
         {nextHref ? t.nextCta : t.finishCta}
         <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
       </Button>

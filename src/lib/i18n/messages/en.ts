@@ -856,6 +856,8 @@ export const en = {
     lesson: {
       tabs: { video: "Video", slides: "Slides", script: "Script", vocabulary: "Vocabulary", notes: "Notes" },
       markDone: "Mark as done",
+      finishSection: "I've finished this part",
+      finishAllFirst: "The next lesson opens once you've gone through every part of this one. Play videos and audio to the end and move past text parts with Continue.",
       markNotDone: "Mark as not done",
       done: "Completed",
       prev: "Previous",
