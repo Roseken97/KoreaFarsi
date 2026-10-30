@@ -59,7 +59,7 @@ export default async function CourseLessonsPage({ params }: { params: Promise<{ 
           <span className="text-xs text-ink-soft">{t.detail.keyInfo.lessons}</span>
         </span>
       </div>
-      <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} kindLabels={t.lessons.kinds} unlockAll={outline.preview} />
+      <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} kindLabels={t.lessons.kinds} labels={t.lessons} unlockAll={outline.preview} />
     </div>
   );
 }
