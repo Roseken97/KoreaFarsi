@@ -271,7 +271,19 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
   const [editing, setEditing] = useState<LessonInput | null>(null);
   const [contentFor, setContentFor] = useState<LessonInput | null>(null);
   const [savingIcon, setSavingIcon] = useState(false);
+  const [renaming, setRenaming] = useState<{ title: string; title_en: string } | null>(null);
+  const [savingName, setSavingName] = useState(false);
   const Icon = UNIT_ICONS[unit.icon];
+
+  async function saveName(e: FormEvent) {
+    e.preventDefault();
+    if (!renaming) return;
+    setSavingName(true);
+    const result = await saveUnit({ id: unit.id, course_id: course.id, title: renaming.title, title_en: renaming.title_en, sort_order: unit.sort_order, icon: unit.icon });
+    setSavingName(false);
+    if (!result.ok) return onError(errorText(result));
+    setRenaming(null);
+  }
 
   async function changeIcon(icon: UnitIconKey) {
     setSavingIcon(true);
@@ -285,9 +297,21 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Icon width={18} height={18} className="shrink-0 text-ink-faint" />
-          <h3 className="min-w-0 truncate font-display text-lg font-semibold" dir="auto">
-            {unit.title}
-          </h3>
+          <div className="min-w-0">
+            <h3 className="truncate font-display text-lg font-semibold" dir="auto">
+              {unit.title}
+            </h3>
+            {unit.title_en && (
+              <p className="truncate text-xs text-ink-faint" dir="ltr">
+                {unit.title_en}
+              </p>
+            )}
+          </div>
+          {!renaming && (
+            <button type="button" onClick={() => setRenaming({ title: unit.title, title_en: unit.title_en ?? "" })} className="shrink-0 text-xs font-medium text-teal-deep">
+              Edit
+            </button>
+          )}
         </div>
         <select value={unit.icon} disabled={savingIcon} onChange={(e) => changeIcon(e.target.value as UnitIconKey)} className={`${selectClass} h-9 shrink-0 text-xs`}>
           {UNIT_ICON_KEYS.map((key) => (
@@ -308,6 +332,21 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
           <TrashIcon width={16} height={16} />
         </button>
       </div>
+
+      {renaming && (
+        <form onSubmit={saveName} className="mt-3 flex flex-col gap-3 rounded-field bg-cream p-3 sm:flex-row sm:items-end">
+          <Field label="Unit title (Persian)" value={renaming.title} onChange={(e) => setRenaming({ ...renaming, title: e.target.value })} required className="flex-1" />
+          <Field label="Title (English)" value={renaming.title_en} onChange={(e) => setRenaming({ ...renaming, title_en: e.target.value })} ltr className="flex-1" />
+          <div className="flex shrink-0 gap-2">
+            <Button type="submit" loading={savingName} className="w-auto! px-6">
+              Save
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setRenaming(null)} className="w-auto! px-6">
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
 
       <h4 className="mt-4 text-sm font-semibold">Lesson cards</h4>
       <ul className="mt-2 flex flex-col gap-2">
