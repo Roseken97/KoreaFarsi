@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
-import { CheckCircleIcon, HeadphonesIcon, LayersIcon, LibraryIcon, MicIcon, PencilIcon, PlayIcon, ReviewIcon, SpeakerIcon, TagIcon, TargetIcon, VideoIcon } from "@/components/icons";
+import { CheckCircleIcon, HeadphonesIcon, LayersIcon, LibraryIcon, MicIcon, PencilIcon, PlayIcon, ReviewIcon, TagIcon, TargetIcon, VideoIcon, PodcastMicIcon } from "@/components/icons";
 import type { LessonKind } from "./types";
 
 export const LESSON_KINDS: LessonKind[] = ["lesson", "video", "vocabulary", "grammar", "listening", "reading", "writing", "speaking", "pronunciation", "practice", "quiz", "review"];
@@ -17,7 +17,7 @@ export const LESSON_KIND_STYLES: Record<LessonKind, { icon: ComponentType<SVGPro
   reading: { icon: LibraryIcon, badge: "bg-teal", text: "text-teal-deep" },
   writing: { icon: PencilIcon, badge: "bg-clay", text: "text-clay-deep" },
   speaking: { icon: MicIcon, badge: "bg-coral", text: "text-coral-deep" },
-  pronunciation: { icon: SpeakerIcon, badge: "bg-blush", text: "text-blush" },
+  pronunciation: { icon: PodcastMicIcon, badge: "bg-blush", text: "text-blush" },
   practice: { icon: TargetIcon, badge: "bg-yellow-deep", text: "text-yellow-deep" },
   quiz: { icon: CheckCircleIcon, badge: "bg-ink", text: "text-ink" },
   review: { icon: ReviewIcon, badge: "bg-gold-deep", text: "text-gold-deep" },

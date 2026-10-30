@@ -269,6 +269,16 @@ export const MicIcon = (p: IconProps) => (
   </Base>
 );
 
+/** A podcast/studio microphone: grilled capsule in a U-shaped mount on a short stand (the pronunciation lesson type). */
+export const PodcastMicIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="8.5" y="2.5" width="7" height="11" rx="3.5" />
+    <path d="M8.5 6.5h2.5M8.5 9.5h2.5M13 6.5h2.5M13 9.5h2.5" />
+    <path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1" />
+    <path d="M12 18v3M8.5 21h7" />
+  </Base>
+);
+
 export const FlameIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M12 20.5c3.6 0 6-2.4 6-5.8 0-3.5-2.6-5.4-3.6-8.7-1.8 1.4-2.4 3.2-2.4 4.5-1-1-1.6-2.3-1.6-3.8C8 8.4 6 11.2 6 14.7c0 3.4 2.4 5.8 6 5.8z" />
