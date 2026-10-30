@@ -1,8 +1,8 @@
 import type { ComponentType, SVGProps } from "react";
-import { CheckCircleIcon, HeadphonesIcon, LayersIcon, LibraryIcon, MicIcon, PencilIcon, PlayIcon, ReviewIcon, SpeakerIcon, TagIcon, TargetIcon } from "@/components/icons";
+import { CheckCircleIcon, HeadphonesIcon, LayersIcon, LibraryIcon, MicIcon, PencilIcon, PlayIcon, ReviewIcon, SpeakerIcon, TagIcon, TargetIcon, VideoIcon } from "@/components/icons";
 import type { LessonKind } from "./types";
 
-export const LESSON_KINDS: LessonKind[] = ["lesson", "vocabulary", "grammar", "listening", "reading", "writing", "speaking", "pronunciation", "practice", "quiz", "review"];
+export const LESSON_KINDS: LessonKind[] = ["lesson", "video", "vocabulary", "grammar", "listening", "reading", "writing", "speaking", "pronunciation", "practice", "quiz", "review"];
 
 /**
  * One icon and one color per kind of lesson, shared by every course, so a learner can tell a quiz from
@@ -10,6 +10,7 @@ export const LESSON_KINDS: LessonKind[] = ["lesson", "vocabulary", "grammar", "l
  */
 export const LESSON_KIND_STYLES: Record<LessonKind, { icon: ComponentType<SVGProps<SVGSVGElement>>; badge: string; text: string }> = {
   lesson: { icon: PlayIcon, badge: "bg-violet", text: "text-violet" },
+  video: { icon: VideoIcon, badge: "bg-coral-deep", text: "text-coral-deep" },
   vocabulary: { icon: TagIcon, badge: "bg-gold", text: "text-gold-deep" },
   grammar: { icon: LayersIcon, badge: "bg-indigo", text: "text-indigo-deep" },
   listening: { icon: HeadphonesIcon, badge: "bg-sky", text: "text-sky-deep" },

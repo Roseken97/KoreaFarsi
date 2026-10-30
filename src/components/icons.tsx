@@ -199,6 +199,14 @@ export const PlayIcon = (p: IconProps) => (
   </Base>
 );
 
+/** A video camera: the "video" lesson type (PlayIcon is already the general lesson's). */
+export const VideoIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="6.5" width="12.5" height="11" rx="2.2" />
+    <path d="M15.5 10.5 21 7.5v9l-5.5-3" />
+  </Base>
+);
+
 /** Row chevron that points "into" the item in reading direction. */
 export const ChevronIcon = ({ className = "", ...p }: IconProps) => (
   <Base className={`rtl:-scale-x-100 ${className}`} {...p}>

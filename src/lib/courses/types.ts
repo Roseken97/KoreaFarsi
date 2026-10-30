@@ -29,7 +29,7 @@ export type CourseSkill = { icon: SkillIconKey; title: string; title_en?: string
 export type UnitIconKey = "book" | "sparkle" | "chat" | "people" | "food" | "palette" | "globe" | "mic" | "headphones" | "pencil" | "tag" | "flame" | "number";
 
 /** What a lesson is (supabase/migrations/0035_lesson_kind.sql); sets its card icon and color via lessonKinds.tsx. */
-export type LessonKind = "lesson" | "vocabulary" | "grammar" | "listening" | "reading" | "writing" | "speaking" | "pronunciation" | "practice" | "quiz" | "review";
+export type LessonKind = "lesson" | "video" | "vocabulary" | "grammar" | "listening" | "reading" | "writing" | "speaking" | "pronunciation" | "practice" | "quiz" | "review";
 
 /** Mirrors public.courses (supabase/migrations/0009_courses.sql, skills added in 0015). */
 export type Course = {

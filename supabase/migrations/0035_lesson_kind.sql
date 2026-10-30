@@ -1,6 +1,6 @@
 -- Lesson type (lesson, vocabulary, grammar, listening, …): gives each lesson card its own icon and color
 -- on the Lessons timeline, the same across every course. Null keeps the unit's icon and color.
--- The keys are listed in src/lib/courses/lessonKinds.tsx.
+-- The keys are listed in src/lib/courses/lessonKinds.tsx (no database list, so adding a type such as "video" needs no migration).
 --
 -- Run once in Supabase Dashboard → SQL Editor. Safe to re-run.
 
