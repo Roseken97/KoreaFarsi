@@ -11,7 +11,7 @@ export default async function SheetLayout({ children }: { children: React.ReactN
     <>
       <AuthBackdrop />
       <Link
-        href="/auth/welcome"
+        href="/launch"
         aria-label={m.auth.back}
         className="absolute start-5 top-[calc(env(safe-area-inset-top)+1rem)] z-20 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-[0_8px_20px_-10px_rgb(30_35_64/0.35)] backdrop-blur transition hover:bg-white"
       >
