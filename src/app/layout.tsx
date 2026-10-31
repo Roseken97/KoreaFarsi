@@ -8,6 +8,8 @@ import { I18nProvider } from "@/lib/i18n/client";
 import { dirOf } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { requestInstallPromptMode } from "@/lib/shell";
+import { hostShell } from "@/lib/host";
+import { headers } from "next/headers";
 import { BRAND, IS_INDEXABLE_DEPLOYMENT, SITE_URL, siteNameOf } from "@/lib/seo";
 import { getCopyOverrides } from "@/lib/site-copy/queries";
 import "./globals.css";
@@ -23,6 +25,7 @@ const GOOGLE_SITE_VERIFICATION = "TljK_Q64lSzFt_3J2RDmIICVzO7LR-LFHthUlcjDfJA";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m, locale } = await getMessages();
+  const isSiteHost = hostShell((await headers()).get("host")) === "site";
   const description = m.homepage.metaDescription;
   return {
     metadataBase: new URL(SITE_URL),
@@ -53,7 +56,8 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: "/icons/apple-touch-icon.png",
     },
     // iOS: open full-screen from the home screen, no Safari address bar.
-    appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: "default" },
+    // Only the app opens full-screen from the iOS home screen; a website on the home screen stays a Safari tab.
+    appleWebApp: { capable: !isSiteHost, title: BRAND.name, statusBarStyle: "default" },
     formatDetection: { telephone: false },
     // Previews/staging: keep the duplicate copy out of Google. Pages that set their own `robots` are already noindex.
     ...(IS_INDEXABLE_DEPLOYMENT ? {} : { robots: { index: false, follow: false } }),
