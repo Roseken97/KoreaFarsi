@@ -8,8 +8,8 @@ import { SESSION_ONLY_COOKIE, applyRememberPolicy } from "./remember";
 /** Routes that require a signed-in user. Everything else is open to guests. */
 const PROTECTED_PREFIXES = ["/account", "/admin", "/library", "/planner", "/my-account"];
 
-/** The first screen and the auth pages: a signed-in user has no reason to see them (they go to /home). */
-const GUEST_ONLY_PATHS = ["/launch", "/auth/welcome", "/auth/login", "/auth/signup"];
+/** Auth pages a signed-in user has no reason to see. */
+const GUEST_ONLY_PATHS = ["/auth/welcome", "/auth/login", "/auth/signup"];
 
 /** The website's own auth pages: guests go to /login, signed-in visitors to /my-account. */
 const SITE_GUEST_ONLY_PATHS = ["/login", "/signup", "/forgot-password"];

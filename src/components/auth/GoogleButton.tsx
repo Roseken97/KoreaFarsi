@@ -15,6 +15,8 @@ type GoogleButtonProps = {
   onError: (message: string) => void;
   /** Round white icon button, as in the soft-3D auth reference's social row. */
   round?: boolean;
+  /** Frosted glass pill for placing over a photo. */
+  glass?: boolean;
 };
 
 /**
@@ -26,9 +28,10 @@ type GoogleButtonProps = {
  */
 const USE_GSI = process.env.NEXT_PUBLIC_GOOGLE_GSI === "on";
 
-export function GoogleButton({ remember = true, round = false, ...props }: GoogleButtonProps) {
-  const redirect = <GoogleRedirectButton {...props} remember={remember} round={round} />;
-  if (!USE_GSI || !GOOGLE_CLIENT_ID || !isSupabaseConfigured) return redirect;
+export function GoogleButton({ remember = true, round = false, glass = false, ...props }: GoogleButtonProps) {
+  const redirect = <GoogleRedirectButton {...props} remember={remember} round={round} glass={glass} />;
+  // The glass variant is always the redirect button: Google's in-page button cannot be styled.
+  if (glass || !USE_GSI || !GOOGLE_CLIENT_ID || !isSupabaseConfigured) return redirect;
   return <GoogleIdentityButton {...props} remember={remember} round={round} fallback={redirect} />;
 }
 
@@ -37,6 +40,7 @@ function GoogleRedirectButton({
   remember = true,
   onError,
   round = false,
+  glass = false,
 }: GoogleButtonProps) {
   const { m } = useI18n();
   const [loading, setLoading] = useState(false);
@@ -73,6 +77,21 @@ function GoogleRedirectButton({
         ) : (
           <GoogleIcon width={22} height={22} />
         )}
+      </button>
+    );
+  }
+
+  if (glass) {
+    return (
+      <button
+        type="button"
+        onClick={signIn}
+        disabled={loading}
+        aria-busy={loading || undefined}
+        className="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full border border-white/45 bg-[#140E26]/35 text-[15px] font-semibold text-white shadow-[0_10px_30px_-12px_rgb(20_14_38/0.6)] backdrop-blur-xl transition hover:bg-[#140E26]/50 active:scale-[0.98] disabled:opacity-55"
+      >
+        {loading ? <span className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <GoogleIcon width={20} height={20} />}
+        {m.auth.google}
       </button>
     );
   }
