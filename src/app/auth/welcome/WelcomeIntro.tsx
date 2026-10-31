@@ -47,12 +47,19 @@ export function WelcomeIntro() {
         </div>
 
         <nav className="absolute inset-x-0 top-[56dvh] z-10 flex flex-col gap-3 px-6">
-          <Link href="/auth/signup" className={`${GLASS_BUTTON} h-14`}>
-            {m.welcome.createAccount}
-          </Link>
-          <Link href="/auth/login" className={`${GLASS_BUTTON} h-14`}>
-            {m.welcome.login}
-          </Link>
+          <div className="grid grid-cols-2 gap-3">
+            <Link href="/auth/signup" className={`${GLASS_BUTTON} h-14 px-3 text-center leading-tight`}>
+              {m.welcome.createAccount}
+            </Link>
+            <Link href="/auth/login" className={`${GLASS_BUTTON} h-14`}>
+              {m.welcome.login}
+            </Link>
+          </div>
+          <div className="my-2 flex items-center gap-3 text-xs font-medium text-white/85">
+            <span aria-hidden="true" className="h-px flex-1 bg-white/40" />
+            {m.common.or}
+            <span aria-hidden="true" className="h-px flex-1 bg-white/40" />
+          </div>
           <GoogleButton next="/home" glass onError={setError} />
           {error && (
             <p role="alert" className="m-0 rounded-2xl bg-black/30 px-4 py-2 text-center text-sm text-white backdrop-blur">
