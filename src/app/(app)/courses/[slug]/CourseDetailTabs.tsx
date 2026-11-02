@@ -7,7 +7,6 @@ import type { CourseResource, CourseReview } from "@/lib/courses/types";
 import type { CourseOutline } from "@/lib/courses/types";
 import type { Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
-import { CourseIntro } from "@/components/courses/CourseIntro";
 import { ResourcesTab } from "./ResourcesTab";
 import { ReviewsTab } from "./ReviewsTab";
 
@@ -51,7 +50,13 @@ export function CourseDetailTabs({
         <div className="mt-5 flex flex-col gap-7">
           <section>
             <h2 className="font-display text-lg font-semibold">{t.detail.about}</h2>
-            <CourseIntro text={description} />
+            {description ? (
+              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft" dir="auto">
+                {description}
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-ink-faint">—</p>
+            )}
           </section>
 
           <section>
