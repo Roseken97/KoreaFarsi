@@ -4,7 +4,8 @@ export type LessonMaterial = { title: string; title_en?: string; file_path: stri
 
 /** One part of a lesson, defined by the teacher: a title and one uploaded file. */
 /** title_en is optional and falls back to title, so parts saved before it existed still show. */
-export type LessonPart = { id: string; title: string; title_en?: string | null; file_path: string | null };
+/** duration_seconds: the file's length, measured in the browser at upload (null when not measured, or not a video/audio file). */
+export type LessonPart = { id: string; title: string; title_en?: string | null; file_path: string | null; duration_seconds?: number | null };
 export type PartKind = "video" | "audio" | "image" | "pdf" | "file";
 
 const EXT: Record<Exclude<PartKind, "file">, string[]> = {
@@ -74,6 +75,8 @@ export type CourseLesson = {
   /** Undefined until migration 0035 has run; null when the admin left it unset. */
   kind?: LessonKind | null;
   video_path: string | null;
+  /** Length of the single older video, measured at upload (migration 0037). */
+  video_duration_seconds?: number | null;
   slides: SlideContent[];
   script: string | null;
   script_en: string | null;

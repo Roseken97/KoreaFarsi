@@ -1,5 +1,6 @@
 "use server";
 
+import { lessonMinutesFromMedia } from "./duration";
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
@@ -149,6 +150,9 @@ export async function deleteUnit(id: string, courseId: string): Promise<AdminRes
 
 const MAX_PARTS = 30;
 
+/** A measured length in seconds, or null when it is missing or not a usable number. */
+const validSeconds = (n: number | null | undefined) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n * 10) / 10 : null);
+
 export type LessonInput = {
   id: string | null;
   unit_id: string;
@@ -158,6 +162,8 @@ export type LessonInput = {
   title_ko: string;
   sort_order: number;
   duration_minutes: number;
+  /** Measured in the browser at upload; null when not measured. The stored minutes are calculated from it on save. */
+  video_duration_seconds?: number | null;
   content_type: "video" | "slides";
   /** Left out of the save while undefined, so lessons still save before migration 0035 has run. */
   kind?: LessonKind | null;
@@ -211,8 +217,13 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
         title: p.title.trim().slice(0, 120),
         title_en: (p.title_en ?? "").trim().slice(0, 120) || null,
         file_path: p.file_path,
+        duration_seconds: validSeconds(p.duration_seconds),
       })),
+    video_duration_seconds: validSeconds(input.video_duration_seconds),
   };
+  // The lesson's minutes come from its measured media; without a complete measurement the stored value stays.
+  const minutes = lessonMinutesFromMedia({ parts: row.parts, videoPath: row.video_path, videoSeconds: row.video_duration_seconds });
+  row.duration_minutes = minutes ?? input.duration_minutes;
   const { error } = input.id
     ? await store.from("course_lessons").update(row).eq("id", input.id)
     : await store.from("course_lessons").insert(row);

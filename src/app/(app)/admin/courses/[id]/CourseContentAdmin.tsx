@@ -1,5 +1,7 @@
 "use client";
 
+import { formatLength, isTimedPath, lessonMinutesFromMedia } from "@/lib/courses/duration";
+import { readMediaSeconds } from "@/lib/media/duration";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { TrashIcon } from "@/components/icons";
@@ -33,6 +35,7 @@ const EMPTY_LESSON = (unitId: string, courseId: string, sortOrder: number): Less
   duration_minutes: 0,
   content_type: "video",
   video_path: null,
+  video_duration_seconds: null,
   slides: [],
   script: "",
   script_en: "",
@@ -57,6 +60,7 @@ function toLessonInput(l: CourseLesson): LessonInput {
     content_type: l.content_type,
     kind: l.kind,
     video_path: l.video_path,
+    video_duration_seconds: l.video_duration_seconds ?? null,
     slides: l.slides,
     script: l.script ?? "",
     script_en: l.script_en ?? "",
@@ -450,8 +454,12 @@ function LessonForm({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    const seconds = await readMediaSeconds(file);
     const path = await upload(file, "video");
-    if (path) set("video_path", path);
+    if (path) {
+      set("video_path", path);
+      set("video_duration_seconds", seconds);
+    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -479,7 +487,11 @@ function LessonForm({
           <Field label="Title (Persian)" value={form.title} onChange={(e) => set("title", e.target.value)} required />
           <Field label="Title (English)" value={form.title_en} onChange={(e) => set("title_en", e.target.value)} ltr />
           <Field label="Korean title (shown big on the lesson card, optional)" value={form.title_ko} onChange={(e) => set("title_ko", e.target.value)} ltr />
-          <Field label="Duration (minutes)" type="number" value={form.duration_minutes} onChange={(e) => set("duration_minutes", Number(e.target.value))} ltr />
+          <Labeled label="Duration (calculated from the files on save)">
+            <p className="m-0 flex h-10 items-center text-sm text-ink-soft" dir="ltr">
+              {form.duration_minutes ? `${form.duration_minutes} min` : "—"}
+            </p>
+          </Labeled>
           <Labeled label="Lesson type (sets the card's icon and color)">
             <select value={form.kind ?? ""} onChange={(e) => set("kind", e.target.value ? (e.target.value as LessonKind) : null)} className={selectClass}>
               <option value="">— unit icon and color —</option>
@@ -604,7 +616,7 @@ function LessonContentForm({
   const router = useRouter();
   // A lesson with only the older single video starts with that video as part 1; saving switches it to parts.
   const imported = input.parts.length === 0 && Boolean(input.video_path);
-  const [parts, setParts] = useState<LessonPart[]>(imported ? [{ id: crypto.randomUUID(), title: "", title_en: "", file_path: input.video_path }] : input.parts);
+  const [parts, setParts] = useState<LessonPart[]>(imported ? [{ id: crypto.randomUUID(), title: "", title_en: "", file_path: input.video_path, duration_seconds: input.video_duration_seconds ?? null }] : input.parts);
   const [busy, setBusy] = useState(0);
   const [saving, setSaving] = useState(false);
 
@@ -658,6 +670,8 @@ function LessonContentForm({
         </label>
       </div>
 
+      <DurationNote parts={parts} />
+
       {imported && <p className="rounded-field bg-gold-soft px-3 py-2 text-xs leading-5 text-gold-deep">This lesson has an older single video. It is filled in as part 1. Give it a title and save to switch the lesson to parts.</p>}
 
       {parts.length === 0 ? (
@@ -697,6 +711,15 @@ function LessonContentForm({
   );
 }
 
+/** The lesson's length from its parts' files, or what is missing before it can be calculated. */
+function DurationNote({ parts }: { parts: LessonPart[] }) {
+  const minutes = lessonMinutesFromMedia({ parts, videoPath: null, videoSeconds: null });
+  const unmeasured = parts.filter((p) => isTimedPath(p.file_path) && !p.duration_seconds).length;
+  if (minutes !== null) return <p className="m-0 text-xs font-medium text-teal-deep">Lesson length from the files: {minutes} min (saved with the content)</p>;
+  if (unmeasured > 0) return <p className="m-0 rounded-field bg-gold-soft px-3 py-2 text-xs leading-5 text-gold-deep">{unmeasured} file(s) have no measured length yet. Upload them again to measure. The lesson keeps its current minutes until then.</p>;
+  return null;
+}
+
 function PartRow({
   index,
   total,
@@ -725,9 +748,10 @@ function PartRow({
     e.target.value = "";
     if (!file) return;
     onBusy(1);
+    const seconds = await readMediaSeconds(file);
     const path = await upload(file, partKind(file.name));
     onBusy(-1);
-    if (path) onChange({ file_path: path });
+    if (path) onChange({ file_path: path, duration_seconds: seconds });
   }
 
   return (
@@ -751,6 +775,11 @@ function PartRow({
       {part.file_path ? (
         <div className="flex items-center gap-2 rounded-field border border-line bg-cream px-3 py-2 text-xs text-ink-soft">
           <span className="shrink-0 rounded-full bg-cream-deep px-2 py-0.5 font-semibold uppercase">{partKind(part.file_path)}</span>
+          {part.duration_seconds ? (
+            <span className="shrink-0 tabular-nums font-medium text-ink">{formatLength(part.duration_seconds)}</span>
+          ) : isTimedPath(part.file_path) ? (
+            <span className="shrink-0 font-medium text-gold-deep">no length yet</span>
+          ) : null}
           <span className="min-w-0 flex-1 truncate" dir="ltr">
             {part.file_path}
           </span>
