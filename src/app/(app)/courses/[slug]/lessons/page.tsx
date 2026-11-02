@@ -56,7 +56,7 @@ export default async function CourseLessonsPage({ params }: { params: Promise<{ 
           <span className="font-bold text-teal-deep">{formatNumber(done, locale)}</span>
           <span className="text-ink-faint">/</span>
           <span className="font-medium text-ink-soft">{formatNumber(total, locale)}</span>
-          <span className="text-xs text-ink-soft">{t.detail.keyInfo.lessons}</span>
+          <span className="text-xs text-ink-soft">{t.lessons.cards}</span>
         </span>
       </div>
       <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} kindLabels={t.lessons.kinds} labels={t.lessons} unlockAll={outline.preview} />

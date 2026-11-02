@@ -141,6 +141,21 @@ export function completedCount(units: UnitWithLessons[], progress: Record<string
   return units.reduce((n, u) => n + u.lessons.filter((l) => progress[l.id]).length, 0);
 }
 
+/**
+ * Card numbers in the course list: the first card is the introduction (no number), practice cards are not numbered,
+ * and the rest count 1, 2, 3… in order. Cards without a number are absent from the map.
+ */
+export function lessonNumbers(flat: { id: string; kind?: LessonKind | null }[]): Map<string, number> {
+  const numbers = new Map<string, number>();
+  let n = 0;
+  flat.forEach((l, i) => {
+    if (i === 0 || l.kind === "practice") return;
+    n += 1;
+    numbers.set(l.id, n);
+  });
+  return numbers;
+}
+
 /** Flat, ordered lesson list — used to find a lesson's course-wide neighbors and its "first not done". */
 export function flattenLessons(units: UnitWithLessons[]) {
   return units.flatMap((u) => u.lessons.map((l) => ({ ...l, unitTitle: u.title, unitTitleEn: u.title_en, unitIcon: u.icon })));

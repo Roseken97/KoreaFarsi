@@ -839,7 +839,8 @@ export const fa: Messages = {
     lessons: {
       title: "لیست درس‌ها",
       subtitle: "درس‌ها را به ترتیب جلو برو؛ هر درس بعد از تمام شدن درس قبلی باز می‌شود.",
-      counterLabel: "درس‌های تکمیل‌شده از کل درس‌ها",
+      counterLabel: "کارت‌های تکمیل‌شده از کل کارت‌ها",
+      cards: "کارت",
       unitCount: "{done} از {total} درس",
       collapseUnit: "بستن این فصل",
       expandUnit: "باز کردن این فصل",

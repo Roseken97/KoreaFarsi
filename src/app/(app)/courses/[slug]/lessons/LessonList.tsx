@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ShieldIcon } from "@/components/icons";
 import { MotionCard } from "@/components/motion/MotionCard";
-import { flattenLessons, isLessonUnlocked, type LessonKind, type UnitWithLessons } from "@/lib/courses/types";
+import { flattenLessons, isLessonUnlocked, lessonNumbers, type LessonKind, type UnitWithLessons } from "@/lib/courses/types";
 import { LESSON_KIND_STYLES, LESSON_TONE_CYCLE } from "@/lib/courses/lessonKinds";
 import { UNIT_ICONS } from "@/lib/courses/unitIcons";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -42,8 +42,8 @@ export function LessonList({
 
   const flat = flattenLessons(units);
   const firstOpenId = flat.find((l) => !progress[l.id])?.id ?? null;
-  // Course-wide 1-based position: numbers the "number" badges and rotates the colors of untyped lessons.
-  const lessonNumber = new Map(flat.map((l, i) => [l.id, i + 1]));
+  // The intro card and practice cards have no number; the others count 1, 2, 3… (lib/courses/types.ts lessonNumbers).
+  const lessonNumber = lessonNumbers(flat);
 
   function toggle(unitId: string) {
     setCollapsed((prev) => {
@@ -92,15 +92,15 @@ export function LessonList({
 
             {isOpen && (
               <ul className="mt-4 flex flex-col gap-4">
-                {unit.lessons.map((lesson, i) => {
-                  const number = lessonNumber.get(lesson.id) ?? i + 1;
+                {unit.lessons.map((lesson) => {
+                  const number = lessonNumber.get(lesson.id);
                   const isDone = Boolean(progress[lesson.id]);
                   const isCurrent = !isDone && lesson.id === firstOpenId;
                   const unlocked = unlockAll || isDone || isLessonUnlocked(units, progress, lesson.id);
                   const litSegments = isDone ? 3 : isCurrent ? 1 : 0;
                   // A lesson type, when set, gives the card its own icon and color; otherwise the unit icon and the next color in turn.
                   const kind = lesson.kind ? LESSON_KIND_STYLES[lesson.kind] : null;
-                  const tone = kind?.tone ?? LESSON_TONE_CYCLE[(number - 1) % LESSON_TONE_CYCLE.length];
+                  const tone = kind?.tone ?? LESSON_TONE_CYCLE[((number ?? 1) - 1) % LESSON_TONE_CYCLE.length];
                   const BadgeIcon = kind?.icon ?? Icon;
                   const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 shadow-soft";
                   const content = (
@@ -112,7 +112,7 @@ export function LessonList({
                       >
                         <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
                         <span className="absolute end-2.5 bottom-2.5 size-1.5 rounded-full bg-white/20" aria-hidden="true" />
-                        {iconKey === "number" && !kind ? (
+                        {iconKey === "number" && !kind && number !== undefined ? (
                           <span className="relative rotate-[4deg] font-display text-xl leading-none font-bold">{formatNumber(number, locale)}</span>
                         ) : (
                           <BadgeIcon width={20} height={20} className={`relative rotate-[4deg] ${unlocked ? "" : "opacity-80"}`} />

@@ -850,7 +850,8 @@ export const en = {
     lessons: {
       title: "Lessons",
       subtitle: "Work through the lessons in order; each one opens once you finish the one before it.",
-      counterLabel: "Lessons completed out of total",
+      counterLabel: "Cards completed out of total",
+      cards: "cards",
       unitCount: "{done} of {total} lessons",
       collapseUnit: "Collapse this unit",
       expandUnit: "Expand this unit",

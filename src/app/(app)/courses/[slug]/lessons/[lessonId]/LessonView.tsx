@@ -47,7 +47,8 @@ export function LessonView({
   prevHref: string | null;
   nextHref: string | null;
   listHref: string;
-  lessonNumber: number;
+  /** null for the introduction card, which has no number. */
+  lessonNumber: number | null;
   unitTitle: string;
   objectives: string[];
   bookmarked: boolean;
@@ -211,7 +212,7 @@ export function LessonView({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-teal-deep" dir="auto">
-              {[fmt(t.overview.lessonLabel, { n: formatNumber(lessonNumber, locale) }), unitTitle].filter(Boolean).join("  ›  ")}
+              {[lessonNumber !== null ? fmt(t.overview.lessonLabel, { n: formatNumber(lessonNumber, locale) }) : null, unitTitle].filter(Boolean).join("  ›  ")}
             </p>
             {lesson.title_ko ? (
               <>

@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { getCourseVideoUrl } from "@/lib/courses/actions";
 import { getLessonWithCourse, isLessonBookmarked } from "@/lib/courses/queries";
-import { flattenLessons, isLessonUnlocked } from "@/lib/courses/types";
+import { flattenLessons, isLessonUnlocked, lessonNumbers } from "@/lib/courses/types";
 import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -78,7 +78,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         prevHref={prev ? `/courses/${slug}/lessons/${prev.id}` : null}
         nextHref={next ? `/courses/${slug}/lessons/${next.id}` : null}
         listHref={listHref}
-        lessonNumber={idx + 1}
+        lessonNumber={lessonNumbers(flat).get(lessonId) ?? null}
         unitTitle={unit ? (locale === "en" ? unit.title_en || unit.title : unit.title) : ""}
         objectives={objectives}
         bookmarked={bookmarked}
