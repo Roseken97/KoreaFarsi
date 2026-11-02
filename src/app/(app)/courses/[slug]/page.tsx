@@ -1,3 +1,4 @@
+import { courseMinutes } from "@/lib/courses/duration";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
@@ -34,7 +35,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const title = locale === "en" ? course.title_en || course.title : course.title;
   const description = locale === "en" ? course.description_en || course.description : course.description;
   const total = lessonCount(units);
-  const totalMinutes = units.reduce((sum, u) => sum + u.lessons.reduce((n, l) => n + l.duration_minutes, 0), 0);
+  const totalMinutes = courseMinutes(units.flatMap((u) => u.lessons));
   const levelLabel = course.level ? t.levels[levelBucket(course.level) ?? "beginner"] || course.level : null;
   const hasCover = Boolean(course.cover_image_url || course.cover_video_url);
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { courseMinutes } from "@/lib/courses/duration";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { PLAN_LEVELS, TASK_CATEGORIES, type PlanInput } from "./types";
@@ -31,8 +32,9 @@ export async function savePlan(input: PlanInput): Promise<PlannerResult> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, error: "unauthenticated" };
 
-  const { data: lessonRows } = await supabase.from("course_lessons").select("duration_minutes").in("course_id", input.courseIds);
-  const totalMinutes = (lessonRows ?? []).reduce((sum, r) => sum + (r.duration_minutes ?? 0), 0);
+  const withSeconds = await supabase.from("course_lessons").select("duration_minutes, duration_seconds").in("course_id", input.courseIds);
+  const { data: lessonRows } = withSeconds.error ? await supabase.from("course_lessons").select("duration_minutes").in("course_id", input.courseIds) : withSeconds;
+  const totalMinutes = courseMinutes((lessonRows ?? []) as { duration_minutes: number; duration_seconds?: number | null }[]);
 
   const daysOfWeek = [...new Set(input.daysOfWeek)].sort();
   const minutesPerWeek = input.hoursPerWeek * 60;

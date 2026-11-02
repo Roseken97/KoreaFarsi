@@ -71,6 +71,8 @@ export type CourseLesson = {
   title_ko: string | null;
   sort_order: number;
   duration_minutes: number;
+  /** The card's length in seconds, saved with the lesson (migration 0038). Undefined until that migration has run. */
+  duration_seconds?: number | null;
   content_type: "video" | "slides";
   /** Undefined until migration 0035 has run; null when the admin left it unset. */
   kind?: LessonKind | null;

@@ -1,3 +1,4 @@
+import { courseMinutes } from "./duration";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
@@ -34,14 +35,15 @@ export async function getCourseLessonCounts(courseIds: string[]): Promise<Record
   return counts;
 }
 
-/** Total lesson minutes per course — the Planner setup uses this to estimate a finish date from hours/week. */
+/** Total minutes per course, from every card's length — the Planner setup uses this to estimate a finish date from hours/week. */
 export async function getCourseMinutes(courseIds: string[]): Promise<Record<string, number>> {
   if (!isSupabaseConfigured || courseIds.length === 0) return {};
   const supabase = await createClient();
-  const { data } = await supabase.from("course_lessons").select("course_id, duration_minutes").in("course_id", courseIds);
-  const minutes: Record<string, number> = {};
-  for (const row of data ?? []) minutes[row.course_id] = (minutes[row.course_id] ?? 0) + (row.duration_minutes ?? 0);
-  return minutes;
+  const withSeconds = await supabase.from("course_lessons").select("course_id, duration_minutes, duration_seconds").in("course_id", courseIds);
+  const { data } = withSeconds.error ? await supabase.from("course_lessons").select("course_id, duration_minutes").in("course_id", courseIds) : withSeconds;
+  const byCourse: Record<string, { duration_minutes: number; duration_seconds?: number | null }[]> = {};
+  for (const row of data ?? []) (byCourse[row.course_id] ??= []).push(row as { duration_minutes: number; duration_seconds?: number | null });
+  return Object.fromEntries(Object.entries(byCourse).map(([id, lessons]) => [id, courseMinutes(lessons)]));
 }
 
 /** Whether the signed-in user (if any) can watch this course's videos. */
@@ -132,11 +134,16 @@ export async function getCourseReviews(courseId: string): Promise<CourseReview[]
 
 /** Lesson fields the public API may return (see migration 0030): enough to list and open a lesson, none of its content. */
 const LESSON_STRUCTURE_COLUMNS = "id, unit_id, course_id, title, title_en, title_ko, sort_order, duration_minutes, content_type, objectives, objectives_en";
-type LessonStructure = Pick<CourseLesson, "id" | "unit_id" | "course_id" | "title" | "title_en" | "title_ko" | "sort_order" | "duration_minutes" | "content_type" | "objectives" | "objectives_en"> & Pick<Partial<CourseLesson>, "kind">;
+type LessonStructure = Pick<CourseLesson, "id" | "unit_id" | "course_id" | "title" | "title_en" | "title_ko" | "sort_order" | "duration_minutes" | "content_type" | "objectives" | "objectives_en"> & Pick<Partial<CourseLesson>, "kind" | "duration_seconds">;
 
-/** The outline's lesson rows, with `kind` when migration 0035 has run (without it the column, or its grant, is missing and the select fails). */
+/**
+ * The outline's lesson rows, with `kind` (migration 0035) and `duration_seconds` (migration 0038) when those have run.
+ * A column that is missing or not granted makes the whole select fail, so each one is dropped in turn until it works.
+ */
 async function selectLessonStructure(supabase: SupabaseClient, courseId: string) {
   const query = (columns: string) => supabase.from("course_lessons").select(columns).eq("course_id", courseId).order("sort_order", { ascending: true });
+  const withBoth = await query(`${LESSON_STRUCTURE_COLUMNS}, kind, duration_seconds`);
+  if (!withBoth.error) return withBoth;
   const withKind = await query(`${LESSON_STRUCTURE_COLUMNS}, kind`);
   return withKind.error ? query(LESSON_STRUCTURE_COLUMNS) : withKind;
 }

@@ -7,11 +7,11 @@ export function isTimedPath(path: string | null | undefined): boolean {
 }
 
 /**
- * A lesson's minutes from its measured media lengths (the videos and audio files of its parts, or its single older video).
- * Returns null when there is no timed media, or when a timed file has no measured length yet: the caller then keeps the
- * stored minutes, so an older lesson is not reset to zero before its files are uploaded again.
+ * A lesson's length in seconds from its measured media (the videos and audio files of its parts, or its single older video).
+ * Null when there is no timed media, or when a timed file has no measured length yet: the caller then keeps the stored length,
+ * so an older lesson is not reset to zero before its files are uploaded again.
  */
-export function lessonMinutesFromMedia(input: { parts: LessonPart[]; videoPath: string | null; videoSeconds: number | null | undefined }): number | null {
+export function measuredSeconds(input: { parts: LessonPart[]; videoPath: string | null; videoSeconds: number | null | undefined }): number | null {
   const lengths: (number | null | undefined)[] =
     input.parts.length > 0
       ? input.parts.filter((p) => isTimedPath(p.file_path)).map((p) => p.duration_seconds)
@@ -20,8 +20,24 @@ export function lessonMinutesFromMedia(input: { parts: LessonPart[]; videoPath: 
         : [];
   const measured = lengths.filter((s): s is number => typeof s === "number" && Number.isFinite(s) && s > 0);
   if (measured.length === 0 || measured.length !== lengths.length) return null;
-  const total = measured.reduce((sum, s) => sum + s, 0);
-  return Math.max(1, Math.round(total / 60));
+  return measured.reduce((sum, s) => sum + s, 0);
+}
+
+/** A lesson's minutes from its measured media, at least one minute; null as in measuredSeconds. */
+export function lessonMinutesFromMedia(input: { parts: LessonPart[]; videoPath: string | null; videoSeconds: number | null | undefined }): number | null {
+  const seconds = measuredSeconds(input);
+  return seconds === null ? null : Math.max(1, Math.round(seconds / 60));
+}
+
+/** A lesson's length in seconds as the course shows it: its stored seconds, or its stored minutes before seconds were saved. */
+export function lessonSeconds(lesson: { duration_seconds?: number | null; duration_minutes: number }): number {
+  if (typeof lesson.duration_seconds === "number" && Number.isFinite(lesson.duration_seconds)) return lesson.duration_seconds;
+  return Math.max(0, lesson.duration_minutes || 0) * 60;
+}
+
+/** A course's total minutes: the sum of every card's length, rounded once (not card by card). */
+export function courseMinutes(lessons: { duration_seconds?: number | null; duration_minutes: number }[]): number {
+  return Math.round(lessons.reduce((sum, l) => sum + lessonSeconds(l), 0) / 60);
 }
 
 /** "m:ss" for a length in seconds, or "h:mm:ss" from an hour. */

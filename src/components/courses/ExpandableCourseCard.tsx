@@ -1,5 +1,6 @@
 "use client";
 
+import { courseMinutes } from "@/lib/courses/duration";
 import Link from "next/link";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useState } from "react";
@@ -27,9 +28,7 @@ export function ExpandableCourseCard({ course, lessonCount, units }: ExpandableC
   const meshColor = LEVEL_MESH[levelBucket(course.level) ?? "beginner"];
 
   // Calculate total course duration
-  const totalDuration = units.reduce((acc, unit) => {
-    return acc + unit.lessons.reduce((lessonAcc, lesson) => lessonAcc + (lesson.duration_minutes || 0), 0);
-  }, 0);
+  const totalDuration = courseMinutes(units.flatMap((unit) => unit.lessons));
 
   // Calculate progress (this could be based on completed lessons if that data is available)
   const completedLessons = 0; // TODO: Get from user progress data

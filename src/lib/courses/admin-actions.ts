@@ -1,6 +1,6 @@
 "use server";
 
-import { lessonMinutesFromMedia } from "./duration";
+import { measuredSeconds } from "./duration";
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
@@ -220,10 +220,12 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
         duration_seconds: validSeconds(p.duration_seconds),
       })),
     video_duration_seconds: validSeconds(input.video_duration_seconds),
+    duration_seconds: 0,
   };
   // The lesson's minutes come from its measured media; without a complete measurement the stored value stays.
-  const minutes = lessonMinutesFromMedia({ parts: row.parts, videoPath: row.video_path, videoSeconds: row.video_duration_seconds });
-  row.duration_minutes = minutes ?? input.duration_minutes;
+  const seconds = measuredSeconds({ parts: row.parts, videoPath: row.video_path, videoSeconds: row.video_duration_seconds }) ?? Math.max(0, input.duration_minutes || 0) * 60;
+  row.duration_seconds = seconds;
+  row.duration_minutes = seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 0;
   const { error } = input.id
     ? await store.from("course_lessons").update(row).eq("id", input.id)
     : await store.from("course_lessons").insert(row);
