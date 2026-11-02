@@ -28,14 +28,12 @@ export async function getProfile(): Promise<Profile | null> {
 
     serverLogger.profileDebug("getProfile: User authenticated", { userId: auth.user.id });
 
-    const { data: row, error: dbError } = await supabase
-      .from("profiles")
-      .select("name, avatar_key, custom_avatar_url")
-      .eq("id", auth.user.id)
-      .maybeSingle();
-
+    // custom_avatar_url (migration 0022) may not exist yet: if the full select fails, read the chosen avatar and name
+    // without it, so a missing column never hides the avatar.
+    let { data: row, error: dbError } = await supabase.from("profiles").select("name, avatar_key, custom_avatar_url").eq("id", auth.user.id).maybeSingle();
     if (dbError) {
       serverLogger.profileWarn("getProfile: Database query error", { error: dbError.message, userId: auth.user.id });
+      ({ data: row, error: dbError } = await supabase.from("profiles").select("name, avatar_key").eq("id", auth.user.id).maybeSingle());
     }
 
     const meta = auth.user.user_metadata ?? {};
