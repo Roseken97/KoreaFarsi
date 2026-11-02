@@ -1,5 +1,6 @@
 "use client";
 
+import { ICON_KEYS } from "@/lib/courses/intro";
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
@@ -163,6 +164,9 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
             <textarea rows={3} value={form.description_en} onChange={(e) => set("description_en", e.target.value)} dir="ltr" className={textareaClass} />
           </Labeled>
         </div>
+        <p className="m-0 text-xs leading-6 text-ink-faint" dir="ltr">
+          Line breaks are kept · blank line = gap · <code>## Heading</code> · <code>- book: text</code> (icons: {ICON_KEYS.join(", ")}) · <code>- text</code> = default icon
+        </p>
 
         <Labeled label="Requires this product (leave empty = open to any signed-in user)">
           <select value={form.product_id ?? ""} onChange={(e) => set("product_id", e.target.value || null)} className={selectClass}>
