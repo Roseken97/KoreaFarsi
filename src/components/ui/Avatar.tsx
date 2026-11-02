@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { AccountIcon } from "@/components/icons";
 import { AvatarArt } from "@/components/avatars/AvatarArt";
-import type { AvatarKey } from "@/lib/avatars";
+import { isPortraitKey, portraitSrc, type AvatarKey } from "@/lib/avatars";
 
 /** A custom image, preset avatar (see src/lib/avatars.ts), or initials as the default. */
 export function Avatar({
@@ -35,6 +35,17 @@ export function Avatar({
           className="h-full w-full object-cover"
           priority
         />
+      </span>
+    );
+  }
+
+  if (avatarKey && isPortraitKey(avatarKey)) {
+    return (
+      <span
+        className={`inline-block shrink-0 overflow-hidden rounded-full ring-2 ring-surface ${className}`}
+        style={{ width: size, height: size }}
+      >
+        <Image src={portraitSrc(avatarKey)} alt={name || "Avatar"} width={size} height={size} className="h-full w-full object-cover" />
       </span>
     );
   }

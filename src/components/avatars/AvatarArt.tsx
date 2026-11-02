@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { AvatarKey } from "@/lib/avatars";
+import type { PresetKey } from "@/lib/avatars";
 
 /** One 5-petal blossom, built from a single petal shape rotated around its own center. */
 function BlossomFlower({ cx, cy, scale = 1 }: { cx: number; cy: number; scale?: number }) {
@@ -38,7 +38,7 @@ function Sparkle({ cx, cy, r, fill }: { cx: number; cy: number; r: number; fill:
  * circle). Each is a self-contained 64x64 scene built only from the app's own
  * color tokens, so new avatars stay on-brand automatically.
  */
-const AVATAR_ART: Record<AvatarKey, () => ReactNode> = {
+const AVATAR_ART: Record<PresetKey, () => ReactNode> = {
   star: () => (
     <>
       <circle cx={32} cy={32} r={32} fill="var(--color-indigo-soft)" />
@@ -120,7 +120,7 @@ const AVATAR_ART: Record<AvatarKey, () => ReactNode> = {
   ),
 };
 
-export function AvatarArt({ avatarKey, size }: { avatarKey: AvatarKey; size: number }) {
+export function AvatarArt({ avatarKey, size }: { avatarKey: PresetKey; size: number }) {
   const Art = AVATAR_ART[avatarKey];
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
