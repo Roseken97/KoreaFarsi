@@ -7,12 +7,14 @@ export const PORTRAIT_COUNT = 20;
 export const PORTRAIT_KEYS = Array.from({ length: PORTRAIT_COUNT }, (_, i) => `portrait-${String(i + 1).padStart(2, "0")}`) as `portrait-${string}`[];
 export type PortraitKey = (typeof PORTRAIT_KEYS)[number];
 
-/** Everything a profile can choose (Account → Edit Profile). Stored as profiles.avatar_key. */
+/** Any avatar key a profile may already store. */
 export type AvatarKey = PresetKey | PortraitKey;
-export const AVATAR_KEYS: AvatarKey[] = [...PRESET_KEYS, ...PORTRAIT_KEYS];
+
+/** What the profile picker offers (Account → Edit Profile). Built-in presets are no longer offered, but still display where they were chosen before. */
+export const AVATAR_KEYS: AvatarKey[] = [...PORTRAIT_KEYS];
 
 export function isAvatarKey(value: string | null | undefined): value is AvatarKey {
-  return Boolean(value) && (AVATAR_KEYS as string[]).includes(value as string);
+  return Boolean(value) && ([...PRESET_KEYS, ...PORTRAIT_KEYS] as string[]).includes(value as string);
 }
 
 export function isPortraitKey(value: AvatarKey): value is PortraitKey {
