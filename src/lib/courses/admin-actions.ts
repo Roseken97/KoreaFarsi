@@ -139,6 +139,16 @@ export async function saveUnit(input: { id: string | null; course_id: string; ti
   return { ok: true };
 }
 
+/** Puts the course's units in the given order: unitIds from top to bottom. */
+export async function reorderUnits(courseId: string, unitIds: string[]): Promise<AdminResult> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const results = await Promise.all(unitIds.map((id, i) => store.from("course_units").update({ sort_order: i }).eq("id", id).eq("course_id", courseId)));
+  if (results.some((r) => r.error)) return { ok: false, error: "generic" };
+  revalidatePath(`/admin/courses/${courseId}`);
+  return { ok: true };
+}
+
 export async function deleteUnit(id: string, courseId: string): Promise<AdminResult> {
   const store = await guard();
   if (!store) return { ok: false, error: "forbidden" };

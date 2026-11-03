@@ -12,6 +12,7 @@ import {
   deleteLesson,
   deleteResource,
   deleteUnit,
+  reorderUnits,
   saveLesson,
   saveResource,
   saveUnit,
@@ -102,6 +103,30 @@ export function CourseContentAdmin({ course, units, lessons, resources }: { cour
   const [newUnitTitleEn, setNewUnitTitleEn] = useState("");
   const [newUnitIcon, setNewUnitIcon] = useState<UnitIconKey>("book");
   const [addingUnit, setAddingUnit] = useState(false);
+  // Reorder mode: a compact list of the units with up/down buttons, saved all at once.
+  const [order, setOrder] = useState<CourseUnit[] | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
+
+  function moveUnit(i: number, dir: -1 | 1) {
+    setOrder((list) => {
+      if (!list) return list;
+      const j = i + dir;
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  }
+
+  async function saveOrder() {
+    if (!order) return;
+    setSavingOrder(true);
+    const result = await reorderUnits(course.id, order.map((u) => u.id));
+    setSavingOrder(false);
+    if (!result.ok) return setStatus({ tone: "error", text: errorText(result) });
+    setOrder(null);
+    setStatus({ tone: "success", text: "Unit order saved." });
+  }
 
   async function addUnit(e: FormEvent) {
     e.preventDefault();
@@ -135,9 +160,48 @@ export function CourseContentAdmin({ course, units, lessons, resources }: { cour
         </Button>
       </form>
 
-      {units.map((unit) => (
-        <UnitBlock key={unit.id} unit={unit} course={course} lessons={lessons.filter((l) => l.unit_id === unit.id)} onError={(text) => setStatus({ tone: "error", text })} />
-      ))}
+      {order ? (
+        <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-soft">
+          <p className="text-sm text-ink-soft">Move the units up or down, then save. Nothing changes until you save.</p>
+          <ol className="flex flex-col gap-2">
+            {order.map((unit, i) => (
+              <li key={unit.id} className="flex items-center gap-3 rounded-field border border-line bg-cream px-3 py-2">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-violet text-xs font-semibold text-white">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">
+                  {unit.title}
+                </span>
+                <button type="button" onClick={() => moveUnit(i, -1)} disabled={i === 0} aria-label="Move unit up" className="px-2 text-ink-soft disabled:opacity-30">
+                  ↑
+                </button>
+                <button type="button" onClick={() => moveUnit(i, 1)} disabled={i === order.length - 1} aria-label="Move unit down" className="px-2 text-ink-soft disabled:opacity-30">
+                  ↓
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="flex gap-2">
+            <Button type="button" loading={savingOrder} onClick={saveOrder} className="w-auto! px-6">
+              Save order
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setOrder(null)} className="w-auto! px-6">
+              Cancel
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <>
+          {units.length > 1 && (
+            <div>
+              <Button type="button" variant="secondary" onClick={() => setOrder([...units])} className="w-auto! px-6">
+                Change unit order
+              </Button>
+            </div>
+          )}
+          {units.map((unit) => (
+            <UnitBlock key={unit.id} unit={unit} course={course} lessons={lessons.filter((l) => l.unit_id === unit.id)} onError={(text) => setStatus({ tone: "error", text })} />
+          ))}
+        </>
+      )}
 
       <ResourcesSection course={course} resources={resources} onError={(text) => setStatus({ tone: "error", text })} />
     </div>
