@@ -491,6 +491,7 @@ export const en = {
         cardImages: "Card photos",
         devices: "Licences",
         updates: "Updates",
+        storage: "Storage",
       },
     },
     settingsPage: {

@@ -480,6 +480,7 @@ export const fa: Messages = {
         cardImages: "عکس کارت‌ها",
         devices: "لایسنس‌ها",
         updates: "به‌روزرسانی‌ها",
+        storage: "فضای ذخیره‌سازی",
       },
     },
     settingsPage: {
