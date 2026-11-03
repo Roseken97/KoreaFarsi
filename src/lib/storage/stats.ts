@@ -47,74 +47,81 @@ export async function getDatabaseStats(): Promise<DatabaseStats> {
   }
 }
 
+/** Every file under a bucket, folders included: Supabase lists one folder level per call, so this walks them all. */
+async function listBucketFiles(supabase: Awaited<ReturnType<typeof createClient>>, bucket: string, prefix = "", out: { path: string; size: number }[] = []) {
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await supabase.storage.from(bucket).list(prefix, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
+    if (error) throw new Error(error.message);
+    const entries = data ?? [];
+    for (const entry of entries) {
+      const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+      // A folder has no id and no metadata; a file has both.
+      if (entry.id === null || entry.metadata == null) await listBucketFiles(supabase, bucket, path, out);
+      else out.push({ path, size: Number(entry.metadata.size) || 0 });
+    }
+    if (entries.length < 1000) break;
+  }
+  return out;
+}
+
 /**
- * Get storage bucket size and file counts
+ * File storage: every file in every bucket, with the total per bucket, per file type and the largest files.
+ * The app and the website share one project, so their files are counted together here.
  */
 export async function getFileStats(): Promise<FileStats> {
   try {
     const supabase = await createClient();
 
-    // Get all objects from storage buckets
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
-
     if (bucketsError) {
       serverLogger.dbWarn("Failed to list buckets", { error: bucketsError.message });
-      return { totalFiles: 0, totalSize: 0, byType: {}, largestFiles: [] };
+      return { totalFiles: 0, totalSize: 0, byType: {}, byBucket: {}, largestFiles: [] };
     }
 
     let totalSize = 0;
     let totalFiles = 0;
     const byType: Record<string, { count: number; size: number }> = {};
+    const byBucket: Record<string, { count: number; size: number }> = {};
     const allFiles: Array<{ name: string; size: number; path: string }> = [];
 
     for (const bucket of buckets || []) {
       try {
-        const { data: files, error: filesError } = await supabase.storage.from(bucket.name).list("", { limit: 1000 });
-
-        if (filesError) {
-          serverLogger.dbWarn(`Failed to list files in bucket ${bucket.name}`, { error: filesError.message });
-          continue;
-        }
-
-        for (const file of files || []) {
-          if (file.metadata) {
-            const size = file.metadata.size || 0;
-            const ext = file.name.split(".").pop() || "unknown";
-
-            totalSize += size;
-            totalFiles += 1;
-
-            byType[ext] = (byType[ext] || { count: 0, size: 0 });
-            byType[ext].count += 1;
-            byType[ext].size += size;
-
-            allFiles.push({
-              name: file.name,
-              size,
-              path: `${bucket.name}/${file.name}`,
-            });
-          }
+        const files = await listBucketFiles(supabase, bucket.name);
+        byBucket[bucket.name] = { count: 0, size: 0 };
+        for (const file of files) {
+          const ext = file.path.split(".").pop() || "unknown";
+          totalSize += file.size;
+          totalFiles += 1;
+          byBucket[bucket.name].count += 1;
+          byBucket[bucket.name].size += file.size;
+          byType[ext] = byType[ext] || { count: 0, size: 0 };
+          byType[ext].count += 1;
+          byType[ext].size += file.size;
+          allFiles.push({ name: file.path.split("/").pop() || file.path, size: file.size, path: `${bucket.name}/${file.path}` });
         }
       } catch (err) {
-        serverLogger.dbWarn(`Error processing bucket ${bucket.name}`, { error: (err as Error).message });
+        serverLogger.dbWarn(`Error listing bucket ${bucket.name}`, { error: (err as Error).message });
       }
     }
 
-    // Sort by size and get top 10
     const largestFiles = allFiles.sort((a, b) => b.size - a.size).slice(0, 10);
-
     serverLogger.dbDebug("File stats retrieved", { totalFiles, totalSize, typeCount: Object.keys(byType).length });
-
-    return {
-      totalFiles,
-      totalSize,
-      byType,
-      largestFiles,
-    };
+    return { totalFiles, totalSize, byType, byBucket, largestFiles };
   } catch (error) {
     serverLogger.dbError("Error getting file stats", {}, error as Error);
-    return { totalFiles: 0, totalSize: 0, byType: {}, largestFiles: [] };
+    return { totalFiles: 0, totalSize: 0, byType: {}, byBucket: {}, largestFiles: [] };
   }
+}
+
+/** The Supabase plan this project is on (SUPABASE_PLAN = free | pro). Defaults to pro, the plan the limits were written for. */
+export function storagePlan(): "free" | "pro" {
+  return process.env.SUPABASE_PLAN === "free" ? "free" : "pro";
+}
+
+/** The file storage limit in bytes when STORAGE_FILE_LIMIT_GB is set (the exact limit of the plan), else null. */
+function fileLimitOverride(): number | null {
+  const gb = Number(process.env.STORAGE_FILE_LIMIT_GB);
+  return Number.isFinite(gb) && gb > 0 ? gb * 1024 * 1024 * 1024 : null;
 }
 
 /**
@@ -154,7 +161,7 @@ export async function getStorageStats(plan: "free" | "pro" = "free"): Promise<St
     ]);
 
     const dbLimit = STORAGE_LIMITS.database[plan];
-    const fileLimit = STORAGE_LIMITS.files[plan];
+    const fileLimit = fileLimitOverride() ?? STORAGE_LIMITS.files[plan];
     const authLimit = STORAGE_LIMITS.auth[plan];
 
     const dbPercentage = (dbStats.totalSize / dbLimit) * 100;

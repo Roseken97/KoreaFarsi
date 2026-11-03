@@ -29,6 +29,7 @@ export interface FileStats {
   totalFiles: number;
   totalSize: number;
   byType: Record<string, { count: number; size: number }>;
+  byBucket: Record<string, { count: number; size: number }>;
   largestFiles: Array<{ name: string; size: number; path: string }>;
 }
 

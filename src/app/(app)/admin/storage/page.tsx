@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getAdminUser } from "@/lib/admin";
-import { getStorageStats, getStorageWarnings, getDatabaseStats, getFileStats } from "@/lib/storage/stats";
+import { getStorageStats, getStorageWarnings, getDatabaseStats, getFileStats, storagePlan } from "@/lib/storage/stats";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { StorageIndicator } from "@/components/admin/StorageIndicator";
 import { serverLogger } from "@/lib/logger/server";
 
@@ -20,7 +21,7 @@ export default async function StoragePage() {
   // should reach the error boundary rather than this catch (react-hooks/error-boundaries).
   let loaded: [Awaited<ReturnType<typeof getStorageStats>>, Awaited<ReturnType<typeof getDatabaseStats>>, Awaited<ReturnType<typeof getFileStats>>];
   try {
-    loaded = await Promise.all([getStorageStats("pro"), getDatabaseStats(), getFileStats()]);
+    loaded = await Promise.all([getStorageStats(storagePlan()), getDatabaseStats(), getFileStats()]);
   } catch (error) {
     serverLogger.userError("Storage page error", { userId: adminUser.id }, error as Error);
     return (
@@ -37,12 +38,70 @@ export default async function StoragePage() {
 
   serverLogger.userInfo("Storage page accessed", { userId: adminUser.id });
 
+  const plan = storagePlan();
+  const fileUsedPct = Math.min(100, Math.round(stats.breakdown[1].percentage));
+  const freeBytes = Math.max(0, stats.breakdown[1].limit - fileStats.totalSize);
+  const bucketNames = Object.keys(fileStats.byBucket).sort((a, b) => fileStats.byBucket[b].size - fileStats.byBucket[a].size);
+
   return (
     <div className="max-w-4xl space-y-6 p-4">
+      <AdminNav active="storage" />
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-ink">Storage Management</h1>
-        <p className="mt-1 text-sm text-ink-soft">Monitor and manage your project&apos;s storage usage</p>
+        <p className="mt-1 text-sm text-ink-soft">How much room is left for uploads. The app and the website share this project&apos;s storage.</p>
+      </div>
+
+      {/* Upload space: what matters before uploading a video */}
+      <div className="rounded-card bg-surface p-5 shadow-soft space-y-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-semibold text-ink">Upload space</h2>
+          <span className="text-xs text-ink-soft">Plan: {plan === "free" ? "Free" : "Pro"}{process.env.STORAGE_FILE_LIMIT_GB ? " · custom limit" : ""}</span>
+        </div>
+        <div className="h-3 w-full overflow-hidden rounded-full bg-surface-muted">
+          <div className={`h-full rounded-full ${fileUsedPct >= 90 ? "bg-red-500" : fileUsedPct >= 70 ? "bg-orange-500" : "bg-teal-500"}`} style={{ width: `${fileUsedPct}%` }} />
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="rounded-field bg-surface-muted p-3">
+            <p className="text-xs text-ink-soft">Used by files</p>
+            <p className="mt-1 text-lg font-bold text-ink">{formatBytes(fileStats.totalSize)}</p>
+          </div>
+          <div className="rounded-field bg-surface-muted p-3">
+            <p className="text-xs text-ink-soft">File limit</p>
+            <p className="mt-1 text-lg font-bold text-ink">{formatBytes(stats.breakdown[1].limit)}</p>
+          </div>
+          <div className="rounded-field bg-surface-muted p-3">
+            <p className="text-xs text-ink-soft">Free for uploads</p>
+            <p className="mt-1 text-lg font-bold text-ink">{formatBytes(freeBytes)}</p>
+          </div>
+          <div className="rounded-field bg-surface-muted p-3">
+            <p className="text-xs text-ink-soft">Files</p>
+            <p className="mt-1 text-lg font-bold text-ink">{fileStats.totalFiles.toLocaleString()}</p>
+          </div>
+        </div>
+        <p className="text-xs text-ink-faint">The limit follows SUPABASE_PLAN (free or pro). Set STORAGE_FILE_LIMIT_GB to the exact limit of your plan if it differs.</p>
+      </div>
+
+      {/* By bucket: what the space is used for */}
+      <div className="rounded-card bg-surface p-5 shadow-soft space-y-3">
+        <h2 className="font-semibold text-ink">By bucket</h2>
+        {bucketNames.length === 0 ? (
+          <p className="text-sm text-ink-soft">No buckets found.</p>
+        ) : (
+          <div className="space-y-1">
+            {bucketNames.map((name) => (
+              <div key={name} className="flex items-center justify-between gap-3 rounded-field bg-surface-muted/50 p-2 text-sm">
+                <span className="min-w-0 truncate">
+                  <span className="font-medium text-ink">{name}</span>
+                  <span className="ms-2 text-xs text-ink-soft">{BUCKET_PURPOSE[name] ?? "Other files"}</span>
+                </span>
+                <span className="shrink-0 text-ink">
+                  {fileStats.byBucket[name].count} files · {formatBytes(fileStats.byBucket[name].size)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Main Indicator */}
@@ -168,6 +227,13 @@ export default async function StoragePage() {
     </div>
   );
 }
+
+/** What each bucket is for, shown next to its name. */
+const BUCKET_PURPOSE: Record<string, string> = {
+  courses: "Lesson videos, audio, PDFs and downloads (app)",
+  covers: "Cover images for courses, Korea Life and announcements (app and website)",
+  avatars: "Profile pictures (app)",
+};
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
