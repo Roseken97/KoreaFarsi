@@ -144,14 +144,14 @@ export function completedCount(units: UnitWithLessons[], progress: Record<string
 }
 
 /**
- * Card numbers in the course list: the first card is the introduction (no number), practice cards are not numbered,
- * and the rest count 1, 2, 3… in order. Cards without a number are absent from the map.
+ * Card numbers in the course list: the first card is the introduction (no number), practice and video cards are not
+ * numbered, and the rest count 1, 2, 3… in order. Cards without a number are absent from the map.
  */
 export function lessonNumbers(flat: { id: string; kind?: LessonKind | null }[]): Map<string, number> {
   const numbers = new Map<string, number>();
   let n = 0;
   flat.forEach((l, i) => {
-    if (i === 0 || l.kind === "practice") return;
+    if (i === 0 || l.kind === "practice" || l.kind === "video") return;
     n += 1;
     numbers.set(l.id, n);
   });
