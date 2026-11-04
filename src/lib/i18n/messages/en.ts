@@ -688,9 +688,10 @@ export const en = {
     },
     quote: "A new language. A more confident you.",
     card: { start: "Start", live: "Live", soon: "Soon", of: "of" },
+    hub: { title: "AI Hub", subtitle: "Your smart Korean learning assistant", notifications: "Notifications", brand: "KoreaFarsi" },
     bot: {
       name: "KoreaFarsi AI robot",
-      hello: "<ko>안녕하세요!</ko> Ready to speak some Korean today? Pick one of the cards below.",
+      hello: "<ko>안녕하세요!</ko> What would you like to learn today?",
       head: ["Hey! That tickles <ko>ㅋㅋㅋ</ko>", "<ko>뭐예요?</ko> What's up?", "My head is full of Korean words!"],
       body: ["Thanks for coming back every day! 💜", "<ko>화이팅!</ko> You've got this!", "Shall we learn a new sentence today?"],
       failed: "The robot couldn't load.",

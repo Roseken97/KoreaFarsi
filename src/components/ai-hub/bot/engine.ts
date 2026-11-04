@@ -182,6 +182,8 @@ export function startBot({
   onError,
   onTap,
   anchor,
+  align = "start",
+  topRoom = 0,
 }: {
   canvas: HTMLCanvasElement;
   stage: HTMLElement;
@@ -190,6 +192,10 @@ export function startBot({
   onError?: () => void;
   onTap?: (where: BotTap) => void;
   anchor?: (x: number, y: number, scale: number) => void;
+  /** "start": stands toward the reading-start side, leaving the other side for a bubble; "center": in the middle. */
+  align?: "start" | "center";
+  /** Pixels kept free above the head (for a bubble placed over it). */
+  topRoom?: number;
 }): BotEngine {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cx = canvas.getContext("2d")!;
@@ -430,10 +436,9 @@ export function startBot({
     H = r.height;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    // The robot stands toward the reading-start side, leaving the other side for its speech bubble.
-    sc = Math.min((H - 34) / M.feet, (W * 0.58) / M.size[0]);
+    sc = Math.min((H - 34 - topRoom) / M.feet, (W * (align === "center" ? 0.8 : 0.58)) / M.size[0]);
     const rtl = getComputedStyle(stage).direction === "rtl";
-    const centre = rtl ? W - (M.size[0] * sc) / 2 - W * 0.04 : (M.size[0] * sc) / 2 + W * 0.04;
+    const centre = align === "center" ? W / 2 : rtl ? W - (M.size[0] * sc) / 2 - W * 0.04 : (M.size[0] * sc) / 2 + W * 0.04;
     ox = centre - M.pivot[0] * sc;
     oy = H - M.feet * sc - 28;
   }
@@ -468,10 +473,24 @@ export function startBot({
     cx.clearRect(0, 0, W, H);
     // Floor glow and contact shadow.
     const fx = ox + M.pivot[0] * sc, fy = oy + M.feet * sc;
+    // Concentric glowing platform rings, pulsing gently (the reference's stage).
+    const R = M.size[0] * sc * 0.62;
+    cx.save();
+    cx.translate(fx, fy + 4);
+    cx.shadowColor = "#C084FC";
+    cx.shadowBlur = 16;
+    for (const [r, w, al] of [[0.42, 3, 0.95], [0.62, 2, 0.7], [0.84, 1.2, 0.4]] as const) {
+      const pulse = 1 + Math.sin(t * 1.6 + r * 6) * 0.015;
+      cx.strokeStyle = `rgba(233,213,255,${al})`;
+      cx.lineWidth = w;
+      cx.beginPath();
+      cx.ellipse(0, 0, R * r * pulse, R * r * pulse * 0.22, 0, 0, Math.PI * 2);
+      cx.stroke();
+    }
+    cx.restore();
     cx.save();
     cx.translate(fx, fy + 4);
     cx.scale(1, 0.22);
-    const R = M.size[0] * sc * 0.62;
     const rg = cx.createRadialGradient(0, 0, 0, 0, 0, R);
     rg.addColorStop(0, "rgba(0,0,0,0)");
     rg.addColorStop(0.72, "rgba(124,58,237,0)");

@@ -318,3 +318,27 @@ body {
     animation: none;
   }
 }
+
+/* AI Hub: cherry-blossom petals drifting down across the night scene. */
+@keyframes kf-petal {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-60px, 520px, 0) rotate(300deg);
+    opacity: 0;
+  }
+}
+.animate-petal {
+  animation: kf-petal 11s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-petal {
+    animation: none;
+    opacity: 0.6;
+  }
+}

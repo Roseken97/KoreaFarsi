@@ -6,12 +6,12 @@ import { startBot, type BotEngine, type BotState, type BotTap } from "./engine";
 export type HubBotLabels = { name: string; hello: string; head: string[]; body: string[]; failed: string };
 
 /** "<ko>안녕</ko> text" → text with the Korean parts styled (the messages are plain strings in the dictionaries). */
-function Message({ text }: { text: string }) {
+function Message({ text, stacked = false }: { text: string; stacked?: boolean }) {
   return (
     <>
       {text.split(/(<ko>.*?<\/ko>)/).map((part, i) =>
         part.startsWith("<ko>") ? (
-          <bdi key={i} lang="ko" dir="ltr" className="font-bold text-[#7C3AED]">
+          <bdi key={i} lang="ko" dir="ltr" className={`font-bold text-[#7C3AED] ${stacked ? "mb-0.5 block text-lg" : ""}`}>
             {part.slice(4, -5)}
           </bdi>
         ) : (
@@ -26,7 +26,18 @@ function Message({ text }: { text: string }) {
  * The AI Hub robot standing on the page, with a speech bubble beside its head. It greets once, then idles; tapping
  * its head or body gets a reaction. `state` lets a page drive it (listen / think / speak while practising, and so on).
  */
-export function HubBot({ labels, state = "hello", className = "" }: { labels: HubBotLabels; state?: BotState; className?: string }) {
+export function HubBot({
+  labels,
+  state = "hello",
+  layout = "side",
+  className = "",
+}: {
+  labels: HubBotLabels;
+  state?: BotState;
+  /** "side": robot at the start, bubble beside its head. "top": robot centred, bubble above its head (it never hides). */
+  layout?: "side" | "top";
+  className?: string;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -47,6 +58,8 @@ export function HubBot({ labels, state = "hello", className = "" }: { labels: Hu
       canvas,
       stage,
       base: "/ai-hub/bot",
+      align: layout === "top" ? "center" : "start",
+      topRoom: layout === "top" ? 84 : 0,
       onReady: () => setStatus("ready"),
       onError: () => setStatus("failed"),
       onTap: (where) => {
@@ -56,10 +69,15 @@ export function HubBot({ labels, state = "hello", className = "" }: { labels: Hu
       anchor: (x, y, scale) => {
         const bubble = bubbleRef.current;
         if (!bubble) return;
+        const w = bubble.offsetWidth, sw = stage.clientWidth;
+        if (layout === "top") {
+          bubble.style.left = `${Math.min(Math.max(x - w / 2, 8), sw - w - 8)}px`;
+          bubble.style.top = `${Math.max(y - bubble.offsetHeight - 6, 0)}px`;
+          return;
+        }
         // Beside the head, on the side away from the robot, kept inside the stage.
         const rtl = getComputedStyle(stage).direction === "rtl";
         const reach = 300 * scale;
-        const w = bubble.offsetWidth, sw = stage.clientWidth;
         const left = rtl ? x - reach - w : x + reach;
         bubble.style.left = `${Math.min(Math.max(left, 8), sw - w - 8)}px`;
         bubble.style.top = `${Math.max(y - bubble.offsetHeight * 0.2, 8)}px`;
@@ -70,19 +88,19 @@ export function HubBot({ labels, state = "hello", className = "" }: { labels: Hu
       engine.destroy();
       engineRef.current = null;
     };
-  }, []);
+  }, [layout]);
 
   useEffect(() => {
     engineRef.current?.setState(state);
     if (state === "hello") setMessage({ text: labelsRef.current.hello, id: Date.now() });
   }, [state]);
 
-  // A message stays up for a while, then the bubble tucks away.
+  // A reaction stays up for a while, then the bubble goes back to the greeting (top layout) or tucks away (side).
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 7000);
+    const timer = setTimeout(() => setMessage(layout === "top" && message.text !== labelsRef.current.hello ? { text: labelsRef.current.hello, id: Date.now() } : layout === "top" ? message : null), 7000);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [message, layout]);
 
   return (
     <div ref={stageRef} className={`relative ${className}`} role="img" aria-label={labels.name}>
@@ -91,15 +109,18 @@ export function HubBot({ labels, state = "hello", className = "" }: { labels: Hu
       <div
         ref={bubbleRef}
         aria-live="polite"
-        className={`pointer-events-none absolute z-10 max-w-[48%] rounded-2xl bg-[#F5F3FF] px-3.5 py-2.5 text-[13px] leading-6 font-medium text-[#0E0B24] shadow-[0_10px_30px_rgba(14,11,36,.45),0_0_0_3px_rgba(124,58,237,.35)] transition-opacity duration-300 ${
+        className={`pointer-events-none absolute z-10 bg-[#F5F3FF] font-medium ${
+          layout === "top" ? "w-max max-w-[72%] rounded-[26px] px-5 py-3 text-center text-[14px] leading-7" : "max-w-[48%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-6"
+        } text-[#0E0B24] shadow-[0_10px_30px_rgba(14,11,36,.45),0_0_0_3px_rgba(124,58,237,.35)] transition-opacity duration-300 ${
           message && status === "ready" ? "opacity-100" : "opacity-0"
         }`}
       >
         {message && (
           <span key={message.id} className="block animate-fade-up">
-            <Message text={message.text} />
+            <Message text={message.text} stacked={layout === "top"} />
           </span>
         )}
+        {layout === "top" && <span className="absolute -bottom-2 start-[38%] size-5 rotate-45 rounded-[4px] bg-[#F5F3FF]" aria-hidden="true" />}
       </div>
     </div>
   );
