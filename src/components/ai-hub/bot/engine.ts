@@ -7,8 +7,10 @@
 
 export type BotState = "hello" | "idle" | "happy" | "listen" | "think" | "speak" | "correct" | "wrong" | "hint" | "streak" | "sleepy" | "love";
 export type BotTap = "head" | "body";
+/** One-off moves layered over the current state; they end on their own. */
+export type BotReaction = "wave" | "wink" | "look" | "nod" | "hop" | "surprised" | "dizzy" | "giggle" | "boop";
 
-type Face = "happy" | "idle" | "wink" | "surprised" | "listen" | "think" | "speak" | "stars" | "excited" | "sad" | "focus" | "sleep" | "love" | "calm" | "giggle";
+type Face = "happy" | "idle" | "wink" | "surprised" | "listen" | "think" | "speak" | "stars" | "excited" | "sad" | "focus" | "sleep" | "love" | "calm" | "giggle" | "dizzy";
 type Pt = [number, number];
 type Ctx = CanvasRenderingContext2D;
 
@@ -157,6 +159,16 @@ function drawFaceShapes(ctx: Ctx, kind: Face, t: number, blink: number, talk: nu
     }
     case "calm":
       arcDn([el[0], el[1] + 6], 52); arcDn([er[0], er[1] + 6], 52); smile(36); blush(0.8); break;
+    case "dizzy":
+      ctx.lineWidth = 12;
+      for (const [e, dir] of [[el, 1], [er, -1]] as [Pt, number][]) {
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 5; a += 0.2) { const r = 4 + a * 2.6, aa = a * dir + t * 8 * dir; ctx.lineTo(e[0] + Math.cos(aa) * r, e[1] + Math.sin(aa) * r); }
+        ctx.stroke();
+      }
+      ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(mo[0] - 28, mo[1] + 6);
+      for (let i = 0; i <= 4; i++) ctx.lineTo(mo[0] - 28 + i * 14, mo[1] + 6 + (i % 2 ? -8 : 6));
+      ctx.stroke(); break;
     case "giggle":
       arcUp(el); arcUp(er); ctx.beginPath(); ctx.moveTo(mo[0] - 30, mo[1] - 10); ctx.quadraticCurveTo(mo[0], mo[1] + 38, mo[0] + 30, mo[1] - 10); ctx.closePath(); ctx.fill(); blush(); break;
   }
@@ -169,7 +181,7 @@ type EmitOptions = { dir?: number; spread?: number; speed?: number; jx?: number;
 const CONFETTI = ["#7C3AED", "#24E8FF", "#FF6FDB", "#FFC978", "#A9BCFF"];
 const GLYPH: Record<string, [string, string]> = { star: ["✦", GD], heart: ["♥", PK], q: ["?", CY], bang: ["!", GD], z: ["Z", "#A9BCFF"], ko: ["한", "#C9B8FF"] };
 
-export type BotEngine = { setState: (state: BotState) => void; destroy: () => void };
+export type BotEngine = { setState: (state: BotState) => void; react: (move: BotReaction) => void; busy: () => boolean; destroy: () => void };
 
 /**
  * Starts the robot on `canvas` (sized to `stage`). `onTap` fires when the robot itself is tapped; `onReady` once the art
@@ -346,7 +358,27 @@ export function startBot({
   }
 
   /* ---------- state machine ---------- */
-  let state: BotState = "hello", stateT = 0, override: "giggle" | "boop" | null = null, overrideT = 0, blink = 0, nextBlink = 2, t = 0;
+  let state: BotState = "hello", stateT = 0, override: BotReaction | null = null, overrideT = 0, blink = 0, nextBlink = 2, t = 0;
+  const DURATION: Record<BotReaction, number> = { wave: 2.4, wink: 1.3, look: 2.6, nod: 1.2, hop: 1.1, surprised: 1.3, dizzy: 2.6, giggle: 1.1, boop: 1.1 };
+
+  function react(move: BotReaction) {
+    override = move;
+    overrideT = 0;
+    const hx = M.pivot[0], hy = M.visor[1];
+    if (move === "wave") emit("ko", 2, hx + 80, hy - 40, { speed: 160, g: -80, size: 52, life: 2, stagger: 0.4, spread: 1.2 });
+    if (move === "surprised") emit("bang", 1, hx + 250, hy - 60, { speed: 120, g: -60, size: 70, life: 1.2, spread: 0.3 });
+    if (move === "dizzy") emit("star", 7, hx, hy - 30, { speed: 260, size: 40, g: 120, life: 2, spread: 3, stagger: 0.1 });
+    if (move === "hop") emit("star", 3, hx, M.feet - 30, { speed: 260, size: 30, g: 500, spread: 2 });
+  }
+
+  /** The greeting wave: the thumbs-up hand rises and swings side to side a few times. */
+  function wave(T: { aL: number; lY: number; hr: number; face: Face }, k: number, dur: number) {
+    const env = Math.min(1, k / 0.25) * Math.min(1, (dur - k) / 0.35);
+    T.aL = (Math.sin(k * 10) * 0.42 - 0.1) * env;
+    T.lY = -58 * env;
+    T.hr = Math.sin(k * 5) * 0.035 * env;
+    T.face = "happy";
+  }
 
   function setState(k: BotState) {
     state = k;
@@ -382,9 +414,8 @@ export function startBot({
     const s = stateT;
     switch (state) {
       case "hello":
-        T.face = s < 2.6 ? "happy" : "idle";
-        if (s < 1.4) T.hr = Math.sin(s * 9) * 0.06 * (1 - s / 1.4);
-        if (s < 2.2) T.aL = Math.sin(s * 11) * 0.17 * (1 - s / 2.2);
+        T.face = s < 2.8 ? "happy" : "idle";
+        if (s < 2.4) wave(T, s, 2.4);
         break;
       case "idle": T.face = "idle"; break;
       case "happy":
@@ -422,12 +453,22 @@ export function startBot({
       case "love": T.face = "love"; T.hr = Math.sin(t * 3) * 0.06; T.by = -Math.abs(Math.sin(t * 3)) * 6; T.aL = Math.sin(t * 6) * 0.08; break;
     }
     if (override) {
-      const k = overrideT;
-      if (override === "giggle") { T.face = "giggle"; T.hr = Math.sin(k * 26) * 0.07 * (1 - k / 1.1); T.sq = 1 - 0.035 * Math.exp(-k * 6) * Math.cos(k * 30); }
-      else { T.face = "love"; T.sq = 1 - 0.05 * Math.exp(-k * 5) * Math.cos(k * 26); T.by = -6 * Math.exp(-k * 4); T.aL = -0.12 * Math.exp(-k * 3) * Math.abs(Math.sin(k * 12)); }
+      const k = overrideT, d = DURATION[override];
+      const fade = 1 - k / d;
+      switch (override) {
+        case "giggle": T.face = "giggle"; T.hr = Math.sin(k * 26) * 0.07 * fade; T.sq = 1 - 0.035 * Math.exp(-k * 6) * Math.cos(k * 30); break;
+        case "boop": T.face = "love"; T.sq = 1 - 0.05 * Math.exp(-k * 5) * Math.cos(k * 26); T.by = -6 * Math.exp(-k * 4); T.aL = -0.12 * Math.exp(-k * 3) * Math.abs(Math.sin(k * 12)); break;
+        case "wave": wave(T, k, d); break;
+        case "wink": T.face = "wink"; T.hr = 0.05 * Math.sin(Math.min(1, k / 0.3) * Math.PI * 0.5) * fade; break;
+        case "look": T.look = { x: Math.sin(k * 2.4) * 1.1, y: -0.2 }; T.hr = Math.sin(k * 2.4) * 0.05; T.face = "idle"; break;
+        case "nod": T.hy = Math.abs(Math.sin(k * 9)) * 9 * fade; T.face = "calm"; break;
+        case "hop": T.by = -Math.abs(Math.sin(k * Math.PI * 2)) * 26 * fade; T.sq = 1 + Math.sin(k * Math.PI * 4) * 0.02 * fade; T.face = "excited"; T.aL = -0.12 * fade; T.lY = -16 * fade; break;
+        case "surprised": T.face = "surprised"; T.by = -20 * Math.exp(-k * 5); T.sq = 1 + 0.04 * Math.exp(-k * 6); T.aL = -0.1 * fade; T.lY = -20 * fade; T.aR = -0.06 * fade; break;
+        case "dizzy": T.face = "dizzy"; T.hr = Math.sin(k * 7) * 0.065 * fade; T.lean = Math.sin(k * 3.5) * 0.02 * fade; T.hy = 4; break;
+      }
     }
     T.hr = Math.max(-0.065, Math.min(0.065, T.hr));
-    T.aL = Math.max(-0.19, Math.min(0.19, T.aL));
+    T.aL = Math.max(-0.45, Math.min(0.45, T.aL));
     T.aR = Math.max(-0.1, Math.min(0.1, T.aR));
     if (reduce) { T.hr *= 0.4; T.by *= 0.4; T.aL *= 0.4; T.aR *= 0.4; T.lY *= 0.4; }
     return T;
@@ -461,13 +502,13 @@ export function startBot({
     last = now;
     t += dt;
     stateT += dt;
-    if (override) { overrideT += dt; if (overrideT > 1.1) override = null; }
+    if (override) { overrideT += dt; if (overrideT > DURATION[override]) override = null; }
     const T = pose();
     const k = state === "correct" || state === "streak" || override ? 20 : 8;
     for (const key of ["hr", "hx", "hy", "sq", "lean", "glow", "dim", "aR"] as const) cur[key] = damp(cur[key], T[key], k, dt);
     cur.by = T.by;
     cur.aL = damp(cur.aL, T.aL, state === "correct" || state === "streak" || state === "hello" || override ? 30 : 8, dt);
-    cur.lY = damp(cur.lY, T.lY, 24, dt);
+    cur.lY = damp(cur.lY, T.lY, 14, dt);
     nextBlink -= dt;
     if (nextBlink < 0) { blink = Math.min(1, blink + dt * 14); if (blink >= 1) nextBlink = 2 + Math.random() * 3; }
     else blink = Math.max(0, blink - dt * 10);
@@ -597,6 +638,9 @@ export function startBot({
 
   return {
     setState,
+    react,
+    /** Whether a one-off move is still playing. */
+    busy: () => override !== null,
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);

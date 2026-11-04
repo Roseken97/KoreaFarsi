@@ -120,12 +120,15 @@ export function ArcCarousel({
   labels,
   formatNumber,
   shape = "portrait",
+  onChange,
 }: {
   cards: ArcCard[];
   labels: ArcCardLabels;
   formatNumber: (n: number) => string;
   /** "landscape": a wide, gently floating card (AI Hub under the robot); "portrait": the tall card. */
   shape?: "portrait" | "landscape";
+  /** Called with the card's key whenever the learner moves to another card. */
+  onChange?: (key: string) => void;
 }) {
   const wide = shape === "landscape";
   const silhouette = SHAPES[shape];
@@ -151,12 +154,15 @@ export function ArcCarousel({
     }),
   };
 
+  function go(next: number, dir: number) {
+    setDirection(dir);
+    setIndex(next);
+    onChange?.(cards[next].key);
+  }
+
   function navigate(delta: number) {
-    setDirection(delta);
-    setIndex((prev) => {
-      const next = prev + delta;
-      return next < 0 ? cards.length - 1 : next % cards.length;
-    });
+    const next = index + delta;
+    go(next < 0 ? cards.length - 1 : next % cards.length, delta);
   }
 
   function onDragEnd(_: unknown, info: PanInfo) {
@@ -476,10 +482,7 @@ export function ArcCarousel({
           {cards.map((_, i) => (
             <motion.button
               key={i}
-              onClick={() => {
-                setDirection(i > index ? 1 : -1);
-                setIndex(i);
-              }}
+              onClick={() => go(i, i > index ? 1 : -1)}
               animate={{
                 width: i === index ? 28 : 8,
                 opacity: i === index ? 1 : 0.3,
