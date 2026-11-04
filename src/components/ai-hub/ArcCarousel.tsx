@@ -226,12 +226,12 @@ export function ArcCarousel({
               onDragEnd(e, info);
               setIsDragging(false);
             }}
-            className="w-full px-4 cursor-grab active:cursor-grabbing"
+            className={`w-full px-4 cursor-grab active:cursor-grabbing ${wide ? "pt-3 pb-6" : ""}`}
           >
             <motion.button
               type="button"
               onClick={() => !isDragging && router.push(card.href)}
-              className={`relative mx-auto block w-full ${wide ? "max-w-[440px] aspect-[16/10]" : "max-w-[340px] aspect-[9/13]"}`}
+              className={`relative mx-auto block w-full ${wide ? "w-[88%]! max-w-[380px] aspect-[16/10]" : "max-w-[340px] aspect-[9/13]"}`}
               animate={wide && !isDragging ? { y: [0, -7, 0] } : undefined}
               transition={
                 wide
