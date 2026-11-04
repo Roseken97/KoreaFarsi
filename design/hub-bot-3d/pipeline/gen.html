@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/examples/jsm/":"/node_modules/three/examples/jsm/","/out/textures":"/out/textures.js"}}</script>
+<style>html,body{margin:0;background:transparent}</style></head><body><script type="module">
+import { drawFace, kfBadge } from "/out/textures.js";
+const q = new URLSearchParams(location.search);
+const c = document.createElement("canvas"); const ctx = c.getContext("2d");
+await document.fonts.load('bold 100px "Inter Display"');
+if (q.get("what") === "chest") {
+  // laid out in object space: x [-0.13, 0.13], y [0.245, 0.43] at 4615 px per unit
+  c.width = 1200; c.height = 854;
+  const bx = 605 - 230, by = 46, bw = 461, bh = 365, br = 95;
+  const gr = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+  gr.addColorStop(0, "#8b5cf6"); gr.addColorStop(1, "#4b2b8c");
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, br); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = 'italic 800 230px "Inter Display"'; ctx.fillText("KF", bx + bw / 2, by + bh * 0.46);
+  ctx.strokeStyle = "#c4b5fd"; ctx.lineWidth = 16; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.ellipse(bx + bw * 0.52, by + bh * 0.68, bw * 0.34, bh * 0.1, -0.1, 0.1 * Math.PI, 0.95 * Math.PI); ctx.stroke();
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#2e1f66"; ctx.font = '700 196px "Inter Display"'; ctx.fillText("KoreaFarsi", 554, 614);
+  ctx.fillStyle = "#7c3aed"; ctx.font = '600 150px "Inter Display"'; ctx.fillText("AI Hub", 600, 798);
+} else {
+  c.width = 1024; c.height = 640;
+  drawFace(ctx, q.get("expr"), false);
+}
+window.__png = c.toDataURL("image/png"); window.__done = true;
+</script></body></html>

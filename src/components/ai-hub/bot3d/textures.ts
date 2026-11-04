@@ -103,18 +103,20 @@ function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number) 
 }
 
 /** Draws the visor: a black rounded screen (alpha outside it) with glowing features. */
-export function drawFace(ctx: CanvasRenderingContext2D, expression: BotExpression) {
+export function drawFace(ctx: CanvasRenderingContext2D, expression: BotExpression, withScreen = true) {
   const { cyan, pink, gold } = BOT_COLORS;
   ctx.clearRect(0, 0, FACE_W, FACE_H);
 
   // screen with a soft lower bulge, like the reference visor
-  const g = ctx.createLinearGradient(0, 0, 0, FACE_H);
-  g.addColorStop(0, "#1a1534");
-  g.addColorStop(0.55, "#0b0920");
-  g.addColorStop(1, "#05040f");
-  ctx.fillStyle = g;
-  roundRect(ctx, 6, 6, FACE_W - 12, FACE_H - 12, 250);
-  ctx.fill();
+  if (withScreen) {
+    const g = ctx.createLinearGradient(0, 0, 0, FACE_H);
+    g.addColorStop(0, "#1a1534");
+    g.addColorStop(0.55, "#0b0920");
+    g.addColorStop(1, "#05040f");
+    ctx.fillStyle = g;
+    roundRect(ctx, 6, 6, FACE_W - 12, FACE_H - 12, 250);
+    ctx.fill();
+  }
 
   const lx = 300;
   const rx = FACE_W - 300;
@@ -229,14 +231,15 @@ export function drawFace(ctx: CanvasRenderingContext2D, expression: BotExpressio
   }
 }
 
-export function createFaceTexture(expression: BotExpression) {
+/** Face texture; `withScreen: false` draws only the glowing features on transparency (for overlays). */
+export function createFaceTexture(expression: BotExpression, withScreen = true) {
   const [c, ctx] = canvas(FACE_W, FACE_H);
-  drawFace(ctx, expression);
+  drawFace(ctx, expression, withScreen);
   const tex = toTexture(c);
   return {
     texture: tex,
     set(next: BotExpression) {
-      drawFace(ctx, next);
+      drawFace(ctx, next, withScreen);
       tex.needsUpdate = true;
     },
   };
@@ -244,7 +247,7 @@ export function createFaceTexture(expression: BotExpression) {
 
 /* ---------- logos & fabric ---------- */
 
-function kfBadge(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
+export function kfBadge(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
   const g = ctx.createLinearGradient(x, y, x + s, y + s);
   g.addColorStop(0, "#8b5cf6");
   g.addColorStop(1, BOT_COLORS.purpleDeep);
@@ -255,7 +258,14 @@ function kfBadge(ctx: CanvasRenderingContext2D, x: number, y: number, s: number)
   ctx.font = `italic 900 ${s * 0.52}px sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("KF", x + s / 2, y + s * 0.52);
+  ctx.fillText("KF", x + s / 2, y + s * 0.5);
+  // lavender swoosh under the letters
+  ctx.strokeStyle = "#c4b5fd";
+  ctx.lineWidth = s * 0.045;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.ellipse(x + s * 0.52, y + s * 0.66, s * 0.36, s * 0.1, -0.12, 0.1 * Math.PI, 0.95 * Math.PI);
+  ctx.stroke();
 }
 
 /** Chest print: KF badge + "KoreaFarsi / AI Hub". Transparent background. */

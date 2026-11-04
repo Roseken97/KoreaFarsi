@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>html,body{margin:0}</style></head><body><script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+const q = new URLSearchParams(location.search);
+const N = 2048, mode = q.get("mode");
+const r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: false }); r.setPixelRatio(1); r.setSize(N, N);
+document.body.appendChild(r.domElement);
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/" + q.get("glb"));
+let mesh; gltf.scene.traverse(o => { if (o.isMesh) mesh = o; });
+const mat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { mode: { value: { hi: 0, lo: 1, nrm: 2 }[mode] } },
+  vertexShader: `varying vec3 vP; varying vec3 vN;
+    void main(){ vP = (modelMatrix*vec4(position,1.0)).xyz; vN = transpose(inverse(mat3(modelMatrix)))*normal; gl_Position = vec4(uv.x*2.0-1.0, 1.0-uv.y*2.0, 0.0, 1.0); }`,
+  fragmentShader: `uniform int mode; varying vec3 vP; varying vec3 vN;
+    void main(){
+      vec3 p = (vP + vec3(0.5, 0.0, 0.5));           // ~[0,1]
+      vec3 hi = floor(p*255.0)/255.0;
+      vec3 c = mode==0 ? hi : mode==1 ? fract(p*255.0) : normalize(vN)*0.5+0.5;
+      gl_FragColor = vec4(c, 1.0); }`,
+});
+gltf.scene.updateMatrixWorld(true);
+const m2 = new THREE.Mesh(mesh.geometry, mat); m2.matrixAutoUpdate = false; m2.matrix.copy(mesh.matrixWorld); m2.matrixWorld.copy(mesh.matrixWorld);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0,0,0); scene.add(m2);
+r.render(scene, new THREE.Camera());
+window.__done = true;
+</script></body></html>
