@@ -29,11 +29,14 @@ function Message({ text, stacked = false }: { text: string; stacked?: boolean })
 export function HubBot({
   labels,
   state = "hello",
+  say = null,
   layout = "side",
   className = "",
 }: {
   labels: HubBotLabels;
   state?: BotState;
+  /** A line the page wants the robot to say now (shown in the bubble whenever it, or `state`, changes). */
+  say?: string | null;
   /** "side": robot at the start, bubble beside its head. "top": robot centred, bubble above its head (it never hides). */
   layout?: "side" | "top";
   className?: string;
@@ -92,8 +95,16 @@ export function HubBot({
 
   useEffect(() => {
     engineRef.current?.setState(state);
-    if (state === "hello") setMessage({ text: labelsRef.current.hello, id: Date.now() });
   }, [state]);
+
+  // A new state or line from the page puts its words in the bubble (the greeting for "hello").
+  const cue = `${state}|${say ?? ""}`;
+  const [lastCue, setLastCue] = useState<string | null>(null);
+  if (cue !== lastCue) {
+    setLastCue(cue);
+    const text = say || (state === "hello" ? labels.hello : null);
+    setMessage((prev) => (text ? { text, id: (prev?.id ?? 0) + 1 } : null));
+  }
 
   // A reaction stays up for a while, then the bubble goes back to the greeting (top layout) or tucks away (side).
   useEffect(() => {

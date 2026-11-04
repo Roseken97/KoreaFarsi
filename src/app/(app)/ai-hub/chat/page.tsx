@@ -4,7 +4,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { getAiPracticeStats } from "@/lib/ai-practice/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { formatNumber } from "@/lib/i18n/config";
-import { ChatBox } from "@/components/chat/ChatBox";
+import { ChatWithBot } from "./ChatWithBot";
 import type { ReactNode } from "react";
 import { NOINDEX } from "@/lib/seo";
 
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.aiPractice.sections.chat, robots: NOINDEX };
 }
 
-/** The one real AI Hub section — the working chat assistant, plus the real progress numbers. */
+/** The one real AI Hub section — the working chat assistant with the robot reacting to it, plus the real progress numbers. */
 export default async function AiHubChatPage() {
   const [{ m, locale }, stats] = await Promise.all([getMessages(), getAiPracticeStats()]);
   const t = m.aiPractice;
@@ -31,7 +31,7 @@ export default async function AiHubChatPage() {
         </div>
       </section>
 
-      <ChatBox hideHeader />
+      <ChatWithBot />
 
       <p className="mt-6 text-center text-sm text-ink-faint italic">{t.quote}</p>
     </div>

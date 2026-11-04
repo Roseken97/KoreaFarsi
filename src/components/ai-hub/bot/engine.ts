@@ -5,7 +5,7 @@
  * in the 966×1271 artwork space.
  */
 
-export type BotState = "hello" | "idle" | "listen" | "think" | "speak" | "correct" | "wrong" | "hint" | "streak" | "sleepy" | "love";
+export type BotState = "hello" | "idle" | "happy" | "listen" | "think" | "speak" | "correct" | "wrong" | "hint" | "streak" | "sleepy" | "love";
 export type BotTap = "head" | "body";
 
 type Face = "happy" | "idle" | "wink" | "surprised" | "listen" | "think" | "speak" | "stars" | "excited" | "sad" | "focus" | "sleep" | "love" | "calm" | "giggle";
@@ -36,6 +36,7 @@ const GD = "#FFC978";
 const CARDS: Record<BotState, [string, string, string]> = {
   hello: ["안녕", "annyeong", CY],
   idle: ["한글", "hangeul", CY],
+  happy: ["좋아요", "joayo", CY],
   listen: ["🎙", "listening", CY],
   think: ["…", "checking", "#A9BCFF"],
   speak: ["감사", "gamsa", CY],
@@ -386,6 +387,11 @@ export function startBot({
         if (s < 2.2) T.aL = Math.sin(s * 11) * 0.17 * (1 - s / 2.2);
         break;
       case "idle": T.face = "idle"; break;
+      case "happy":
+        T.face = "happy";
+        if (s < 1.2) T.hr = Math.sin(s * 8) * 0.05 * (1 - s / 1.2);
+        if (s < 1.6) T.by = -Math.abs(Math.sin(s * Math.PI * 2)) * 8 * (1 - s / 1.6);
+        break;
       case "listen": T.face = "listen"; T.hr = 0.07 + Math.sin(t * 1.3) * 0.015; T.aR = -0.03; T.glow = 1.6 + Math.sin(t * 8) * 0.6; break;
       case "think": T.face = "think"; T.hr = -0.08; T.hy = -4; T.aR = -0.06 + Math.sin(t * 1.2) * 0.01; T.aL = 0.05; T.look = { x: 0.6, y: -0.5 }; break;
       case "speak": T.face = "speak"; T.hr = Math.sin(t * 1.5) * 0.035; T.hy = Math.sin(t * 6) * 3; T.aR = -0.04; T.aL = Math.sin(t * 3.1) * 0.07; break;

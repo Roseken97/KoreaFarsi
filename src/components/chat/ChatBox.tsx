@@ -23,7 +23,10 @@ function loadHistory(): Message[] {
   }
 }
 
-export function ChatBox({ hideHeader = false }: { hideHeader?: boolean } = {}) {
+/** What the assistant is doing right now, for a companion (the AI Hub robot) to act out. */
+export type ChatMood = "idle" | "listen" | "think" | "speak" | "error" | "limit";
+
+export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; onMood?: (mood: ChatMood) => void } = {}) {
   const { m, locale } = useI18n();
   const t = m.chat;
   const [messages, setMessages] = useState<Message[]>([]);
@@ -53,6 +56,12 @@ export function ChatBox({ hideHeader = false }: { hideHeader?: boolean } = {}) {
 
   const limitReached = status?.remaining === 0;
   const disabled = busy || !status?.configured || limitReached;
+
+  const last = messages[messages.length - 1];
+  const mood: ChatMood = limitReached ? "limit" : busy ? (last?.content ? "speak" : "think") : last?.error ? "error" : input.trim() ? "listen" : "idle";
+  useEffect(() => {
+    onMood?.(mood);
+  }, [mood, onMood]);
 
   async function ask(question: string) {
     const q = question.trim();

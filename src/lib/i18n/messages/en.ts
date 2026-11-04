@@ -695,6 +695,15 @@ export const en = {
       head: ["Hey! That tickles <ko>ㅋㅋㅋ</ko>", "<ko>뭐예요?</ko> What's up?", "My head is full of Korean words!"],
       body: ["Thanks for coming back every day! 💜", "<ko>화이팅!</ko> You've got this!", "Shall we learn a new sentence today?"],
       failed: "The robot couldn't load.",
+      chat: {
+        hello: "<ko>안녕!</ko> Ask me anything about Korean or life in Korea.",
+        listen: "I'm listening… go on, type.",
+        think: "One moment… I'm thinking.",
+        speak: "Here's your answer!",
+        happy: "<ko>좋아요!</ko> Anything else you'd like to ask?",
+        error: "Oops, something went wrong. Please try again.",
+        limit: "That's all your questions for today. See you tomorrow! <ko>내일 봐요</ko>",
+      },
     },
   },
   chat: {
