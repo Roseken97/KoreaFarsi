@@ -1,8 +1,9 @@
 /**
- * The AI Hub robot, drawn on a canvas from the original art cut into layers (body, head, two hands) plus two masks
+ * The AI Hub robot, drawn on a canvas from the original art cut into layers (body, head, right hand) plus two masks
  * (the visor and the tablet screen). The face and the tablet card are drawn live into those masks; everything else is
  * the artwork moved around its joints. Ported from the "KoreaFarsi AI Hub Bot 2D" artifact; all coordinates below are
- * in the 966×1271 artwork space.
+ * in the 966×1271 artwork space. The left hand is drawn in code (resting at the side, palm out when it waves); the body
+ * art was retouched where the original thumbs-up used to cover it.
  */
 
 export type BotState = "hello" | "idle" | "happy" | "listen" | "think" | "speak" | "correct" | "wrong" | "hint" | "streak" | "sleepy" | "love";
@@ -50,7 +51,7 @@ const CARDS: Record<BotState, [string, string, string]> = {
   love: ["♥", "", PK],
 };
 
-const LAYERS = { body: "body", head: "head", handL: "hand-l", handR: "hand-r", visor: "visor-mask", screen: "screen-mask" } as const;
+const LAYERS = { body: "body", head: "head", handR: "hand-r", visor: "visor-mask", screen: "screen-mask" } as const;
 type Images = Record<keyof typeof LAYERS, HTMLImageElement>;
 
 function loadImages(base: string): Promise<Images> {
@@ -172,6 +173,81 @@ function drawFaceShapes(ctx: Ctx, kind: Face, t: number, blink: number, talk: nu
     case "giggle":
       arcUp(el); arcUp(er); ctx.beginPath(); ctx.moveTo(mo[0] - 30, mo[1] - 10); ctx.quadraticCurveTo(mo[0], mo[1] + 38, mo[0] + 30, mo[1] - 10); ctx.closePath(); ctx.fill(); blush(); break;
   }
+}
+
+
+/* ---------- left hand (drawn, so it can open: a relaxed open hand at rest, palm out when waving) ---------- */
+const WRIST: Pt = [287, 772];
+/** Resting, the hand hangs down along the side of the body: the arm turned this far from pointing up (radians). */
+const HAND_REST = -2.55;
+
+/** One rounded finger from its base, `len` long, leaning `lean` radians off straight up. */
+function finger(path: Path2D, base: Pt, len: number, width: number, lean: number) {
+  const tip: Pt = [base[0] + Math.sin(lean) * len, base[1] - Math.cos(lean) * len];
+  const nx = Math.cos(lean) * (width / 2), ny = Math.sin(lean) * (width / 2);
+  path.moveTo(base[0] - nx, base[1] - ny);
+  path.lineTo(tip[0] - nx, tip[1] - ny);
+  path.arc(tip[0], tip[1], width / 2, lean + Math.PI, lean + Math.PI * 2);
+  path.lineTo(base[0] + nx, base[1] + ny);
+  path.closePath();
+}
+
+/**
+ * The glossy white robot glove, palm towards the viewer, in artwork space with the wrist at WRIST.
+ * `open` 1 = fingers straight and spread (waving), 0 = relaxed and curled in a little (resting).
+ */
+function drawOpenHand(ctx: Ctx, open: number) {
+  const spread = 0.05 + open * 0.07;
+  const len = (k: number) => (52 + open * 26) * k;
+  const parts: Path2D[] = [];
+  const palm = new Path2D();
+  palm.roundRect(WRIST[0] - 64, WRIST[1] - 168, 128, 132, [52, 52, 44, 44]);
+  const fingers = [
+    { x: -45, k: 0.84, lean: -spread * 2.2 },
+    { x: -16, k: 1, lean: -spread * 0.7 },
+    { x: 14, k: 0.98, lean: spread * 0.7 },
+    { x: 43, k: 0.82, lean: spread * 2.2 },
+  ].map(({ x, k, lean }) => {
+    const f = new Path2D();
+    finger(f, [WRIST[0] + x, WRIST[1] - 150], len(k), 31, lean);
+    return f;
+  });
+  const thumb = new Path2D();
+  finger(thumb, [WRIST[0] - 52, WRIST[1] - 78], 50 + open * 18, 34, -0.75 - open * 0.25);
+  const cuff = new Path2D();
+  cuff.roundRect(WRIST[0] - 40, WRIST[1] - 52, 80, 62, 22);
+  parts.push(cuff, thumb, palm, ...fingers);
+
+  ctx.save();
+  // Soft drop shadow under the whole glove.
+  ctx.shadowColor = "rgba(20,10,50,.35)";
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetX = 6;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = "#e9e5f2";
+  for (const part of parts) ctx.fill(part);
+  ctx.restore();
+
+  // Pearl-white shading, lit from the top left like the render.
+  const g = ctx.createLinearGradient(WRIST[0] - 90, WRIST[1] - 260, WRIST[0] + 80, WRIST[1]);
+  g.addColorStop(0, "#ffffff");
+  g.addColorStop(0.55, "#f3f0f8");
+  g.addColorStop(1, "#cfc8df");
+  ctx.save();
+  ctx.lineJoin = "round";
+  for (const part of parts) {
+    ctx.fillStyle = g;
+    ctx.fill(part);
+    ctx.strokeStyle = "rgba(96,78,150,.28)";
+    ctx.lineWidth = 3;
+    ctx.stroke(part);
+  }
+  // Gloss on the palm and the fingertips.
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  ctx.beginPath();
+  ctx.ellipse(WRIST[0] - 20, WRIST[1] - 128, 30, 16, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 /* ---------- particles (artwork space) ---------- */
@@ -372,10 +448,12 @@ export function startBot({
   }
 
   /** The greeting wave: the thumbs-up hand rises and swings side to side a few times. */
-  function wave(T: { aL: number; lY: number; hr: number; face: Face }, k: number, dur: number) {
+  function wave(T: { aL: number; lY: number; hr: number; open: number; raise: number; face: Face }, k: number, dur: number) {
     const env = Math.min(1, k / 0.25) * Math.min(1, (dur - k) / 0.35);
     T.aL = (Math.sin(k * 10) * 0.42 - 0.1) * env;
     T.lY = -58 * env;
+    T.open = env;
+    T.raise = env;
     T.hr = Math.sin(k * 5) * 0.035 * env;
     T.face = "happy";
   }
@@ -404,7 +482,7 @@ export function startBot({
 
   /** Standing poses only: everything stays on the feet. */
   function pose() {
-    const T = { hr: 0, hx: 0, hy: 0, by: 0, sq: 1, lean: 0, aL: 0, aR: 0, lY: 0, face: "happy" as Face, look: { x: Math.sin(t * 0.37) * 0.6, y: Math.sin(t * 0.53) * 0.3 }, glow: 1, dim: 1 };
+    const T = { hr: 0, hx: 0, hy: 0, by: 0, sq: 1, lean: 0, aL: 0, aR: 0, lY: 0, open: 0, raise: 0, face: "happy" as Face, look: { x: Math.sin(t * 0.37) * 0.6, y: Math.sin(t * 0.53) * 0.3 }, glow: 1, dim: 1 };
     const br = Math.sin(t * 2.2);
     T.sq = 1 + br * 0.006;
     T.hr = Math.sin(t * 0.9) * 0.02;
@@ -433,6 +511,8 @@ export function startBot({
         const pump = s < 1.8 ? Math.max(0, Math.sin(s * Math.PI * 3.3)) : 0;
         T.aL = -0.13 * pump;
         T.lY = -14 * pump;
+        T.raise = s < 1.8 ? 1 : 0;
+        T.open = T.raise;
         break;
       }
       case "wrong": T.face = "sad"; T.hr = s < 1 ? Math.sin(s * 22) * 0.08 * (1 - s) : -0.05; T.hy = 10; T.sq = 0.99; T.lean = -0.012; T.dim = 0.85; T.aL = 0.1; T.lY = 10; T.aR = 0.07; break;
@@ -446,6 +526,8 @@ export function startBot({
         const pump = s < 2.2 ? Math.max(0, Math.sin(s * Math.PI * 4)) : 0;
         T.aL = -0.15 * pump;
         T.lY = -18 * pump;
+        T.raise = s < 2.2 ? 1 : 0;
+        T.open = T.raise;
         T.aR = -0.07 * pump;
         break;
       }
@@ -462,8 +544,8 @@ export function startBot({
         case "wink": T.face = "wink"; T.hr = 0.05 * Math.sin(Math.min(1, k / 0.3) * Math.PI * 0.5) * fade; break;
         case "look": T.look = { x: Math.sin(k * 2.4) * 1.1, y: -0.2 }; T.hr = Math.sin(k * 2.4) * 0.05; T.face = "idle"; break;
         case "nod": T.hy = Math.abs(Math.sin(k * 9)) * 9 * fade; T.face = "calm"; break;
-        case "hop": T.by = -Math.abs(Math.sin(k * Math.PI * 2)) * 26 * fade; T.sq = 1 + Math.sin(k * Math.PI * 4) * 0.02 * fade; T.face = "excited"; T.aL = -0.12 * fade; T.lY = -16 * fade; break;
-        case "surprised": T.face = "surprised"; T.by = -20 * Math.exp(-k * 5); T.sq = 1 + 0.04 * Math.exp(-k * 6); T.aL = -0.1 * fade; T.lY = -20 * fade; T.aR = -0.06 * fade; break;
+        case "hop": T.open = 0.7 * fade; T.raise = 0.8 * fade; T.by = -Math.abs(Math.sin(k * Math.PI * 2)) * 26 * fade; T.sq = 1 + Math.sin(k * Math.PI * 4) * 0.02 * fade; T.face = "excited"; T.aL = -0.12 * fade; T.lY = -16 * fade; break;
+        case "surprised": T.open = 0.9 * fade; T.raise = 0.85 * fade; T.face = "surprised"; T.by = -20 * Math.exp(-k * 5); T.sq = 1 + 0.04 * Math.exp(-k * 6); T.aL = -0.1 * fade; T.lY = -20 * fade; T.aR = -0.06 * fade; break;
         case "dizzy": T.face = "dizzy"; T.hr = Math.sin(k * 7) * 0.065 * fade; T.lean = Math.sin(k * 3.5) * 0.02 * fade; T.hy = 4; break;
       }
     }
@@ -492,7 +574,7 @@ export function startBot({
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
 
-  const cur = { hr: 0, hx: 0, hy: 0, sq: 1, lean: 0, glow: 1, dim: 1, aL: 0, aR: 0, lY: 0, by: 0 };
+  const cur = { hr: 0, hx: 0, hy: 0, sq: 1, lean: 0, glow: 1, dim: 1, aL: 0, aR: 0, lY: 0, by: 0, open: 0, raise: 0 };
   const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
   let last = performance.now();
 
@@ -509,6 +591,8 @@ export function startBot({
     cur.by = T.by;
     cur.aL = damp(cur.aL, T.aL, state === "correct" || state === "streak" || state === "hello" || override ? 30 : 8, dt);
     cur.lY = damp(cur.lY, T.lY, 14, dt);
+    cur.open = damp(cur.open, T.open, 10, dt);
+    cur.raise = damp(cur.raise, T.raise, 7, dt);
     nextBlink -= dt;
     if (nextBlink < 0) { blink = Math.min(1, blink + dt * 14); if (blink >= 1) nextBlink = 2 + Math.random() * 3; }
     else blink = Math.max(0, blink - dt * 10);
@@ -595,10 +679,11 @@ export function startBot({
     cx.globalCompositeOperation = "source-over";
     cx.restore();
     cx.save();
-    cx.translate(M.handL[0], M.handL[1] + cur.lY);
-    cx.rotate(cur.aL);
-    cx.translate(-M.handL[0], -M.handL[1]);
-    cx.drawImage(img.handL, 0, 0);
+    // The arm swings from hanging at the side (raise 0) up to the chest (raise 1), turning at the wrist joint.
+    cx.translate(WRIST[0], WRIST[1] + cur.lY * cur.raise);
+    cx.rotate(cur.aL + HAND_REST * (1 - cur.raise));
+    cx.translate(-WRIST[0], -WRIST[1]);
+    drawOpenHand(cx, cur.open);
     cx.restore();
     ambient(dt);
     drawParts(dt);
