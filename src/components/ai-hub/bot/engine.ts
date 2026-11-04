@@ -2,7 +2,7 @@
  * The AI Hub robot, drawn on a canvas from the character art (the waving pose) cut into two layers, the body and the
  * raised arm, plus two masks (the face screen and the tablet screen). The face and the tablet card are drawn live into
  * those masks; the arm swings from its shoulder; everything moves with the body's bob, squash and lean. All coordinates
- * below are in the 1312×1199 artwork space.
+ * below are in the 1239×1270 artwork space.
  */
 
 export type BotState = "hello" | "idle" | "happy" | "listen" | "think" | "speak" | "correct" | "wrong" | "hint" | "streak" | "sleepy" | "love";
@@ -15,21 +15,21 @@ type Pt = [number, number];
 type Ctx = CanvasRenderingContext2D;
 
 const M = {
-  size: [1312, 1199] as Pt,
-  pivot: [700, 600] as Pt,
-  visor: [494, 212, 911, 500],
-  cupL: [312, 466] as Pt,
-  cupR: [905, 300] as Pt,
-  tablet: { o: [520, 648] as Pt, u: [149, 29] as Pt, v: [-14, 238] as Pt },
-  feet: 1171,
+  size: [1239, 1270] as Pt,
+  pivot: [680, 620] as Pt,
+  visor: [447, 238, 894, 542],
+  cupL: [246, 500] as Pt,
+  cupR: [900, 360] as Pt,
+  tablet: { o: [471, 693] as Pt, u: [163, 34] as Pt, v: [4, 253] as Pt },
+  feet: 1232,
   /** Top of the head (the speech bubble sits above it). */
   top: 40,
   /** The floor under the feet: centre x and width. */
-  floor: [650, 800] as Pt,
+  floor: [630, 760] as Pt,
   /** The shoulder end of the raised arm, which it swings around. */
-  arm: [955, 598] as Pt,
-  /** Just above the waving hand, for the motion lines. */
-  waveMark: [1110, 330] as Pt,
+  arm: [905, 640] as Pt,
+  /** Centre of the motion lines drawn beside the waving hand. */
+  waveMark: [985, 470] as Pt,
 };
 
 /**
@@ -37,7 +37,7 @@ const M = {
  * moved onto this robot's screen, which faces three-quarters and tilts up to the right.
  */
 const FACE = { origin: [249, 245] as Pt, eyeL: [379, 393] as Pt, eyeR: [615, 393] as Pt, mouth: [495, 431] as Pt, blushL: [337, 438] as Pt, blushR: [660, 438] as Pt };
-const FACE_FIT = { from: [248, 148] as Pt, to: [223, 130] as Pt, angle: -0.226, scale: 0.85 };
+const FACE_FIT = { from: [248, 148] as Pt, to: [246, 144] as Pt, angle: -0.213, scale: 0.96 };
 
 const CY = "#3CE9F7";
 const PK = "#FF6FDB";
@@ -619,10 +619,10 @@ export function startBot({
       cx.lineCap = "round";
       const [wx, wy] = M.waveMark;
       const swing = Math.sin(t * 9) * 0.12;
-      for (const [r, w] of [[46, 10], [80, 9]]) {
+      for (const [r, w] of [[120, 11], [165, 10]]) {
         cx.lineWidth = w;
         cx.beginPath();
-        cx.arc(wx - 40, wy + 60, r, -1.25 + swing, -0.35 + swing);
+        cx.arc(wx, wy, r, -1.3 + swing, -0.45 + swing);
         cx.stroke();
       }
       cx.restore();
