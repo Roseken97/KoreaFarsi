@@ -2,6 +2,7 @@
 
 import { ArcCarousel, type ArcCard } from "@/components/ai-hub/ArcCarousel";
 import { MODE_ILLUSTRATIONS } from "@/components/ai-hub/ModeIllustrations";
+import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import { ChatBubbleIcon, DictionaryIcon, HeadphonesIcon, MicIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -14,7 +15,7 @@ const SECTION_STYLE: Record<string, Pick<ArcCard, "Icon" | "bg" | "text" | "kore
 };
 
 /**
- * AI Hub: immersive dark carousel experience with premium purple/lavender aesthetic.
+ * AI Hub: the robot greets the learner above an immersive dark carousel (premium purple/lavender aesthetic).
  * Each card's own page lives under /ai-hub/<key>; each card shows an illustration of its mode.
  */
 export function AiPracticeView() {
@@ -30,8 +31,9 @@ export function AiPracticeView() {
   }));
 
   return (
-    <div className="animate-fade-up flex w-full h-dvh flex-col items-center justify-center px-4">
+    <div className="animate-fade-up flex min-h-dvh w-full flex-col items-center justify-center px-4 py-6">
       <div className="w-full max-w-2xl">
+        <HubBot labels={t.bot} className="mx-auto mb-2 h-[clamp(180px,28dvh,280px)] w-full max-w-[420px]" />
         <ArcCarousel cards={cards} labels={t.card} formatNumber={(n) => nf.format(n)} />
       </div>
     </div>
