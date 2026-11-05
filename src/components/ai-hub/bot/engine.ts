@@ -670,9 +670,9 @@ export function startBot({
       cx.shadowColor = "#e9d5ff";
       cx.shadowBlur = 14;
       cx.lineCap = "round";
-      const wx = handAt.x + 50, wy = handAt.y + 40;
+      const wx = handAt.x + 80, wy = handAt.y + 60;
       const swing = Math.sin(t * 9) * 0.12;
-      for (const [r, w] of [[95, 9], [125, 9]]) {
+      for (const [r, w] of [[150, 9], [182, 9]]) {
         cx.lineWidth = w;
         cx.beginPath();
         cx.arc(wx, wy, r, Math.PI + 0.48 - swing, Math.PI + 1.22 - swing);
