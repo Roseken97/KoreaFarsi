@@ -1,9 +1,9 @@
 /**
- * The AI Hub robot, assembled on a canvas from the character art: the body (scarf, legs and the left arm) from the parts
- * sheet, the front-facing head from the standing pose, and a jointed right arm (an upper arm, then a hand piece at the
- * elbow) that hangs at its side and lifts to wave, give a thumbs up, pump a fist, point, show OK, a finger heart or a V,
- * or open its palm. The face is drawn live into the head's screen; the head tilts on its own; everything moves with the
- * body's bob, squash and lean. All coordinates below are in the 1134×1387 artwork space.
+ * The AI Hub robot, drawn on a canvas from the character art (the waving pose, its waving arm taken out) as two layers,
+ * the body (holding the tablet) and the head, plus a jointed arm built from the parts sheet: an upper arm, then a hand
+ * piece at the elbow, that hangs at its side and lifts to wave, give a thumbs up, pump a fist, point, show OK, a finger
+ * heart or a V, or open its palm. The face and the tablet card are drawn live into masks; the head tilts on its own;
+ * everything moves with the body's bob, squash and lean. All coordinates below are in the 1254×1254 artwork space.
  */
 
 export type BotState = "hello" | "idle" | "happy" | "listen" | "think" | "speak" | "correct" | "wrong" | "hint" | "streak" | "sleepy" | "love";
@@ -16,23 +16,25 @@ type Pt = [number, number];
 type Ctx = CanvasRenderingContext2D;
 
 const M = {
-  size: [1134, 1387] as Pt,
+  size: [1254, 1254] as Pt,
   /** The neck: the head tilts around it, and the speech bubble and effects are placed from it. */
-  pivot: [567, 652] as Pt,
-  visor: [319, 326, 811, 603],
-  cupL: [285, 475] as Pt,
-  cupR: [905, 475] as Pt,
-  feet: 1318,
+  pivot: [630, 605] as Pt,
+  visor: [405, 272, 853, 534],
+  cupL: [290, 410] as Pt,
+  cupR: [970, 410] as Pt,
+  /** The tablet's screen: one corner, then the vectors along its top and its side. */
+  tablet: { o: [880, 695] as Pt, u: [155, -25] as Pt, v: [-80, 170] as Pt },
+  feet: 1184,
   /** Top of the head (the speech bubble sits above it). */
-  top: 110,
+  top: 40,
   /** The floor under the feet: centre x and width. */
-  floor: [565, 640] as Pt,
-  /** The right shoulder socket, where the moving arm hangs from. */
-  shoulder: [826, 835] as Pt,
+  floor: [590, 600] as Pt,
+  /** The shoulder socket the moving arm hangs from (on the viewer's left, so the arm is drawn mirrored). */
+  shoulder: [455, 735] as Pt,
 };
 
 /* ---------- the moving arm ---------- */
-/** What the right arm is doing: hanging at the side, or raised with one of the hands. */
+/** What the free arm is doing: hanging at the side, or raised with one of the hands. */
 export type ArmPose = "rest" | "wave" | "thumbs" | "fist" | "point" | "ok" | "heart" | "vsign" | "palm";
 const ARM_FILES = ["upper", "rest", "wave", "thumbs", "fist", "point", "ok", "heart", "vsign", "palm"] as const;
 /** Parts are drawn this much bigger than in the parts sheet. */
@@ -63,13 +65,28 @@ const HAND_SWAP = -0.95;
  * moved onto this robot's screen.
  */
 const FACE = { origin: [249, 245] as Pt, eyeL: [379, 393] as Pt, eyeR: [615, 393] as Pt, mouth: [495, 431] as Pt, blushL: [337, 438] as Pt, blushR: [660, 438] as Pt };
-const FACE_FIT = { from: [248, 148] as Pt, to: [251, 144] as Pt, angle: 0, scale: 1.03 };
+const FACE_FIT = { from: [248, 148] as Pt, to: [226, 128] as Pt, angle: 0, scale: 0.94 };
 
 const CY = "#3CE9F7";
 const PK = "#FF6FDB";
 const GD = "#FFC978";
 
-const LAYERS = { body: "body", head: "head", visor: "visor-mask" } as const;
+const CARDS: Record<BotState, [string, string, string]> = {
+  hello: ["안녕", "annyeong", CY],
+  idle: ["한글", "hangeul", CY],
+  happy: ["좋아요", "joayo", CY],
+  listen: ["🎙", "listening", CY],
+  think: ["…", "checking", "#A9BCFF"],
+  speak: ["감사", "gamsa", CY],
+  correct: ["정답", "correct", GD],
+  wrong: ["다시", "again", PK],
+  hint: ["아/어", "ending", GD],
+  streak: ["7일", "streak", GD],
+  sleepy: ["zzz", "", "#A9BCFF"],
+  love: ["♥", "", PK],
+};
+
+const LAYERS = { body: "body", head: "head", visor: "visor-mask", screen: "screen-mask" } as const;
 type Images = Record<keyof typeof LAYERS, HTMLImageElement> & { arm: Record<(typeof ARM_FILES)[number], HTMLImageElement> };
 
 function loadImage(src: string) {
@@ -245,6 +262,16 @@ export function startBot({
   vc.height = VH;
   const vx = vc.getContext("2d")!;
 
+  const TW = 300, TH = 360;
+  const tc = document.createElement("canvas");
+  tc.width = TW;
+  tc.height = TH;
+  const tx = tc.getContext("2d")!;
+  const tl = document.createElement("canvas");
+  tl.width = M.size[0];
+  tl.height = M.size[1];
+  const tlx = tl.getContext("2d")!;
+
   function drawVisor(kind: Face, t: number, blink: number, talk: number, look: { x: number; y: number }, dim: number) {
     if (!img) return;
     vx.clearRect(0, 0, VW, VH);
@@ -280,6 +307,38 @@ export function startBot({
     vx.globalCompositeOperation = "destination-in";
     vx.drawImage(img.visor, M.visor[0], M.visor[1], VW, VH, 0, 0, VW, VH);
     vx.restore();
+  }
+
+  function drawTablet(card: [string, string, string], glowK: number) {
+    if (!img) return;
+    const g = tx.createLinearGradient(0, 0, TW, TH);
+    g.addColorStop(0, "#3A2A7A");
+    g.addColorStop(1, "#140D33");
+    tx.fillStyle = g;
+    tx.fillRect(0, 0, TW, TH);
+    tx.save();
+    tx.textAlign = "center";
+    tx.textBaseline = "middle";
+    tx.fillStyle = card[2];
+    tx.shadowColor = card[2];
+    tx.shadowBlur = 24 * glowK;
+    tx.font = `700 ${card[0].length > 2 ? 74 : 96}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+    tx.fillText(card[0], TW / 2, TH * 0.42);
+    tx.shadowBlur = 0;
+    tx.fillStyle = "rgba(245,243,255,.75)";
+    tx.font = "600 30px sans-serif";
+    tx.fillText(card[1], TW / 2, TH * 0.42 + 78);
+    tx.restore();
+    // Bake into artwork space with the tablet's affine, masked by its screen.
+    const T = M.tablet;
+    tlx.setTransform(1, 0, 0, 1, 0, 0);
+    tlx.clearRect(0, 0, tl.width, tl.height);
+    tlx.setTransform(T.u[0] / TW, T.u[1] / TW, T.v[0] / TH, T.v[1] / TH, T.o[0], T.o[1]);
+    tlx.drawImage(tc, 0, 0);
+    tlx.setTransform(1, 0, 0, 1, 0, 0);
+    tlx.globalCompositeOperation = "destination-in";
+    tlx.drawImage(img.screen, 0, 0);
+    tlx.globalCompositeOperation = "source-over";
   }
 
   const parts: Particle[] = [];
@@ -514,6 +573,7 @@ export function startBot({
     else blink = Math.max(0, blink - dt * 10);
     const talk = state === "speak" ? Math.abs(Math.sin(t * 11) * Math.sin(t * 3.7)) : 0;
     drawVisor(T.face, t, blink, talk, T.look, cur.dim);
+    drawTablet(CARDS[state], cur.glow);
 
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
@@ -564,6 +624,7 @@ export function startBot({
     cx.scale(sc * (2 - cur.sq), sc * cur.sq);
     cx.translate(-M.pivot[0], -M.feet + cur.by);
     cx.drawImage(img.body, 0, 0);
+    cx.drawImage(tl, 0, 0);
     // The head, tilting around the neck, with the live face on its screen.
     cx.save();
     cx.translate(M.pivot[0], M.pivot[1] + cur.hy);
@@ -586,7 +647,7 @@ export function startBot({
     }
     cx.globalCompositeOperation = "source-over";
     cx.restore();
-    // The right arm, in front: upper arm from the shoulder, then the hand piece turned to the forearm's direction.
+    // The free arm, in front (mirrored, as it's on the viewer's left): upper arm from the shoulder, then the hand piece turned to the forearm's direction.
     let handAt: DOMPoint | null = null;
     {
       const base = cx.getTransform();
@@ -594,6 +655,7 @@ export function startBot({
       const lower = ARM[cur.shoulder < HAND_SWAP ? raisedHand : "rest"], sprite = img.arm[lower.file];
       cx.save();
       cx.translate(M.shoulder[0], M.shoulder[1]);
+      cx.scale(-1, 1);
       cx.rotate(theta);
       cx.scale(ARM_SCALE, ARM_SCALE);
       cx.drawImage(img.arm.upper, -UPPER.anchor[0], -UPPER.anchor[1]);
@@ -612,12 +674,12 @@ export function startBot({
       cx.shadowColor = "#e9d5ff";
       cx.shadowBlur = 14;
       cx.lineCap = "round";
-      const wx = handAt.x - 40, wy = handAt.y + 60;
+      const wx = handAt.x + 40, wy = handAt.y + 60;
       const swing = Math.sin(t * 9) * 0.12;
       for (const [r, w] of [[130, 11], [170, 11]]) {
         cx.lineWidth = w;
         cx.beginPath();
-        cx.arc(wx, wy, r, -1.22 + swing, -0.48 + swing);
+        cx.arc(wx, wy, r, Math.PI + 0.48 - swing, Math.PI + 1.22 - swing);
         cx.stroke();
       }
       cx.restore();
