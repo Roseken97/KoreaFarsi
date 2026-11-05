@@ -8,6 +8,7 @@ import { catalogueClient, isCreator } from "@/lib/preview";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { Course, CourseOutline, CourseUnit, CourseLesson, CourseResource, CourseReview, UnitWithLessons } from "./types";
 import { flattenLessons } from "./types";
+import { sanitizeExercises } from "@/lib/practice/exercises";
 
 /** Courses with "Available" off are left out; an admin preview (`includeHidden`) also gets the ones marked "Preview". */
 export async function getCourses(includeHidden = false): Promise<Course[]> {
@@ -150,10 +151,10 @@ async function selectLessonStructure(supabase: SupabaseClient, courseId: string)
 
 /** A lesson as listed in an outline: the content fields exist but are empty until getLessonWithCourse loads them for an entitled user. */
 function withoutContent(l: LessonStructure): CourseLesson {
-  return { ...l, video_path: null, slides: [], script: null, script_en: null, vocabulary: [], notes: null, materials: [], parts: [] };
+  return { ...l, video_path: null, slides: [], script: null, script_en: null, vocabulary: [], notes: null, materials: [], parts: [], exercises: [] };
 }
 
-type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts">;
+type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts" | "exercises">;
 
 /**
  * The teaching material of one lesson. Read with the service role because the public API no longer
@@ -174,7 +175,10 @@ const getLessonContent = cache(async (lessonId: string): Promise<LessonContent |
     console.error("[courses] lesson content:", error.message);
     return null;
   }
-  return (data as LessonContent | null) ?? null;
+  if (!data) return null;
+  // Read on its own so lessons keep working before migration 0040 adds the column.
+  const { data: ex } = await store.from("course_lessons").select("exercises").eq("id", lessonId).maybeSingle();
+  return { ...(data as Omit<LessonContent, "exercises">), exercises: sanitizeExercises((ex as { exercises?: unknown } | null)?.exercises) };
 });
 
 export async function getLessonWithCourse(courseSlug: string, lessonId: string) {
@@ -185,7 +189,7 @@ export async function getLessonWithCourse(courseSlug: string, lessonId: string) 
   // Content only for someone who may open the course; everyone else gets the empty shell and the locked screen.
   const content = outline.hasAccess ? await getLessonContent(lessonId) : null;
   const lesson: CourseLesson = content
-    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [] }
+    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [], exercises: content.exercises ?? [] }
     : listed;
   return { outline, lesson };
 }

@@ -1,4 +1,4 @@
-import type { ExerciseType } from "@/lib/practice/lessons";
+import type { ExerciseType } from "@/lib/practice/exercises";
 
 /** A glossy little icon for each kind of exercise (lesson intro grid, completion checklist). */
 export function TypeIcon({ type, size = 30 }: { type: ExerciseType; size?: number }) {

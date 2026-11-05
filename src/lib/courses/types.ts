@@ -1,3 +1,5 @@
+import type { Exercise } from "@/lib/practice/exercises";
+
 export type VocabularyEntry = { ko: string; fa: string; en?: string };
 export type SlideContent = { title: string; title_en?: string; body: string; body_en?: string; ko?: string; chart?: "consonants" | "vowels" };
 export type LessonMaterial = { title: string; title_en?: string; file_path: string };
@@ -88,6 +90,8 @@ export type CourseLesson = {
   objectives_en: string | null;
   materials: LessonMaterial[];
   parts: LessonPart[];
+  /** Interactive exercises run by the practice player (empty until migration 0040 or when the card has none). */
+  exercises: Exercise[];
 };
 
 export type UnitWithLessons = CourseUnit & { lessons: CourseLesson[] };

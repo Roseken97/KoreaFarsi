@@ -6,6 +6,7 @@ import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { isLessonKind } from "./lessonKinds";
+import { sanitizeExercises } from "@/lib/practice/exercises";
 import type { LessonKind } from "./types";
 import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
 
@@ -281,4 +282,25 @@ export async function deleteResource(id: string, courseId: string): Promise<Admi
   if (error) return { ok: false, error: "generic" };
   revalidatePath(`/admin/courses/${courseId}`);
   return { ok: true };
+}
+
+export type ExercisesResult = { ok: true; count: number } | { ok: false; error: "forbidden" | "migration" | "generic" };
+
+/**
+ * Saves a lesson card's interactive exercises, in order. They are cleaned first (unknown types and incomplete
+ * exercises are dropped; see sanitizeExercises), and `count` reports how many were kept. "migration" means the
+ * exercises column doesn't exist yet (migration 0040).
+ */
+export async function saveLessonExercises(lessonId: string, courseId: string, exercises: unknown): Promise<ExercisesResult> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const clean = sanitizeExercises(exercises);
+  const { error } = await store.from("course_lessons").update({ exercises: clean }).eq("id", lessonId).eq("course_id", courseId);
+  if (error) {
+    console.error("[admin/lessons] exercises:", error.message);
+    return { ok: false, error: /exercises/.test(error.message) ? "migration" : "generic" };
+  }
+  revalidatePath(`/admin/courses/${courseId}`);
+  revalidatePath("/courses", "layout");
+  return { ok: true, count: clean.length };
 }

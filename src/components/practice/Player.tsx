@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { savePracticeProgress } from "@/lib/practice/actions";
 import { canRecognize, recognizeKorean, saveLocal, speakKorean } from "@/lib/practice/client";
 import { LETTERS } from "@/lib/practice/hangul";
-import { LESSONS, getLesson, stableShuffle, type Exercise, type ExerciseType } from "@/lib/practice/lessons";
+import { EXERCISE_TYPES, answerOf, stableShuffle, type Exercise, type ExerciseType } from "@/lib/practice/exercises";
 import { StrokeWriter } from "./StrokeWriter";
 import { TypeIcon } from "./TypeIcon";
 import { BackArrow, PillButton, PillLink, PracticeScreen, Ring, SoundIcon, Waveform, glass, glassActive, roundButton } from "./ui";
@@ -18,16 +18,35 @@ const HEARTS = 3;
 type Outcome = { firstTry: boolean };
 
 /**
- * Plays a lesson's exercises one after another: a progress bar and hearts on top, the exercise, then feedback and
- * Next. A wrong choice costs a heart (writing and speaking don't); out of hearts, the lesson starts over. Progress is
- * saved after every exercise (to the account when signed in, otherwise in this browser), and the run ends on a
- * score screen.
+ * Plays a lesson card's exercises one after another: a progress bar and hearts on top, the exercise, then feedback
+ * and Next. A wrong choice costs a heart (writing and speaking don't); out of hearts, the run starts over. Progress is
+ * saved after every exercise (to the account when signed in, and in this browser), and the run ends on a score
+ * screen; finishing marks the lesson card done.
  */
-export function Player({ lessonKey, startStep, stored }: { lessonKey: string; startStep: number; stored: boolean }) {
+export function Player({
+  lessonId,
+  courseSlug,
+  exercises,
+  label,
+  startStep,
+  stored,
+  backHref,
+  nextHref,
+}: {
+  lessonId: string;
+  courseSlug: string;
+  exercises: Exercise[];
+  /** Names the card on the score screen, e.g. "Lesson 2". */
+  label: string;
+  startStep: number;
+  stored: boolean;
+  backHref: string;
+  nextHref: string | null;
+}) {
   const { m, locale } = useI18n();
   const t = m.practice;
-  const lesson = getLesson(lessonKey)!;
-  const total = lesson.exercises.length;
+  const total = exercises.length;
+  const lessonKey = lessonId;
   const [index, setIndex] = useState(Math.min(startStep, total - 1));
   const [hearts, setHearts] = useState(HEARTS);
   const [outcomes, setOutcomes] = useState<Record<number, Outcome>>({});
@@ -36,11 +55,12 @@ export function Player({ lessonKey, startStep, stored }: { lessonKey: string; st
   const [run, setRun] = useState(0);
   const savedRemote = useRef(stored);
   const nf = (n: number) => formatNumber(n, locale);
-  const ex = lesson.exercises[index];
+  const ex = exercises[index];
 
   function save(step: number, score: number | null) {
     saveLocal(lessonKey, { step: score === null ? step : 0, best: score, done: score !== null });
-    if (savedRemote.current) savePracticeProgress(lessonKey, step, score).then((r) => (savedRemote.current = r.ok));
+    // The finish always goes to the server (it marks the lesson done); steps only while the account stores them.
+    if (savedRemote.current || score !== null) savePracticeProgress(lessonId, courseSlug, step, score).then((r) => (savedRemote.current = r.ok));
   }
 
   function record(correct: boolean, costsHeart = true) {
@@ -72,13 +92,13 @@ export function Player({ lessonKey, startStep, stored }: { lessonKey: string; st
 
   if (finished) {
     const score = Math.round((Object.values(outcomes).filter((o) => o.firstTry).length / total) * 100);
-    return <Complete lessonKey={lessonKey} score={score} outcomes={outcomes} stored={stored} />;
+    return <Complete exercises={exercises} label={label} score={score} outcomes={outcomes} stored={stored} backHref={backHref} nextHref={nextHref} />;
   }
 
   return (
     <PracticeScreen bare>
       <header className="flex items-center justify-between gap-3">
-        <Link href={`/practice/${lessonKey}`} aria-label={t.back} className={roundButton}>
+        <Link href={backHref} aria-label={t.back} className={roundButton}>
           <BackArrow />
         </Link>
         <div className="flex flex-1 flex-col items-center gap-1.5">
@@ -131,7 +151,7 @@ function ExerciseView({ ex, seed, answered, onResult, onNext }: { ex: Exercise; 
     }
   }
 
-  const answer = ex.type === "combine" ? ex.options[0] : "answer" in ex ? ex.answer : null;
+  const answer = answerOf(ex);
   const options = "options" in ex ? stableShuffle(ex.options, seed) : [];
 
   let body: ReactNode = null;
@@ -444,19 +464,31 @@ function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman:
   );
 }
 
-/* ---------- the end of the lesson ---------- */
+/* ---------- the end of the run ---------- */
 
-const TYPE_ORDER: ExerciseType[] = ["listen", "speak", "write", "combine", "meaning", "quiz"];
-
-function Complete({ lessonKey, score, outcomes, stored }: { lessonKey: string; score: number; outcomes: Record<number, Outcome>; stored: boolean }) {
+function Complete({
+  exercises,
+  label,
+  score,
+  outcomes,
+  stored,
+  backHref,
+  nextHref,
+}: {
+  exercises: Exercise[];
+  label: string;
+  score: number;
+  outcomes: Record<number, Outcome>;
+  stored: boolean;
+  backHref: string;
+  nextHref: string | null;
+}) {
   const { m, locale } = useI18n();
   const t = m.practice;
-  const lesson = getLesson(lessonKey)!;
   const nf = (n: number) => formatNumber(n, locale);
   const stars = score >= 90 ? 3 : score >= 60 ? 2 : 1;
-  const next = LESSONS.find((l) => l.track === lesson.track && l.number === lesson.number + 1);
-  const types = TYPE_ORDER.filter((type) => lesson.exercises.some((e) => e.type === type));
-  const firstTry = (type: ExerciseType) => lesson.exercises.every((e, i) => e.type !== type || outcomes[i]?.firstTry);
+  const types = EXERCISE_TYPES.filter((type) => exercises.some((e) => e.type === type));
+  const firstTry = (type: ExerciseType) => exercises.every((e, i) => e.type !== type || outcomes[i]?.firstTry);
 
   return (
     <PracticeScreen bare>
@@ -473,7 +505,7 @@ function Complete({ lessonKey, score, outcomes, stored }: { lessonKey: string; s
           <span key={i} aria-hidden="true" className="absolute rotate-45 rounded-sm" style={{ left: left as string, top: top as string, width: size as number, height: size as number, background: color as string }} />
         ))}
         <Image src="/practice/trophy.webp" alt="" width={320} height={320} unoptimized className="size-40" />
-        <h1 className="mt-1 text-[26px] font-black">{fmt(t.completeTitle, { n: nf(lesson.number) })}</h1>
+        <h1 className="mt-1 text-[26px] font-black">{fmt(t.completeTitle, { name: label })}</h1>
         <div className="mt-3 flex gap-2" aria-label={`${nf(stars)}/3`}>
           {[0, 1, 2].map((i) => (
             <svg key={i} width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
@@ -507,9 +539,9 @@ function Complete({ lessonKey, score, outcomes, stored }: { lessonKey: string; s
       {!stored && <p className="mt-4 text-center text-[12px] text-white/60">{t.guestNote}</p>}
 
       <div className="mt-6 space-y-3">
-        {next ? <PillLink href={`/practice/${next.key}`}>{t.nextLesson}</PillLink> : null}
-        <PillLink ghost href="/practice">
-          {t.backToList}
+        {nextHref ? <PillLink href={nextHref}>{t.nextLesson}</PillLink> : null}
+        <PillLink ghost href={backHref}>
+          {t.backToLesson}
         </PillLink>
       </div>
     </PracticeScreen>

@@ -24,6 +24,7 @@ import { partKind, type Course, type CourseLesson, type CourseResource, type Cou
 import { LESSON_KINDS } from "@/lib/courses/lessonKinds";
 import { UNIT_ICON_KEYS, UNIT_ICONS } from "@/lib/courses/unitIcons";
 import { UploadProgress, useUpload } from "./useUpload";
+import { ExercisesEditor } from "./ExercisesEditor";
 
 const EMPTY_LESSON = (unitId: string, courseId: string, sortOrder: number): LessonInput => ({
   id: null,
@@ -338,6 +339,7 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
   const [addingLesson, setAddingLesson] = useState(false);
   const [editing, setEditing] = useState<LessonInput | null>(null);
   const [contentFor, setContentFor] = useState<LessonInput | null>(null);
+  const [exercisesFor, setExercisesFor] = useState<string | null>(null);
   const [savingIcon, setSavingIcon] = useState(false);
   const [renaming, setRenaming] = useState<{ title: string; title_en: string } | null>(null);
   const [savingName, setSavingName] = useState(false);
@@ -425,12 +427,16 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
               <span className={`ms-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${l.parts.length > 0 ? "bg-success-soft text-success" : "bg-cream-deep text-ink-faint"}`}>
                 {l.parts.length > 0 ? `${l.parts.length} parts` : l.video_path ? "old video" : "no content"}
               </span>
+              {(l.exercises?.length ?? 0) > 0 && (
+                <span className="ms-1.5 rounded-full bg-violet-soft px-2 py-0.5 text-[11px] font-semibold text-violet">{l.exercises.length} exercises</span>
+              )}
             </span>
             <div className="flex shrink-0 items-center gap-3">
               <button
                 onClick={() => {
                   setAddingLesson(false);
                   setEditing(null);
+                  setExercisesFor(null);
                   setContentFor(toLessonInput(l));
                 }}
                 className="text-xs font-medium text-violet"
@@ -439,7 +445,19 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
               </button>
               <button
                 onClick={() => {
+                  setAddingLesson(false);
+                  setEditing(null);
                   setContentFor(null);
+                  setExercisesFor(l.id);
+                }}
+                className="text-xs font-medium text-violet"
+              >
+                Exercises
+              </button>
+              <button
+                onClick={() => {
+                  setContentFor(null);
+                  setExercisesFor(null);
                   setEditing(toLessonInput(l));
                 }}
                 className="text-xs font-medium text-teal-deep"
@@ -462,7 +480,9 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
         ))}
       </ul>
 
-      {contentFor ? (
+      {exercisesFor && lessons.some((l) => l.id === exercisesFor) ? (
+        <ExercisesEditor key={exercisesFor} lesson={lessons.find((l) => l.id === exercisesFor)!} courseId={course.id} onClose={() => setExercisesFor(null)} />
+      ) : contentFor ? (
         <LessonContentForm key={contentFor.id} input={contentFor} courseSlug={course.slug} onCancel={() => setContentFor(null)} onSaved={() => setContentFor(null)} onError={onError} />
       ) : editing ? (
         <LessonForm

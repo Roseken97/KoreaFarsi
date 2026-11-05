@@ -11,7 +11,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const { m } = useI18n();
   // The exercise player is a focused full-screen flow, like the mockup: no tab bar while answering.
-  if (/^\/practice\/[^/]+\/play/.test(pathname)) return null;
+  if (/^\/courses\/[^/]+\/lessons\/[^/]+\/practice/.test(pathname)) return null;
 
   return (
     <nav aria-label={m.nav.label} className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-app px-3 pb-3">

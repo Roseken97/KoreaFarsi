@@ -14,6 +14,8 @@ import { partKind, type CourseLesson, type PartKind } from "@/lib/courses/types"
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { playSound } from "@/lib/ui/sound";
+import { TypeIcon } from "@/components/practice/TypeIcon";
+import { EXERCISE_TYPES } from "@/lib/practice/exercises";
 import { BookmarkButton } from "./BookmarkButton";
 import { LessonMaterials } from "./LessonMaterials";
 import { PartDisplay } from "./PartDisplay";
@@ -84,6 +86,13 @@ export function LessonView({
   }
   if (!partsMode && lesson.notes) steps.push({ key: "notes", title: t.tabs.notes, subtitle: t.pathHints.notes, Icon: DictionaryIcon });
 
+  // A card with exercises is finished by finishing them (the player marks it done). A card that is only exercises
+  // shows no video/slides area at all.
+  const hasExercises = lesson.exercises.length > 0;
+  const exercisesOnly =
+    hasExercises && !partsMode && !lesson.video_path && lesson.slides.length === 0 && !script && lesson.vocabulary.length === 0 && !lesson.notes;
+  const exerciseTypes = EXERCISE_TYPES.filter((type) => lesson.exercises.some((e) => e.type === type));
+
   function toggle() {
     const next = !done;
     setDone(next);
@@ -122,7 +131,7 @@ export function LessonView({
 
   const activeKey = steps[activeIndex].key;
   const isLastStep = activeIndex === steps.length - 1;
-  const canFinish = done || lastSeen;
+  const canFinish = hasExercises ? done : done || lastSeen;
   /** Under text and files with no end of their own: "Continue", or on the last step "I've finished this part". */
   const stepDone = (isLastStep && lastSeen) ? null : (
     <button onClick={advance} className="mt-4 flex items-center gap-1 text-sm font-semibold text-teal-deep">
@@ -136,7 +145,7 @@ export function LessonView({
       {/* Display — content switches to whichever step is active in the path below */}
       {partsMode && <PartDisplay key={activeKey} lessonId={lesson.id} part={lesson.parts[activeIndex]} isLastStep={isLastStep} finished={isLastStep && lastSeen} onFinished={advance} />}
 
-      {activeKey === "content" &&
+      {activeKey === "content" && !exercisesOnly &&
         (isSlides ? (
           lesson.slides.length === 0 ? (
             <p className="rounded-card bg-surface p-4 text-sm text-ink-soft shadow-soft">{t.noSlides}</p>
@@ -249,7 +258,41 @@ export function LessonView({
       </section>
 
       {/* Learning path — vertical, connected; each box shows its own topic + details, next stays locked until the current one has been seen */}
-      {steps.length > 1 && (
+      {/* Interactive exercises: opens the full-screen player; finishing them completes the card. */}
+      {hasExercises && (
+        <section className="relative overflow-hidden rounded-card bg-[radial-gradient(120%_120%_at_0%_0%,#5a2db0_0%,#2a1263_60%,#170a3d_100%)] p-4 text-white shadow-[0_18px_34px_-20px_rgba(60,20,140,0.9)]">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold">{m.practice.sectionTitle}</h2>
+              <p className="mt-0.5 text-[13px] text-white/70">{fmt(m.practice.sectionCount, { n: formatNumber(lesson.exercises.length, locale) })}</p>
+            </div>
+            {done && (
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#4ade80] to-[#16a34a]">
+                <CheckIcon width={18} height={18} />
+              </span>
+            )}
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {exerciseTypes.map((type) => (
+              <li key={type} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.08] py-1 ps-1 pe-3 text-[12px]">
+                <span className="grid size-7 place-items-center rounded-full bg-white/10">
+                  <TypeIcon type={type} size={18} />
+                </span>
+                {m.practice.types[type]}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={`/courses/${courseSlug}/lessons/${lesson.id}/practice`}
+            className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#c5a3ff] to-[#7b4bdc] text-[16px] font-bold text-white shadow-[0_10px_28px_-8px_rgba(150,100,255,0.75),inset_0_1px_0_rgba(255,255,255,0.45)] transition active:scale-[0.98]"
+          >
+            <PlayIcon width={16} height={16} />
+            {m.practice.start}
+          </Link>
+        </section>
+      )}
+
+      {steps.length > 1 && !exercisesOnly && (
         <div>
           <p className="mb-2 text-xs font-semibold text-ink-faint">{t.pathTitle}</p>
           <div className="flex flex-col gap-3">
@@ -312,7 +355,7 @@ export function LessonView({
         </section>
       )}
 
-      {!canFinish && <p className="rounded-field bg-cream-deep px-4 py-3 text-[13px] leading-6 text-ink-soft">{t.finishAllFirst}</p>}
+      {!canFinish && <p className="rounded-field bg-cream-deep px-4 py-3 text-[13px] leading-6 text-ink-soft">{hasExercises ? m.practice.finishExercisesFirst : t.finishAllFirst}</p>}
 
       <Button variant={done ? "secondary" : "primary"} onClick={toggle} disabled={pending || going || !canFinish} data-sound="off">
         <CheckIcon width={18} height={18} />
