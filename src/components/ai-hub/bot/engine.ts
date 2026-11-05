@@ -1,8 +1,8 @@
 /**
- * The AI Hub robot, drawn on a canvas from the character art (the waving pose, its waving arm taken out) as two layers,
- * the body (holding the tablet) and the head, plus a jointed arm built from the parts sheet: an upper arm, then a hand
- * piece at the elbow, that hangs at its side and lifts to wave, give a thumbs up, pump a fist, point, show OK, a finger
- * heart or a V, or open its palm. The face and the tablet card are drawn live into masks; the head tilts on its own;
+ * The AI Hub robot, drawn on a canvas from the character art (the waving pose) as layers: the body with its raised arm
+ * and the tablet, the head, and the waving hand on its own. The arm stays as drawn; only the hand moves, turning at the
+ * wrist to wave, or changing at the wrist into another hand from the parts sheet (thumbs up, fist, point, OK, a finger
+ * heart, a V or an open palm). The face and the tablet card are drawn live into masks; the head tilts on its own;
  * everything moves with the body's bob, squash and lean. All coordinates below are in the 1254×1254 artwork space.
  */
 
@@ -23,42 +23,39 @@ const M = {
   cupL: [290, 410] as Pt,
   cupR: [970, 410] as Pt,
   /** The tablet's screen: one corner, then the vectors along its top and its side. */
-  tablet: { o: [880, 695] as Pt, u: [155, -25] as Pt, v: [-80, 170] as Pt },
-  feet: 1184,
+  tablet: { o: [870, 630] as Pt, u: [150, -18] as Pt, v: [-80, 228] as Pt },
+  feet: 1186,
   /** Top of the head (the speech bubble sits above it). */
   top: 40,
   /** The floor under the feet: centre x and width. */
   floor: [590, 600] as Pt,
-  /** The shoulder socket the moving arm hangs from (on the viewer's left, so the arm is drawn mirrored). */
-  shoulder: [455, 735] as Pt,
+  /** The wrist: the middle of the raised arm's cuff band, where the hand turns and changes. */
+  wrist: [295, 656] as Pt,
 };
 
-/* ---------- the moving arm ---------- */
-/** What the free arm is doing: hanging at the side, or raised with one of the hands. */
-export type ArmPose = "rest" | "wave" | "thumbs" | "fist" | "point" | "ok" | "heart" | "vsign" | "palm";
-const ARM_FILES = ["upper", "rest", "wave", "thumbs", "fist", "point", "ok", "heart", "vsign", "palm"] as const;
-/** Parts are drawn this much bigger than in the parts sheet. */
-const ARM_SCALE = 1.3;
-/** The upper arm: its top sits in the shoulder; `len` px further down is the elbow. */
-const UPPER = { anchor: [58, 35] as Pt, len: 93 };
+/* ---------- the hand ---------- */
+/** What the hand is doing: the drawn open hand ("open", which also waves), or one of the parts-sheet hands. */
+export type HandPose = "open" | "thumbs" | "fist" | "point" | "ok" | "heart" | "vsign" | "palm";
+const HAND_FILES = ["thumbs", "fist", "point", "ok", "heart", "vsign", "palm"] as const;
+/** The drawn hand is a tile cut from the artwork; this is where its top-left corner sits. */
+const OPEN_HAND_AT: Pt = [100, 450];
+/** Which way the arm points out of the wrist (radians clockwise from straight up). */
+const FOREARM = -0.4;
+/** The parts-sheet hands are drawn this much bigger, mirrored (they are right hands; this is the robot's right hand seen from the front). */
+const HAND_SCALE = 1.27;
 /**
- * Each pose: the piece at the elbow, its forearm end (sprite px) and which way its hand points in the sprite (radians
- * clockwise from straight up), then the arm's angle at the shoulder (0 = hanging straight down, negative = lifted out
- * to the side) and the forearm's direction (clockwise from straight up).
+ * Each parts-sheet hand: the middle of its cuff band (sprite px), which lines up with the wrist, and the band's angle,
+ * which is also the way its fingers point (clockwise from straight up). `tilt` turns the hand a little further.
  */
-const ARM: Record<ArmPose, { file: (typeof ARM_FILES)[number]; anchor: Pt; dir: number; shoulder: number; forearm: number }> = {
-  rest: { file: "rest", anchor: [58, 10], dir: Math.PI, shoulder: -0.5, forearm: Math.PI - 0.5 },
-  wave: { file: "wave", anchor: [34, 185], dir: 0.33, shoulder: -1.9, forearm: 0.1 },
-  thumbs: { file: "thumbs", anchor: [32, 160], dir: 0.83, shoulder: -1.3, forearm: 0.15 },
-  fist: { file: "fist", anchor: [36, 142], dir: 0.45, shoulder: -2.1, forearm: -0.05 },
-  point: { file: "point", anchor: [28, 160], dir: 0.67, shoulder: -1.5, forearm: 1.15 },
-  ok: { file: "ok", anchor: [29, 175], dir: 0.54, shoulder: -1.4, forearm: 0.1 },
-  heart: { file: "heart", anchor: [25, 153], dir: 0.54, shoulder: -1.4, forearm: 0.1 },
-  vsign: { file: "vsign", anchor: [25, 182], dir: 0.57, shoulder: -1.4, forearm: 0.1 },
-  palm: { file: "palm", anchor: [24, 132], dir: 0.94, shoulder: -1.25, forearm: 1.1 },
+const HANDS: Record<(typeof HAND_FILES)[number], { anchor: Pt; dir: number; tilt: number }> = {
+  thumbs: { anchor: [57, 132], dir: 0.87, tilt: 0.1 },
+  fist: { anchor: [54, 107], dir: 0.32, tilt: 0 },
+  point: { anchor: [51, 128], dir: 0.7, tilt: -0.5 },
+  ok: { anchor: [50, 151], dir: 0.5, tilt: 0.1 },
+  heart: { anchor: [52, 123], dir: 0.65, tilt: 0.1 },
+  vsign: { anchor: [59, 151], dir: 0.54, tilt: 0.1 },
+  palm: { anchor: [57, 107], dir: 0.81, tilt: -0.6 },
 };
-/** Once the arm is lifted past this shoulder angle, the raised hand replaces the hanging fist (and back). */
-const HAND_SWAP = -0.95;
 
 /**
  * The face is drawn in "face space" (the first robot's screen, where these were tuned) and then turned, scaled and
@@ -86,8 +83,8 @@ const CARDS: Record<BotState, [string, string, string]> = {
   love: ["♥", "", PK],
 };
 
-const LAYERS = { body: "body", head: "head", visor: "visor-mask", screen: "screen-mask" } as const;
-type Images = Record<keyof typeof LAYERS, HTMLImageElement> & { arm: Record<(typeof ARM_FILES)[number], HTMLImageElement> };
+const LAYERS = { body: "body", head: "head", hand: "hand", visor: "visor-mask", screen: "screen-mask" } as const;
+type Images = Record<keyof typeof LAYERS, HTMLImageElement> & { hands: Record<(typeof HAND_FILES)[number], HTMLImageElement> };
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -101,9 +98,9 @@ function loadImage(src: string) {
 async function loadImages(base: string): Promise<Images> {
   const [layers, arm] = await Promise.all([
     Promise.all(Object.entries(LAYERS).map(async ([key, file]) => [key, await loadImage(`${base}/${file}.webp`)] as const)),
-    Promise.all(ARM_FILES.map(async (name) => [name, await loadImage(`${base}/arm/${name}.webp`)] as const)),
+    Promise.all(HAND_FILES.map(async (name) => [name, await loadImage(`${base}/arm/${name}.webp`)] as const)),
   ]);
-  return { ...(Object.fromEntries(layers) as Record<keyof typeof LAYERS, HTMLImageElement>), arm: Object.fromEntries(arm) as Images["arm"] };
+  return { ...(Object.fromEntries(layers) as Record<keyof typeof LAYERS, HTMLImageElement>), hands: Object.fromEntries(arm) as Images["hands"] };
 }
 
 /* ---------- face (drawn in visor space, in the original's neon line style) ---------- */
@@ -418,11 +415,11 @@ export function startBot({
     if (move === "hop") emit("star", 3, hx, M.feet - 30, { speed: 260, size: 30, g: 500, spread: 2 });
   }
 
-  /** The greeting wave: the arm lifts from the side, the open hand swings a few times, then the arm goes back down. */
-  function wave(T: { aL: number; hr: number; face: Face; waving: number; arm: ArmPose }, k: number, dur: number) {
+  /** The greeting wave: the open hand swings at the wrist a few times, with motion lines beside it. */
+  function wave(T: { aL: number; hr: number; face: Face; waving: number; hand: HandPose }, k: number, dur: number) {
     const env = Math.min(1, k / 0.5) * Math.min(1, (dur - k) / 0.4);
-    T.arm = k < dur - 0.45 ? "wave" : "rest";
-    T.aL = Math.sin(k * 9) * 0.22 * env;
+    T.hand = "open";
+    T.aL = Math.sin(k * 9) * 0.32 * env;
     T.waving = env;
     T.hr = Math.sin(k * 5) * 0.035 * env;
     T.face = "happy";
@@ -452,7 +449,7 @@ export function startBot({
 
   /** Standing poses only: everything stays on the feet. */
   function pose() {
-    const T = { hr: 0, hx: 0, hy: 0, by: 0, sq: 1, lean: 0, aL: 0, aR: 0, lY: 0, waving: 0, arm: "rest" as ArmPose, face: "happy" as Face, look: { x: Math.sin(t * 0.37) * 0.6, y: Math.sin(t * 0.53) * 0.3 }, glow: 1, dim: 1 };
+    const T = { hr: 0, hx: 0, hy: 0, by: 0, sq: 1, lean: 0, aL: 0, aR: 0, lY: 0, waving: 0, hand: "open" as HandPose, face: "happy" as Face, look: { x: Math.sin(t * 0.37) * 0.6, y: Math.sin(t * 0.53) * 0.3 }, glow: 1, dim: 1 };
     const br = Math.sin(t * 2.2);
     T.sq = 1 + br * 0.006;
     T.hr = Math.sin(t * 0.9) * 0.02;
@@ -470,11 +467,11 @@ export function startBot({
         T.face = "happy";
         if (s < 1.2) T.hr = Math.sin(s * 8) * 0.05 * (1 - s / 1.2);
         if (s < 1.6) T.by = -Math.abs(Math.sin(s * Math.PI * 2)) * 8 * (1 - s / 1.6);
-        T.arm = s < 2.4 ? "ok" : "rest";
+        T.hand = s < 2.4 ? "ok" : "open";
         break;
       case "listen": T.face = "listen"; T.hr = 0.07 + Math.sin(t * 1.3) * 0.015; T.aR = -0.03; T.glow = 1.6 + Math.sin(t * 8) * 0.6; break;
       case "think": T.face = "think"; T.hr = -0.08; T.hy = -4; T.aR = -0.06 + Math.sin(t * 1.2) * 0.01; T.aL = 0.05; T.look = { x: 0.6, y: -0.5 }; break;
-      case "speak": T.face = "speak"; T.hr = Math.sin(t * 1.5) * 0.035; T.hy = Math.sin(t * 6) * 3; T.aR = -0.04; T.aL = Math.sin(t * 3.1) * 0.12; T.arm = "palm"; break;
+      case "speak": T.face = "speak"; T.hr = Math.sin(t * 1.5) * 0.035; T.hy = Math.sin(t * 6) * 3; T.aR = -0.04; T.aL = Math.sin(t * 3.1) * 0.12; T.hand = "palm"; break;
       case "correct": {
         T.face = "stars";
         T.by = -(s < 1.1 ? Math.abs(Math.sin(s * Math.PI * 2.7)) * (1 - s / 1.1) : 0) * 26;
@@ -482,11 +479,11 @@ export function startBot({
         const pump = s < 1.8 ? Math.max(0, Math.sin(s * Math.PI * 3.3)) : 0;
         T.aL = -0.13 * pump;
         T.lY = -14 * pump;
-        T.arm = s < 2.6 ? "thumbs" : "rest";
+        T.hand = s < 2.6 ? "thumbs" : "open";
         break;
       }
       case "wrong": T.face = "sad"; T.hr = s < 1 ? Math.sin(s * 22) * 0.08 * (1 - s) : -0.05; T.hy = 10; T.sq = 0.99; T.lean = -0.012; T.dim = 0.85; T.aL = 0.1; T.lY = 10; T.aR = 0.07; break;
-      case "hint": T.face = "focus"; T.hr = 0.05 + Math.sin(t * 2) * 0.02; T.lean = 0.015; T.aR = -0.09 + Math.sin(t * 2) * 0.01; T.look = { x: 0.4, y: 0.4 }; T.aL = Math.sin(t * 2.4) * 0.05; T.arm = "point"; break;
+      case "hint": T.face = "focus"; T.hr = 0.05 + Math.sin(t * 2) * 0.02; T.lean = 0.015; T.aR = -0.09 + Math.sin(t * 2) * 0.01; T.look = { x: 0.4, y: 0.4 }; T.aL = Math.sin(t * 2.4) * 0.05; T.hand = "point"; break;
       case "streak": {
         T.face = "excited";
         const b = s < 1.6 ? Math.abs(Math.sin(s * Math.PI * 2.5)) * (1 - s / 1.6) : 0;
@@ -497,24 +494,24 @@ export function startBot({
         T.aL = -0.25 * pump;
         T.lY = -18 * pump;
         T.aR = -0.07 * pump;
-        T.arm = s < 2.6 ? "fist" : "rest";
+        T.hand = s < 2.6 ? "fist" : "open";
         break;
       }
       case "sleepy": T.face = "sleep"; T.hr = 0.045 + Math.sin(t * 1.1) * 0.015; T.hy = 12 + Math.sin(t * 1.1) * 4; T.sq = 1 + Math.sin(t * 1.1) * 0.012; T.dim = 0.65; T.glow = 0.5; T.aL = 0.12; T.lY = 14; T.aR = 0.08; break;
-      case "love": T.face = "love"; T.hr = Math.sin(t * 3) * 0.06; T.by = -Math.abs(Math.sin(t * 3)) * 6; T.aL = Math.sin(t * 6) * 0.08; T.arm = "heart"; break;
+      case "love": T.face = "love"; T.hr = Math.sin(t * 3) * 0.06; T.by = -Math.abs(Math.sin(t * 3)) * 6; T.aL = Math.sin(t * 6) * 0.08; T.hand = "heart"; break;
     }
     if (override) {
       const k = overrideT, d = DURATION[override];
       const fade = 1 - k / d;
       switch (override) {
         case "giggle": T.face = "giggle"; T.hr = Math.sin(k * 26) * 0.07 * fade; T.sq = 1 - 0.035 * Math.exp(-k * 6) * Math.cos(k * 30); break;
-        case "boop": T.arm = k < d - 0.3 ? "heart" : "rest"; T.face = "love"; T.sq = 1 - 0.05 * Math.exp(-k * 5) * Math.cos(k * 26); T.by = -6 * Math.exp(-k * 4); T.aL = -0.12 * Math.exp(-k * 3) * Math.abs(Math.sin(k * 12)); break;
+        case "boop": T.hand = k < d - 0.3 ? "heart" : "open"; T.face = "love"; T.sq = 1 - 0.05 * Math.exp(-k * 5) * Math.cos(k * 26); T.by = -6 * Math.exp(-k * 4); T.aL = -0.12 * Math.exp(-k * 3) * Math.abs(Math.sin(k * 12)); break;
         case "wave": wave(T, k, d); break;
-        case "wink": T.arm = k < d - 0.3 ? "vsign" : "rest"; T.face = "wink"; T.hr = 0.05 * Math.sin(Math.min(1, k / 0.3) * Math.PI * 0.5) * fade; break;
+        case "wink": T.hand = k < d - 0.3 ? "vsign" : "open"; T.face = "wink"; T.hr = 0.05 * Math.sin(Math.min(1, k / 0.3) * Math.PI * 0.5) * fade; break;
         case "look": T.look = { x: Math.sin(k * 2.4) * 1.1, y: -0.2 }; T.hr = Math.sin(k * 2.4) * 0.05; T.face = "idle"; break;
         case "nod": T.hy = Math.abs(Math.sin(k * 9)) * 9 * fade; T.face = "calm"; break;
-        case "hop": T.arm = k < d - 0.3 ? "fist" : "rest"; T.by = -Math.abs(Math.sin(k * Math.PI * 2)) * 26 * fade; T.sq = 1 + Math.sin(k * Math.PI * 4) * 0.02 * fade; T.face = "excited"; T.aL = -0.12 * fade; T.lY = -16 * fade; break;
-        case "surprised": T.arm = k < d - 0.3 ? "palm" : "rest"; T.face = "surprised"; T.by = -20 * Math.exp(-k * 5); T.sq = 1 + 0.04 * Math.exp(-k * 6); T.aL = -0.1 * fade; T.lY = -20 * fade; T.aR = -0.06 * fade; break;
+        case "hop": T.hand = k < d - 0.3 ? "fist" : "open"; T.by = -Math.abs(Math.sin(k * Math.PI * 2)) * 26 * fade; T.sq = 1 + Math.sin(k * Math.PI * 4) * 0.02 * fade; T.face = "excited"; T.aL = -0.12 * fade; T.lY = -16 * fade; break;
+        case "surprised": T.hand = k < d - 0.3 ? "palm" : "open"; T.face = "surprised"; T.by = -20 * Math.exp(-k * 5); T.sq = 1 + 0.04 * Math.exp(-k * 6); T.aL = -0.1 * fade; T.lY = -20 * fade; T.aR = -0.06 * fade; break;
         case "dizzy": T.face = "dizzy"; T.hr = Math.sin(k * 7) * 0.065 * fade; T.lean = Math.sin(k * 3.5) * 0.02 * fade; T.hy = 4; break;
       }
     }
@@ -543,9 +540,9 @@ export function startBot({
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
 
-  const cur = { hr: 0, hx: 0, hy: 0, sq: 1, lean: 0, glow: 1, dim: 1, aL: 0, aR: 0, lY: 0, by: 0, waving: 0, shoulder: ARM.rest.shoulder, forearm: ARM.rest.forearm };
-  /** The raised hand being shown; it stays while the arm comes back down, so the hand doesn't change mid-air. */
-  let raisedHand: ArmPose = "wave";
+  const cur = { hr: 0, hx: 0, hy: 0, sq: 1, lean: 0, glow: 1, dim: 1, aL: 0, aR: 0, lY: 0, by: 0, waving: 0, wrist: 0, pop: 1 };
+  /** The hand being shown; a change makes it pop in at the wrist. */
+  let shownHand: HandPose = "open";
   const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
   let last = performance.now();
 
@@ -563,11 +560,10 @@ export function startBot({
     cur.aL = damp(cur.aL, T.aL, state === "correct" || state === "streak" || state === "hello" || override ? 30 : 8, dt);
     cur.lY = damp(cur.lY, T.lY, 14, dt);
     cur.waving = damp(cur.waving, T.waving, 8, dt);
-    // The arm swings to its pose at a natural pace; the sway (aL) rides on top.
-    const armPose = ARM[T.arm];
-    if (T.arm !== "rest") raisedHand = T.arm;
-    cur.shoulder = damp(cur.shoulder, armPose.shoulder + T.aL * (T.arm === "rest" ? 0.6 : 1), 6, dt);
-    cur.forearm = damp(cur.forearm, armPose.forearm + (T.arm === "rest" ? T.aL * 0.6 : T.aL * 0.5), 6, dt);
+    // The hand turns at the wrist (a gentle sway at rest, a wide swing when waving); a new hand pops in.
+    if (T.hand !== shownHand) { shownHand = T.hand; cur.pop = 0.6; }
+    cur.pop = damp(cur.pop, 1, 10, dt);
+    cur.wrist = damp(cur.wrist, T.aL + Math.sin(t * 1.6) * 0.04, 10, dt);
     nextBlink -= dt;
     if (nextBlink < 0) { blink = Math.min(1, blink + dt * 14); if (blink >= 1) nextBlink = 2 + Math.random() * 3; }
     else blink = Math.max(0, blink - dt * 10);
@@ -647,23 +643,23 @@ export function startBot({
     }
     cx.globalCompositeOperation = "source-over";
     cx.restore();
-    // The free arm, in front (mirrored, as it's on the viewer's left): upper arm from the shoulder, then the hand piece turned to the forearm's direction.
+    // The hand, turning and changing at the wrist (in front of the head, which it sits beside).
     let handAt: DOMPoint | null = null;
     {
       const base = cx.getTransform();
-      const theta = cur.shoulder + Math.sin(t * 1.8) * 0.02;
-      const lower = ARM[cur.shoulder < HAND_SWAP ? raisedHand : "rest"], sprite = img.arm[lower.file];
       cx.save();
-      cx.translate(M.shoulder[0], M.shoulder[1]);
-      cx.scale(-1, 1);
-      cx.rotate(theta);
-      cx.scale(ARM_SCALE, ARM_SCALE);
-      cx.drawImage(img.arm.upper, -UPPER.anchor[0], -UPPER.anchor[1]);
-      cx.translate(0, UPPER.len);
-      cx.rotate(cur.forearm - lower.dir - theta);
-      cx.drawImage(sprite, -lower.anchor[0], -lower.anchor[1]);
-      // Where the hand is, in artwork space, for the wave's motion lines.
-      handAt = base.inverse().transformPoint(cx.getTransform().transformPoint(new DOMPoint(sprite.width / 2 - lower.anchor[0], sprite.height / 3 - lower.anchor[1])));
+      cx.translate(M.wrist[0], M.wrist[1]);
+      cx.rotate(cur.wrist);
+      cx.scale(cur.pop, cur.pop);
+      if (shownHand === "open") {
+        cx.drawImage(img.hand, OPEN_HAND_AT[0] - M.wrist[0], OPEN_HAND_AT[1] - M.wrist[1]);
+        handAt = base.inverse().transformPoint(cx.getTransform().transformPoint(new DOMPoint(-60, -90)));
+      } else {
+        const h = HANDS[shownHand];
+        cx.rotate(FOREARM + h.tilt + h.dir);
+        cx.scale(-HAND_SCALE, HAND_SCALE);
+        cx.drawImage(img.hands[shownHand], -h.anchor[0], -h.anchor[1]);
+      }
       cx.restore();
     }
     // Motion lines beside the hand while it waves, like the character sheet.
@@ -674,9 +670,9 @@ export function startBot({
       cx.shadowColor = "#e9d5ff";
       cx.shadowBlur = 14;
       cx.lineCap = "round";
-      const wx = handAt.x + 40, wy = handAt.y + 60;
+      const wx = handAt.x + 50, wy = handAt.y + 40;
       const swing = Math.sin(t * 9) * 0.12;
-      for (const [r, w] of [[130, 11], [170, 11]]) {
+      for (const [r, w] of [[95, 9], [125, 9]]) {
         cx.lineWidth = w;
         cx.beginPath();
         cx.arc(wx, wy, r, Math.PI + 0.48 - swing, Math.PI + 1.22 - swing);
