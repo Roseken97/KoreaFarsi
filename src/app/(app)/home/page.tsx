@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
@@ -157,6 +158,21 @@ export default async function HomePage() {
           );
         })}
       </section>
+
+      {/* Interactive practice — the night-violet look of the practice section itself. */}
+      <MotionCard
+        href="/practice"
+        className="relative mt-4 flex min-h-28 items-center gap-4 overflow-hidden rounded-hero bg-[radial-gradient(120%_120%_at_0%_0%,#5a2db0_0%,#2a1263_60%,#170a3d_100%)] p-4 text-white shadow-[0_18px_34px_-20px_rgba(60,20,140,0.9)]"
+      >
+        <Image src="/practice/lesson-listen.webp" alt="" width={120} height={120} unoptimized className="relative size-16 shrink-0" />
+        <span className="relative min-w-0 flex-1">
+          <span className="block font-display text-lg font-bold">{m.practice.homeTitle}</span>
+          <span className="mt-0.5 block text-[13px] leading-6 text-white/75">{m.practice.homeBody}</span>
+        </span>
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-white/15">
+          <ArrowForwardIcon width={16} height={16} />
+        </span>
+      </MotionCard>
 
       <div className="mt-8 grid gap-6">
         {/* Continue Your Journey — circular progress + color block, real once a course exists */}

@@ -342,3 +342,14 @@ body {
     opacity: 0.6;
   }
 }
+
+/* Practice: waveform bars pulsing while a sound plays or the mic listens. */
+@keyframes kf-wave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
