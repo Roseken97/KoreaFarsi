@@ -4,13 +4,13 @@ import { measuredSeconds } from "./duration";
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
-import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
+import { isMissingColumn, writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { isLessonKind } from "./lessonKinds";
 import { sanitizeExercises } from "@/lib/practice/exercises";
 import type { LessonKind } from "./types";
 import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "category" | "generic" };
 export type UploadTicketResult = { ok: true; path: string; token: string; bucket: "courses" } | { ok: false; error: "forbidden" | "generic" };
 
 async function guard() {
@@ -84,6 +84,8 @@ export type CourseInput = {
   is_preview: boolean;
   sort_order: number;
   skills: CourseSkill[];
+  /** Which shop and My Courses lane it sits in. */
+  category: "four-skills" | "specialized";
 };
 
 export async function saveCourse(input: CourseInput): Promise<AdminResult> {
@@ -108,9 +110,26 @@ export async function saveCourse(input: CourseInput): Promise<AdminResult> {
     is_preview: input.is_preview,
     sort_order: input.sort_order,
     skills: input.skills,
+    category: input.category === "specialized" ? "specialized" : "four-skills",
   };
 
-  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", (r) => (input.id ? store.from("courses").update(r).eq("id", input.id) : store.from("courses").insert(r)));
+  // Before migration 0041 there is no category column: a four-skills course (the default) still saves without it,
+  // a specialized one can't, and says so.
+  let categoryMissing = false;
+  const write = async (r: Partial<typeof row>) => {
+    const save = (x: Partial<typeof row>) => (input.id ? store.from("courses").update(x).eq("id", input.id) : store.from("courses").insert(x));
+    const first = await save(r);
+    if (!isMissingColumn(first.error, "category")) return first;
+    if (r.category === "specialized") {
+      categoryMissing = true;
+      return first;
+    }
+    const rest = { ...r };
+    delete rest.category;
+    return save(rest);
+  };
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", write);
+  if (categoryMissing) return { ok: false, error: "category" };
   if (needsMigration) return { ok: false, error: "video" };
   if (error) return { ok: false, error: error.code === "23505" ? "slug" : "generic" };
   revalidatePath("/admin/courses");

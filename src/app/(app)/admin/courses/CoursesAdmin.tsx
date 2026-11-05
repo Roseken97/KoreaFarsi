@@ -28,7 +28,11 @@ const EMPTY: CourseInput = {
   is_preview: false,
   sort_order: 0,
   skills: [],
+  category: "four-skills",
 };
+
+const CATEGORY_MIGRATION_TEXT =
+  "Specialized courses need a database update first: run supabase/migrations/0041_course_category.sql in Supabase → SQL Editor, then save again.";
 
 function toInput(c: Course): CourseInput {
   return {
@@ -46,6 +50,7 @@ function toInput(c: Course): CourseInput {
     is_preview: c.is_preview,
     sort_order: c.sort_order,
     skills: c.skills ?? [],
+    category: c.category === "specialized" ? "specialized" : "four-skills",
   };
 }
 
@@ -58,7 +63,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
   const [inlineEditing, setInlineEditing] = useState<string | null>(null);
   const [inlineForms, setInlineForms] = useState<Record<string, { title: string; title_en: string }>>({});
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : r.error === "category" ? CATEGORY_MIGRATION_TEXT : "Couldn't save. Please try again.");
 
   function set<K extends keyof CourseInput>(key: K, value: CourseInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -119,6 +124,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
       is_preview: course.is_preview,
       sort_order: course.sort_order,
       skills: course.skills ?? [],
+      category: course.category === "specialized" ? "specialized" : "four-skills",
     });
 
     setSaving(false);
@@ -151,6 +157,25 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Slug" value={form.slug} onChange={(e) => set("slug", e.target.value)} ltr required />
           <Field label="Level (type beginner / intermediate / advanced to match the course list filter)" value={form.level} onChange={(e) => set("level", e.target.value)} ltr />
+          <fieldset className="flex flex-col gap-1.5 sm:col-span-2">
+            <legend className="text-sm font-medium">Category (the lane it shows in, in the shop and in My Courses)</legend>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["four-skills", "دوره‌های چهارمهارت · Four skills"],
+                  ["specialized", "دوره‌های تخصصی · Specialized"],
+                ] as const
+              ).map(([value, label]) => (
+                <label
+                  key={value}
+                  className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm ${form.category === value ? "border-teal bg-teal-mist font-semibold text-teal-deep" : "border-line"}`}
+                >
+                  <input type="radio" name="category" value={value} checked={form.category === value} onChange={() => set("category", value)} className="size-4" />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <Field label="Title (Persian)" value={form.title} onChange={(e) => set("title", e.target.value)} required />
           <Field label="Title (English)" value={form.title_en} onChange={(e) => set("title_en", e.target.value)} ltr />
         </div>
@@ -271,6 +296,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
                           </p>
                           {c.title_en && <p className="mt-0.5 text-sm text-ink-soft" dir="ltr">{c.title_en}</p>}
                           <p className="mt-1 text-xs text-ink-soft">
+                            {c.category === "specialized" ? "Specialized · " : "Four skills · "}
                             {c.product_id ? "Gated by product" : "Open to everyone"}
                             {!c.is_available && (c.is_preview ? " · preview" : " · hidden")}
                           </p>
