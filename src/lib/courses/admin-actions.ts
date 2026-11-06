@@ -303,16 +303,19 @@ export async function deleteResource(id: string, courseId: string): Promise<Admi
   return { ok: true };
 }
 
-export type ExercisesResult = { ok: true; count: number } | { ok: false; error: "forbidden" | "migration" | "generic" };
+export type ExercisesResult = { ok: true; count: number } | { ok: false; error: "forbidden" | "migration" | "not-practice" | "generic" };
 
 /**
- * Saves a lesson card's interactive exercises, in order. They are cleaned first (unknown types and incomplete
+ * Saves a practice card's interactive exercises, in order (any other card type gets "not-practice"). They are cleaned first (unknown types and incomplete
  * exercises are dropped; see sanitizeExercises), and `count` reports how many were kept. "migration" means the
  * exercises column doesn't exist yet (migration 0040).
  */
 export async function saveLessonExercises(lessonId: string, courseId: string, exercises: unknown): Promise<ExercisesResult> {
   const store = await guard();
   if (!store) return { ok: false, error: "forbidden" };
+  // Exercises belong to practice cards only.
+  const { data: card } = await store.from("course_lessons").select("kind").eq("id", lessonId).eq("course_id", courseId).maybeSingle();
+  if (!card || (card as { kind?: string | null }).kind !== "practice") return { ok: false, error: "not-practice" };
   const clean = sanitizeExercises(exercises);
   const { error } = await store.from("course_lessons").update({ exercises: clean }).eq("id", lessonId).eq("course_id", courseId);
   if (error) {

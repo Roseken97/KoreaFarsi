@@ -427,7 +427,7 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
               <span className={`ms-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${l.parts.length > 0 ? "bg-success-soft text-success" : "bg-cream-deep text-ink-faint"}`}>
                 {l.parts.length > 0 ? `${l.parts.length} parts` : l.video_path ? "old video" : "no content"}
               </span>
-              {(l.exercises?.length ?? 0) > 0 && (
+              {l.kind === "practice" && (l.exercises?.length ?? 0) > 0 && (
                 <span className="ms-1.5 rounded-full bg-violet-soft px-2 py-0.5 text-[11px] font-semibold text-violet">{l.exercises.length} exercises</span>
               )}
             </span>
@@ -443,17 +443,20 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
               >
                 Add content
               </button>
-              <button
-                onClick={() => {
-                  setAddingLesson(false);
-                  setEditing(null);
-                  setContentFor(null);
-                  setExercisesFor(l.id);
-                }}
-                className="text-xs font-medium text-violet"
-              >
-                Exercises
-              </button>
+              {/* Interactive exercises belong to practice cards only (set the card's type to Practice to get them). */}
+              {l.kind === "practice" && (
+                <button
+                  onClick={() => {
+                    setAddingLesson(false);
+                    setEditing(null);
+                    setContentFor(null);
+                    setExercisesFor(l.id);
+                  }}
+                  className="text-xs font-medium text-violet"
+                >
+                  Exercises
+                </button>
+              )}
               <button
                 onClick={() => {
                   setContentFor(null);
@@ -480,7 +483,7 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
         ))}
       </ul>
 
-      {exercisesFor && lessons.some((l) => l.id === exercisesFor) ? (
+      {exercisesFor && lessons.some((l) => l.id === exercisesFor && l.kind === "practice") ? (
         <ExercisesEditor key={exercisesFor} lesson={lessons.find((l) => l.id === exercisesFor)!} courseId={course.id} onClose={() => setExercisesFor(null)} />
       ) : contentFor ? (
         <LessonContentForm key={contentFor.id} input={contentFor} courseSlug={course.slug} onCancel={() => setContentFor(null)} onSaved={() => setContentFor(null)} onError={onError} />

@@ -162,7 +162,9 @@ export function ExercisesEditor({ lesson, courseId, onClose }: { lesson: CourseL
         text:
           result.error === "migration"
             ? "The database isn't ready for exercises yet: run supabase/migrations/0040_lesson_exercises.sql in Supabase → SQL Editor, then save again."
-            : result.error === "forbidden"
+            : result.error === "not-practice"
+              ? "Exercises can only be added to practice cards: set this card's type to Practice (Edit card) first."
+              : result.error === "forbidden"
               ? "Only KoreaFarsi admins can do this."
               : "Couldn't save. Please try again.",
       });

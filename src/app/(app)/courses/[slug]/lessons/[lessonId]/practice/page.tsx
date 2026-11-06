@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.practice.metaTitle, robots: NOINDEX };
 }
 
-/** A lesson card's interactive exercises, full screen. Only for someone who may open the lesson; otherwise back to it. */
+/** A practice card's interactive exercises, full screen. Only for someone who may open the lesson; otherwise back to it. */
 export default async function LessonPracticePage({ params }: PageProps<"/courses/[slug]/lessons/[lessonId]/practice">) {
   const { slug, lessonId } = await params;
   const [{ m, locale }, result] = await Promise.all([getMessages(), getLessonWithCourse(slug, lessonId)]);
@@ -21,7 +21,7 @@ export default async function LessonPracticePage({ params }: PageProps<"/courses
   const { outline, lesson } = result;
   const lessonHref = `/courses/${slug}/lessons/${lessonId}`;
   const open = outline.hasAccess && (outline.preview || isLessonUnlocked(outline.units, outline.progress, lessonId));
-  if (!open || lesson.exercises.length === 0) redirect(lessonHref);
+  if (!open || lesson.kind !== "practice" || lesson.exercises.length === 0) redirect(lessonHref);
 
   const flat = flattenLessons(outline.units);
   const idx = flat.findIndex((l) => l.id === lessonId);

@@ -86,9 +86,9 @@ export function LessonView({
   }
   if (!partsMode && lesson.notes) steps.push({ key: "notes", title: t.tabs.notes, subtitle: t.pathHints.notes, Icon: DictionaryIcon });
 
-  // A card with exercises is finished by finishing them (the player marks it done). A card that is only exercises
+  // Exercises only count on practice cards. A practice card with exercises is finished by finishing them (the player marks it done). A card that is only exercises
   // shows no video/slides area at all.
-  const hasExercises = lesson.exercises.length > 0;
+  const hasExercises = lesson.kind === "practice" && lesson.exercises.length > 0;
   const exercisesOnly =
     hasExercises && !partsMode && !lesson.video_path && lesson.slides.length === 0 && !script && lesson.vocabulary.length === 0 && !lesson.notes;
   const exerciseTypes = EXERCISE_TYPES.filter((type) => lesson.exercises.some((e) => e.type === type));
