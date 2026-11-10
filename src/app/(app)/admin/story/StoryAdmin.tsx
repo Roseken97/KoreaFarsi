@@ -283,7 +283,7 @@ function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: 
           <input type="file" accept=".lrc,.txt,text/plain" onChange={(e) => onLrc(e, "fa")} className={fileInputClass} />
         </Labeled>
       </div>
-      <Labeled label={`Text (${lines.length} lines, ${lines.filter((l) => l.t !== null).length} timed)`} hint="[mm:ss.xx] Korean | Persian — each line fills with colour while it is read.">
+      <Labeled label={`Text (${lines.length} lines, ${lines.filter((l) => l.t !== null).length} timed)`} hint="[mm:ss.xx] Korean | Persian — each line fills with colour while it is read. Untimed text is spread evenly over the narration, but timing it gives exact colouring.">
         <textarea rows={6} value={form.transcript_text} onChange={(e) => set("transcript_text", e.target.value)} dir="ltr" className={`${textareaClass} font-mono text-[13px] leading-6`} />
       </Labeled>
       {sync === "lines" ? (

@@ -477,6 +477,15 @@ export function StoryBookView({ id }: { id: string }) {
 
 /* ---------- the reader ---------- */
 
+/**
+ * Lines without timestamps (text pasted in before it was timed) are spread evenly over the narration, so the
+ * colouring still follows the reading. Timed lines are returned unchanged.
+ */
+function spreadTimes(lines: LyricLine[], duration: number): LyricLine[] {
+  if (!lines.length || lines.some((l) => l.t !== null) || duration <= 0) return lines;
+  return lines.map((l, i) => ({ ...l, t: Math.round(((i * duration) / lines.length) * 100) / 100 }));
+}
+
 /** Lines that belong to a page: timed from its start until the next page starts. */
 function pageLines(lines: LyricLine[], pages: StoryPage[], index: number): { line: LyricLine; i: number }[] {
   const all = lines.map((line, i) => ({ line, i }));
@@ -705,8 +714,9 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
 
   const pages = ch?.pages ?? [];
   const page = pageAt(pages, time);
-  const lines = ch ? pageLines(ch.transcript, pages, page) : [];
-  const activeIdx = ch ? ch.transcript.reduce((acc, l, i) => (l.t !== null && l.t <= time + 0.05 ? i : acc), -1) : -1;
+  const transcript = ch ? spreadTimes(ch.transcript, ch.duration_seconds ?? 0) : [];
+  const lines = ch ? pageLines(transcript, pages, page) : [];
+  const activeIdx = ch ? transcript.reduce((acc, l, i) => (l.t !== null && l.t <= time + 0.05 ? i : acc), -1) : -1;
 
   // Keep the line being read in view inside the text panel.
   useEffect(() => {
@@ -756,8 +766,8 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
 
   const lineState = (i: number) => (i < activeIdx ? "done" : i === activeIdx && time > 0 ? "active" : "next") as "done" | "active" | "next";
   const lineEnd = (i: number) => {
-    const next = ch.transcript.slice(i + 1).find((l) => l.t !== null)?.t;
-    return next ?? duration ?? (ch.transcript[i].t ?? 0) + 4;
+    const next = transcript.slice(i + 1).find((l) => l.t !== null)?.t;
+    return next ?? duration ?? (transcript[i].t ?? 0) + 4;
   };
   const text = (
     <div className="flex flex-col gap-3">
@@ -776,7 +786,7 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
           );
         })
       ) : (
-        <p className={`py-4 text-center text-sm ${theme.muted}`}>{ch.transcript.length ? t.noText : t.noTranscript}</p>
+        <p className={`py-4 text-center text-sm ${theme.muted}`}>{transcript.length ? t.noText : t.noTranscript}</p>
       )}
     </div>
   );
