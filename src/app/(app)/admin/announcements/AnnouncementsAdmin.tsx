@@ -49,6 +49,7 @@ const PLACEMENTS: { value: AnnouncementPlacement; label: string }[] = [
   { value: "travel", label: "HaruKorea Travel only" },
   { value: "culture", label: "HaruKorea Culture only" },
   { value: "life", label: "HaruKorea Life only" },
+  { value: "story", label: "Korea Story only" },
 ];
 
 export function AnnouncementsAdmin({ announcements }: { announcements: Announcement[] }) {

@@ -46,6 +46,7 @@ function useGroups(): NavGroup[] {
         { href: "/admin/travel", label: p.travel },
         { href: "/admin/culture", label: p.culture },
         { href: "/admin/life", label: p.life },
+        { href: "/admin/story", label: p.story },
         { href: "/admin/knowledge", label: p.knowledge },
         { href: "/admin/devices", label: m.usersAdmin.nav.devicesAdmin },
         { href: "/admin/updates", label: p.updates },

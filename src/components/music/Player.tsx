@@ -120,7 +120,7 @@ export function Player() {
 
   async function share() {
     if (!current) return;
-    const url = s.mode === "podcast" ? `${location.origin}/korea-life/podcast?ep=${current.id}` : `${location.origin}/korea-life/music?play=${current.id}`;
+    const url = s.mode === "podcast" ? `${location.origin}/korea-life/podcast?ep=${current.id}` : s.mode === "story" ? `${location.origin}/korea-life/story/read/${current.id}` : `${location.origin}/korea-life/music?play=${current.id}`;
     const text = `${current.title} — ${current.artist}`;
     try {
       if (navigator.share) await navigator.share({ title: text, url });
@@ -236,7 +236,7 @@ export function Player() {
             </div>
 
             <div className="mt-4 flex items-center justify-between px-1">
-              {s.mode === "podcast" ? (
+              {s.mode !== "music" ? (
                 <button type="button" onClick={() => s.skip(-15)} aria-label="-15s" className={`${roundBtn} size-10`}>
                   <Skip15Glyph size={20} />
                 </button>
@@ -260,7 +260,7 @@ export function Player() {
               <button type="button" onClick={s.next} aria-label={t.next} className={`${roundBtn} size-11`}>
                 <NextGlyph size={18} />
               </button>
-              {s.mode === "podcast" ? (
+              {s.mode !== "music" ? (
                 <button type="button" onClick={() => s.skip(15)} aria-label="+15s" className={`${roundBtn} size-10`}>
                   <Skip15Glyph size={20} forward />
                 </button>
@@ -284,7 +284,7 @@ export function Player() {
               >
                 <TranslateGlyph size={20} />
               </button>
-              {s.mode === "podcast" && (
+              {s.mode !== "music" && (
                 <button type="button" onClick={s.cycleRate} aria-label="speed" className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold tabular-nums transition active:scale-95 ${s.rate !== 1 ? "bg-(--mu-d) text-(--mu-a)" : ""}`} dir="ltr">
                   {s.rate}×
                 </button>

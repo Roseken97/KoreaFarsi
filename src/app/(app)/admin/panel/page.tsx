@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.account.adminHub.panel.title, robots: { index: false } };
 }
 
-const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "music" | "podcasts" | "food" | "travel" | "culture" | "life" | "tickets" | "orders" | "knowledge" | "devices" | "updates" | "storage"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "music" | "podcasts" | "food" | "travel" | "culture" | "life" | "story" | "tickets" | "orders" | "knowledge" | "devices" | "updates" | "storage"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { key: "products", href: "/admin/products", Icon: ShoppingBagIcon },
   { key: "courses", href: "/admin/courses", Icon: BooksStackIcon },
   { key: "announcements", href: "/admin/announcements", Icon: SparkleIcon },
@@ -25,6 +25,7 @@ const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "c
   { key: "travel", href: "/admin/travel", Icon: GlobeIcon },
   { key: "culture", href: "/admin/culture", Icon: LanternIcon },
   { key: "life", href: "/admin/life", Icon: HomeIcon },
+  { key: "story", href: "/admin/story", Icon: BookmarkIcon },
   { key: "tickets", href: "/admin/tickets", Icon: TicketIcon },
   { key: "orders", href: "/admin/orders", Icon: BookmarkIcon },
   { key: "knowledge", href: "/admin/knowledge", Icon: LayersIcon },

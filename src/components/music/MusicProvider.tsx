@@ -10,7 +10,7 @@ import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 export type RepeatMode = "off" | "all" | "one";
 
 /** "music" for songs, "podcast" for episodes (skip ±15 s and speed instead of shuffle/repeat in the player). */
-export type PlayerMode = "music" | "podcast";
+export type PlayerMode = "music" | "podcast" | "story";
 export const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75] as const;
 
 type MusicState = {
@@ -23,6 +23,8 @@ type MusicState = {
   labels: { player: string; noLyrics: string };
   rate: number;
   cycleRate: () => void;
+  /** Sets an exact playback speed (0.5–2). */
+  setPlaybackRate: (rate: number) => void;
   skip: (seconds: number) => void;
   /** Sleep timer: minutes left until it pauses, "end" for the end of this episode, or null when off. */
   sleep: number | "end" | null;
@@ -248,6 +250,12 @@ export function MusicProvider({
     });
   }, []);
 
+  const setPlaybackRate = useCallback((r: number) => {
+    const next = Math.min(2, Math.max(0.5, r));
+    if (audioRef.current) audioRef.current.playbackRate = next;
+    setRate(next);
+  }, []);
+
   const skip = useCallback((seconds: number) => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -333,6 +341,7 @@ export function MusicProvider({
     labels: labels ?? { player: "", noLyrics: "" },
     rate,
     cycleRate,
+    setPlaybackRate,
     skip,
     sleep,
     setSleep,
