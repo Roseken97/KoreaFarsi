@@ -48,35 +48,32 @@ const NETWORKS: { key: Network; Icon: (p: G) => ReactNode; face: string; edge: s
 /** Social networks as spinning 3D coins: the logo sits on a front layer, the coin body and back sit behind it, and the ID is printed below. */
 export function SocialCoins() {
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4">
+    <ul className="grid grid-cols-4 gap-2">
       {NETWORKS.map(({ key, Icon, face, edge, label, id, href }, i) => (
         <li key={key} className="flex justify-center">
-          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="group flex w-full flex-col items-center gap-2.5">
-            <span className="relative block size-[68px] [perspective:400px]">
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="group flex w-full min-w-0 flex-col items-center gap-2">
+            <span className="relative block size-[60px] [perspective:400px]">
               <span
                 className="relative block size-full animate-[kf-coin_7s_linear_infinite] [transform-style:preserve-3d] transition-transform duration-300 group-hover:[animation-play-state:paused] motion-reduce:animate-none"
                 style={{ animationDelay: `${i * -1.6}s` }}
               >
                 {/* body: the thickness of the coin */}
                 <span className="absolute inset-0 rounded-[22px]" style={{ background: edge, transform: "translateZ(-7px)" }} />
-                {/* front and back: the logo on both faces, so the coin never turns blank */}
-                {[0, 180].map((turn) => (
-                  <span
-                    key={turn}
-                    className="absolute inset-0 grid place-items-center rounded-[22px] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.2)]"
-                    style={{ background: face, transform: `rotateY(${turn}deg) translateZ(7px)` }}
-                  >
-                    <span className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]">
-                      <Icon size={30} />
-                    </span>
-                    <span className="pointer-events-none absolute inset-x-2 top-1.5 h-1/3 rounded-full bg-white/25 blur-[1px]" />
+                {/* the logo on the front face */}
+                <span
+                  className="absolute inset-0 grid place-items-center rounded-[22px] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.2)]"
+                  style={{ background: face, transform: "translateZ(7px)" }}
+                >
+                  <span className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]">
+                    <Icon size={30} />
                   </span>
-                ))}
+                  <span className="pointer-events-none absolute inset-x-2 top-1.5 h-1/3 rounded-full bg-white/25 blur-[1px]" />
+                </span>
               </span>
               {/* floor shadow under the coin */}
               <span className="absolute inset-x-3 -bottom-2 h-2 rounded-full bg-black/20 blur-[3px]" />
             </span>
-            <span className="max-w-full truncate text-center text-[12.5px] font-bold text-ink" dir="ltr">
+            <span className="max-w-full truncate text-center text-[11px] font-bold text-ink" dir="ltr">
               {id}
             </span>
           </a>
