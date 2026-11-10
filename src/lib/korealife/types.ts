@@ -1,7 +1,7 @@
 export type KoreaLifeCategory = "culture" | "travel" | "food" | "life" | "music" | "podcast" | "story";
 
 /** Display order of the HaruKorea sections. */
-export const KOREA_LIFE_CATEGORIES: KoreaLifeCategory[] = ["culture", "travel", "food", "life", "music", "podcast", "story"];
+export const KOREA_LIFE_CATEGORIES: KoreaLifeCategory[] = ["music", "podcast", "food", "travel", "culture", "life", "story"];
 
 /** Mirrors public.korea_life_posts (supabase/migrations/0018_korea_life.sql). */
 export type KoreaLifePost = {
