@@ -5,7 +5,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seo";
 
-const SECTIONS = ["speak", "listen", "shadow", "grammar"] as const;
+const SECTIONS = ["speak", "listen", "grammar"] as const;
 type Section = (typeof SECTIONS)[number];
 
 function isSection(v: string): v is Section {
@@ -15,7 +15,6 @@ function isSection(v: string): v is Section {
 const SECTION_ICON: Record<Section, typeof MicIcon> = {
   speak: MicIcon,
   listen: HeadphonesIcon,
-  shadow: MicIcon,
   grammar: DictionaryIcon,
 };
 

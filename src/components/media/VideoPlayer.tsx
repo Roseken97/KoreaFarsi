@@ -33,6 +33,7 @@ export function VideoPlayer({
   onTime,
   onPlay,
   seekRef,
+  controlRef,
   autoPlay = false,
 }: {
   loadSrc: () => Promise<string | null>;
@@ -45,6 +46,8 @@ export function VideoPlayer({
   onTime?: (t: number) => void;
   onPlay?: () => void;
   seekRef?: MutableRefObject<((t: number) => void) | null>;
+  /** Play, pause and seek from outside (e.g. a practice step that plays one sentence). */
+  controlRef?: MutableRefObject<{ seek: (t: number) => void; play: () => void; pause: () => void } | null>;
   autoPlay?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -74,6 +77,16 @@ export function VideoPlayer({
     };
   }, [enabled]);
 
+  useEffect(() => {
+    if (!controlRef) return;
+    controlRef.current = {
+      seek: (s: number) => {
+        if (video.current) video.current.currentTime = s;
+      },
+      play: () => void video.current?.play(),
+      pause: () => video.current?.pause(),
+    };
+  }, [controlRef]);
   useEffect(() => {
     if (!seekRef) return;
     seekRef.current = (s: number) => {
