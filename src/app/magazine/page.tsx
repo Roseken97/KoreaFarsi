@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ locale, path: "/magazine", title: m.site.koreaLife.metaTitle, description: m.site.koreaLife.subtitle, robots: posts.length > 0 ? undefined : NOINDEX });
 }
 
-const CATEGORIES: KoreaLifeCategory[] = ["culture", "travel", "food", "life"];
-const COLOR: Record<KoreaLifeCategory, string> = { culture: "#B79CFF", travel: "#5D8FE8", food: "#FFC59A", life: "#FFB72B" };
+const CATEGORIES: KoreaLifeCategory[] = ["culture", "travel", "food", "life", "music", "podcast", "story"];
+const COLOR: Record<KoreaLifeCategory, string> = { culture: "#B79CFF", travel: "#5D8FE8", food: "#FFC59A", life: "#FFB72B", music: "#6EC4AC", podcast: "#E98A8F", story: "#AE8AD2" };
 
 /** Website magazine: the same Korea Life articles as the app, as a site page with category chips (?cat=). */
 export default async function MagazinePage(props: PageProps<"/magazine">) {

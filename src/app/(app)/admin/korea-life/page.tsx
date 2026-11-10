@@ -9,7 +9,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { KoreaLifeAdmin } from "./KoreaLifeAdmin";
 
-export const metadata: Metadata = { title: "Korea Life", robots: { index: false } };
+export const metadata: Metadata = { title: "HaruKorea", robots: { index: false } };
 
 /** Internal page: create/edit Korea Life articles (culture/travel/food/life) shown at /korea-life. */
 export default async function KoreaLifeAdminPage() {
@@ -43,7 +43,7 @@ function Shell({ nav, children }: { nav?: React.ReactNode; children: React.React
   return (
     <div className="animate-fade-up max-w-3xl">
       {nav}
-      <h1 className="font-display text-3xl font-semibold">Korea Life</h1>
+      <h1 className="font-display text-3xl font-semibold">HaruKorea</h1>
       <p className="mt-1 mb-6 text-sm text-ink-soft">Culture, travel, food and life articles shown at /korea-life.</p>
       {children}
     </div>

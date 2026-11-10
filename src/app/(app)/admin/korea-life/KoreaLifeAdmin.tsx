@@ -47,7 +47,7 @@ function toInput(p: KoreaLifePost): PostInput {
   };
 }
 
-const CATEGORIES: KoreaLifeCategory[] = ["culture", "travel", "food", "life"];
+const CATEGORIES: KoreaLifeCategory[] = ["culture", "travel", "food", "life", "music", "podcast", "story"];
 
 export function KoreaLifeAdmin({ posts }: { posts: KoreaLifePost[] }) {
   const [form, setForm] = useState<PostInput>(EMPTY);

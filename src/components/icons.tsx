@@ -418,6 +418,15 @@ export const TargetIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Music note (HaruKorea "Music" category). */
+export const MusicIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M9 18V6l10-2v12" />
+    <circle cx="6.5" cy="18" r="2.5" />
+    <circle cx="16.5" cy="16" r="2.5" />
+  </Base>
+);
+
 /** Bowl (Korea Life "Food" category). */
 export const BowlIcon = (p: IconProps) => (
   <Base {...p}>

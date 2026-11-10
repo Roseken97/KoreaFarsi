@@ -14,7 +14,7 @@ export const COPY_AREAS: CopyArea[] = [
   { id: "bookstore", label: { en: "Bookstore & orders", fa: "کتاب‌فروشی و سفارش‌ها" }, sections: ["bookstore", "orders"] },
   { id: "planner", label: { en: "Planner", fa: "برنامه‌ریز" }, sections: ["planner"] },
   { id: "ai", label: { en: "AI Practice & chat", fa: "تمرین با هوش مصنوعی و چت" }, sections: ["aiPractice", "chat"] },
-  { id: "korea-life", label: { en: "Korea Life", fa: "زندگی در کره" }, sections: ["koreaLife"] },
+  { id: "korea-life", label: { en: "HaruKorea", fa: "HaruKorea" }, sections: ["koreaLife"] },
   { id: "dictionary", label: { en: "Dictionary", fa: "دیکشنری" }, sections: ["dictionaryPage"] },
   { id: "notifications", label: { en: "Notifications", fa: "اعلان‌ها" }, sections: ["notifications"] },
   { id: "account", label: { en: "Account & settings", fa: "حساب کاربری و تنظیمات" }, sections: ["account", "language", "systemTickets"] },

@@ -11,7 +11,7 @@ import { breadcrumbJsonLd, jsonLdString, pageMetadata, snippet } from "@/lib/seo
 export async function generateMetadata(props: PageProps<"/magazine/[slug]">): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([props.params, getMessages()]);
   const post = await getKoreaLifePost(slug);
-  if (!post) return { title: "Korea Life" };
+  if (!post) return { title: "HaruKorea" };
   const title = locale === "en" ? post.title_en || post.title : post.title;
   const description = (locale === "en" ? post.excerpt_en || post.excerpt : post.excerpt) ?? undefined;
   return pageMetadata({ locale, path: `/magazine/${slug}`, title, description: snippet(description), image: post.cover_image_url, imageAlt: title, type: "article" });

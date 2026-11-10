@@ -11,7 +11,7 @@ import { pageMetadata, snippet } from "@/lib/seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([params, getMessages()]);
   const post = await getKoreaLifePost(slug, await isCreator());
-  if (!post) return { title: "Korea Life" };
+  if (!post) return { title: "HaruKorea" };
   const title = locale === "en" ? post.title_en || post.title : post.title;
   const description = (locale === "en" ? post.excerpt_en || post.excerpt : post.excerpt) ?? undefined;
   // The app-shell copy of a magazine post: canonical is the website URL.
