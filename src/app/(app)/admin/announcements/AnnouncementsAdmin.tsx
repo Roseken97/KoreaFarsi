@@ -1,16 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { COVER_VIDEO_HINT, VideoUpload } from "@/components/admin/VideoUpload";
+import { useState, type FormEvent } from "react";
+import { CoverUpload } from "@/components/admin/MediaUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { deleteAnnouncement, saveAnnouncement, type AdminResult, type AnnouncementInput } from "@/lib/announcements/admin-actions";
 import type { Announcement, AnnouncementPlacement } from "@/lib/announcements/types";
-import { createUploadTicket } from "@/lib/products/admin-actions";
-import { createClient } from "@/lib/supabase/client";
 
 const EMPTY: AnnouncementInput = {
   id: null,
@@ -54,30 +51,11 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [videoBusy, setVideoBusy] = useState(false);
 
   const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : "Couldn't save. Please try again.");
 
   function set<K extends keyof AnnouncementInput>(key: K, value: AnnouncementInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  async function onImage(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploading(true);
-    const ticket = await createUploadTicket("cover", `announcements/${form.id ?? Date.now()}`, file.name);
-    if (!ticket.ok) {
-      setUploading(false);
-      return setStatus({ tone: "error", text: "Couldn't start the upload." });
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(false);
-    if (error) return setStatus({ tone: "error", text: `Upload failed: ${error.message}` });
-    const { data } = supabase.storage.from("covers").getPublicUrl(ticket.path);
-    set("image_url", data.publicUrl);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -129,27 +107,16 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
 
         <Field label="Link (optional — tapping the banner opens this)" value={form.href} onChange={(e) => set("href", e.target.value)} ltr />
 
-        <Labeled label="Banner image (optional — fills the hero card)">
-          {form.image_url ? (
-            <div className="flex items-center gap-3 rounded-field border border-line bg-cream p-2">
-              <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
-                <Image src={form.image_url} alt="" fill sizes="56px" className="object-cover" />
-              </div>
-              <span className="min-w-0 flex-1 truncate text-xs text-ink-soft" dir="ltr">
-                {form.image_url}
-              </span>
-              <button type="button" onClick={() => set("image_url", null)} className="shrink-0 text-xs font-medium text-danger">
-                Remove
-              </button>
-            </div>
-          ) : (
-            <input type="file" accept="image/*" onChange={onImage} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
-          )}
-          {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
-        </Labeled>
-
-        <Labeled label={`Banner video (optional; ${COVER_VIDEO_HINT})`}>
-          <VideoUpload value={form.video_url} onChange={(url) => set("video_url", url)} folder={`announcements/${form.id ?? "new"}`} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        <Labeled label="Banner photo or video (optional — fills the hero card)">
+          <CoverUpload
+            image={form.image_url}
+            video={form.video_url}
+            onImage={(url) => set("image_url", url)}
+            onVideo={(url) => set("video_url", url)}
+            folder={`announcements/${form.id ?? "new"}`}
+            onError={(text) => setStatus({ tone: "error", text })}
+            onBusy={setUploading}
+          />
         </Labeled>
 
         <label className="flex items-center gap-2 text-sm">
@@ -157,7 +124,7 @@ export function AnnouncementsAdmin({ announcements }: { announcements: Announcem
           Active
         </label>
 
-        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
+        <Button type="submit" loading={saving} disabled={uploading}>
           {form.id ? "Save changes" : "Create announcement"}
         </Button>
       </form>

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition, type ChangeEvent, type FormEvent } from "react";
-import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
+import { useState, useTransition, type FormEvent } from "react";
+import { CoverUpload, FileUpload } from "@/components/admin/MediaUpload";
+import { VIDEO_MIGRATION_TEXT } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
-import { createClient } from "@/lib/supabase/client";
 import { createUploadTicket, deleteProduct, saveProduct, type AdminResult, type ProductInput } from "@/lib/products/admin-actions";
 
 const CATEGORIES: Category[] = ["course", "book", "planner", "bundle", "merch"];
@@ -74,7 +74,6 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<"cover" | "digital" | null>(null);
-  const [videoBusy, setVideoBusy] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.");
@@ -85,43 +84,6 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
 
   function toggleFormat(f: Format) {
     set("format", form.format.includes(f) ? form.format.filter((x) => x !== f) : [...form.format, f]);
-  }
-
-  async function upload(kind: "cover" | "digital", file: File) {
-    if (!form.slug.trim()) {
-      setStatus({ tone: "error", text: "Set a slug before uploading a file." });
-      return;
-    }
-    setUploading(kind);
-    setStatus(null);
-    const ticket = await createUploadTicket(kind, form.slug.trim().toLowerCase(), file.name);
-    if (!ticket.ok) {
-      setUploading(null);
-      setStatus({ tone: "error", text: "Couldn't start the upload. Please try again." });
-      return;
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(null);
-    if (error) {
-      setStatus({ tone: "error", text: `Upload failed: ${error.message}` });
-      return;
-    }
-    if (kind === "cover") {
-      const { data } = supabase.storage.from("covers").getPublicUrl(ticket.path);
-      set("cover_image_url", data.publicUrl);
-    } else {
-      set("digital_file_path", ticket.path);
-    }
-    setStatus({ tone: "success", text: `${kind === "cover" ? "Cover" : "File"} uploaded.` });
-  }
-
-  function onFileInput(kind: "cover" | "digital") {
-    return (e: ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      e.target.value = "";
-      if (file) void upload(kind, file);
-    };
   }
 
   async function onSubmit(e: FormEvent) {
@@ -260,17 +222,38 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Labeled label="Cover image">
-            <UploadRow busy={uploading === "cover"} value={form.cover_image_url} onFile={onFileInput("cover")} onClear={() => set("cover_image_url", null)} accept="image/*" />
+          <Labeled label="Cover photo or video">
+            <CoverUpload
+              image={form.cover_image_url}
+              video={form.cover_video_url}
+              onImage={(url) => set("cover_image_url", url)}
+              onVideo={(url) => set("cover_video_url", url)}
+              folder={form.slug.trim().toLowerCase() || "new-product"}
+              onError={(text) => setStatus({ tone: "error", text })}
+              onBusy={(busy) => setUploading(busy ? "cover" : null)}
+            />
           </Labeled>
           <Labeled label="Digital file (PDF, video, …)">
-            <UploadRow busy={uploading === "digital"} value={form.digital_file_path} onFile={onFileInput("digital")} onClear={() => set("digital_file_path", null)} accept="application/pdf,video/*" />
+            {form.digital_file_path && (
+              <span className="flex items-center gap-2 rounded-field border border-line bg-cream px-3 py-2 text-xs text-ink-soft">
+                <span className="min-w-0 flex-1 truncate" dir="ltr">
+                  {form.digital_file_path}
+                </span>
+                <button type="button" onClick={() => set("digital_file_path", null)} className="shrink-0 font-medium text-danger">
+                  Remove
+                </button>
+              </span>
+            )}
+            <FileUpload
+              accept="application/pdf,video/*"
+              getTicket={(file) => (form.slug.trim() ? createUploadTicket("digital", form.slug.trim().toLowerCase(), file.name) : Promise.resolve({ ok: false as const }))}
+              onUploaded={(ticket) => set("digital_file_path", ticket.path)}
+              onError={(text) => setStatus({ tone: "error", text: form.slug.trim() ? text : "Set a slug before uploading a file." })}
+              onBusy={(busy) => setUploading(busy ? "digital" : null)}
+            />
           </Labeled>
         </div>
 
-        <Labeled label={`Cover video (optional; ${COVER_VIDEO_HINT})`}>
-          <VideoUpload value={form.cover_video_url} onChange={(url) => set("cover_video_url", url)} folder={form.slug.trim().toLowerCase() || "new-product"} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
-        </Labeled>
 
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2 text-sm">
@@ -291,7 +274,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
           </label>
         </div>
 
-        <Button type="submit" loading={saving} disabled={uploading !== null || videoBusy}>
+        <Button type="submit" loading={saving} disabled={uploading !== null}>
           {form.id ? "Save changes" : "Create product"}
         </Button>
       </form>
@@ -343,32 +326,6 @@ function Labeled({ label, children }: { label: string; children: React.ReactNode
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">{label}</span>
       {children}
-    </div>
-  );
-}
-
-function UploadRow({ busy, value, onFile, onClear, accept }: { busy: boolean; value: string | null; onFile: (e: ChangeEvent<HTMLInputElement>) => void; onClear: () => void; accept: string }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      {value ? (
-        <div className="flex items-center gap-2 rounded-field border border-line bg-cream px-3 py-2 text-xs text-ink-soft">
-          <span className="min-w-0 flex-1 truncate" dir="ltr">
-            {value}
-          </span>
-          <button type="button" onClick={onClear} className="shrink-0 font-medium text-danger">
-            Remove
-          </button>
-        </div>
-      ) : (
-        <input
-          type="file"
-          accept={accept}
-          onChange={onFile}
-          disabled={busy}
-          className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50"
-        />
-      )}
-      {busy && <span className="text-xs text-ink-faint">Uploading…</span>}
     </div>
   );
 }

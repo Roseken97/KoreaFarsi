@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import type { AvatarKey } from "@/lib/avatars";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 import { useMusic } from "./MusicProvider";
@@ -119,7 +119,7 @@ export function TrackCard({ track, queue }: { track: MusicTrack; queue: string[]
       className="w-[132px] shrink-0 snap-start text-start"
     >
       <span className="relative block aspect-[1.08] overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,#c9b3ff,#ff9cc9)] shadow-[0_12px_24px_-14px_rgba(80,40,140,0.6)]">
-        {track.cover_url && <Image src={track.cover_url} alt="" fill sizes="132px" className="object-cover" />}
+        <CoverMedia image={track.cover_url} video={track.cover_video_url} sizes="132px" />
         <span className="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/35 text-white ring-2 ring-white/90 backdrop-blur-sm">
           {on && s.playing ? (
             <span className="flex h-3 items-end gap-[2px]">
@@ -142,14 +142,14 @@ export function TrackCard({ track, queue }: { track: MusicTrack; queue: string[]
   );
 }
 
-export function PlaylistCard({ href, title, count, cover, icon }: { href: string; title: string; count: string; cover: string | null; icon: ReactNode }) {
+export function PlaylistCard({ href, title, count, cover, coverVideo, icon }: { href: string; title: string; count: string; cover: string | null; coverVideo?: string | null; icon: ReactNode }) {
   return (
     <Link href={href} className="w-[128px] shrink-0 snap-start">
       <span className="relative block pt-3">
         <span className="absolute inset-x-4 top-0 h-6 rounded-t-[16px] bg-[#8d79c9]/45" aria-hidden="true" />
         <span className="absolute inset-x-2 top-1.5 h-6 rounded-t-[16px] bg-[#7563b8]/60" aria-hidden="true" />
         <span className="relative grid aspect-[1.25] place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(150deg,#ffc1dd,#b9a4ff_60%,#7d6bd6)] shadow-[0_12px_22px_-12px_rgba(80,40,140,0.55)]">
-          {cover && <Image src={cover} alt="" fill sizes="128px" className="object-cover" />}
+          <CoverMedia image={cover} video={coverVideo} sizes="128px" />
           <span className="relative grid size-11 place-items-center rounded-full bg-white/25 text-white ring-1 ring-white/40 backdrop-blur-sm">{icon}</span>
         </span>
       </span>
@@ -254,6 +254,7 @@ export function MusicHome({
               title={playlistTitle(p, locale)}
               count={songs(p.track_ids.filter((id) => s.byId.has(id)).length)}
               cover={p.cover_url}
+              coverVideo={p.cover_video_url}
               icon={<PlayGlyph size={18} className="translate-x-[1px]" />}
             />
           ))}

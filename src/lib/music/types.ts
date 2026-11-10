@@ -10,6 +10,8 @@ export type MusicTrack = {
   genre: string | null;
   mood: string | null;
   cover_url: string | null;
+  /** Optional looping cover video (migration 0044); the photo is its poster. */
+  cover_video_url?: string | null;
   audio_path: string | null;
   duration_seconds: number | null;
   lyrics: LyricLine[];
@@ -25,6 +27,7 @@ export type MusicPlaylist = {
   title: string;
   title_en: string | null;
   cover_url: string | null;
+  cover_video_url?: string | null;
   track_ids: string[];
   is_available: boolean;
   sort_order: number;

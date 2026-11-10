@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
+import { useState, type FormEvent } from "react";
+import { CoverUpload } from "@/components/admin/MediaUpload";
+import { VIDEO_MIGRATION_TEXT } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -10,8 +11,6 @@ import { Notice } from "@/components/ui/Notice";
 import { deleteCourse, saveCourse, type AdminResult, type CourseInput } from "@/lib/courses/admin-actions";
 import { SKILL_ICON_KEYS, SKILL_ICONS } from "@/lib/courses/skillIcons";
 import type { Course, CourseSkill, SkillIconKey } from "@/lib/courses/types";
-import { createUploadTicket } from "@/lib/products/admin-actions";
-import { createClient } from "@/lib/supabase/client";
 
 const EMPTY: CourseInput = {
   id: null,
@@ -59,7 +58,6 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [videoBusy, setVideoBusy] = useState(false);
   const [inlineEditing, setInlineEditing] = useState<string | null>(null);
   const [inlineForms, setInlineForms] = useState<Record<string, { title: string; title_en: string }>>({});
 
@@ -67,25 +65,6 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
 
   function set<K extends keyof CourseInput>(key: K, value: CourseInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  async function onCover(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (!form.slug.trim()) return setStatus({ tone: "error", text: "Set a slug before uploading a cover." });
-    setUploading(true);
-    const ticket = await createUploadTicket("cover", form.slug.trim().toLowerCase(), file.name);
-    if (!ticket.ok) {
-      setUploading(false);
-      return setStatus({ tone: "error", text: "Couldn't start the upload." });
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(false);
-    if (error) return setStatus({ tone: "error", text: `Upload failed: ${error.message}` });
-    const { data } = supabase.storage.from("covers").getPublicUrl(ticket.path);
-    set("cover_image_url", data.publicUrl);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -200,24 +179,16 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
           </select>
         </Labeled>
 
-        <Labeled label="Cover image">
-          {form.cover_image_url ? (
-            <div className="flex items-center gap-2 rounded-field border border-line bg-cream px-3 py-2 text-xs text-ink-soft">
-              <span className="min-w-0 flex-1 truncate" dir="ltr">
-                {form.cover_image_url}
-              </span>
-              <button type="button" onClick={() => set("cover_image_url", null)} className="shrink-0 font-medium text-danger">
-                Remove
-              </button>
-            </div>
-          ) : (
-            <input type="file" accept="image/*" onChange={onCover} disabled={uploading} className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50" />
-          )}
-          {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
-        </Labeled>
-
-        <Labeled label={`Cover video (optional; ${COVER_VIDEO_HINT})`}>
-          <VideoUpload value={form.cover_video_url} onChange={(url) => set("cover_video_url", url)} folder={form.slug.trim().toLowerCase() || "new-course"} onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        <Labeled label="Cover photo or video">
+          <CoverUpload
+            image={form.cover_image_url}
+            video={form.cover_video_url}
+            onImage={(url) => set("cover_image_url", url)}
+            onVideo={(url) => set("cover_video_url", url)}
+            folder={form.slug.trim().toLowerCase() || "new-course"}
+            onError={(text) => setStatus({ tone: "error", text })}
+            onBusy={setUploading}
+          />
         </Labeled>
 
         <Labeled label="What You Will Learn (shown as a scrollable row on the course page)">
@@ -233,7 +204,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
           Preview (admins only)
         </label>
 
-        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
+        <Button type="submit" loading={saving} disabled={uploading}>
           {form.id ? "Save changes" : "Create course"}
         </Button>
       </form>

@@ -1,16 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { COVER_VIDEO_HINT, VIDEO_MIGRATION_TEXT, VideoUpload } from "@/components/admin/VideoUpload";
+import { useState, type FormEvent } from "react";
+import { CoverUpload } from "@/components/admin/MediaUpload";
+import { VIDEO_MIGRATION_TEXT } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { deleteOnboardingSlide, saveOnboardingSlide, seedDefaultSlides, type AdminResult, type SlideInput } from "@/lib/onboarding-slides/admin-actions";
 import { SLIDE_COLORS, SLIDE_COLOR_KEYS, type OnboardingSlideRow } from "@/lib/onboarding-slides/types";
-import { createUploadTicket } from "@/lib/products/admin-actions";
-import { createClient } from "@/lib/supabase/client";
 
 function emptyInput(nextOrder: number): SlideInput {
   return {
@@ -55,31 +54,12 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [videoBusy, setVideoBusy] = useState(false);
 
   const errorText = (r: AdminResult) =>
     r.ok ? "" : r.error === "title" ? "Please enter the first headline line (Persian)." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.";
 
   function set<K extends keyof SlideInput>(key: K, value: SlideInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
-  }
-
-  async function onImage(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploading(true);
-    const ticket = await createUploadTicket("cover", `onboarding/${form.id ?? Date.now()}`, file.name);
-    if (!ticket.ok) {
-      setUploading(false);
-      return setStatus({ tone: "error", text: "Couldn't start the upload." });
-    }
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-    setUploading(false);
-    if (error) return setStatus({ tone: "error", text: `Upload failed: ${error.message}` });
-    const { data } = supabase.storage.from("covers").getPublicUrl(ticket.path);
-    set("image_url", data.publicUrl);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -123,33 +103,16 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
         </div>
         {status && <Notice tone={status.tone}>{status.text}</Notice>}
 
-        <Labeled label="Photo (portrait, about 3:4 — it fills the lower part of the slide)">
-          {form.image_url ? (
-            <div className="flex items-center gap-3 rounded-field border border-line bg-cream p-2">
-              <div className="relative h-20 w-15 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
-                <Image src={form.image_url} alt="" fill sizes="60px" className="object-cover" />
-              </div>
-              <span className="min-w-0 flex-1 truncate text-xs text-ink-soft" dir="ltr">
-                {form.image_url}
-              </span>
-              <button type="button" onClick={() => set("image_url", null)} className="shrink-0 text-xs font-medium text-danger">
-                Remove
-              </button>
-            </div>
-          ) : (
-            <input
-              type="file"
-              accept="image/*"
-              onChange={onImage}
-              disabled={uploading}
-              className="block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50"
-            />
-          )}
-          {uploading && <span className="text-xs text-ink-faint">Uploading…</span>}
-        </Labeled>
-
-        <Labeled label={`Video instead of the photo (optional, portrait; ${COVER_VIDEO_HINT})`}>
-          <VideoUpload value={form.video_url} onChange={(url) => set("video_url", url)} folder="onboarding" onError={(text) => setStatus({ tone: "error", text })} onBusy={setVideoBusy} />
+        <Labeled label="Photo or video (portrait, about 3:4 — it fills the lower part of the slide)">
+          <CoverUpload
+            image={form.image_url}
+            video={form.video_url}
+            onImage={(url) => set("image_url", url)}
+            onVideo={(url) => set("video_url", url)}
+            folder={"onboarding"}
+            onError={(text) => setStatus({ tone: "error", text })}
+            onBusy={setUploading}
+          />
         </Labeled>
 
         <Labeled label="Color (top tint, second headline line, dots)">
@@ -214,7 +177,7 @@ export function OnboardingAdmin({ slides }: { slides: OnboardingSlideRow[] }) {
           </p>
         </div>
 
-        <Button type="submit" loading={saving} disabled={uploading || videoBusy}>
+        <Button type="submit" loading={saving} disabled={uploading}>
           {form.id ? "Save changes" : "Add slide"}
         </Button>
       </form>

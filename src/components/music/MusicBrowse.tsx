@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { formatTime } from "@/lib/music/lyrics";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import type { MusicBrowse, MusicTrack } from "@/lib/music/types";
 import { useMusic } from "./MusicProvider";
@@ -18,7 +18,7 @@ function TrackRow({ track, queue }: { track: MusicTrack; queue: string[] }) {
     <li className={`flex items-center gap-3 rounded-[20px] p-2 pe-1 transition ${on ? "bg-white shadow-[0_10px_24px_-16px_rgba(236,79,156,0.6)]" : ""}`}>
       <button type="button" onClick={() => (on ? s.openPlayer(true) : s.play(track.id, queue))} className="flex min-w-0 flex-1 items-center gap-3 text-start">
         <span className="relative size-[54px] shrink-0 overflow-hidden rounded-[15px] bg-[linear-gradient(140deg,#c9b3ff,#ff9cc9)]">
-          {track.cover_url && <Image src={track.cover_url} alt="" fill sizes="54px" className="object-cover" />}
+          <CoverMedia image={track.cover_url} video={track.cover_video_url} sizes="54px" still />
           {on && (
             <span className="absolute inset-0 grid place-items-center bg-black/30">
               <span className="flex h-4 items-end gap-[2px]">
@@ -185,9 +185,9 @@ export function MusicPlaylistView({ id }: { id: string }) {
   return (
     <MusicScreen>
       <Header title={title} back="/korea-life/music" sub={t.songs.replace("{n}", String(tracks.length))} />
-      {playlist?.cover_url && (
+      {(playlist?.cover_url || playlist?.cover_video_url) && (
         <div className="relative mb-5 aspect-[2/1] overflow-hidden rounded-[24px] shadow-[0_18px_36px_-18px_rgba(80,40,140,0.6)]">
-          <Image src={playlist.cover_url} alt="" fill sizes="420px" className="object-cover" />
+          <CoverMedia image={playlist.cover_url} video={playlist.cover_video_url} sizes="420px" />
         </div>
       )}
       <PlayAll tracks={tracks} />

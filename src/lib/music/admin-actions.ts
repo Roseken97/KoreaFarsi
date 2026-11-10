@@ -2,11 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
+import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { parseLyrics } from "./lyrics";
 import type { MusicPlaylist, MusicTrack } from "./types";
 
-export type MusicAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "migration" | "generic" };
+export type MusicAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "migration" | "video" | "generic" };
 
 async function guard() {
   const [admin, store] = [await getAdminUser(), supabaseAdmin()];
@@ -35,7 +36,7 @@ export async function listMusicAdmin(): Promise<{ ready: boolean; tracks: MusicT
 }
 
 /** Signed upload into the private "courses" bucket under music/. */
-export async function createAudioUploadTicket(fileName: string): Promise<{ ok: true; path: string; token: string } | { ok: false }> {
+export async function createAudioUploadTicket(fileName: string): Promise<{ ok: true; bucket: string; path: string; token: string } | { ok: false }> {
   const store = await guard();
   if (!store) return { ok: false };
   const safeName = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
@@ -44,7 +45,7 @@ export async function createAudioUploadTicket(fileName: string): Promise<{ ok: t
     console.error("[admin/music] upload ticket:", error?.message);
     return { ok: false };
   }
-  return { ok: true, path: data.path, token: data.token };
+  return { ok: true, bucket: "courses", path: data.path, token: data.token };
 }
 
 /** A playable URL for an uploaded song, for the admin's timing tool. */
@@ -63,6 +64,7 @@ export type TrackInput = {
   genre: string;
   mood: string;
   cover_url: string | null;
+  cover_video_url: string | null;
   audio_path: string | null;
   duration_seconds: number | null;
   lyrics_text: string;
@@ -84,6 +86,7 @@ export async function saveTrack(input: TrackInput): Promise<MusicAdminResult> {
     genre: input.genre.trim() || null,
     mood: input.mood.trim() || null,
     cover_url: input.cover_url,
+    cover_video_url: input.cover_video_url,
     audio_path: input.audio_path,
     duration_seconds: input.duration_seconds ? Math.round(input.duration_seconds * 10) / 10 : null,
     lyrics: parseLyrics(input.lyrics_text),
@@ -92,7 +95,8 @@ export async function saveTrack(input: TrackInput): Promise<MusicAdminResult> {
     is_preview: input.is_preview,
     sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
   };
-  const { error } = input.id ? await store.from("music_tracks").update(row).eq("id", input.id) : await store.from("music_tracks").insert(row);
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", (r) => (input.id ? store.from("music_tracks").update(r).eq("id", input.id) : store.from("music_tracks").insert(r)));
+  if (needsMigration) return { ok: false, error: "video" };
   if (error) {
     console.error("[admin/music] save track:", error.message);
     return { ok: false, error: error.code === "42P01" ? "migration" : "generic" };
@@ -117,6 +121,7 @@ export type PlaylistInput = {
   title: string;
   title_en: string;
   cover_url: string | null;
+  cover_video_url: string | null;
   track_ids: string[];
   is_available: boolean;
   sort_order: number;
@@ -131,11 +136,13 @@ export async function savePlaylist(input: PlaylistInput): Promise<MusicAdminResu
     title,
     title_en: input.title_en.trim() || null,
     cover_url: input.cover_url,
+    cover_video_url: input.cover_video_url,
     track_ids: [...new Set(input.track_ids)],
     is_available: input.is_available,
     sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
   };
-  const { error } = input.id ? await store.from("music_playlists").update(row).eq("id", input.id) : await store.from("music_playlists").insert(row);
+  const { error, needsMigration } = await writeWithOptionalColumn(row, "cover_video_url", (r) => (input.id ? store.from("music_playlists").update(r).eq("id", input.id) : store.from("music_playlists").insert(r)));
+  if (needsMigration) return { ok: false, error: "video" };
   if (error) {
     console.error("[admin/music] save playlist:", error.message);
     return { ok: false, error: error.code === "42P01" ? "migration" : "generic" };

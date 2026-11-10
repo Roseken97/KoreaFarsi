@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activeLine, formatTime } from "@/lib/music/lyrics";
+import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import { useMusic } from "./MusicProvider";
 import { ChevronDownGlyph, HeartGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph, QueueGlyph, RepeatGlyph, ShareGlyph, ShuffleGlyph, TranslateGlyph } from "./icons";
@@ -60,7 +60,7 @@ function WaveProgress({ value, onSeek, max }: { value: number; max: number; onSe
 }
 
 /** Round cover inside a soft pink blob that slowly turns while the song plays. */
-export function CoverDisc({ src, playing, size = 196 }: { src: string | null; playing: boolean; size?: number }) {
+export function CoverDisc({ src, video, playing, size = 196 }: { src: string | null; video?: string | null; playing: boolean; size?: number }) {
   return (
     <div className="relative grid place-items-center" style={{ width: size + 70, height: size + 50 }}>
       <motion.svg
@@ -92,8 +92,8 @@ export function CoverDisc({ src, playing, size = 196 }: { src: string | null; pl
       ))}
       <div className="relative rounded-full p-[5px] shadow-[0_18px_40px_-12px_rgba(236,79,156,0.55)]" style={{ background: "linear-gradient(140deg,#ff9ccc,#ec4f9c 55%,#ffc7e1)" }}>
         <div className="relative overflow-hidden rounded-full bg-white ring-4 ring-white" style={{ width: size, height: size }}>
-          {src ? (
-            <Image src={src} alt="" fill sizes={`${size}px`} className="object-cover" />
+          {src || video ? (
+            <CoverMedia image={src} video={video} sizes={`${size}px`} />
           ) : (
             <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_30%,#fff,#ffe1ee)] text-[#ec4f9c]">
               <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -198,7 +198,7 @@ export function Player() {
 
           {/* Cover */}
           <div className="flex shrink-0 justify-center pt-1">
-            <CoverDisc src={current.cover_url} playing={s.playing} size={150} />
+            <CoverDisc src={current.cover_url} video={current.cover_video_url} playing={s.playing} size={150} />
           </div>
 
           {/* Title */}
@@ -328,7 +328,7 @@ export function Player() {
                         <li key={`${id}-${i}`}>
                           <button type="button" onClick={() => s.play(id)} className={`flex w-full items-center gap-3 rounded-2xl p-2 text-start ${i === s.index ? "bg-[#fff0f7]" : ""}`}>
                             <span className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-[#ffe3ef]">
-                              {tr.cover_url && <Image src={tr.cover_url} alt="" fill sizes="44px" className="object-cover" />}
+                              <CoverMedia image={tr.cover_url} video={tr.cover_video_url} sizes="44px" still />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className={`block truncate text-sm font-semibold ${i === s.index ? "text-[#d23f88]" : "text-ink"}`} dir="auto">
@@ -374,7 +374,7 @@ export function MiniPlayer() {
             <div className="relative flex items-center gap-3 overflow-hidden rounded-[22px] border border-white/70 bg-white/90 p-2 pe-3 shadow-[0_14px_34px_-14px_rgba(236,79,156,0.55)] backdrop-blur-md">
               <button type="button" onClick={() => s.openPlayer(true)} className="flex min-w-0 flex-1 items-center gap-3 text-start" aria-label={t.nowPlaying}>
                 <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-[#ffe3ef] ring-2 ring-[#ffc2dc]">
-                  {current.cover_url && <Image src={current.cover_url} alt="" fill sizes="44px" className={`object-cover ${s.playing ? "animate-[spin_12s_linear_infinite]" : ""}`} />}
+                  <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="44px" still className={`object-cover ${s.playing ? "animate-[spin_12s_linear_infinite]" : ""}`} />
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ink" dir="auto">

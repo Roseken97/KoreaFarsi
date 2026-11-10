@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CoverUpload, FileUpload, fileInputClass } from "@/components/admin/MediaUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -17,10 +18,8 @@ import {
   type PlaylistInput,
   type TrackInput,
 } from "@/lib/music/admin-actions";
-import { formatLyrics, formatTime, parseLyrics } from "@/lib/music/lyrics";
+import { formatLyrics, formatTime, mergeTranslation, parseLyrics } from "@/lib/music/lyrics";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
-import { createUploadTicket } from "@/lib/products/admin-actions";
-import { createClient } from "@/lib/supabase/client";
 
 type Status = { tone: "error" | "success"; text: string } | null;
 
@@ -32,6 +31,7 @@ const EMPTY_TRACK: TrackInput = {
   genre: "",
   mood: "",
   cover_url: null,
+  cover_video_url: null,
   audio_path: null,
   duration_seconds: null,
   lyrics_text: "",
@@ -41,7 +41,7 @@ const EMPTY_TRACK: TrackInput = {
   sort_order: 0,
 };
 
-const EMPTY_PLAYLIST: PlaylistInput = { id: null, title: "", title_en: "", cover_url: null, track_ids: [], is_available: true, sort_order: 0 };
+const EMPTY_PLAYLIST: PlaylistInput = { id: null, title: "", title_en: "", cover_url: null, cover_video_url: null, track_ids: [], is_available: true, sort_order: 0 };
 
 function trackInput(t: MusicTrack): TrackInput {
   return {
@@ -52,6 +52,7 @@ function trackInput(t: MusicTrack): TrackInput {
     genre: t.genre ?? "",
     mood: t.mood ?? "",
     cover_url: t.cover_url,
+    cover_video_url: t.cover_video_url ?? null,
     audio_path: t.audio_path,
     duration_seconds: t.duration_seconds,
     lyrics_text: formatLyrics(Array.isArray(t.lyrics) ? t.lyrics : []),
@@ -68,21 +69,12 @@ function errorText(r: MusicAdminResult) {
     forbidden: "Only admins can do this.",
     title: "A title is required.",
     migration: "The music tables don't exist yet: run supabase/migrations/0043_music.sql in the Supabase SQL editor.",
+    video: "Cover videos need a one-time database update: run supabase/migrations/0044_music_cover_videos.sql in the Supabase SQL editor.",
     generic: "Couldn't save. Try again.",
   }[r.error];
 }
 
-async function uploadCover(file: File, folder: string): Promise<string | null> {
-  const ticket = await createUploadTicket("cover", folder, file.name);
-  if (!ticket.ok) return null;
-  const supabase = createClient();
-  const { error } = await supabase.storage.from(ticket.bucket).uploadToSignedUrl(ticket.path, ticket.token, file);
-  if (error) return null;
-  return supabase.storage.from("covers").getPublicUrl(ticket.path).data.publicUrl;
-}
-
 const textareaClass = "rounded-field border border-line bg-surface px-4 py-3 text-[15px] leading-7 outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";
-const fileClass = "block w-full text-sm file:me-3 file:rounded-full file:border-0 file:bg-cream-deep file:px-4 file:py-2 file:text-ink disabled:opacity-50";
 
 function Labeled({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -157,7 +149,8 @@ function LyricsSync({ src, text, onChange }: { src: string | null; text: string;
 function TrackForm({ initial, onDone }: { initial: TrackInput; onDone: () => void }) {
   const [form, setForm] = useState(initial);
   const [status, setStatus] = useState<Status>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [lrcNote, setLrcNote] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -168,32 +161,23 @@ function TrackForm({ initial, onDone }: { initial: TrackInput; onDone: () => voi
     setSyncOpen(true);
   }
 
-  async function onAudio(e: ChangeEvent<HTMLInputElement>) {
+  /** Reads an .lrc file in the browser; a translation file is merged under the Korean lines already there. */
+  async function onLrc(e: ChangeEvent<HTMLInputElement>, kind: "lyrics" | "translation") {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setBusy("Uploading audio…");
-    const [seconds, ticket] = await Promise.all([readMediaSeconds(file), createAudioUploadTicket(file.name)]);
-    if (!ticket.ok) {
-      setBusy(null);
-      return setStatus({ tone: "error", text: "Couldn't start the upload." });
+    const lines = parseLyrics(await file.text());
+    if (!lines.length) return setStatus({ tone: "error", text: `No lyric lines found in ${file.name}.` });
+    if (kind === "lyrics") {
+      set("lyrics_text", formatLyrics(lines));
+      setLrcNote(`${file.name}: ${lines.length} lines, ${lines.filter((l) => l.t !== null).length} timed.`);
+    } else {
+      const base = parseLyrics(form.lyrics_text);
+      if (!base.length) return setStatus({ tone: "error", text: "Add the Korean lyrics first, then the translation file." });
+      const merged = mergeTranslation(base, lines);
+      set("lyrics_text", formatLyrics(merged));
+      setLrcNote(`${file.name}: translation added to ${merged.filter((l, i) => l.fa && l.fa !== base[i].fa).length} of ${base.length} lines.`);
     }
-    const { error } = await createClient().storage.from("courses").uploadToSignedUrl(ticket.path, ticket.token, file);
-    setBusy(null);
-    if (error) return setStatus({ tone: "error", text: `Upload failed: ${error.message}` });
-    setForm((f) => ({ ...f, audio_path: ticket.path, duration_seconds: seconds ?? f.duration_seconds }));
-    setAudioSrc(URL.createObjectURL(file));
-  }
-
-  async function onCover(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setBusy("Uploading cover…");
-    const url = await uploadCover(file, "music");
-    setBusy(null);
-    if (!url) return setStatus({ tone: "error", text: "Cover upload failed." });
-    set("cover_url", url);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -235,22 +219,40 @@ function TrackForm({ initial, onDone }: { initial: TrackInput; onDone: () => voi
               {form.audio_path}
             </span>
           )}
-          <input type="file" accept="audio/*" onChange={onAudio} disabled={!!busy} className={fileClass} />
+          <FileUpload
+            accept="audio/*"
+            getTicket={(file) => createAudioUploadTicket(file.name)}
+            onFileChosen={(file) => {
+              setAudioSrc(URL.createObjectURL(file));
+              void readMediaSeconds(file).then((seconds) => seconds && set("duration_seconds", seconds));
+            }}
+            onUploaded={(ticket) => set("audio_path", ticket.path)}
+            onError={(text) => setStatus({ tone: "error", text })}
+            onBusy={setBusy}
+          />
         </Labeled>
-        <Labeled label="Cover image (square)">
-          {form.cover_url && (
-            <span className="flex items-center gap-2 text-xs">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={form.cover_url} alt="" className="size-10 rounded-lg object-cover" />
-              <button type="button" onClick={() => set("cover_url", null)} className="font-medium text-danger">
-                Remove
-              </button>
-            </span>
-          )}
-          <input type="file" accept="image/*" onChange={onCover} disabled={!!busy} className={fileClass} />
+        <Labeled label="Cover photo or video (square)">
+          <CoverUpload
+            image={form.cover_url}
+            video={form.cover_video_url}
+            onImage={(url) => set("cover_url", url)}
+            onVideo={(url) => set("cover_video_url", url)}
+            folder="music"
+            onError={(text) => setStatus({ tone: "error", text })}
+            onBusy={setBusy}
+          />
         </Labeled>
       </div>
-      {busy && <span className="text-xs text-ink-faint">{busy}</span>}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Labeled label="Lyrics file (.lrc)" hint="Replaces the lyrics below. Lines may carry a Persian translation after |.">
+          <input type="file" accept=".lrc,.txt,text/plain" onChange={(e) => onLrc(e, "lyrics")} className={fileInputClass} />
+        </Labeled>
+        <Labeled label="Persian translation file (.lrc, optional)" hint="Matched to the Korean lines by time (or by order when untimed).">
+          <input type="file" accept=".lrc,.txt,text/plain" onChange={(e) => onLrc(e, "translation")} className={fileInputClass} />
+        </Labeled>
+      </div>
+      {lrcNote && <span className="-mt-2 text-xs text-ink-soft">{lrcNote}</span>}
 
       <Labeled
         label={`Lyrics (${timed.length} lines, ${timed.filter((l) => l.t !== null).length} timed)`}
@@ -272,7 +274,7 @@ function TrackForm({ initial, onDone }: { initial: TrackInput; onDone: () => voi
         <Check label="Preview (admins only)" checked={form.is_preview} onChange={(v) => set("is_preview", v)} />
       </div>
 
-      <Button type="submit" loading={saving} disabled={!!busy}>
+      <Button type="submit" loading={saving} disabled={busy}>
         {form.id ? "Save song" : "Add song"}
       </Button>
     </form>
@@ -325,31 +327,15 @@ function PlaylistForm({ initial, tracks, onDone }: { initial: PlaylistInput; tra
         <Field label="Title (English)" value={form.title_en} onChange={(e) => set("title_en", e.target.value)} ltr />
         <Field label="Order" type="number" value={String(form.sort_order)} onChange={(e) => set("sort_order", Number(e.target.value))} ltr />
       </div>
-      <Labeled label="Cover image">
-        {form.cover_url && (
-          <span className="flex items-center gap-2 text-xs">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={form.cover_url} alt="" className="size-10 rounded-lg object-cover" />
-            <button type="button" onClick={() => set("cover_url", null)} className="font-medium text-danger">
-              Remove
-            </button>
-          </span>
-        )}
-        <input
-          type="file"
-          accept="image/*"
-          disabled={busy}
-          className={fileClass}
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (!file) return;
-            setBusy(true);
-            const url = await uploadCover(file, "music-playlists");
-            setBusy(false);
-            if (url) set("cover_url", url);
-            else setStatus({ tone: "error", text: "Cover upload failed." });
-          }}
+      <Labeled label="Cover photo or video">
+        <CoverUpload
+          image={form.cover_url}
+          video={form.cover_video_url}
+          onImage={(url) => set("cover_url", url)}
+          onVideo={(url) => set("cover_video_url", url)}
+          folder="music-playlists"
+          onError={(text) => setStatus({ tone: "error", text })}
+          onBusy={setBusy}
         />
       </Labeled>
 
@@ -485,7 +471,7 @@ export function MusicAdmin({ tracks, playlists }: { tracks: MusicTrack[]; playli
                 </p>
               </div>
               <button
-                onClick={() => setPlaylist({ id: p.id, title: p.title, title_en: p.title_en ?? "", cover_url: p.cover_url, track_ids: p.track_ids, is_available: p.is_available, sort_order: p.sort_order })}
+                onClick={() => setPlaylist({ id: p.id, title: p.title, title_en: p.title_en ?? "", cover_url: p.cover_url, cover_video_url: p.cover_video_url ?? null, track_ids: p.track_ids, is_available: p.is_available, sort_order: p.sort_order })}
                 className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream"
               >
                 Edit
