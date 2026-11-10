@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CoverMedia } from "@/components/media/CoverMedia";
-import { PLAYBACK_RATES, useMusic } from "@/components/music/MusicProvider";
+import { VideoPlayer } from "@/components/media/VideoPlayer";
+import { useMusic } from "@/components/music/MusicProvider";
 import { PauseGlyph, PlayGlyph, Skip15Glyph } from "@/components/music/icons";
 import { formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { activeLine, formatTime } from "@/lib/music/lyrics";
 import { addPodcastComment, deletePodcastComment, getPodcastAudioUrl, getPodcastDownloadUrl } from "@/lib/podcast/actions";
 import type { PodcastComment, PodcastEpisode } from "@/lib/podcast/types";
-import { BookmarkI, CcI, CheckI, CrownI, DownloadI, ExpandI, HeadphonesI, HeartI, MoonI, PlaylistAddI, PlusI, ShareI, TrashI } from "./icons";
+import { BookmarkI, CcI, CheckI, CrownI, DownloadI, HeadphonesI, HeartI, MoonI, PlaylistAddI, PlusI, ShareI, TrashI } from "./icons";
 import { BackButton, CARD, GRAD, PodScreen, PremiumCard, compact, epDescription, epTitle, showTitle } from "./parts";
 import { usePodcast } from "./PodcastProvider";
 
@@ -68,109 +69,18 @@ function VideoStage({ ep, onTime, seekRef }: { ep: PodcastEpisode; onTime: (t: n
   const { m } = useI18n();
   const t = m.podcast;
   const music = useMusic();
-  const box = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
-  const [dur, setDur] = useState(ep.duration_seconds ?? 0);
-  const [cc, setCc] = useState(true);
-  const [rate, setRate] = useState(1);
-
-  useEffect(() => {
-    let live = true;
-    if (!ep.locked && music.signedIn)
-      void getPodcastAudioUrl(ep.id).then((u) => {
-        if (!live) return;
-        if (u) setSrc(u);
-        else setFailed(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [ep.id, ep.locked, music.signedIn]);
-
-  useEffect(() => {
-    seekRef.current = (s: number) => {
-      if (video.current) video.current.currentTime = s;
-    };
-  }, [seekRef]);
-
-  const line = activeLine(ep.transcript, time);
-  const sub = line >= 0 ? ep.transcript[line] : null;
-  const frac = dur > 0 ? Math.min(1, time / dur) : 0;
-
   return (
-    <div ref={box} className="relative aspect-video overflow-hidden rounded-[26px] bg-[#120c25] shadow-[0_20px_40px_-20px_rgba(30,10,70,0.8)]">
-      <video
-        ref={video}
-        src={src ?? undefined}
-        poster={ep.cover_url ?? undefined}
-        playsInline
-        preload="metadata"
-        className="size-full object-cover"
-        onPlay={() => {
-          setPlaying(true);
-          music.getAudio()?.pause();
-        }}
-        onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => {
-          setTime(e.currentTarget.currentTime);
-          onTime(e.currentTarget.currentTime);
-        }}
-        onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setDur(e.currentTarget.duration)}
-        onClick={() => (video.current?.paused ? video.current.play() : video.current?.pause())}
-      />
-      {!playing && (
-        <button type="button" onClick={() => video.current?.play()} disabled={!src} aria-label={t.play} className="absolute inset-0 m-auto grid size-16 place-items-center rounded-full bg-white/20 text-white ring-2 ring-white/80 backdrop-blur-md disabled:opacity-60">
-          <PlayGlyph size={26} className="translate-x-[2px]" />
-        </button>
-      )}
-      {(failed || !music.signedIn) && <p className="absolute inset-x-6 top-1/2 mt-12 text-center text-[12px] text-white/80">{music.signedIn ? t.noAudio : t.signIn}</p>}
-      <div className="absolute end-3 top-3 flex gap-2">
-        <button type="button" onClick={() => setCc((v) => !v)} aria-pressed={cc} aria-label={t.cc} className={`grid size-10 place-items-center rounded-full backdrop-blur-md ${cc ? "bg-[#ec4899] text-white" : "bg-black/35 text-white"}`}>
-          <CcI size={20} />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const next = PLAYBACK_RATES[(PLAYBACK_RATES.indexOf(rate as (typeof PLAYBACK_RATES)[number]) + 1) % PLAYBACK_RATES.length];
-            setRate(next);
-            if (video.current) video.current.playbackRate = next;
-          }}
-          aria-label={t.speed}
-          className="grid h-10 min-w-10 place-items-center rounded-full bg-black/35 px-2 text-[12px] font-bold text-white backdrop-blur-md"
-          dir="ltr"
-        >
-          {rate}x
-        </button>
-      </div>
-      {cc && sub && (playing || time > 0) && (
-        <p className="absolute inset-x-6 bottom-14 mx-auto w-fit max-w-[90%] rounded-2xl bg-black/55 px-4 py-2 text-center text-[13px] leading-6 text-white backdrop-blur-sm">
-          {sub.fa && (
-            <span className="block" dir="rtl">
-              {sub.fa}
-            </span>
-          )}
-          <span className={`block ${sub.fa ? "text-[11.5px] text-white/75" : ""}`} lang="ko">
-            {sub.ko}
-          </span>
-        </p>
-      )}
-      <div dir="ltr" className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-[linear-gradient(180deg,transparent,rgba(0,0,0,0.55))] px-4 pt-6 pb-3 text-[12px] font-medium text-white tabular-nums">
-        <span>{formatTime(time)}</span>
-        <div className="relative h-1.5 flex-1 rounded-full bg-white/30">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-[#ec4899]" style={{ width: `${frac * 100}%` }} />
-          <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ec4899] ring-2 ring-white" style={{ left: `${frac * 100}%` }} />
-          <input type="range" min={0} max={dur || 0} step={0.5} value={Math.min(time, dur || 0)} onChange={(e) => video.current && (video.current.currentTime = Number(e.target.value))} aria-label="seek" className="absolute inset-0 -my-2 h-5 w-full cursor-pointer opacity-0" />
-        </div>
-        <span>{formatTime(dur)}</span>
-        <button type="button" aria-label={t.fullscreen} onClick={() => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())} className="grid size-8 place-items-center">
-          <ExpandI size={18} />
-        </button>
-      </div>
-    </div>
+    <VideoPlayer
+      loadSrc={() => getPodcastAudioUrl(ep.id)}
+      enabled={!ep.locked && music.signedIn}
+      poster={ep.cover_url}
+      transcript={ep.transcript}
+      durationHint={ep.duration_seconds}
+      labels={{ play: t.play, cc: t.cc, speed: t.speed, fullscreen: t.fullscreen, unavailable: music.signedIn ? t.noAudio : t.signIn }}
+      onTime={onTime}
+      onPlay={() => music.getAudio()?.pause()}
+      seekRef={seekRef}
+    />
   );
 }
 

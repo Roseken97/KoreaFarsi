@@ -17,6 +17,10 @@ export const CARD_IMAGE_SLOTS = [
   { slot: "koreaLife.music", group: "HaruKorea", label: "Music" },
   { slot: "koreaLife.podcast", group: "HaruKorea", label: "Podcast" },
   { slot: "koreaLife.story", group: "HaruKorea", label: "Korea Story" },
+  { slot: "food.mukbang", group: "HaruKorea Food", label: "Mukbang" },
+  { slot: "food.recipes", group: "HaruKorea Food", label: "Recipes" },
+  { slot: "food.desserts", group: "HaruKorea Food", label: "Desserts" },
+  { slot: "food.reviews", group: "HaruKorea Food", label: "Food reviews" },
   { slot: "auth.login", group: "Sign-in screens", label: "Log in (top panel)" },
   { slot: "auth.signup", group: "Sign-in screens", label: "Sign up (hexagon)", noVideo: true },
 ] as const;

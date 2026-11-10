@@ -24,7 +24,7 @@ const CATEGORY_STYLE: Record<KoreaLifeCategory, { mesh: MeshColor; text: string;
   story: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: BookmarkIcon, Art: StoryArt, ko: "이야기" },
 };
 
-export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCount }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos; musicCount: number; podcastCount: number }) {
+export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCount, foodCount }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos; musicCount: number; podcastCount: number; foodCount: number }) {
   const { m, locale } = useI18n();
   const router = useRouter();
   const t = m.koreaLife;
@@ -39,14 +39,14 @@ export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCou
           const { mesh, text, Icon, Art, ko } = CATEGORY_STYLE[c];
           const wide = i === CATEGORIES.length - 1 && CATEGORIES.length % 2 === 1;
           const selected = active === c;
-          // Music and Podcast open their own sections; the other cards filter the articles below.
-          const count = c === "music" ? musicCount : c === "podcast" ? podcastCount : posts.filter((p) => p.category === c).length;
+          // Music, Podcast and Food open their own sections; the other cards filter the articles below.
+          const count = c === "music" ? musicCount : c === "podcast" ? podcastCount : c === "food" ? foodCount : posts.filter((p) => p.category === c).length;
           const photo = images[`koreaLife.${c}`];
           const video = videos[`koreaLife.${c}`];
           return (
             <MotionSurface
               key={c}
-              onClick={() => (c === "music" || c === "podcast" ? router.push(`/korea-life/${c}`) : setActive(selected ? null : c))}
+              onClick={() => (c === "music" || c === "podcast" || c === "food" ? router.push(`/korea-life/${c}`) : setActive(selected ? null : c))}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
               className={`card-grain group @container relative flex min-h-52 cursor-pointer flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 transition ${MESH_SHADOW[mesh]} ${wide ? "col-span-2 min-h-44" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
