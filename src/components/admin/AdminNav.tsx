@@ -8,6 +8,7 @@ const TABS = [
   { key: "cardImages", href: "/admin/card-images", label: "Card photos" },
   { key: "korealife", href: "/admin/korea-life", label: "HaruKorea" },
   { key: "music", href: "/admin/music", label: "Music" },
+  { key: "podcasts", href: "/admin/podcasts", label: "Podcasts" },
   { key: "tickets", href: "/admin/tickets", label: "Tickets" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
   { key: "knowledge", href: "/admin/knowledge", label: "Knowledge base" },

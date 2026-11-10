@@ -74,9 +74,9 @@ function errorText(r: MusicAdminResult) {
   }[r.error];
 }
 
-const textareaClass = "rounded-field border border-line bg-surface px-4 py-3 text-[15px] leading-7 outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";
+export const textareaClass = "rounded-field border border-line bg-surface px-4 py-3 text-[15px] leading-7 outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";
 
-function Labeled({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+export function Labeled({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">{label}</span>
@@ -86,7 +86,7 @@ function Labeled({ label, hint, children }: { label: string; hint?: string; chil
   );
 }
 
-function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex items-center gap-2 text-sm">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4" />
@@ -96,7 +96,7 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 }
 
 /** Tap-to-sync: play the song and press "Mark" as each line starts; the line gets that timestamp. */
-function LyricsSync({ src, text, onChange }: { src: string | null; text: string; onChange: (text: string) => void }) {
+export function LyricsSync({ src, text, onChange }: { src: string | null; text: string; onChange: (text: string) => void }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [at, setAt] = useState(0);
   const lines = parseLyrics(text);

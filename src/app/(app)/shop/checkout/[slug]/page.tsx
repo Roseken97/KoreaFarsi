@@ -22,7 +22,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
   const [{ m }, product] = await Promise.all([getMessages(), getProductBySlug(slug)]);
   if (!product || !isPurchasable(product)) notFound();
   // Books keep the format picker + cart on their product page.
-  if (product.category !== "course") redirect(`/bookstore/${slug}`);
+  if (product.category !== "course" && product.category !== "podcast") redirect(`/bookstore/${slug}`);
+  const successHref = product.category === "podcast" ? "/korea-life/podcast" : "/courses";
 
   let defaultName = "";
   if (isSupabaseConfigured) {
@@ -32,6 +33,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
 
     const supabase = await createClient();
     const { data: owned } = await supabase.from("user_library").select("id").eq("user_id", profile.user.id).eq("product_id", product.id).maybeSingle();
+    if (owned && product.category === "podcast") {
+      const { data: ep } = await supabase.from("podcast_episodes").select("id").eq("product_id", product.id).maybeSingle();
+      redirect(ep ? `/korea-life/podcast?ep=${ep.id}` : "/korea-life/podcast");
+    }
     if (owned) {
       const { data: course } = await supabase.from("courses").select("slug").eq("product_id", product.id).maybeSingle();
       redirect(course ? `/courses/${course.slug}` : "/library");
@@ -41,7 +46,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
   return (
     <div className="animate-fade-up max-w-2xl">
       <SubPageHeader title={m.bookstore.checkout.title} backHref="/shop/bookstore" backLabel={m.bookstore.shop.title} />
-      <CheckoutView product={product} defaultName={defaultName} contactFallback={<ContactLinks m={m} />} />
+      <CheckoutView product={product} defaultName={defaultName} contactFallback={<ContactLinks m={m} />} successHref={successHref} />
     </div>
   );
 }

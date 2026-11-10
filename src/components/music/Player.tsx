@@ -7,7 +7,7 @@ import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import { useMusic } from "./MusicProvider";
 import { RhythmHalo } from "./RhythmHalo";
-import { ChevronDownGlyph, HeartGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph, QueueGlyph, RepeatGlyph, ShareGlyph, ShuffleGlyph, TranslateGlyph } from "./icons";
+import { ChevronDownGlyph, HeartGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph, QueueGlyph, RepeatGlyph, ShareGlyph, ShuffleGlyph, Skip15Glyph, TranslateGlyph } from "./icons";
 
 const PINK = "var(--mu-a)";
 
@@ -120,7 +120,7 @@ export function Player() {
 
   async function share() {
     if (!current) return;
-    const url = `${location.origin}/korea-life/music?play=${current.id}`;
+    const url = s.mode === "podcast" ? `${location.origin}/korea-life/podcast?ep=${current.id}` : `${location.origin}/korea-life/music?play=${current.id}`;
     const text = `${current.title} — ${current.artist}`;
     try {
       if (navigator.share) await navigator.share({ title: text, url });
@@ -147,7 +147,7 @@ export function Player() {
           transition={{ type: "spring", stiffness: 260, damping: 30 }}
           className="fixed inset-0 z-[70] mx-auto flex h-dvh w-full max-w-app flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_20%,#fff_0%,var(--mu-e)_55%,var(--mu-d)_100%)] text-ink"
           role="dialog"
-          aria-label={t.player}
+          aria-label={s.labels.player || t.player}
         >
           {/* Top bar */}
           <div className="flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),16px)]">
@@ -158,7 +158,7 @@ export function Player() {
               aria-label={t.close} className={`${roundBtn} size-11`}>
               <ChevronDownGlyph size={22} />
             </button>
-            <span className="text-[15px] font-semibold tracking-wide text-ink-soft">{t.player}</span>
+            <span className="text-[15px] font-semibold tracking-wide text-ink-soft">{s.labels.player || t.player}</span>
             <button
               type="button"
               onClick={() => s.toggleFavorite(current.id)}
@@ -194,7 +194,7 @@ export function Player() {
             className="relative mt-3 min-h-0 flex-1 overflow-y-auto px-6 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] [scrollbar-width:none]"
           >
             {lines.length === 0 ? (
-              <p className="grid h-full place-items-center text-center text-sm text-ink-faint">{t.noLyrics}</p>
+              <p className="grid h-full place-items-center text-center text-sm text-ink-faint">{s.labels.noLyrics || t.noLyrics}</p>
             ) : (
               <ol className="flex flex-col gap-3.5 py-[24%] text-center">
                 {lines.map((l, i) => {
@@ -236,9 +236,15 @@ export function Player() {
             </div>
 
             <div className="mt-4 flex items-center justify-between px-1">
-              <button type="button" onClick={() => s.setShuffle(!s.shuffle)} aria-label={t.shuffle} aria-pressed={s.shuffle} className={`${roundBtn} size-10 ${s.shuffle ? "text-(--mu-a)" : ""}`}>
-                <ShuffleGlyph size={18} />
-              </button>
+              {s.mode === "podcast" ? (
+                <button type="button" onClick={() => s.skip(-15)} aria-label="-15s" className={`${roundBtn} size-10`}>
+                  <Skip15Glyph size={20} />
+                </button>
+              ) : (
+                <button type="button" onClick={() => s.setShuffle(!s.shuffle)} aria-label={t.shuffle} aria-pressed={s.shuffle} className={`${roundBtn} size-10 ${s.shuffle ? "text-(--mu-a)" : ""}`}>
+                  <ShuffleGlyph size={18} />
+                </button>
+              )}
               <button type="button" onClick={s.previous} aria-label={t.previous} className={`${roundBtn} size-11`}>
                 <PrevGlyph size={18} />
               </button>
@@ -254,9 +260,15 @@ export function Player() {
               <button type="button" onClick={s.next} aria-label={t.next} className={`${roundBtn} size-11`}>
                 <NextGlyph size={18} />
               </button>
-              <button type="button" onClick={s.cycleRepeat} aria-label={t.repeat} aria-pressed={s.repeat !== "off"} className={`${roundBtn} size-10 ${s.repeat !== "off" ? "text-(--mu-a)" : ""}`}>
-                <RepeatGlyph size={18} one={s.repeat === "one"} />
-              </button>
+              {s.mode === "podcast" ? (
+                <button type="button" onClick={() => s.skip(15)} aria-label="+15s" className={`${roundBtn} size-10`}>
+                  <Skip15Glyph size={20} forward />
+                </button>
+              ) : (
+                <button type="button" onClick={s.cycleRepeat} aria-label={t.repeat} aria-pressed={s.repeat !== "off"} className={`${roundBtn} size-10 ${s.repeat !== "off" ? "text-(--mu-a)" : ""}`}>
+                  <RepeatGlyph size={18} one={s.repeat === "one"} />
+                </button>
+              )}
             </div>
 
             <div className="mt-4 flex items-center justify-around text-ink">
@@ -272,6 +284,11 @@ export function Player() {
               >
                 <TranslateGlyph size={20} />
               </button>
+              {s.mode === "podcast" && (
+                <button type="button" onClick={s.cycleRate} aria-label="speed" className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold tabular-nums transition active:scale-95 ${s.rate !== 1 ? "bg-(--mu-d) text-(--mu-a)" : ""}`} dir="ltr">
+                  {s.rate}×
+                </button>
+              )}
               <button type="button" onClick={share} aria-label={t.share} className="grid size-10 place-items-center rounded-full transition active:scale-95">
                 <ShareGlyph size={20} />
               </button>
@@ -329,7 +346,7 @@ export function Player() {
 }
 
 /** Compact bar above the bottom nav while a song is loaded and the full player is closed. */
-export function MiniPlayer() {
+export function MiniPlayer({ showBar = true }: { showBar?: boolean }) {
   const { m } = useI18n();
   const t = m.music;
   const s = useMusic();
@@ -338,7 +355,7 @@ export function MiniPlayer() {
   return (
     <>
       <AnimatePresence>
-        {current && !s.playerOpen && (
+        {showBar && current && !s.playerOpen && (
           <motion.div
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

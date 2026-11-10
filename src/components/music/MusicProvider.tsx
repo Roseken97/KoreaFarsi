@@ -8,12 +8,21 @@ import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 
 export type RepeatMode = "off" | "all" | "one";
 
+/** "music" for songs, "podcast" for episodes (skip ±15 s and speed instead of shuffle/repeat in the player). */
+export type PlayerMode = "music" | "podcast";
+export const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75] as const;
+
 type MusicState = {
   tracks: MusicTrack[];
   byId: Map<string, MusicTrack>;
   playlists: MusicPlaylist[];
   favorites: string[];
   signedIn: boolean;
+  mode: PlayerMode;
+  labels: { player: string; noLyrics: string };
+  rate: number;
+  cycleRate: () => void;
+  skip: (seconds: number) => void;
   queue: string[];
   index: number;
   current: MusicTrack | null;
@@ -71,6 +80,10 @@ export function MusicProvider({
   favorites: initialFavorites,
   signedIn,
   messages,
+  mode = "music",
+  labels,
+  getAudioUrl = getTrackAudioUrl,
+  saveFavorite = setMusicFavorite,
   children,
 }: {
   tracks: MusicTrack[];
@@ -78,6 +91,12 @@ export function MusicProvider({
   favorites: string[];
   signedIn: boolean;
   messages: { noAudio: string; signIn: string };
+  mode?: PlayerMode;
+  /** Player title and the empty-lyrics line (defaults come from the music copy). */
+  labels?: { player: string; noLyrics: string };
+  /** Signs an audio URL (server action); podcasts pass their own, which checks premium access. */
+  getAudioUrl?: (id: string) => Promise<string | null>;
+  saveFavorite?: (id: string, on: boolean) => Promise<boolean | null>;
   children: ReactNode;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -99,6 +118,7 @@ export function MusicProvider({
   const [envelope, setEnvelope] = useState<Float32Array | null>(null);
   // Each new song gets a random pastel palette (starts on blush until the first song).
   const [palette, setPalette] = useState(0);
+  const [rate, setRate] = useState(1);
   const loadToken = useRef(0);
 
   const getAudio = useCallback(() => audioRef.current, []);
@@ -116,7 +136,7 @@ export function MusicProvider({
       setLoading(true);
       let url = urls.current.get(trackId) ?? null;
       if (!url) {
-        url = await getTrackAudioUrl(trackId).catch(() => null);
+        url = await getAudioUrl(trackId).catch(() => null);
         if (url) urls.current.set(trackId, url);
       }
       if (token !== loadToken.current) return;
@@ -140,7 +160,7 @@ export function MusicProvider({
       setDuration(byId.get(trackId)?.duration_seconds ?? 0);
       if (autoplay) audio.play().catch(() => setPlaying(false));
     },
-    [byId, messages.noAudio, messages.signIn, signedIn],
+    [byId, getAudioUrl, messages.noAudio, messages.signIn, signedIn],
   );
 
   const play = useCallback(
@@ -211,16 +231,31 @@ export function MusicProvider({
 
   const cycleRepeat = useCallback(() => setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off")), []);
 
+  const cycleRate = useCallback(() => {
+    setRate((r) => {
+      const next = PLAYBACK_RATES[(PLAYBACK_RATES.indexOf(r as (typeof PLAYBACK_RATES)[number]) + 1) % PLAYBACK_RATES.length];
+      if (audioRef.current) audioRef.current.playbackRate = next;
+      return next;
+    });
+  }, []);
+
+  const skip = useCallback((seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = Math.max(0, Math.min((audio.duration || Infinity) - 0.5, audio.currentTime + seconds));
+    setTime(audio.currentTime);
+  }, []);
+
   const toggleFavorite = useCallback(
     (trackId: string) => {
       if (!signedIn) return setNotice(messages.signIn);
       const on = !favorites.includes(trackId);
       setFavorites((f) => (on ? [trackId, ...f] : f.filter((x) => x !== trackId)));
-      void setMusicFavorite(trackId, on).then((saved) => {
+      void saveFavorite(trackId, on).then((saved) => {
         if (saved === null) setFavorites((f) => (on ? f.filter((x) => x !== trackId) : [trackId, ...f]));
       });
     },
-    [favorites, messages.signIn, signedIn],
+    [favorites, messages.signIn, saveFavorite, signedIn],
   );
 
   // Ending: repeat one, move on, or stop after the last song.
@@ -261,6 +296,11 @@ export function MusicProvider({
     playlists,
     favorites,
     signedIn,
+    mode,
+    labels: labels ?? { player: "", noLyrics: "" },
+    rate,
+    cycleRate,
+    skip,
     queue,
     index,
     current,
@@ -297,6 +337,9 @@ export function MusicProvider({
         ref={audioRef}
         preload="auto"
         onPlay={() => setPlaying(true)}
+        onLoadedData={(e) => {
+          e.currentTarget.playbackRate = rate;
+        }}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setDuration(e.currentTarget.duration)}

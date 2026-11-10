@@ -119,3 +119,16 @@ export const MoodArt = () => (
     <path d="M16 4l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L16 22.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z" fill="none" stroke="url(#mc-mood)" strokeWidth="2.6" strokeLinejoin="round" />
   </Glossy>
 );
+
+/** Circular arrow with "15" inside: skip back (or forward when `forward`). */
+export const Skip15Glyph = ({ forward, ...p }: P & { forward?: boolean }) => (
+  <Line {...p}>
+    <g style={forward ? undefined : { transform: "scaleX(-1)", transformOrigin: "12px 12px" }}>
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+      <path d="M19.8 3.8v3.6h-3.6" />
+    </g>
+    <text x="12" y="15.2" textAnchor="middle" fontSize="7.2" fontWeight="800" fill="currentColor" stroke="none">
+      15
+    </text>
+  </Line>
+);

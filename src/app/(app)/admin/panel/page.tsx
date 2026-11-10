@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ComponentType, SVGProps } from "react";
-import { BooksStackIcon, BookmarkIcon, ImageIcon, LanternIcon, MusicIcon, LayersIcon, PlayIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon, WatchIcon } from "@/components/icons";
+import { BooksStackIcon, BookmarkIcon, ImageIcon, LanternIcon, MusicIcon, PodcastMicIcon, LayersIcon, PlayIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon, WatchIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.account.adminHub.panel.title, robots: { index: false } };
 }
 
-const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "music" | "tickets" | "orders" | "knowledge" | "devices" | "updates" | "storage"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "music" | "podcasts" | "tickets" | "orders" | "knowledge" | "devices" | "updates" | "storage"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { key: "products", href: "/admin/products", Icon: ShoppingBagIcon },
   { key: "courses", href: "/admin/courses", Icon: BooksStackIcon },
   { key: "announcements", href: "/admin/announcements", Icon: SparkleIcon },
@@ -20,6 +20,7 @@ const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "c
   { key: "cardImages", href: "/admin/card-images", Icon: ImageIcon },
   { key: "koreaLife", href: "/admin/korea-life", Icon: LanternIcon },
   { key: "music", href: "/admin/music", Icon: MusicIcon },
+  { key: "podcasts", href: "/admin/podcasts", Icon: PodcastMicIcon },
   { key: "tickets", href: "/admin/tickets", Icon: TicketIcon },
   { key: "orders", href: "/admin/orders", Icon: BookmarkIcon },
   { key: "knowledge", href: "/admin/knowledge", Icon: LayersIcon },

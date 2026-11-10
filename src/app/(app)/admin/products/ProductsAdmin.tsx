@@ -10,7 +10,7 @@ import { Notice } from "@/components/ui/Notice";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
 import { createUploadTicket, deleteProduct, saveProduct, type AdminResult, type ProductInput } from "@/lib/products/admin-actions";
 
-const CATEGORIES: Category[] = ["course", "book", "planner", "bundle", "merch"];
+const CATEGORIES: Category[] = ["course", "book", "planner", "bundle", "merch", "podcast"];
 const COLLECTIONS: Collection[] = ["alphabet", "four_skills", "workbook", "planner", "merch"];
 const FORMATS: Format[] = ["pdf", "physical"];
 

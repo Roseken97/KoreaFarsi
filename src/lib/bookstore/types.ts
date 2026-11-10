@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/i18n/config";
 
 export type Format = "pdf" | "physical";
-export type Category = "course" | "book" | "planner" | "bundle" | "merch";
+export type Category = "course" | "book" | "planner" | "bundle" | "merch" | "podcast";
 export type Collection = "alphabet" | "four_skills" | "workbook" | "planner" | "merch";
 
 /** Mirrors public.products (supabase/migrations/0003_products.sql). */

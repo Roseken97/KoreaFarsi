@@ -11,7 +11,7 @@ import { compareAtFor, discountPercent, priceFor, titles, type Product } from "@
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 
-export function CheckoutView({ product, defaultName, contactFallback }: { product: Product; defaultName: string; contactFallback: ReactNode }) {
+export function CheckoutView({ product, defaultName, contactFallback, successHref = "/courses" }: { product: Product; defaultName: string; contactFallback: ReactNode; successHref?: string }) {
   const { m, locale } = useI18n();
   const t = m.bookstore;
   const [done, setDone] = useState(false);
@@ -30,7 +30,7 @@ export function CheckoutView({ product, defaultName, contactFallback }: { produc
         <StatusScreen
           icon={<CheckCircleIcon width={32} height={32} />}
           title={t.request.successTitle}
-          action={<ButtonLink href="/courses">{t.checkout.successCta}</ButtonLink>}
+          action={<ButtonLink href={successHref}>{t.checkout.successCta}</ButtonLink>}
         >
           <p>{t.request.successBody}</p>
         </StatusScreen>
