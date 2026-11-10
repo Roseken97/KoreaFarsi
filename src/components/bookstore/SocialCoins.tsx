@@ -57,8 +57,10 @@ export function SocialCoins() {
                 className="relative block size-full animate-[kf-coin_7s_linear_infinite] [transform-style:preserve-3d] transition-transform duration-300 group-hover:[animation-play-state:paused] motion-reduce:animate-none"
                 style={{ animationDelay: `${i * -1.6}s` }}
               >
-                {/* body: the thickness of the coin */}
-                <span className="absolute inset-0 rounded-[22px] brightness-90" style={{ background: face, transform: "translateZ(-7px)" }} />
+                {/* body: stacked layers fill the whole thickness, so the coin is solid from every angle */}
+                {Array.from({ length: 14 }, (_, k) => (
+                  <span key={k} className="absolute inset-0 rounded-[22px] brightness-90" style={{ background: face, transform: `translateZ(${k - 7}px)` }} />
+                ))}
                 {/* the logo on the front face */}
                 <span
                   className="absolute inset-0 grid place-items-center rounded-[22px] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.2)]"
