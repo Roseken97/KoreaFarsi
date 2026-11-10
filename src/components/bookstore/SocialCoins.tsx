@@ -38,18 +38,18 @@ const GlobeG = (p: G) => (
   </Frame>
 );
 
-const NETWORKS: { key: Network; Icon: (p: G) => ReactNode; face: string; edge: string; label: string; id: string; href: string }[] = [
-  { key: "instagram", Icon: InstagramG, face: "linear-gradient(145deg,#feda75,#fa7e1e 35%,#d62976 65%,#962fbf)", edge: "#8a2a6a", label: "Instagram", id: `@${CONTACT.instagram}`, href: CONTACT_LINKS.instagram(CONTACT.instagram) },
-  { key: "youtube", Icon: YouTubeG, face: "linear-gradient(145deg,#ff5a5a,#ff0000 55%,#b00000)", edge: "#7a0000", label: "YouTube", id: `@${CONTACT.youtube}`, href: CONTACT_LINKS.youtube(CONTACT.youtube) },
-  { key: "telegram", Icon: TelegramG, face: "linear-gradient(145deg,#6fd3ff,#2aabee 55%,#1a7fc0)", edge: "#14608f", label: "Telegram", id: `@${CONTACT.telegram}`, href: CONTACT_LINKS.telegram(CONTACT.telegram) },
-  { key: "website", Icon: GlobeG, face: "linear-gradient(145deg,#c9b4ff,#8b5cf6 55%,#5b3fa8)", edge: "#3d2a78", label: "Website", id: CONTACT.website.replace(/^https?:\/\//, ""), href: CONTACT_LINKS.website(CONTACT.website) },
+const NETWORKS: { key: Network; Icon: (p: G) => ReactNode; face: string; label: string; id: string; href: string }[] = [
+  { key: "instagram", Icon: InstagramG, face: "linear-gradient(145deg,#feda75,#fa7e1e 35%,#d62976 65%,#962fbf)", label: "Instagram", id: `@${CONTACT.instagram}`, href: CONTACT_LINKS.instagram(CONTACT.instagram) },
+  { key: "youtube", Icon: YouTubeG, face: "linear-gradient(145deg,#ff5a5a,#ff0000 55%,#b00000)", label: "YouTube", id: `@${CONTACT.youtube}`, href: CONTACT_LINKS.youtube(CONTACT.youtube) },
+  { key: "telegram", Icon: TelegramG, face: "linear-gradient(145deg,#6fd3ff,#2aabee 55%,#1a7fc0)", label: "Telegram", id: `@${CONTACT.telegram}`, href: CONTACT_LINKS.telegram(CONTACT.telegram) },
+  { key: "website", Icon: GlobeG, face: "linear-gradient(145deg,#c9b4ff,#8b5cf6 55%,#5b3fa8)", label: "Website", id: CONTACT.website.replace(/^https?:\/\//, ""), href: CONTACT_LINKS.website(CONTACT.website) },
 ];
 
 /** Social networks as spinning 3D coins: the logo sits on a front layer, the coin body and back sit behind it, and the ID is printed below. */
 export function SocialCoins() {
   return (
     <ul className="grid grid-cols-4 gap-2">
-      {NETWORKS.map(({ key, Icon, face, edge, label, id, href }, i) => (
+      {NETWORKS.map(({ key, Icon, face, label, id, href }, i) => (
         <li key={key} className="flex justify-center">
           <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="group flex w-full min-w-0 flex-col items-center gap-2">
             <span className="relative block size-[60px] [perspective:400px]">
@@ -58,7 +58,7 @@ export function SocialCoins() {
                 style={{ animationDelay: `${i * -1.6}s` }}
               >
                 {/* body: the thickness of the coin */}
-                <span className="absolute inset-0 rounded-[22px]" style={{ background: edge, transform: "translateZ(-7px)" }} />
+                <span className="absolute inset-0 rounded-[22px] brightness-90" style={{ background: face, transform: "translateZ(-7px)" }} />
                 {/* the logo on the front face */}
                 <span
                   className="absolute inset-0 grid place-items-center rounded-[22px] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(0,0,0,0.2)]"
