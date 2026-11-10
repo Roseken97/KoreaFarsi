@@ -1,4 +1,4 @@
-export type AnnouncementPlacement = "all" | "home" | "courses" | "music" | "podcast" | "food";
+export type AnnouncementPlacement = "all" | "home" | "courses" | "music" | "podcast" | "food" | "travel";
 
 /** Mirrors public.announcements (supabase/migrations/0012_announcements.sql). */
 export type Announcement = {

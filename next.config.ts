@@ -7,6 +7,7 @@ const isDev = process.env.NODE_ENV !== "production";
  * - accounts.google.com: "Sign in with Google" button (script, iframe, styles).
  * - *.supabase.co: auth, database, storage uploads/downloads and realtime.
  * - vercel.live: Vercel's preview-deployment toolbar.
+ * - www.openstreetmap.org: the map tab on travel videos (embedded map, no key).
  * Next.js inlines small bootstrap scripts and styles, hence 'unsafe-inline';
  * 'unsafe-eval' is only needed by the dev server's hot reload.
  */
@@ -18,7 +19,7 @@ const csp = [
   "media-src 'self' blob: https://*.supabase.co",
   "font-src 'self' data:",
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://vercel.live${isDev ? " ws:" : ""}`,
-  "frame-src https://accounts.google.com https://vercel.live",
+  "frame-src https://accounts.google.com https://vercel.live https://www.openstreetmap.org",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

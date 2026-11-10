@@ -10,6 +10,7 @@ const TABS = [
   { key: "music", href: "/admin/music", label: "Music" },
   { key: "podcasts", href: "/admin/podcasts", label: "Podcasts" },
   { key: "food", href: "/admin/food", label: "Food" },
+  { key: "travel", href: "/admin/travel", label: "Travel" },
   { key: "tickets", href: "/admin/tickets", label: "Tickets" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
   { key: "knowledge", href: "/admin/knowledge", label: "Knowledge base" },
