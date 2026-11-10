@@ -486,15 +486,6 @@ function spreadTimes(lines: LyricLine[], duration: number): LyricLine[] {
   return lines.map((l, i) => ({ ...l, t: Math.round(((i * duration) / lines.length) * 100) / 100 }));
 }
 
-/** Lines that belong to a page: timed from its start until the next page starts. */
-function pageLines(lines: LyricLine[], pages: StoryPage[], index: number): { line: LyricLine; i: number }[] {
-  const all = lines.map((line, i) => ({ line, i }));
-  if (!pages.length || lines.every((l) => l.t === null)) return all;
-  const from = pages[index]?.t ?? 0;
-  const to = pages[index + 1]?.t ?? Infinity;
-  return all.filter(({ line }) => line.t !== null && line.t >= from - 0.05 && line.t < to - 0.05);
-}
-
 /**
  * A line whose words fill with the palette colours while it is read (karaoke). Only the active line reads the
  * audio clock every frame; read lines are fully coloured and upcoming ones stay plain.
@@ -720,7 +711,8 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
   const pages = ch?.pages ?? [];
   const page = pageAt(pages, time);
   const transcript = ch ? spreadTimes(ch.transcript, ch.duration_seconds ?? 0) : [];
-  const lines = ch ? pageLines(transcript, pages, page) : [];
+  // The whole text scrolls like lyrics; the line being read is highlighted and kept in view.
+  const lines = transcript.map((line, i) => ({ line, i }));
   const activeIdx = ch ? transcript.reduce((acc, l, i) => (l.t !== null && l.t <= time + 0.05 ? i : acc), -1) : -1;
 
   // Keep the line being read in view inside the text panel.
