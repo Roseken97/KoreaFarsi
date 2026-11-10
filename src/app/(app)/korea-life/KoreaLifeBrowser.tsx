@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ComponentType, type SVGProps } from "react";
-import { BookmarkIcon, BowlIcon, ChevronIcon, GlobeIcon, LanternIcon, MusicIcon, PodcastMicIcon, SparkleIcon } from "@/components/icons";
+import { ArrowForwardIcon, BookmarkIcon, BowlIcon, ChevronIcon, GlobeIcon, LanternIcon, MusicIcon, PodcastMicIcon, SparkleIcon } from "@/components/icons";
+import { CultureArt, FoodArt, LifeArt, MusicArt, PodcastArt, StoryArt, TravelArt } from "@/components/illustrations/HaruKoreaArt";
 import { MotionCard, MotionSurface } from "@/components/motion/MotionCard";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import type { CardImages, CardVideos } from "@/lib/card-images/slots";
@@ -10,14 +11,17 @@ import { KOREA_LIFE_CATEGORIES as CATEGORIES, type KoreaLifeCategory, type Korea
 import { useI18n } from "@/lib/i18n/client";
 import { MESH, MESH_SHADOW, type MeshColor } from "@/lib/ui/mesh";
 
-const CATEGORY_STYLE: Record<KoreaLifeCategory, { mesh: MeshColor; text: string; labelText: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }> = {
-  culture: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: LanternIcon },
-  travel: { mesh: "indigo", text: "text-ink", labelText: "text-indigo-deep", Icon: GlobeIcon },
-  food: { mesh: "clay", text: "text-ink", labelText: "text-clay-deep", Icon: BowlIcon },
-  life: { mesh: "gold", text: "text-ink", labelText: "text-gold-deep", Icon: SparkleIcon },
-  music: { mesh: "mint", text: "text-ink", labelText: "text-teal-deep", Icon: MusicIcon },
-  podcast: { mesh: "clay", text: "text-ink", labelText: "text-clay-deep", Icon: PodcastMicIcon },
-  story: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: BookmarkIcon },
+type Svg = ComponentType<SVGProps<SVGSVGElement>>;
+
+/** Each section card: mesh colour, small icon chip, Korean label, and its soft-3D illustration (same family as the Home cards). */
+const CATEGORY_STYLE: Record<KoreaLifeCategory, { mesh: MeshColor; text: string; labelText: string; Icon: Svg; Art: Svg; ko: string }> = {
+  culture: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: LanternIcon, Art: CultureArt, ko: "문화" },
+  travel: { mesh: "indigo", text: "text-ink", labelText: "text-indigo-deep", Icon: GlobeIcon, Art: TravelArt, ko: "여행" },
+  food: { mesh: "clay", text: "text-ink", labelText: "text-clay-deep", Icon: BowlIcon, Art: FoodArt, ko: "음식" },
+  life: { mesh: "gold", text: "text-ink", labelText: "text-gold-deep", Icon: SparkleIcon, Art: LifeArt, ko: "생활" },
+  music: { mesh: "mint", text: "text-ink", labelText: "text-teal-deep", Icon: MusicIcon, Art: MusicArt, ko: "음악" },
+  podcast: { mesh: "clay", text: "text-ink", labelText: "text-clay-deep", Icon: PodcastMicIcon, Art: PodcastArt, ko: "팟캐스트" },
+  story: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: BookmarkIcon, Art: StoryArt, ko: "이야기" },
 };
 
 export function KoreaLifeBrowser({ posts, images, videos, musicCount }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos; musicCount: number }) {
@@ -30,9 +34,10 @@ export function KoreaLifeBrowser({ posts, images, videos, musicCount }: { posts:
   return (
     <div>
       {/* Sections as cards (Home-style color tiles) instead of a tab strip */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
+      <div className="mb-6 grid grid-cols-2 gap-4">
         {CATEGORIES.map((c, i) => {
-          const { mesh, text, Icon } = CATEGORY_STYLE[c];
+          const { mesh, text, Icon, Art, ko } = CATEGORY_STYLE[c];
+          const wide = i === CATEGORIES.length - 1 && CATEGORIES.length % 2 === 1;
           const selected = active === c;
           // Music opens its own player section; the other cards filter the articles below.
           const count = c === "music" ? musicCount : posts.filter((p) => p.category === c).length;
@@ -44,19 +49,28 @@ export function KoreaLifeBrowser({ posts, images, videos, musicCount }: { posts:
               onClick={() => (c === "music" ? router.push("/korea-life/music") : setActive(selected ? null : c))}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
-              className={`card-grain group @container relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-3.5 transition ${photo || video ? "min-h-44" : "aspect-[3/2]"} ${MESH_SHADOW[mesh]} ${i === CATEGORIES.length - 1 && CATEGORIES.length % 2 ? "col-span-2 aspect-auto! min-h-28" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
+              className={`card-grain group @container relative flex min-h-52 cursor-pointer flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 transition ${MESH_SHADOW[mesh]} ${wide ? "col-span-2 min-h-44" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
             >
-              {photo || video ? (
-                <CoverMedia image={photo} video={video} sizes="220px" className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" />
-              ) : (
-                <span className="absolute -end-3 -top-3 size-16 rounded-full bg-white/10" aria-hidden="true" />
-              )}
-              <span className={`relative grid size-8 place-items-center rounded-full bg-white/55 ${text}`}>
-                <Icon width={16} height={16} />
+              {photo || video ? <CoverMedia image={photo} video={video} sizes={wide ? "440px" : "220px"} className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" /> : null}
+              <span className="relative flex items-start justify-between">
+                <span className={`grid size-9 place-items-center rounded-xl bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] ${text}`}>
+                  <Icon width={18} height={18} />
+                </span>
+                <span className={`grid size-9 place-items-center rounded-full bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] transition-transform duration-300 group-hover:translate-x-0.5 ${text} rtl:group-hover:-translate-x-0.5`}>
+                  <ArrowForwardIcon width={16} height={16} />
+                </span>
               </span>
-              <span className="relative">
-                <span className={`block font-display text-[15px] font-semibold ${text}`}>{t.categories[c]}</span>
-                <span className={`mt-0.5 block text-xs font-medium ${text}`}>{count}</span>
+
+              {!photo && !video && <Art className={`relative -mt-3 h-24 drop-shadow-[0_10px_16px_rgb(30_35_64/0.18)] transition-transform duration-500 group-hover:-translate-y-1 ${wide ? "mx-auto w-3/5" : "w-full"}`} />}
+
+              <span className="relative flex items-end justify-between gap-2">
+                <span className="min-w-0">
+                  <span lang="ko" className={`block text-xs leading-none font-semibold tracking-wide ${text} opacity-85`} aria-hidden="true">
+                    {ko}
+                  </span>
+                  <span className={`mt-1.5 block font-display text-base leading-tight font-semibold ${text}`}>{t.categories[c]}</span>
+                </span>
+                <span className={`shrink-0 rounded-full bg-white/55 px-2.5 py-0.5 text-xs font-semibold ${text}`}>{count}</span>
               </span>
             </MotionSurface>
           );
