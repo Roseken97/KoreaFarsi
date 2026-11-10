@@ -242,8 +242,8 @@ export function FeaturedCarousel({ shows, onPlay }: { shows: PodcastShow[]; onPl
 export function ShowTile({ show, count }: { show: PodcastShow; count: number }) {
   const { m, locale } = useI18n();
   return (
-    <Link href={`/korea-life/podcast/show/${show.id}`} className={`w-[136px] shrink-0 snap-start p-1.5 ${CARD}`}>
-      <span className="relative block aspect-[1.15] overflow-hidden rounded-[17px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-t))]">
+    <Link href={`/korea-life/podcast/show/${show.id}`} className={`w-[148px] shrink-0 snap-start p-1.5 ${CARD}`}>
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-t))]">
         <CoverMedia image={show.cover_url} video={show.cover_video_url} sizes="136px" still />
         <span className="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/30 text-white ring-2 ring-white/90 backdrop-blur-sm">
           <PlayGlyph size={13} className="translate-x-[1px]" />

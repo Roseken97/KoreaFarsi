@@ -117,10 +117,10 @@ export function TrackCard({ track, queue }: { track: MusicTrack; queue: string[]
         if (on) s.openPlayer(true);
         else s.play(track.id, queue);
       }}
-      className="w-[132px] shrink-0 snap-start text-start"
+      className="w-[148px] shrink-0 snap-start text-start"
     >
-      <span className="relative block aspect-[1.08] overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,#c9b3ff,#ff9cc9)] shadow-[0_12px_24px_-14px_rgba(80,40,140,0.6)]">
-        <CoverMedia image={track.cover_url} video={track.cover_video_url} sizes="132px" />
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#c9b3ff,#ff9cc9)] shadow-[0_12px_24px_-14px_rgba(80,40,140,0.6)]">
+        <CoverMedia image={track.cover_url} video={track.cover_video_url} sizes="148px" />
         <span className="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/35 text-white ring-2 ring-white/90 backdrop-blur-sm">
           {on && s.playing ? (
             <span className="flex h-3 items-end gap-[2px]">
@@ -145,12 +145,12 @@ export function TrackCard({ track, queue }: { track: MusicTrack; queue: string[]
 
 export function PlaylistCard({ href, title, count, cover, coverVideo, icon }: { href: string; title: string; count: string; cover: string | null; coverVideo?: string | null; icon: ReactNode }) {
   return (
-    <Link href={href} className="w-[128px] shrink-0 snap-start">
+    <Link href={href} className="w-[148px] shrink-0 snap-start">
       <span className="relative block pt-3">
         <span className="absolute inset-x-4 top-0 h-6 rounded-t-[16px] bg-[#8d79c9]/45" aria-hidden="true" />
         <span className="absolute inset-x-2 top-1.5 h-6 rounded-t-[16px] bg-[#7563b8]/60" aria-hidden="true" />
-        <span className="relative grid aspect-[1.25] place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(150deg,#ffc1dd,#b9a4ff_60%,#7d6bd6)] shadow-[0_12px_22px_-12px_rgba(80,40,140,0.55)]">
-          <CoverMedia image={cover} video={coverVideo} sizes="128px" />
+        <span className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(150deg,#ffc1dd,#b9a4ff_60%,#7d6bd6)] shadow-[0_12px_22px_-12px_rgba(80,40,140,0.55)]">
+          <CoverMedia image={cover} video={coverVideo} sizes="148px" />
           <span className="relative grid size-11 place-items-center rounded-full bg-white/25 text-white ring-1 ring-white/40 backdrop-blur-sm">{icon}</span>
         </span>
       </span>

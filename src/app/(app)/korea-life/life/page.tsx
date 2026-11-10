@@ -17,7 +17,7 @@ export default async function LifePage() {
   return (
     <LifeHome
       // Banners from Admin → Announcements ("HaruKorea Life only" or "All pages") take the top slot; otherwise the Discover banner shows.
-      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-56" /> : null}
+      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-48" /> : null}
       name={profile?.name?.split(/\s+/)[0] ?? null}
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
       images={images}

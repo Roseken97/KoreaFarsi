@@ -117,9 +117,9 @@ function CategoryCard({ cat, image, video, small = false }: { cat: CultureCatego
   const card = m.culture.categoryCards[cat];
   const fallback = useCulture().videos.find((v) => v.category === cat)?.thumbnail_url ?? null;
   return (
-    <Link href={`/korea-life/culture/browse?cat=${cat}`} className={`relative block overflow-hidden ${CARD} ${small ? "w-[150px] shrink-0 snap-start" : ""}`}>
+    <Link href={`/korea-life/culture/browse?cat=${cat}`} className={`relative block overflow-hidden ${CARD} ${small ? "w-[148px] shrink-0 snap-start" : ""}`}>
       <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[5/4]"} bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]`}>
-        <CoverMedia image={image ?? fallback} video={video ?? null} sizes={small ? "150px" : "210px"} still={small} />
+        <CoverMedia image={image ?? fallback} video={video ?? null} sizes={small ? "148px" : "210px"} still={small} />
         {!image && !video && !fallback && <span className="absolute inset-0 grid place-items-center text-(--mu-a)/60">{CAT_ICON[cat](54)}</span>}
         {!small && (
           <span lang="ko" className="absolute start-2 top-2 rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
@@ -322,7 +322,7 @@ export function CultureHome({
               <SectionTitle icon={<FlameI />} title={t.featured} href={`/korea-life/culture/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
               <Row>
                 {featured.map((v) => (
-                  <VideoCard key={v.id} v={v} width={150} />
+                  <VideoCard key={v.id} v={v} width={148} />
                 ))}
               </Row>
             </section>
@@ -704,7 +704,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
           <SectionTitle title={t.related} href={`/korea-life/culture/browse?cat=${v.category}`} seeAll={t.seeAll} />
           <Row>
             {related.map((x) => (
-              <VideoCard key={x.id} v={x} width={150} />
+              <VideoCard key={x.id} v={x} width={148} />
             ))}
           </Row>
         </section>

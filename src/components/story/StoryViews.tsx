@@ -223,7 +223,7 @@ export function StoryHome({ avatar, announcements }: { name: string | null; avat
               <SectionTitle icon={<FlameIcon />} title={t.featured} href="/korea-life/story/library" seeAll={t.seeAll} />
               <Row>
                 {featured.map((b) => (
-                  <BookCard key={b.id} b={b} width={132} />
+                  <BookCard key={b.id} b={b} width={148} />
                 ))}
               </Row>
             </section>
@@ -234,7 +234,7 @@ export function StoryHome({ avatar, announcements }: { name: string | null; avat
               <SectionTitle icon={<NovelI size={22} />} title={t.newBooks} href="/korea-life/story/library" seeAll={t.seeAll} />
               <Row>
                 {fresh.map((b) => (
-                  <BookCard key={b.id} b={b} width={132} />
+                  <BookCard key={b.id} b={b} width={148} />
                 ))}
               </Row>
             </section>

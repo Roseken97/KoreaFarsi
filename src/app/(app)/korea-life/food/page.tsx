@@ -16,7 +16,7 @@ export default async function FoodPage() {
   return (
     <FoodHome
       // Banners from Admin → Announcements ("HaruKorea Food only" or "All pages"); nothing shows when there are none.
-      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-40" /> : null}
+      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-48" /> : null}
       name={profile?.name?.split(/\s+/)[0] ?? null}
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
     />

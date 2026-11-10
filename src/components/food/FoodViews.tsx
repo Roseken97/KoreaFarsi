@@ -142,7 +142,7 @@ function HeroCarousel({ videos }: { videos: FoodVideo[] }) {
 function TopicCard({ t }: { t: FoodTopic }) {
   const { locale } = useI18n();
   return (
-    <Link href={`/korea-life/food/browse?topic=${t.id}`} className={`relative w-[142px] shrink-0 snap-start overflow-hidden ${CARD}`}>
+    <Link href={`/korea-life/food/browse?topic=${t.id}`} className={`relative w-[148px] shrink-0 snap-start overflow-hidden ${CARD}`}>
       <span className="relative block aspect-[4/3] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
         <CoverMedia image={t.image_url} video={null} sizes="142px" still />
       </span>
@@ -520,7 +520,7 @@ export function FoodPlaylists() {
         {rows.map((r) => (
           <li key={r.id}>
             <Link href={`/korea-life/food/playlist/${r.id}`} className={`flex items-center gap-3.5 p-2 pe-3 ${CARD}`}>
-              <span className="relative grid h-[84px] w-[128px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
+              <span className="relative grid h-[78px] w-[124px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
                 <CoverMedia image={r.cover} video={null} sizes="128px" still />
                 <span className="relative grid size-10 place-items-center rounded-full bg-black/25 text-white ring-2 ring-white/90 backdrop-blur-sm">
                   <PlayGlyph size={15} className="translate-x-[1px]" />

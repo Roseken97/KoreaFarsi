@@ -209,7 +209,7 @@ function PlaylistRow({ href, title, count, cover, coverVideo, onDelete }: { href
   return (
     <li className={`flex items-center gap-3 p-2 pe-3 ${CARD}`}>
       <Link href={href} className="flex min-w-0 flex-1 items-center gap-3.5">
-        <span className="relative grid h-[74px] w-[104px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-b)_60%,var(--mu-a))]">
+        <span className="relative grid h-[78px] w-[124px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-b)_60%,var(--mu-a))]">
           <CoverMedia image={cover} video={coverVideo} sizes="104px" still />
           <span className="relative grid size-9 place-items-center rounded-full bg-black/25 text-white ring-2 ring-white/90 backdrop-blur-sm">
             <PlayGlyph size={14} className="translate-x-[1px]" />

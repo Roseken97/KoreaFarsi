@@ -78,7 +78,7 @@ function VideoRow({ v, trailing }: { v: TravelVideo; trailing?: ReactNode }) {
   return (
     <li className={`flex items-center gap-3 p-2 ${CARD}`}>
       <Link href={vHref(v.id)} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-[74px] w-[118px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
+        <span className="relative h-[78px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
           <CoverMedia image={v.thumbnail_url} video={null} sizes="118px" still />
           {v.duration_seconds ? (
             <span dir="ltr" className="absolute end-1.5 bottom-1.5 rounded-md bg-black/55 px-1.5 text-[11px] font-semibold text-white tabular-nums">
@@ -112,7 +112,7 @@ function DestinationCard({ d, small = false }: { d: TravelDestination; small?: b
   const count = tr.videos.filter((v) => v.destination_id === d.id).length;
   const fav = tr.favorites.includes(d.id);
   return (
-    <div className={`relative overflow-hidden ${CARD} ${small ? "w-[140px] shrink-0 snap-start" : ""}`}>
+    <div className={`relative overflow-hidden ${CARD} ${small ? "w-[148px] shrink-0 snap-start" : ""}`}>
       <Link href={`/korea-life/travel/destination/${d.id}`} className="block">
         <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[4/3]"} bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]`}>
           <CoverMedia image={d.image_url} video={null} sizes={small ? "140px" : "200px"} still />
@@ -274,7 +274,7 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
               <SectionTitle icon={<FlameIcon />} title={t.trending} href={`/korea-life/travel/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
               <Row>
                 {trending.map((v) => (
-                  <VideoCard key={v.id} v={v} width={150} />
+                  <VideoCard key={v.id} v={v} width={148} />
                 ))}
               </Row>
             </section>
@@ -656,7 +656,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
           <SectionTitle title={t.related} />
           <Row>
             {related.map((x) => (
-              <VideoCard key={x.id} v={x} width={150} />
+              <VideoCard key={x.id} v={x} width={148} />
             ))}
           </Row>
         </section>
@@ -781,8 +781,8 @@ export function TravelDestinationView({ id }: { id: string }) {
 function TripCard({ trip }: { trip: TravelTrip }) {
   const { locale } = useI18n();
   return (
-    <Link href={`/korea-life/travel/trip/${trip.id}`} className={`w-[150px] shrink-0 snap-start overflow-hidden ${CARD}`}>
-      <span className="relative block aspect-[4/3.3] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]">
+    <Link href={`/korea-life/travel/trip/${trip.id}`} className={`w-[148px] shrink-0 snap-start overflow-hidden ${CARD}`}>
+      <span className="relative block aspect-[4/3] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]">
         <CoverMedia image={trip.cover_url} video={null} sizes="150px" still />
       </span>
       <span className="block px-2.5 pt-2 pb-2.5">

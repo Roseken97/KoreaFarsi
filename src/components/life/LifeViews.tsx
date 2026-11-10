@@ -152,7 +152,7 @@ function CategoryCard({ cat, image, video, small = true }: { cat: LifeCategory; 
   const card = m.life.categoryCards[cat];
   const fallback = useLife().videos.find((v) => v.category === cat)?.thumbnail_url ?? null;
   return (
-    <Link href={`/korea-life/life/browse?cat=${cat}`} className={`relative block overflow-hidden ${CARD} ${small ? "w-[150px] shrink-0 snap-start" : ""}`}>
+    <Link href={`/korea-life/life/browse?cat=${cat}`} className={`relative block overflow-hidden ${CARD} ${small ? "w-[148px] shrink-0 snap-start" : ""}`}>
       <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[5/4]"} bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]`}>
         <CoverMedia image={image ?? fallback} video={video ?? null} sizes={small ? "150px" : "210px"} still={small} />
         {!image && !video && !fallback && <span className="absolute inset-0 grid place-items-center text-(--mu-a)/60">{CAT_ICON[cat](54)}</span>}
@@ -175,7 +175,7 @@ function ArticleRow({ a }: { a: LifeArticle }) {
   return (
     <li className={`flex items-center gap-2 p-2 ${CARD}`}>
       <Link href={articleHref(a.id)} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-[86px] w-[118px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]">
+        <span className="relative h-[78px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]">
           <CoverMedia image={a.cover_url} video={null} sizes="118px" still />
           {!a.cover_url && <span className="absolute inset-0 grid place-items-center text-(--mu-a)">{CAT_ICON[a.category](30)}</span>}
         </span>
@@ -210,7 +210,7 @@ function PlaylistRow({ id, title, subtitle, cover, count }: { id: string; title:
   return (
     <li>
       <Link href={listHref(id)} className={`flex items-center gap-3.5 p-2 pe-3 ${CARD}`}>
-        <span className="relative grid h-[78px] w-[118px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
+        <span className="relative grid h-[78px] w-[124px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
           <CoverMedia image={cover} video={null} sizes="118px" still />
           <span className="absolute end-1.5 bottom-1.5 grid size-8 place-items-center rounded-full bg-black/35 text-white ring-2 ring-white/90 backdrop-blur-sm">
             <PlayGlyph size={12} className="translate-x-[1px]" />
@@ -393,7 +393,7 @@ export function LifeHome({
               <SectionTitle icon={<FlameI />} title={t.featured} href={`/korea-life/life/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
               <Row>
                 {featured.map((v) => (
-                  <VideoCard key={v.id} v={v} width={150} />
+                  <VideoCard key={v.id} v={v} width={148} />
                 ))}
               </Row>
             </section>
@@ -812,7 +812,7 @@ export function LifeVideoView({ id, comments: initial, myName }: { id: string; c
           <SectionTitle title={t.related} href={`/korea-life/life/browse?cat=${v.category}`} seeAll={t.seeAll} />
           <Row>
             {related.map((x) => (
-              <VideoCard key={x.id} v={x} width={150} />
+              <VideoCard key={x.id} v={x} width={148} />
             ))}
           </Row>
         </section>
