@@ -5,6 +5,7 @@ import { Hero } from "@/components/shell/Hero";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
 import { getKoreaLifePosts } from "@/lib/korealife/queries";
+import { getMusicTracks } from "@/lib/music/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { pageMetadata } from "@/lib/seo";
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Culture/travel/food articles, following the same list pattern as Courses. */
 export default async function KoreaLifePage() {
   const preview = await isCreator();
-  const [{ m, locale }, posts, images, videos] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages(), getCardVideos()]);
+  const [{ m, locale }, posts, images, videos, tracks] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages(), getCardVideos(), getMusicTracks(preview)]);
   const t = m.koreaLife;
 
   return (
@@ -34,7 +35,7 @@ export default async function KoreaLifePage() {
         </Hero>
       </div>
 
-      <KoreaLifeBrowser posts={posts} images={images} videos={videos} />
+      <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} />
     </div>
   );
 }

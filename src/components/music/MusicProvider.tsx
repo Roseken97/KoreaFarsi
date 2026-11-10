@@ -1,0 +1,294 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { getTrackAudioUrl, setMusicFavorite } from "@/lib/music/actions";
+import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
+
+export type RepeatMode = "off" | "all" | "one";
+
+type MusicState = {
+  tracks: MusicTrack[];
+  byId: Map<string, MusicTrack>;
+  playlists: MusicPlaylist[];
+  favorites: string[];
+  signedIn: boolean;
+  queue: string[];
+  index: number;
+  current: MusicTrack | null;
+  playing: boolean;
+  loading: boolean;
+  time: number;
+  duration: number;
+  shuffle: boolean;
+  repeat: RepeatMode;
+  showFa: boolean;
+  playerOpen: boolean;
+  notice: string | null;
+  /** `shuffleMode` also switches shuffle on/off for this queue (Play all / Shuffle / Radio). */
+  play: (trackId: string, queue?: string[], shuffleMode?: boolean) => void;
+  toggle: () => void;
+  next: () => void;
+  previous: () => void;
+  seek: (seconds: number) => void;
+  setShuffle: (on: boolean) => void;
+  cycleRepeat: () => void;
+  setShowFa: (on: boolean) => void;
+  openPlayer: (open: boolean) => void;
+  toggleFavorite: (trackId: string) => void;
+  dismissNotice: () => void;
+};
+
+const MusicContext = createContext<MusicState | null>(null);
+
+export function useMusic(): MusicState {
+  const ctx = useContext(MusicContext);
+  if (!ctx) throw new Error("useMusic outside MusicProvider");
+  return ctx;
+}
+
+function shuffled<T>(list: T[], first?: T): T[] {
+  const rest = list.filter((x) => x !== first);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return first === undefined ? rest : [first, ...rest];
+}
+
+/**
+ * One <audio> for the whole music section (lives in the music layout, so playback carries on while the learner
+ * moves between the music home, lists and playlists). Audio URLs are signed on demand and cached for the session.
+ */
+export function MusicProvider({
+  tracks,
+  playlists,
+  favorites: initialFavorites,
+  signedIn,
+  messages,
+  children,
+}: {
+  tracks: MusicTrack[];
+  playlists: MusicPlaylist[];
+  favorites: string[];
+  signedIn: boolean;
+  messages: { noAudio: string; signIn: string };
+  children: ReactNode;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const urls = useRef(new Map<string, string>());
+  const byId = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
+  const [favorites, setFavorites] = useState(initialFavorites);
+  const [queue, setQueue] = useState<string[]>([]);
+  const [baseQueue, setBaseQueue] = useState<string[]>([]);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [shuffle, setShuffleState] = useState(false);
+  const [repeat, setRepeat] = useState<RepeatMode>("off");
+  const [showFa, setShowFa] = useState(true);
+  const [playerOpen, setPlayerOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const loadToken = useRef(0);
+
+  const current = queue.length ? (byId.get(queue[index]) ?? null) : null;
+
+  const load = useCallback(
+    async (trackId: string, autoplay: boolean) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const token = ++loadToken.current;
+      if (!signedIn) {
+        setNotice(messages.signIn);
+        return;
+      }
+      setLoading(true);
+      let url = urls.current.get(trackId) ?? null;
+      if (!url) {
+        url = await getTrackAudioUrl(trackId).catch(() => null);
+        if (url) urls.current.set(trackId, url);
+      }
+      if (token !== loadToken.current) return;
+      setLoading(false);
+      if (!url) {
+        setPlaying(false);
+        setNotice(messages.noAudio);
+        return;
+      }
+      audio.src = url;
+      setTime(0);
+      setDuration(byId.get(trackId)?.duration_seconds ?? 0);
+      if (autoplay) audio.play().catch(() => setPlaying(false));
+    },
+    [byId, messages.noAudio, messages.signIn, signedIn],
+  );
+
+  const play = useCallback(
+    (trackId: string, list?: string[], shuffleMode?: boolean) => {
+      const base = list && list.length ? list : queue.length ? baseQueue : [trackId];
+      const mix = shuffleMode ?? shuffle;
+      if (shuffleMode !== undefined) setShuffleState(shuffleMode);
+      const order = mix ? shuffled(base, trackId) : base;
+      const at = Math.max(0, order.indexOf(trackId));
+      setBaseQueue(base);
+      setQueue(order);
+      setIndex(at);
+      if (queue[index] === trackId && audioRef.current?.src) {
+        audioRef.current.play().catch(() => undefined);
+        return;
+      }
+      void load(trackId, true);
+    },
+    [baseQueue, index, load, queue, shuffle],
+  );
+
+  const goTo = useCallback(
+    (i: number) => {
+      if (!queue.length) return;
+      const wrapped = (i + queue.length) % queue.length;
+      setIndex(wrapped);
+      void load(queue[wrapped], true);
+    },
+    [load, queue],
+  );
+
+  const next = useCallback(() => goTo(index + 1), [goTo, index]);
+  const previous = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio && audio.currentTime > 4) {
+      audio.currentTime = 0;
+      return;
+    }
+    goTo(index - 1);
+  }, [goTo, index]);
+
+  const toggle = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !current) return;
+    if (!audio.src) return void load(current.id, true);
+    if (audio.paused) audio.play().catch(() => undefined);
+    else audio.pause();
+  }, [current, load]);
+
+  const seek = useCallback((seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(seconds)) return;
+    audio.currentTime = Math.max(0, seconds);
+    setTime(audio.currentTime);
+  }, []);
+
+  const setShuffle = useCallback(
+    (on: boolean) => {
+      setShuffleState(on);
+      if (!queue.length) return;
+      const id = queue[index];
+      const order = on ? shuffled(baseQueue, id) : baseQueue;
+      setQueue(order);
+      setIndex(Math.max(0, order.indexOf(id)));
+    },
+    [baseQueue, index, queue],
+  );
+
+  const cycleRepeat = useCallback(() => setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off")), []);
+
+  const toggleFavorite = useCallback(
+    (trackId: string) => {
+      if (!signedIn) return setNotice(messages.signIn);
+      const on = !favorites.includes(trackId);
+      setFavorites((f) => (on ? [trackId, ...f] : f.filter((x) => x !== trackId)));
+      void setMusicFavorite(trackId, on).then((saved) => {
+        if (saved === null) setFavorites((f) => (on ? f.filter((x) => x !== trackId) : [trackId, ...f]));
+      });
+    },
+    [favorites, messages.signIn, signedIn],
+  );
+
+  // Ending: repeat one, move on, or stop after the last song.
+  const onEnded = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (repeat === "one") {
+      audio.currentTime = 0;
+      audio.play().catch(() => undefined);
+    } else if (index < queue.length - 1 || repeat === "all") goTo(index + 1);
+    else setPlaying(false);
+  }, [goTo, index, queue.length, repeat]);
+
+  // Lock-screen / headset controls.
+  useEffect(() => {
+    if (!current || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: current.title,
+      artist: current.artist,
+      album: "HaruKorea",
+      artwork: current.cover_url ? [{ src: current.cover_url, sizes: "512x512" }] : [],
+    });
+    navigator.mediaSession.setActionHandler("play", toggle);
+    navigator.mediaSession.setActionHandler("pause", toggle);
+    navigator.mediaSession.setActionHandler("nexttrack", next);
+    navigator.mediaSession.setActionHandler("previoustrack", previous);
+  }, [current, next, previous, toggle]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(null), 3200);
+    return () => clearTimeout(id);
+  }, [notice]);
+
+  const value: MusicState = {
+    tracks,
+    byId,
+    playlists,
+    favorites,
+    signedIn,
+    queue,
+    index,
+    current,
+    playing,
+    loading,
+    time,
+    duration,
+    shuffle,
+    repeat,
+    showFa,
+    playerOpen,
+    notice,
+    play,
+    toggle,
+    next,
+    previous,
+    seek,
+    setShuffle,
+    cycleRepeat,
+    setShowFa,
+    openPlayer: setPlayerOpen,
+    toggleFavorite,
+    dismissNotice: () => setNotice(null),
+  };
+
+  return (
+    <MusicContext.Provider value={value}>
+      {children}
+      <audio
+        ref={audioRef}
+        preload="auto"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setDuration(e.currentTarget.duration)}
+        onWaiting={() => setLoading(true)}
+        onPlaying={() => setLoading(false)}
+        onEnded={onEnded}
+        onError={() => {
+          if (!audioRef.current?.src) return;
+          if (current) urls.current.delete(current.id);
+          setLoading(false);
+          setPlaying(false);
+          setNotice(messages.noAudio);
+        }}
+        className="hidden"
+      />
+    </MusicContext.Provider>
+  );
+}

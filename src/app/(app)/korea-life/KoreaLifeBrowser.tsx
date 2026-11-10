@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { BookmarkIcon, BowlIcon, ChevronIcon, GlobeIcon, LanternIcon, MusicIcon, PodcastMicIcon, SparkleIcon } from "@/components/icons";
 import { MotionCard, MotionSurface } from "@/components/motion/MotionCard";
@@ -19,8 +20,9 @@ const CATEGORY_STYLE: Record<KoreaLifeCategory, { mesh: MeshColor; text: string;
   story: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: BookmarkIcon },
 };
 
-export function KoreaLifeBrowser({ posts, images, videos }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos }) {
+export function KoreaLifeBrowser({ posts, images, videos, musicCount }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos; musicCount: number }) {
   const { m, locale } = useI18n();
+  const router = useRouter();
   const t = m.koreaLife;
   const [active, setActive] = useState<KoreaLifeCategory | null>(null);
   const filtered = active ? posts.filter((p) => p.category === active) : posts;
@@ -32,13 +34,14 @@ export function KoreaLifeBrowser({ posts, images, videos }: { posts: KoreaLifePo
         {CATEGORIES.map((c, i) => {
           const { mesh, text, Icon } = CATEGORY_STYLE[c];
           const selected = active === c;
-          const count = posts.filter((p) => p.category === c).length;
+          // Music opens its own player section; the other cards filter the articles below.
+          const count = c === "music" ? musicCount : posts.filter((p) => p.category === c).length;
           const photo = images[`koreaLife.${c}`];
           const video = videos[`koreaLife.${c}`];
           return (
             <MotionSurface
               key={c}
-              onClick={() => setActive(selected ? null : c)}
+              onClick={() => (c === "music" ? router.push("/korea-life/music") : setActive(selected ? null : c))}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
               className={`card-grain group @container relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-hero p-3.5 transition ${photo || video ? "min-h-44" : "aspect-[3/2]"} ${MESH_SHADOW[mesh]} ${i === CATEGORIES.length - 1 && CATEGORIES.length % 2 ? "col-span-2 aspect-auto! min-h-28" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
