@@ -39,7 +39,7 @@ export const twoDigits = (n: number, locale: Locale) => formatNumber(n, locale).
 
 /** Soft lavender page that reaches the edges of the app shell (references: light podcast UI). */
 export function PodScreen({ children, bleed = false }: { children: ReactNode; bleed?: boolean }) {
-  return <div className={`-mx-4 -mt-6 min-h-dvh bg-[linear-gradient(180deg,#f5f0ff_0%,#faf7ff_35%,#ffffff_100%)] pb-44 text-ink ${bleed ? "" : "px-4 pt-5"}`}>{children}</div>;
+  return <div className={`-mx-4 -mt-6 min-h-dvh overflow-x-clip bg-[linear-gradient(180deg,#f5f0ff_0%,#faf7ff_35%,#ffffff_100%)] pb-44 text-ink ${bleed ? "" : "px-4 pt-5"}`}>{children}</div>;
 }
 
 export function RoundButton({ onClick, href, label, children, className = "" }: { onClick?: () => void; href?: string; label: string; children: ReactNode; className?: string }) {
@@ -135,7 +135,7 @@ export function PremiumCard({ offer, title, body }: { offer: ProductOffer | null
 
 export function CategoryChips({ items, active, onChange }: { items: { key: string; label: string; icon: ReactNode }[]; active: string; onChange: (k: string) => void }) {
   return (
-    <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+    <div className="-mx-4 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
       {items.map((c) => {
         const on = c.key === active;
         return (
@@ -172,7 +172,7 @@ export function FeaturedCarousel({ shows, onPlay }: { shows: PodcastShow[]; onPl
     <div>
       <div
         dir="ltr"
-        className="relative h-[196px] touch-pan-y select-none"
+        className="relative -mx-4 h-[196px] touch-pan-y overflow-hidden select-none"
         onPointerDown={(e) => (startX.current = e.clientX)}
         onPointerUp={(e) => {
           if (startX.current === null) return;

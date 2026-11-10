@@ -137,7 +137,7 @@ export function MusicBrowseView({ by, value }: { by: MusicBrowse; value: string 
   return (
     <MusicScreen>
       <Header title={t.categories[by]} back="/korea-life/music" />
-      <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
         <Link href={`/korea-life/music/browse?by=${by}`} className={chip(!selected)}>
           {t.categories.all}
         </Link>

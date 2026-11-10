@@ -13,7 +13,7 @@ import { AllMusicArt, ArtistArt, GenreArt, HeartGlyph, MoodArt, PlayGlyph, Radio
 
 /** Light lavender-pink page that reaches the edges of the app shell. */
 export function MusicScreen({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 -mt-6 min-h-dvh bg-[radial-gradient(120%_50%_at_50%_0%,var(--mu-e)_0%,#faf7ff_55%,#ffffff_100%)] px-4 pt-5 pb-40">{children}</div>;
+  return <div className="-mx-4 -mt-6 min-h-dvh overflow-x-clip bg-[radial-gradient(120%_50%_at_50%_0%,var(--mu-e)_0%,#faf7ff_55%,#ffffff_100%)] px-4 pt-5 pb-40">{children}</div>;
 }
 
 export function BackButton({ href, label }: { href: string; label: string }) {
@@ -235,7 +235,7 @@ export function MusicHome({
       ) : (
         <section className="mb-7">
           <SectionTitle icon={<FlameIcon />} title={t.trending} href="/korea-life/music/browse?by=all" seeAll={t.seeAll} />
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
             {trending.map((track) => (
               <TrackCard key={track.id} track={track} queue={trending.map((x) => x.id)} />
             ))}
@@ -246,7 +246,7 @@ export function MusicHome({
       {/* Playlists */}
       <section>
         <SectionTitle icon={<FolderIcon />} title={t.playlists} />
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
           <PlaylistCard href="/korea-life/music/playlist/favorites" title={t.favorites} count={songs(s.favorites.filter((id) => s.byId.has(id)).length)} cover={null} icon={<HeartGlyph size={22} filled />} />
           {s.playlists.map((p) => (
             <PlaylistCard

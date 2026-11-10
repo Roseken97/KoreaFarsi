@@ -13,7 +13,7 @@ export default async function AppShellLayout({ children }: LayoutProps<"/">) {
   return (
     <CartProvider>
       <AppFrame>
-        <main className="min-w-0 px-4 pt-6 pb-32">
+        <main className="min-w-0 overflow-x-clip px-4 pt-6 pb-32">
           <PageTransition>{children}</PageTransition>
         </main>
         <BottomNav />

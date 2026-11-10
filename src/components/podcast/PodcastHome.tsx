@@ -129,7 +129,7 @@ export function PodcastHome({
       {hits ? (
         <section className="flex flex-col gap-4">
           {hits.shows.length > 0 && (
-            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
               {hits.shows.map((s) => (
                 <ShowTile key={s.id} show={s} count={p.episodesOf(s.id).length} />
               ))}
@@ -161,7 +161,7 @@ export function PodcastHome({
           {trending.length > 0 && (
             <section className="mb-7">
               <SectionTitle icon={<FlameI size={22} />} title={t.trending} />
-              <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+              <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
                 {trending.map((s) => (
                   <ShowTile key={s.id} show={s} count={p.episodesOf(s.id).length} />
                 ))}
@@ -276,7 +276,7 @@ export function PodcastLibrary() {
         </form>
       )}
 
-      <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
           <button
             key={k}
