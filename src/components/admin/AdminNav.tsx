@@ -11,6 +11,7 @@ const TABS = [
   { key: "podcasts", href: "/admin/podcasts", label: "Podcasts" },
   { key: "food", href: "/admin/food", label: "Food" },
   { key: "travel", href: "/admin/travel", label: "Travel" },
+  { key: "culture", href: "/admin/culture", label: "Culture" },
   { key: "tickets", href: "/admin/tickets", label: "Tickets" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
   { key: "knowledge", href: "/admin/knowledge", label: "Knowledge base" },

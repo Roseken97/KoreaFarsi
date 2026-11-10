@@ -9,6 +9,7 @@ import { getMusicTracks } from "@/lib/music/queries";
 import { getPodcastData } from "@/lib/podcast/queries";
 import { getFoodData } from "@/lib/food/queries";
 import { getTravelData } from "@/lib/travel/queries";
+import { getCultureData } from "@/lib/culture/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { pageMetadata } from "@/lib/seo";
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function KoreaLifePage() {
   const preview = await isCreator();
   const [{ m, locale }, posts, images, videos, tracks] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages(), getCardVideos(), getMusicTracks(preview)]);
-  const [podcasts, food, travel] = await Promise.all([getPodcastData(), getFoodData(), getTravelData()]);
+  const [podcasts, food, travel, culture] = await Promise.all([getPodcastData(), getFoodData(), getTravelData(), getCultureData()]);
   const t = m.koreaLife;
 
   return (
@@ -39,7 +40,7 @@ export default async function KoreaLifePage() {
         </Hero>
       </div>
 
-      <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} podcastCount={podcasts.shows.length || podcasts.episodes.length} foodCount={food.videos.length} travelCount={travel.videos.length} />
+      <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} podcastCount={podcasts.shows.length || podcasts.episodes.length} foodCount={food.videos.length} travelCount={travel.videos.length} cultureCount={culture.videos.length} />
     </div>
   );
 }
