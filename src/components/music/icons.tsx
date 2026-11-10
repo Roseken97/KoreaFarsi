@@ -121,14 +121,14 @@ export const MoodArt = () => (
 );
 
 /** Circular arrow with "15" inside: skip back (or forward when `forward`). */
-export const Skip15Glyph = ({ forward, ...p }: P & { forward?: boolean }) => (
+export const Skip15Glyph = ({ forward, label = "15", ...p }: P & { forward?: boolean; label?: string }) => (
   <Line {...p}>
     <g style={forward ? undefined : { transform: "scaleX(-1)", transformOrigin: "12px 12px" }}>
       <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
       <path d="M19.8 3.8v3.6h-3.6" />
     </g>
     <text x="12" y="15.2" textAnchor="middle" fontSize="7.2" fontWeight="800" fill="currentColor" stroke="none">
-      15
+      {label}
     </text>
   </Line>
 );

@@ -23,6 +23,9 @@ type MusicState = {
   rate: number;
   cycleRate: () => void;
   skip: (seconds: number) => void;
+  /** Sleep timer: minutes left until it pauses, "end" for the end of this episode, or null when off. */
+  sleep: number | "end" | null;
+  setSleep: (option: number | "end" | null) => void;
   queue: string[];
   index: number;
   current: MusicTrack | null;
@@ -119,6 +122,8 @@ export function MusicProvider({
   // Each new song gets a random pastel palette (starts on blush until the first song).
   const [palette, setPalette] = useState(0);
   const [rate, setRate] = useState(1);
+  const [sleepAt, setSleepAt] = useState<number | "end" | null>(null);
+  const [now, setNow] = useState(0);
   const loadToken = useRef(0);
 
   const getAudio = useCallback(() => audioRef.current, []);
@@ -262,12 +267,36 @@ export function MusicProvider({
   const onEnded = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    if (sleepAt === "end") {
+      setSleepAt(null);
+      setPlaying(false);
+      return;
+    }
     if (repeat === "one") {
       audio.currentTime = 0;
       audio.play().catch(() => undefined);
     } else if (index < queue.length - 1 || repeat === "all") goTo(index + 1);
     else setPlaying(false);
-  }, [goTo, index, queue.length, repeat]);
+  }, [goTo, index, queue.length, repeat, sleepAt]);
+
+  // Sleep timer: pause when the time is up (checked every few seconds; also drives the minutes shown).
+  useEffect(() => {
+    if (typeof sleepAt !== "number") return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= sleepAt) {
+        audioRef.current?.pause();
+        setSleepAt(null);
+      }
+    }, 5000);
+    return () => clearInterval(id);
+  }, [sleepAt]);
+  const setSleep = useCallback((option: number | "end" | null) => {
+    setNow(Date.now());
+    setSleepAt(option === null || option === "end" ? option : Date.now() + option * 60_000);
+  }, []);
+  const sleep = sleepAt === null || sleepAt === "end" ? sleepAt : Math.max(1, Math.ceil((sleepAt - (now || sleepAt)) / 60_000));
 
   // Lock-screen / headset controls.
   useEffect(() => {
@@ -301,6 +330,8 @@ export function MusicProvider({
     rate,
     cycleRate,
     skip,
+    sleep,
+    setSleep,
     queue,
     index,
     current,

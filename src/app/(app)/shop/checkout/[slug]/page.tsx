@@ -34,8 +34,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
     const supabase = await createClient();
     const { data: owned } = await supabase.from("user_library").select("id").eq("user_id", profile.user.id).eq("product_id", product.id).maybeSingle();
     if (owned && product.category === "podcast") {
+      const { data: show } = await supabase.from("podcast_shows").select("id").eq("product_id", product.id).maybeSingle();
+      if (show) redirect(`/korea-life/podcast/show/${show.id}`);
       const { data: ep } = await supabase.from("podcast_episodes").select("id").eq("product_id", product.id).maybeSingle();
-      redirect(ep ? `/korea-life/podcast?ep=${ep.id}` : "/korea-life/podcast");
+      redirect(ep ? `/korea-life/podcast/episode/${ep.id}` : "/korea-life/podcast");
     }
     if (owned) {
       const { data: course } = await supabase.from("courses").select("slug").eq("product_id", product.id).maybeSingle();

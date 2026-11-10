@@ -44,6 +44,7 @@ const PLACEMENTS: { value: AnnouncementPlacement; label: string }[] = [
   { value: "home", label: "Home only" },
   { value: "courses", label: "Courses only" },
   { value: "music", label: "HaruKorea Music only" },
+  { value: "podcast", label: "HaruKorea Podcast only" },
 ];
 
 export function AnnouncementsAdmin({ announcements }: { announcements: Announcement[] }) {

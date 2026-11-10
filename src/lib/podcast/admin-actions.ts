@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { parseLyrics } from "@/lib/music/lyrics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import type { PodcastEpisodeRow, PodcastLevel, PodcastPlaylist } from "./types";
+import type { Chapter, MediaType, PodcastEpisodeRow, PodcastLevel, PodcastPlaylist, PodcastShowRow, ShowCategory } from "./types";
 
 export type PodcastAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "product" | "migration" | "generic" };
 
@@ -22,11 +22,12 @@ function refresh() {
 export type PodcastProductOption = { id: string; slug: string; title: string; price: number };
 
 /** Everything for the admin page; `ready` is false until migration 0045 has run. */
-export async function listPodcastAdmin(): Promise<{ ready: boolean; episodes: PodcastEpisodeRow[]; playlists: PodcastPlaylist[]; products: PodcastProductOption[] }> {
+export async function listPodcastAdmin(): Promise<{ ready: boolean; showsReady: boolean; shows: PodcastShowRow[]; episodes: PodcastEpisodeRow[]; playlists: PodcastPlaylist[]; products: PodcastProductOption[] }> {
   const store = await guard();
-  const none = { ready: false, episodes: [], playlists: [], products: [] };
+  const none = { ready: false, showsReady: false, shows: [], episodes: [], playlists: [], products: [] };
   if (!store) return none;
-  const [eps, lists, products] = await Promise.all([
+  const [shows, eps, lists, products] = await Promise.all([
+    store.from("podcast_shows").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
     store.from("podcast_episodes").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
     store.from("podcast_playlists").select("*").order("sort_order", { ascending: true }),
     store.from("products").select("id, slug, title, price").eq("category", "podcast").order("created_at", { ascending: false }),
@@ -35,7 +36,7 @@ export async function listPodcastAdmin(): Promise<{ ready: boolean; episodes: Po
     console.error("[admin/podcasts] list:", eps.error?.message ?? lists.error?.message);
     return none;
   }
-  return { ready: true, episodes: (eps.data ?? []) as PodcastEpisodeRow[], playlists: (lists.data ?? []) as PodcastPlaylist[], products: (products.data ?? []) as PodcastProductOption[] };
+  return { ready: true, showsReady: !shows.error, shows: (shows.error ? [] : shows.data ?? []) as PodcastShowRow[], episodes: (eps.data ?? []) as PodcastEpisodeRow[], playlists: (lists.data ?? []) as PodcastPlaylist[], products: (products.data ?? []) as PodcastProductOption[] };
 }
 
 /** Signed upload into the private "courses" bucket under podcasts/. */
@@ -71,6 +72,12 @@ export type EpisodeInput = {
   audio_path: string | null;
   duration_seconds: number | null;
   transcript_text: string;
+  show_id: string;
+  number: string;
+  media_type: MediaType;
+  chapters_text: string;
+  tags_text: string;
+  is_free: boolean;
   is_premium: boolean;
   product_id: string;
   is_featured: boolean;
@@ -99,6 +106,12 @@ export async function saveEpisode(input: EpisodeInput): Promise<PodcastAdminResu
     audio_path: input.audio_path,
     duration_seconds: input.duration_seconds ? Math.round(input.duration_seconds * 10) / 10 : null,
     transcript: parseLyrics(input.transcript_text),
+    show_id: input.show_id || null,
+    number: Number.parseInt(input.number, 10) || null,
+    media_type: input.media_type === "video" ? "video" : "audio",
+    chapters: parseChapters(input.chapters_text),
+    tags: parseTags(input.tags_text),
+    is_free: input.is_free,
     is_premium: input.is_premium,
     product_id: input.is_premium ? input.product_id : null,
     is_featured: input.is_featured,
@@ -152,6 +165,97 @@ export async function deletePodcastPlaylist(id: string): Promise<PodcastAdminRes
   const store = await guard();
   if (!store) return { ok: false, error: "forbidden" };
   const { error } = await store.from("podcast_playlists").delete().eq("id", id);
+  if (error) return { ok: false, error: "generic" };
+  refresh();
+  return { ok: true };
+}
+
+/* ---------- helpers ---------- */
+
+function toSeconds(stamp: string): number | null {
+  const parts = stamp.split(":").map((x) => Number(x));
+  if (parts.some((n) => !Number.isFinite(n))) return null;
+  return parts.reduce((acc, n) => acc * 60 + n, 0);
+}
+
+/** "00:00 Intro" / "[02:18] Key methods" / "1:02:03 Final tips", one per line. */
+function parseChapters(text: string): Chapter[] {
+  const out: Chapter[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const m = raw.trim().match(/^\[?(\d{1,2}(?::\d{1,2}){1,2})\]?\s*[-–—]?\s*(.+)$/);
+    if (!m) continue;
+    const t = toSeconds(m[1]);
+    if (t !== null) out.push({ t, title: m[2].trim().slice(0, 120) });
+  }
+  return out.sort((a, b) => a.t - b.t).slice(0, 60);
+}
+function parseTags(text: string): string[] {
+  return [...new Set(text.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean))].slice(0, 12);
+}
+
+/* ---------- shows ---------- */
+
+export type ShowInput = {
+  id: string | null;
+  title: string;
+  title_en: string;
+  host: string;
+  host_image_url: string | null;
+  description: string;
+  description_en: string;
+  category: ShowCategory | "";
+  cover_url: string | null;
+  cover_video_url: string | null;
+  banner_url: string | null;
+  tags_text: string;
+  is_premium: boolean;
+  product_id: string;
+  is_verified: boolean;
+  is_featured: boolean;
+  is_available: boolean;
+  is_preview: boolean;
+  sort_order: number;
+};
+
+export async function saveShow(input: ShowInput): Promise<PodcastAdminResult> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const title = input.title.trim();
+  if (!title) return { ok: false, error: "title" };
+  if (input.is_premium && !input.product_id) return { ok: false, error: "product" };
+  const row = {
+    title,
+    title_en: input.title_en.trim() || null,
+    host: input.host.trim(),
+    host_image_url: input.host_image_url,
+    description: input.description.trim() || null,
+    description_en: input.description_en.trim() || null,
+    category: input.category || null,
+    cover_url: input.cover_url,
+    cover_video_url: input.cover_video_url,
+    banner_url: input.banner_url,
+    tags: parseTags(input.tags_text),
+    is_premium: input.is_premium,
+    product_id: input.is_premium ? input.product_id : null,
+    is_verified: input.is_verified,
+    is_featured: input.is_featured,
+    is_available: input.is_available,
+    is_preview: input.is_preview,
+    sort_order: Number.isFinite(input.sort_order) ? input.sort_order : 0,
+  };
+  const { error } = input.id ? await store.from("podcast_shows").update(row).eq("id", input.id) : await store.from("podcast_shows").insert(row);
+  if (error) {
+    console.error("[admin/podcasts] save show:", error.message);
+    return { ok: false, error: error.code === "42P01" ? "migration" : "generic" };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteShow(id: string): Promise<PodcastAdminResult> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const { error } = await store.from("podcast_shows").delete().eq("id", id);
   if (error) return { ok: false, error: "generic" };
   refresh();
   return { ok: true };

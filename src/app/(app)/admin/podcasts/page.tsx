@@ -28,11 +28,11 @@ export default async function PodcastsAdminPage() {
       </Shell>
     );
   }
-  const { ready, episodes, playlists, products } = await listPodcastAdmin();
+  const { ready, showsReady, shows, episodes, playlists, products } = await listPodcastAdmin();
   return (
     <Shell>
       {ready ? (
-        <PodcastsAdmin episodes={episodes} playlists={playlists} products={products} />
+        <PodcastsAdmin shows={shows} showsReady={showsReady} episodes={episodes} playlists={playlists} products={products} />
       ) : (
         <Notice tone="error">The podcast tables don&apos;t exist yet. Run supabase/migrations/0045_podcasts.sql in the Supabase SQL editor, then reload.</Notice>
       )}
@@ -45,7 +45,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="animate-fade-up max-w-3xl">
       <AdminNav active="podcasts" />
       <h1 className="font-display text-3xl font-semibold">HaruKorea Podcast</h1>
-      <p className="mt-1 mb-6 text-sm text-ink-soft">Episodes with transcripts, free or premium (sold through a shop product), and playlists.</p>
+      <p className="mt-1 mb-6 text-sm text-ink-soft">Podcasts (shows) and their audio or video episodes, with transcripts, chapters and tags; free or premium (sold through a shop product); and playlists.</p>
       {children}
     </div>
   );

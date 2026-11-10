@@ -37,7 +37,7 @@ export default async function KoreaLifePage() {
         </Hero>
       </div>
 
-      <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} podcastCount={podcasts.episodes.length} />
+      <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} podcastCount={podcasts.shows.length || podcasts.episodes.length} />
     </div>
   );
 }
