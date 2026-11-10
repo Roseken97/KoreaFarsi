@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ReviewIcon, SendIcon, SparkleIcon } from "@/components/icons";
+import { SparkleIcon } from "@/components/icons";
+import { BackI, BookI, BookmarkI, ChatBubbleI, CopyI, LayersI, MoreI, PlusI, SendI, ShareI, SpeakerI, ThumbDownI, ThumbUpI } from "./chat-icons";
 import { STREAM_ERROR_MARKER } from "@/lib/chat-agent/protocol";
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -30,17 +31,21 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
   const { m, locale } = useI18n();
   const t = m.chat;
   const [messages, setMessages] = useState<Message[]>([]);
+  // Nothing is saved until this tab's conversation has been read back, so an early empty state can't overwrite it.
+  const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [feedback, setFeedback] = useState<Record<number, "up" | "down" | null>>({});
 
   useEffect(() => {
     // Restore this tab's conversation (sessionStorage is browser-only).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMessages(loadHistory());
+    setLoaded(true);
     fetch("/api/chat", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => setStatus({ configured: Boolean(d.configured), remaining: d.remaining ?? null, limit: d.limit ?? null }))
@@ -48,11 +53,12 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
   }, []);
 
   useEffect(() => {
+    if (!loaded) return;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.filter((x) => !x.error).slice(-30)));
     } catch {}
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages]);
+  }, [messages, loaded]);
 
   const limitReached = status?.remaining === 0;
   const disabled = busy || !status?.configured || limitReached;
@@ -134,76 +140,86 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
   function newChat() {
     setMessages([]);
     setNotice(null);
+    setFeedback({});
   }
+
+  const chips = [
+    { Icon: ChatBubbleI, label: t.suggestions[0] },
+    { Icon: BookI, label: t.suggestions[1] },
+    { Icon: LayersI, label: t.suggestions[2] },
+  ].filter((c) => c.label);
 
   return (
     <div className="flex min-h-[calc(100dvh-12rem)] flex-col">
-      {/* Header — skipped when embedded under a page that already shows its own title (e.g. AI Practice) */}
-      {hideHeader ? (
-        messages.length > 0 && (
-          <div className="mb-3 flex justify-end">
-            <button
-              onClick={newChat}
-              disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft shadow-soft hover:text-ink disabled:opacity-50"
-            >
-              <ReviewIcon width={14} height={14} />
-              {t.newChat}
+      {/* Header: back, the tutor with its online dot, speaker and more */}
+      {!hideHeader && (
+        <header className="mb-3 flex items-center gap-3">
+          {messages.length > 0 ? (
+            <button type="button" onClick={newChat} disabled={busy} aria-label={t.newChat} className={`${ROUND} disabled:opacity-50`}>
+              <MoreI size={21} />
             </button>
-          </div>
-        )
-      ) : (
-        <header className="mb-4 flex items-center gap-3">
-          <CompanionAvatar size={44} />
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-2xl leading-tight font-semibold">{t.title}</h1>
-            <p className="text-xs text-ink-soft">{t.subtitle}</p>
-          </div>
-          {messages.length > 0 && (
-            <button
-              onClick={newChat}
-              disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-soft shadow-soft hover:text-ink disabled:opacity-50"
-            >
-              <ReviewIcon width={14} height={14} />
-              {t.newChat}
-            </button>
+          ) : (
+            <span className={ROUND} aria-hidden="true">
+              <MoreI size={21} />
+            </span>
           )}
+          <button type="button" aria-label="sound" className={ROUND}>
+            <SpeakerI size={21} />
+          </button>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-[18px] leading-tight font-extrabold text-[#1b1340]">{t.title}</h1>
+              <p className="flex items-center gap-1.5 text-xs text-[#6b6a80]">
+                <span className="size-2 rounded-full bg-[#22c55e]" />
+                {locale === "en" ? "Online" : "آنلاین"}
+              </p>
+            </div>
+            <div className="relative shrink-0">
+              <CompanionAvatar size={52} />
+              <span className="absolute end-0 bottom-0 size-3 rounded-full border-2 border-white bg-[#22c55e]" />
+            </div>
+          </div>
+          <Link href="/ai-hub" aria-label="back" className={ROUND}>
+            <BackI size={22} />
+          </Link>
         </header>
       )}
 
       {/* Conversation */}
-      <div className="flex flex-1 flex-col gap-3" aria-live="polite">
+      <div className="flex flex-1 flex-col gap-4" aria-live="polite">
         <Bubble role="assistant" label={t.assistant}>
           <p className="my-1">{t.welcome}</p>
-        </Bubble>
-
-        {messages.length === 0 && status?.configured && !limitReached && (
-          <div className="mt-1">
-            <p className="mb-2 text-xs font-medium text-ink-faint">{t.suggestionsLabel}</p>
-            <div className="flex flex-wrap gap-2">
-              {t.suggestions.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => ask(s)}
-                  className="rounded-full border border-line bg-surface px-3.5 py-2 text-start text-[13px] text-ink shadow-soft transition hover:border-blush"
-                >
-                  {s}
+          {messages.length === 0 && status?.configured && !limitReached && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {chips.map(({ Icon, label }) => (
+                <button key={label} type="button" onClick={() => ask(label)} className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold text-[#1b1340] shadow-[0_6px_14px_-8px_rgba(60,30,120,0.35)] transition active:scale-95">
+                  <span className="text-[#8b4dff]">
+                    <Icon size={18} />
+                  </span>
+                  {label}
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </Bubble>
 
-        {messages.map((msg, i) => (
-          <Bubble key={i} role={msg.role} label={msg.role === "user" ? t.you : t.assistant} error={msg.error} thinking={!msg.content}>
-            {msg.content ? (
-              msg.role === "assistant" ? <RichText text={msg.content} /> : <p className="my-1 whitespace-pre-wrap">{msg.content}</p>
-            ) : (
-              <TypingDots label={t.typing} />
-            )}
-          </Bubble>
-        ))}
+        {messages.map((msg, i) => {
+          const isLast = i === messages.length - 1;
+          return (
+            <div key={i} className="flex flex-col gap-2">
+              <Bubble role={msg.role} label={msg.role === "user" ? t.you : t.assistant} error={msg.error} thinking={!msg.content}>
+                {msg.content ? (
+                  msg.role === "assistant" ? <RichText text={msg.content} /> : <p className="my-1 whitespace-pre-wrap">{msg.content}</p>
+                ) : (
+                  <TypingDots label={t.typing} />
+                )}
+              </Bubble>
+              {msg.role === "assistant" && msg.content && !msg.error && (
+                <ActionRow text={msg.content} liked={feedback[i] ?? null} onFeedback={(v) => setFeedback((f) => ({ ...f, [i]: f[i] === v ? null : v }))} disabled={busy && isLast} />
+              )}
+            </div>
+          );
+        })}
 
         {status && !status.configured && <SystemNote>{t.notConfigured}</SystemNote>}
         {limitReached && (
@@ -218,9 +234,17 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
         <div ref={bottomRef} className="scroll-mb-44" />
       </div>
 
-      {/* Composer — sits above the mobile bottom nav */}
-      <div className="sticky bottom-[4.5rem] z-10 -mx-4 mt-2 bg-gradient-to-t from-cream from-80% to-transparent px-4 pt-5 pb-3">
-        <form onSubmit={onSubmit} className="flex items-end gap-2 rounded-card border border-line bg-surface p-2 shadow-lift">
+      {/* Composer: a white pill with plus on the left and a purple send button */}
+      <div className="sticky bottom-[4.5rem] z-10 -mx-4 mt-2 bg-gradient-to-t from-white from-75% to-transparent px-4 pt-5 pb-3">
+        <form onSubmit={onSubmit} className="flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_14px_34px_-14px_rgba(60,30,120,0.35)] ring-1 ring-[#ece9f6]">
+          <button
+            type="submit"
+            disabled={disabled || !input.trim()}
+            aria-label={t.send}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#9b5cff,#6a2fd6)] text-white shadow-[0_8px_18px_-8px_rgba(106,47,214,0.8)] transition active:scale-95 disabled:opacity-40"
+          >
+            <SendI size={20} />
+          </button>
           <textarea
             ref={inputRef}
             value={input}
@@ -232,18 +256,13 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
             maxLength={MAX_CHARS + 200}
             disabled={!status?.configured || limitReached}
             dir="auto"
-            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] outline-none [field-sizing:content] placeholder:text-ink-faint disabled:opacity-60"
+            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[15px] text-[#1b1340] outline-none [field-sizing:content] placeholder:text-[#a6a3b8] disabled:opacity-60"
           />
-          <button
-            type="submit"
-            disabled={disabled || !input.trim()}
-            aria-label={t.send}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-violet text-white transition hover:bg-violet-deep disabled:opacity-40"
-          >
-            <SendIcon width={20} height={20} />
+          <button type="button" aria-label="more" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f3f0fb] text-[#1b1340]">
+            <PlusI size={22} />
           </button>
         </form>
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 text-[11px] text-ink-faint">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 text-[11px] text-[#a6a3b8]">
           <span>{t.disclaimer}</span>
           {status?.configured && status.remaining !== null && status.limit !== null && (
             <span className="font-medium">
@@ -251,8 +270,62 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
             </span>
           )}
         </div>
-        {notice && <p className="mt-1 px-2 text-xs text-danger">{notice}</p>}
+        {notice && <p className="mt-1 px-3 text-xs text-danger">{notice}</p>}
       </div>
+    </div>
+  );
+}
+
+const ROUND = "grid size-11 shrink-0 place-items-center rounded-full bg-white text-[#1b1340] shadow-[0_8px_20px_-12px_rgba(60,30,120,0.35)] transition active:scale-95";
+
+/** Under each answer: copy, share, bookmark (this device) and thumbs up/down. */
+function ActionRow({ text, liked, onFeedback, disabled }: { text: string; liked: "up" | "down" | null; onFeedback: (v: "up" | "down") => void; disabled?: boolean }) {
+  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const btn = "grid size-11 place-items-center rounded-full bg-white text-[#1b1340] shadow-[0_8px_18px_-12px_rgba(60,30,120,0.35)] transition active:scale-90 disabled:opacity-40";
+  return (
+    <div className="flex flex-row-reverse items-center justify-end gap-2.5 ps-12">
+      <button type="button" aria-label="bookmark" aria-pressed={saved} onClick={() => setSaved((x) => !x)} disabled={disabled} className={btn}>
+        <span className={saved ? "text-[#8b4dff]" : ""}>
+          <BookmarkI size={20} />
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label="copy"
+        disabled={disabled}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          } catch {}
+        }}
+        className={btn}
+      >
+        <span className={copied ? "text-[#8b4dff]" : ""}>
+          <CopyI size={19} />
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label="share"
+        disabled={disabled}
+        onClick={() => navigator.share?.({ text }).catch(() => {})}
+        className={btn}
+      >
+        <ShareI size={20} />
+      </button>
+      <button type="button" aria-label="like" aria-pressed={liked === "up"} disabled={disabled} onClick={() => onFeedback("up")} className={btn}>
+        <span className={liked === "up" ? "text-[#8b4dff]" : ""}>
+          <ThumbUpI size={20} />
+        </span>
+      </button>
+      <button type="button" aria-label="dislike" aria-pressed={liked === "down"} disabled={disabled} onClick={() => onFeedback("down")} className={btn}>
+        <span className={liked === "down" ? "text-[#8b4dff]" : ""}>
+          <ThumbDownI size={20} />
+        </span>
+      </button>
     </div>
   );
 }
@@ -274,17 +347,17 @@ function Bubble({
   const isUser = role === "user";
   return (
     <div className={`flex items-end gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
-      {!isUser && <CompanionAvatar size={34} thinking={thinking} />}
+      {!isUser && <CompanionAvatar size={44} thinking={thinking} />}
       <div
         role="group"
         aria-label={label}
         dir="auto"
-        className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[15px] leading-7 shadow-soft ${
+        className={`max-w-[85%] rounded-[26px] px-5 py-3.5 text-[15px] leading-7 ${
           isUser
-            ? "rounded-ee-md bg-blush-soft text-ink"
+            ? "rounded-ee-md bg-[linear-gradient(135deg,#9b5cff,#6a2fd6)] text-white shadow-[0_12px_24px_-12px_rgba(106,47,214,0.8)]"
             : error
               ? "rounded-es-md bg-danger-soft text-danger"
-              : "rounded-es-md bg-surface text-ink"
+              : "rounded-es-md bg-[#f4f4f8] text-[#1b1340] shadow-[0_6px_16px_-12px_rgba(60,30,120,0.25)]"
         }`}
       >
         {children}
@@ -303,7 +376,7 @@ function CompanionAvatar({ size, thinking = false }: { size: number; thinking?: 
       aria-hidden="true"
       width={size}
       height={size}
-      className="shrink-0 rounded-full bg-[#f0eade] object-cover shadow-soft ring-2 ring-surface"
+      className="shrink-0 rounded-full bg-[#f0eade] object-cover ring-2 ring-white"
       style={{ width: size, height: size }}
     />
   );
