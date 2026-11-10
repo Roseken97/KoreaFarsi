@@ -1,10 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { anthropic } from "./anthropic-client";
 import { chatConfig, isChatConfigured } from "./config";
 import { loadKnowledge } from "./knowledge-loader";
-import { countQuestionInMemory, getUsage, type Usage } from "./rate-limiter";
+import { countQuestionInMemory, getUsage, type ChatMode, type Usage } from "./rate-limiter";
 import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
-import { buildSystemPrompt } from "./system-prompt";
+import { buildSystemPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
 import type { ChatTurn } from "./types";
 
 export type ChatRequest = {
@@ -16,6 +17,10 @@ export type ChatRequest = {
   history: ChatTurn[];
   /** e.g. "Instagram: @koreafarsi, Telegram: @…" — injected by the host app */
   contactLine: string;
+  /** "ask" (default) answers from the knowledge sources; "talk" is a topic conversation at a level. */
+  mode?: "ask" | "talk";
+  level?: Level | string;
+  topic?: string;
 };
 
 export type ChatResult =
@@ -24,9 +29,6 @@ export type ChatResult =
   | { type: "invalid" }
   | { type: "not_configured" };
 
-
-let client: Anthropic | null = null;
-const anthropic = () => (client ??= new Anthropic({ apiKey: chatConfig.anthropicApiKey }));
 
 /** Keeps only well-formed, alternating turns (starting with the user), newest last, size-capped. */
 function sanitizeHistory(history: unknown): ChatTurn[] {
@@ -49,7 +51,7 @@ function sanitizeHistory(history: unknown): ChatTurn[] {
   return out;
 }
 
-async function log(row: { session_id: string; ip_hash: string; user_id: string | null; locale: string; role: ChatTurn["role"]; content: string }) {
+async function log(row: { session_id: string; ip_hash: string; user_id: string | null; locale: string; role: ChatTurn["role"]; content: string; mode: ChatMode }) {
   const store = chatStore();
   if (!store) return;
   const { error } = await store.from("chat_messages").insert(row);
@@ -62,16 +64,20 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const question = req.question?.trim() ?? "";
   if (!question || question.length > chatConfig.maxQuestionChars) return { type: "invalid" };
 
-  const usage = await getUsage(req.sessionId, req.ipHash);
+  const mode: ChatMode = req.mode === "talk" ? "talk" : "ask";
+  const level = isLevel(req.level) ? req.level : "beginner";
+  const topic = (req.topic ?? "").trim();
+  if (mode === "talk" && !topic) return { type: "invalid" };
+  const usage = await getUsage(req.sessionId, req.ipHash, mode);
   if (usage.remaining <= 0) return { type: "limited", usage };
 
-  const { sources } = await loadKnowledge();
+  const { sources } = mode === "ask" ? await loadKnowledge() : { sources: [] };
   const history = sanitizeHistory(req.history);
-  const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale };
+  const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, mode };
 
   // Count the question up front so parallel requests can't exceed the limit by much.
   await log({ ...base, role: "user", content: question });
-  countQuestionInMemory(req.sessionId, req.ipHash);
+  countQuestionInMemory(req.sessionId, req.ipHash, mode);
   const after: Usage = { ...usage, used: usage.used + 1, remaining: usage.remaining - 1 };
 
   const messages: Anthropic.MessageParam[] = [...history, { role: "user", content: question }];
@@ -83,8 +89,8 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       try {
         const response = anthropic().messages.stream({
           model: chatConfig.model,
-          max_tokens: chatConfig.maxOutputTokens,
-          system: buildSystemPrompt(sources, req.contactLine),
+          max_tokens: mode === "talk" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
+          system: mode === "talk" ? talkPrompt(level, topic, req.locale) : buildSystemPrompt(sources, req.contactLine),
           messages,
         });
         for await (const event of response) {
@@ -117,6 +123,6 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
 }
 
 /** Remaining questions today, for showing the counter before the first message. */
-export async function getChatUsage(sessionId: string, ipHash: string) {
-  return getUsage(sessionId, ipHash);
+export async function getChatUsage(sessionId: string, ipHash: string, mode: ChatMode = "ask") {
+  return getUsage(sessionId, ipHash, mode);
 }

@@ -40,15 +40,16 @@ function contactLine() {
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!isChatConfigured()) return json({ configured: false });
   const { sessionId, ipHash } = await visitor();
-  const usage = await getChatUsage(sessionId, ipHash);
+  const m = new URL(request.url).searchParams.get("mode");
+  const usage = await getChatUsage(sessionId, ipHash, m === "talk" ? "talk" : "ask");
   return json({ configured: true, ...usage });
 }
 
 export async function POST(request: Request) {
-  let body: { question?: unknown; history?: unknown };
+  let body: { question?: unknown; history?: unknown; mode?: unknown; level?: unknown; topic?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -66,6 +67,9 @@ export async function POST(request: Request) {
       question: typeof body.question === "string" ? body.question : "",
       history: Array.isArray(body.history) ? body.history : [],
       contactLine: contactLine(),
+      mode: body.mode === "talk" ? "talk" : "ask",
+      level: typeof body.level === "string" ? body.level : undefined,
+      topic: typeof body.topic === "string" ? body.topic : undefined,
     });
 
     switch (result.type) {

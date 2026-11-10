@@ -1,5 +1,7 @@
 "use client";
 
+import { AiCoach } from "@/components/ai-practice/AiCoach";
+import { useSpeechHeard } from "@/components/ai-practice/useSpeechHeard";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
@@ -35,6 +37,7 @@ export function ShadowingView({ data }: { data: ShadowData }) {
   const control = useRef<{ seek: (t: number) => void; play: () => void; pause: () => void } | null>(null);
   const stopAt = useRef<number | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
+  const sr = useSpeechHeard();
   const chunks = useRef<Blob[]>([]);
   const numFmt = (n: number) => formatNumber(n, locale);
 
@@ -77,6 +80,7 @@ export function ShadowingView({ data }: { data: ShadowData }) {
     if (!cur) return;
     if (recording) {
       recorder.current?.stop();
+      sr.stop();
       setRecording(false);
       return;
     }
@@ -92,6 +96,7 @@ export function ShadowingView({ data }: { data: ShadowData }) {
         update(id, { recording: url, repeated: true });
       };
       rec.start();
+      sr.start();
       recorder.current = rec;
       setRecording(true);
       setNotice(null);
@@ -110,6 +115,7 @@ export function ShadowingView({ data }: { data: ShadowData }) {
     if (total === 0) return;
     stopAt.current = null;
     control.current?.pause();
+    sr.reset();
     if (recording) {
       recorder.current?.stop();
       setRecording(false);
@@ -270,6 +276,8 @@ export function ShadowingView({ data }: { data: ShadowData }) {
         <p className="text-[13.5px] font-semibold text-[#6b6a80]">{recording ? c.recording : c.repeatHint}</p>
         {notice && <p className="text-[12.5px] text-[#dc2626]">{notice}</p>}
       </section>
+
+      <AiCoach key={cur.id} context="shadow" target={cur.ko} heard={sr.text} speechSupported={sr.supported} signedIn={data.signedIn} hasRecording={!!mark.recording} />
 
       {/* steps */}
       <section className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 rounded-[22px] bg-white px-3 py-4 shadow-[0_10px_24px_-16px_rgba(76,45,160,0.3)] ring-1 ring-[#efeaf8]">

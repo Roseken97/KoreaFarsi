@@ -30,38 +30,40 @@ export function startOfTehranDay(now = new Date()) {
 
 const memory = new Map<string, number>(); // key: `${day}|${id}`
 
+export type ChatMode = "ask" | "talk" | "coach";
 export type Usage = { used: number; limit: number; remaining: number };
+export const limitFor = (mode: ChatMode) => (mode === "talk" ? chatConfig.talkDailyLimit : mode === "coach" ? chatConfig.coachDailyLimit : chatConfig.dailyLimit);
 
-export async function getUsage(sessionId: string, ipHash: string): Promise<Usage> {
-  const limit = chatConfig.dailyLimit;
+export async function getUsage(sessionId: string, ipHash: string, mode: ChatMode = "ask"): Promise<Usage> {
+  const limit = limitFor(mode);
   const since = startOfTehranDay();
   const store = chatStore();
   let used: number;
 
   if (store) {
     const count = async (column: "session_id" | "ip_hash", value: string) => {
-      const { count, error } = await store
-        .from("chat_messages")
-        .select("id", { count: "exact", head: true })
-        .eq("role", "user")
-        .eq(column, value)
-        .gte("created_at", since.toISOString());
-      if (error) throw new Error(`rate-limit count: ${error.message}`);
-      return count ?? 0;
+      const base = () => store.from("chat_messages").select("id", { count: "exact", head: true }).eq("role", "user").eq(column, value).gte("created_at", since.toISOString());
+      const { count, error } = await base().eq("mode", mode);
+      if (!error) return count ?? 0;
+      // Before migration 0055 there is no mode column: questions count as before, the other modes are unavailable.
+      if (mode !== "ask") throw new Error(`rate-limit count: ${error.message}`);
+      const old = await base();
+      if (old.error) throw new Error(`rate-limit count: ${old.error.message}`);
+      return old.count ?? 0;
     };
     const [bySession, byIp] = await Promise.all([count("session_id", sessionId), count("ip_hash", ipHash)]);
     used = Math.max(bySession, byIp);
   } else {
     const day = since.toISOString();
-    used = Math.max(memory.get(`${day}|s:${sessionId}`) ?? 0, memory.get(`${day}|i:${ipHash}`) ?? 0);
+    used = Math.max(memory.get(`${day}|${mode}|s:${sessionId}`) ?? 0, memory.get(`${day}|${mode}|i:${ipHash}`) ?? 0);
   }
 
   return { used, limit, remaining: Math.max(0, limit - used) };
 }
 
 /** Records one question for the in-memory fallback (the DB path counts logged rows instead). */
-export function countQuestionInMemory(sessionId: string, ipHash: string) {
+export function countQuestionInMemory(sessionId: string, ipHash: string, mode: ChatMode = "ask") {
   if (chatStore()) return;
   const day = startOfTehranDay().toISOString();
-  for (const key of [`${day}|s:${sessionId}`, `${day}|i:${ipHash}`]) memory.set(key, (memory.get(key) ?? 0) + 1);
+  for (const key of [`${day}|${mode}|s:${sessionId}`, `${day}|${mode}|i:${ipHash}`]) memory.set(key, (memory.get(key) ?? 0) + 1);
 }

@@ -10,7 +10,12 @@ export const chatConfig = {
   // Override with CHAT_MODEL without touching code.
   model: process.env.CHAT_MODEL || "claude-sonnet-5",
   maxOutputTokens: 4096,
+  // Corrections and conversation turns are short.
+  maxShortOutputTokens: 700,
   dailyLimit: Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 10),
+  // Topic conversations and the voice coach take many short turns, so they get their own, larger daily budgets.
+  talkDailyLimit: Math.max(1, Number(process.env.CHAT_TALK_DAILY_LIMIT) || 60),
+  coachDailyLimit: Math.max(1, Number(process.env.CHAT_COACH_DAILY_LIMIT) || 40),
   ipSalt: process.env.CHAT_IP_SALT || "koreafarsi-default-salt",
   // Conversation context sent back to the model (older turns are dropped).
   maxHistoryMessages: 10,

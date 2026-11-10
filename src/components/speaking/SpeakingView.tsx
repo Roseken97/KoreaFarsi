@@ -1,5 +1,7 @@
 "use client";
 
+import { AiCoach } from "@/components/ai-practice/AiCoach";
+import { useSpeechHeard } from "@/components/ai-practice/useSpeechHeard";
 import { useEffect, useRef, useState } from "react";
 import { CARD, CheckG, ChatG, Empty, LessonPicker, MicG, PlayG, PracticeBanner, PracticeHeader, PrevNext, ProgressCard, PURPLE, ReplayG, SpeakerG, speakKorean } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
@@ -24,6 +26,7 @@ export function SpeakingView({ data }: { data: SpeakData }) {
   const [recording, setRecording] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
+  const sr = useSpeechHeard();
   const chunks = useRef<Blob[]>([]);
   const nf = (n: number) => formatNumber(n, locale);
 
@@ -34,6 +37,7 @@ export function SpeakingView({ data }: { data: SpeakData }) {
     if (!p) return;
     if (recording) {
       recorder.current?.stop();
+      sr.stop();
       setRecording(false);
       return;
     }
@@ -48,6 +52,7 @@ export function SpeakingView({ data }: { data: SpeakData }) {
         setRecs((r) => ({ ...r, [id]: URL.createObjectURL(new Blob(chunks.current, { type: rec.mimeType || "audio/webm" })) }));
       };
       rec.start();
+      sr.start();
       recorder.current = rec;
       setRecording(true);
       setNotice(null);
@@ -56,6 +61,7 @@ export function SpeakingView({ data }: { data: SpeakData }) {
     }
   }
   function move(i: number) {
+    sr.reset();
     if (recording) {
       recorder.current?.stop();
       setRecording(false);
@@ -121,6 +127,8 @@ export function SpeakingView({ data }: { data: SpeakData }) {
         <p className="text-[13.5px] font-semibold text-[#6b6a80]">{recording ? c.recording : c.hint}</p>
         {notice && <p className="text-[12.5px] text-[#dc2626]">{notice}</p>}
       </section>
+
+      <AiCoach key={p.id} context="speak" target={p.sample_ko} situation={p.prompt_fa} heard={sr.text} speechSupported={sr.supported} signedIn={data.signedIn} hasRecording={has} />
 
       {reveal && (
         <section className={`flex flex-col items-center gap-2.5 p-5 text-center ${CARD} bg-[#f6f1ff]`}>

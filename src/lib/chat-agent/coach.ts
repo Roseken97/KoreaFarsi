@@ -1,0 +1,87 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { anthropic } from "./anthropic-client";
+import { chatConfig, isChatConfigured } from "./config";
+import { countQuestionInMemory, getUsage, type Usage } from "./rate-limiter";
+import { chatStore } from "./store";
+import { coachPrompt, type CoachInput } from "./system-prompt";
+
+export type CoachIssue = { said: string; should: string; tip: string };
+export type VoiceFeedback = { score: number; summary: string; corrected: string; issues: CoachIssue[]; next: string };
+export type CoachResult =
+  | { type: "voice"; feedback: VoiceFeedback; usage: Usage }
+  | { type: "answer"; text: string; usage: Usage }
+  | { type: "limited"; usage: Usage }
+  | { type: "invalid" }
+  | { type: "not_configured" }
+  | { type: "failed" };
+
+const MAX = 300;
+const clean = (v: unknown, n = MAX) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+/** Tolerant JSON read: the model is told to answer with bare JSON, but a code fence or a stray sentence must not break it. */
+function parseFeedback(text: string): VoiceFeedback | null {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const j = JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
+    const issues = Array.isArray(j.issues) ? j.issues.slice(0, 3).map((x) => ({ said: clean((x as Record<string, unknown>)?.said, 80), should: clean((x as Record<string, unknown>)?.should, 80), tip: clean((x as Record<string, unknown>)?.tip, 200) })).filter((x) => x.said || x.should) : [];
+    const score = Math.round(Number(j.score));
+    return { score: Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0, summary: clean(j.summary, 240), corrected: clean(j.corrected, 160), issues, next: clean(j.next, 240) };
+  } catch {
+    return null;
+  }
+}
+
+export type CoachRequest = { sessionId: string; ipHash: string; userId: string | null; locale: string; input: unknown };
+
+/** Reads and bounds the untrusted request body into a CoachInput (or null). */
+export function readCoachInput(body: Record<string, unknown>): CoachInput | null {
+  const context = body.context === "speak" ? "speak" : body.context === "shadow" ? "shadow" : null;
+  const target = clean(body.target);
+  if (!context || !target) return null;
+  const situation = clean(body.situation) || undefined;
+  if (body.kind === "voice") {
+    const heard = clean(body.heard);
+    return heard ? { kind: "voice", context, target, heard, situation } : null;
+  }
+  if (body.kind === "question") {
+    const question = clean(body.question, 400);
+    return question ? { kind: "question", context, target, question, situation } : null;
+  }
+  return null;
+}
+
+/** One voice correction or one question about a sentence. Short, non-streamed, with its own daily limit. */
+export async function handleCoach(req: CoachRequest & { input: CoachInput }): Promise<CoachResult> {
+  if (!isChatConfigured()) return { type: "not_configured" };
+  const usage = await getUsage(req.sessionId, req.ipHash, "coach");
+  if (usage.remaining <= 0) return { type: "limited", usage };
+
+  const store = chatStore();
+  const asked = req.input.kind === "voice" ? `[voice:${req.input.context}] ${req.input.heard}` : `[question:${req.input.context}] ${req.input.question}`;
+  if (store) {
+    const { error } = await store.from("chat_messages").insert({ session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, role: "user", content: asked, mode: "coach" });
+    if (error) console.error("[coach] failed to log:", error.message);
+  }
+  countQuestionInMemory(req.sessionId, req.ipHash, "coach");
+  const after: Usage = { ...usage, used: usage.used + 1, remaining: usage.remaining - 1 };
+
+  try {
+    const res = await anthropic().messages.create({
+      model: chatConfig.model,
+      max_tokens: chatConfig.maxShortOutputTokens,
+      system: coachPrompt(req.input, req.locale),
+      messages: [{ role: "user", content: req.input.kind === "voice" ? req.input.heard : req.input.question }],
+    });
+    const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
+    if (!text) return { type: "failed" };
+    if (req.input.kind === "question") return { type: "answer", text, usage: after };
+    const feedback = parseFeedback(text);
+    return feedback ? { type: "voice", feedback, usage: after } : { type: "failed" };
+  } catch (error) {
+    if (error instanceof Anthropic.APIError) console.error(`[coach] API error ${error.status}: ${error.message}`);
+    else console.error("[coach] failed:", error);
+    return { type: "failed" };
+  }
+}

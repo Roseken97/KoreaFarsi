@@ -12,12 +12,31 @@ import { RichText } from "./RichText";
 type Message = { role: "user" | "assistant"; content: string; error?: boolean };
 type Status = { configured: boolean; remaining: number | null; limit: number | null };
 
-const STORAGE_KEY = "kf:chat:v1";
+type Mode = "ask" | "talk";
+type Level = "beginner" | "elementary" | "intermediate" | "advanced";
+const storageKey = (mode: Mode) => (mode === "ask" ? "kf:chat:v1" : "kf:chat:talk:v1");
+const CFG_KEY = "kf:chat:talk-cfg";
+const LEVELS: { id: Level; fa: string; en: string }[] = [
+  { id: "beginner", fa: "مبتدی", en: "Beginner" },
+  { id: "elementary", fa: "مقدماتی", en: "Elementary" },
+  { id: "intermediate", fa: "متوسط", en: "Intermediate" },
+  { id: "advanced", fa: "پیشرفته", en: "Advanced" },
+];
+const TOPICS: { fa: string; en: string }[] = [
+  { fa: "معرفی خود", en: "Introducing myself" },
+  { fa: "کافه و سفارش غذا", en: "Café and ordering food" },
+  { fa: "خرید", en: "Shopping" },
+  { fa: "سفر و مسیریابی", en: "Travel and directions" },
+  { fa: "تاکسی و مترو", en: "Taxi and subway" },
+  { fa: "دوستی و سرگرمی", en: "Friends and hobbies" },
+  { fa: "کار و تحصیل", en: "Work and study" },
+  { fa: "سلامتی و دکتر", en: "Health and the doctor" },
+];
 const MAX_CHARS = 1000;
 
-function loadHistory(): Message[] {
+function loadHistory(mode: Mode): Message[] {
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
+    const parsed = JSON.parse(sessionStorage.getItem(storageKey(mode)) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter((x) => typeof x?.content === "string") : [];
   } catch {
     return [];
@@ -39,26 +58,63 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
   const [notice, setNotice] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [mode, setMode] = useState<Mode>("ask");
+  const [level, setLevel] = useState<Level>("beginner");
+  const [topic, setTopic] = useState("");
+  const fa = locale !== "en";
   const [feedback, setFeedback] = useState<Record<number, "up" | "down" | null>>({});
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     // Restore this tab's conversation (sessionStorage is browser-only).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMessages(loadHistory());
+     
+    let m: Mode = "ask";
+    try {
+      const cfg = JSON.parse(sessionStorage.getItem(CFG_KEY) ?? "{}");
+      if (cfg.mode === "talk") m = "talk";
+      if (typeof cfg.topic === "string") setTopic(cfg.topic);
+      if (LEVELS.some((l) => l.id === cfg.level)) setLevel(cfg.level);
+    } catch {}
+    setMode(m);
+    setMessages(loadHistory(m));
     setLoaded(true);
-    fetch("/api/chat", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => setStatus({ configured: Boolean(d.configured), remaining: d.remaining ?? null, limit: d.limit ?? null }))
-      .catch(() => setStatus({ configured: false, remaining: null, limit: null }));
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.filter((x) => !x.error).slice(-30)));
+      sessionStorage.setItem(CFG_KEY, JSON.stringify({ mode, level, topic }));
+    } catch {}
+  }, [mode, level, topic, loaded]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    let cancelled = false;
+    fetch(`/api/chat?mode=${mode}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => !cancelled && setStatus({ configured: Boolean(d.configured), remaining: d.remaining ?? null, limit: d.limit ?? null }))
+      .catch(() => !cancelled && setStatus({ configured: false, remaining: null, limit: null }));
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, loaded]);
+
+  function switchMode(next: Mode) {
+    if (next === mode || busy) return;
+    setMode(next);
+    setMessages(loadHistory(next));
+    setNotice(null);
+    setFeedback({});
+  }
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      sessionStorage.setItem(storageKey(mode), JSON.stringify(messages.filter((x) => !x.error).slice(-30)));
     } catch {}
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, loaded]);
+  }, [messages, loaded, mode]);
 
   const limitReached = status?.remaining === 0;
   const disabled = busy || !status?.configured || limitReached;
@@ -71,7 +127,7 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
 
   async function ask(question: string) {
     const q = question.trim();
-    if (!q || disabled) return;
+    if (!q || disabled || (mode === "talk" && !topic)) return;
     if (q.length > MAX_CHARS) return setNotice(fmt(t.tooLong, { n: formatNumber(MAX_CHARS, locale) }));
 
     setNotice(null);
@@ -87,7 +143,7 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, history }),
+        body: JSON.stringify({ question: q, history, mode, level, topic }),
       });
 
       if (!res.ok || !res.body) {
@@ -138,6 +194,7 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
   }
 
   function newChat() {
+    if (mode === "talk") setTopic("");
     setMessages([]);
     setNotice(null);
     setFeedback({});
@@ -185,8 +242,53 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
         </header>
       )}
 
+      {/* What the AI is for: answering questions, or a topic conversation at the learner's level */}
+      <div className="mb-3 flex rounded-full bg-white p-1 shadow-[0_8px_20px_-12px_rgba(60,30,120,0.35)] ring-1 ring-[#ece9f6]" role="tablist">
+        {([["ask", fa ? "پرسش و پاسخ" : "Ask"], ["talk", fa ? "مکالمه موضوعی" : "Conversation"]] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => switchMode(id)} disabled={busy} className={`flex-1 rounded-full px-3 py-2 text-[14px] font-bold transition ${mode === id ? "bg-[linear-gradient(135deg,#9b5cff,#6a2fd6)] text-white" : "text-[#6b6a80]"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* Conversation */}
       <div className="flex flex-1 flex-col gap-4" aria-live="polite">
+        {mode === "talk" && !topic ? (
+          <div className="rounded-3xl bg-white p-4 shadow-[0_10px_26px_-16px_rgba(60,30,120,0.4)] ring-1 ring-[#ece9f6]">
+            <p className="mb-2 text-[14px] font-bold text-[#1b1340]">{fa ? "سطح شما" : "Your level"}</p>
+            <div className="mb-4 flex flex-wrap gap-2">
+              {LEVELS.map((l) => (
+                <button key={l.id} type="button" onClick={() => setLevel(l.id)} className={`rounded-full px-4 py-2 text-[14px] font-semibold ${level === l.id ? "bg-[#6a2fd6] text-white" : "bg-[#f3f0fb] text-[#1b1340]"}`}>
+                  {fa ? l.fa : l.en}
+                </button>
+              ))}
+            </div>
+            <p className="mb-2 text-[14px] font-bold text-[#1b1340]">{fa ? "موضوع مکالمه" : "Topic"}</p>
+            <div className="flex flex-wrap gap-2">
+              {TOPICS.map((tp) => (
+                <button
+                  key={tp.en}
+                  type="button"
+                  disabled={!status?.configured || limitReached}
+                  onClick={() => {
+                    setTopic(tp.en);
+                    setMessages([]);
+                    setTimeout(() => ask("안녕하세요!"), 0);
+                  }}
+                  className="rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold text-[#1b1340] shadow-[0_6px_14px_-8px_rgba(60,30,120,0.35)] ring-1 ring-[#ece9f6] transition active:scale-95 disabled:opacity-50"
+                >
+                  {fa ? tp.fa : tp.en}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : mode === "talk" ? (
+          <p className="rounded-2xl bg-[#f3f0fb] px-4 py-2 text-[13px] text-[#6b6a80]">
+            {fa ? "موضوع: " : "Topic: "}
+            <b className="text-[#1b1340]">{(TOPICS.find((x) => x.en === topic) ?? { fa: topic, en: topic })[fa ? "fa" : "en"]}</b> · {(LEVELS.find((l) => l.id === level) ?? LEVELS[0])[fa ? "fa" : "en"]}
+          </p>
+        ) : null}
+        {mode === "ask" && (
         <Bubble role="assistant" label={t.assistant}>
           <p className="my-1">{t.welcome}</p>
           {messages.length === 0 && status?.configured && !limitReached && (
@@ -202,6 +304,7 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
             </div>
           )}
         </Bubble>
+        )}
 
         {messages.map((msg, i) => {
           const isLast = i === messages.length - 1;
@@ -254,7 +357,7 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
             aria-label={t.placeholder}
             rows={1}
             maxLength={MAX_CHARS + 200}
-            disabled={!status?.configured || limitReached}
+            disabled={!status?.configured || limitReached || (mode === "talk" && !topic)}
             dir="auto"
             className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[15px] text-[#1b1340] outline-none [field-sizing:content] placeholder:text-[#a6a3b8] disabled:opacity-60"
           />
