@@ -566,8 +566,9 @@ function PageFlip({ pages, index, onSwipe, overlay }: { pages: StoryPage[]; inde
   const img = (i: number | null) => (i === null ? null : (pages[i]?.image ?? null));
   const base = st.prev !== null && !st.forward ? st.prev : st.cur;
   const turning = st.prev === null ? null : st.forward ? st.prev : st.cur;
-  const ease = [0.45, 0, 0.2, 1] as const;
-  const TURN = 1.15;
+  // A real leaf: it slows as it rises and drops quickly once past the middle; shadow and sheen follow the motion.
+  const TURN = 1.4;
+  const ENTER = [0.42, 0, 0.58, 1] as const;
 
   const face = (i: number | null) => (
     <span className="absolute inset-0 overflow-hidden bg-[linear-gradient(150deg,var(--mu-d),var(--mu-c))]">
@@ -594,9 +595,9 @@ function PageFlip({ pages, index, onSwipe, overlay }: { pages: StoryPage[]; inde
           <motion.span
             key={`sh-${st.key}`}
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(20,10,30,0.55),transparent_70%)]"
-            initial={{ opacity: st.forward ? 0.9 : 0 }}
-            animate={{ opacity: st.forward ? 0 : 0.9 }}
-            transition={{ duration: TURN, ease }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.75, 0] }}
+            transition={{ duration: TURN, times: [0, 0.5, 1], ease: "easeInOut" }}
           />
         )}
       </div>
@@ -606,8 +607,12 @@ function PageFlip({ pages, index, onSwipe, overlay }: { pages: StoryPage[]; inde
           className="absolute inset-0 origin-left [transform-style:preserve-3d]"
           // The lift (0° → 90°) takes most of the time so the turn reads clearly; the far half is quick and fades.
           initial={{ rotateY: st.forward ? 0 : -180, opacity: st.forward ? 1 : 0 }}
-          animate={st.forward ? { rotateY: [0, -55, -110, -180], opacity: [1, 1, 1, 0] } : { rotateY: [-180, -110, -55, 0], opacity: [0, 1, 1, 1] }}
-          transition={{ duration: TURN, times: st.forward ? [0, 0.5, 0.78, 1] : [0, 0.22, 0.5, 1], ease: "easeInOut" }}
+          animate={
+            st.forward
+              ? { rotateY: [0, -90, -180], opacity: [1, 1, 0] }
+              : { rotateY: [-180, -90, 0], opacity: [0, 1, 1] }
+          }
+          transition={{ duration: TURN, times: [0, 0.5, 1], ease: [ENTER, ENTER] }}
           onAnimationComplete={() => setSt((s) => (s.key === st.key ? { ...s, prev: null } : s))}
         >
           {/* front: the picture */}
@@ -615,9 +620,9 @@ function PageFlip({ pages, index, onSwipe, overlay }: { pages: StoryPage[]; inde
             {face(turning)}
             <motion.span
               className="absolute inset-0 bg-[linear-gradient(270deg,rgba(0,0,0,0.35),rgba(255,255,255,0.12)_40%,transparent)]"
-              initial={{ opacity: st.forward ? 0 : 1 }}
-              animate={{ opacity: st.forward ? 1 : 0 }}
-              transition={{ duration: TURN, ease }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0.1, 0.9, 0.1] }}
+              transition={{ duration: TURN, times: [0, 0.5, 1], ease: "easeInOut" }}
             />
           </span>
           {/* back: paper, with the picture showing through faintly */}

@@ -21,6 +21,7 @@ import {
 } from "@/lib/story/admin-actions";
 import { STORY_CATEGORIES, type StoryBookRow, type StoryCategory, type StoryChapterRow, type StoryPage } from "@/lib/story/types";
 import { createClient } from "@/lib/supabase/client";
+import { autoTimeStoryText } from "@/lib/story/auto-timing";
 import { Check, Labeled, LyricsSync, textareaClass } from "../music/MusicAdmin";
 
 type Status = { tone: "error" | "success"; text: string } | null;
@@ -186,6 +187,7 @@ function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: 
   const [saving, setSaving] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
   const [sync, setSync] = useState<"lines" | "pages" | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
   const set = <K extends keyof StoryChapterInput>(k: K, v: StoryChapterInput[K]) => setForm((f) => ({ ...f, [k]: v }));
   const onError = (text: string) => setStatus({ tone: "error", text });
   const lines = parseLyrics(form.transcript_text);
@@ -286,6 +288,34 @@ function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: 
       <Labeled label={`Text (${lines.length} lines, ${lines.filter((l) => l.t !== null).length} timed)`} hint="[mm:ss.xx] Korean | Persian — each line fills with colour while it is read. Untimed text is spread evenly over the narration, but timing it gives exact colouring.">
         <textarea rows={6} value={form.transcript_text} onChange={(e) => set("transcript_text", e.target.value)} dir="ltr" className={`${textareaClass} font-mono text-[13px] leading-6`} />
       </Labeled>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={!form.audio_path || lines.length === 0 || autoBusy}
+          onClick={async () => {
+            setAutoBusy(true);
+            setStatus(null);
+            const r = await autoTimeStoryText(form.audio_path!, lines.map((l) => `${l.ko}`), form.duration_seconds ?? 0);
+            setAutoBusy(false);
+            if (!r.ok) {
+              const text: Record<typeof r.error, string> = {
+                forbidden: "Only admins can do this.",
+                "missing-key": "Automatic timing isn't set up yet: add ELEVENLABS_API_KEY in Vercel and redeploy.",
+                "no-audio": "Save the chapter with its narration first.",
+                recognition: "The speech recognition service didn't respond. Try again in a moment.",
+                "no-match": "No speech was recognised in this narration.",
+              };
+              return onError(text[r.error]);
+            }
+            set("transcript_text", formatLyrics(lines.map((l, i) => ({ ...l, t: r.times[i] }))));
+            setStatus({ tone: "success", text: "Lines timed automatically. Check them, then save." });
+          }}
+          className="rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+        >
+          {autoBusy ? "Timing…" : "Time the text automatically"}
+        </button>
+        <span className="text-xs text-ink-soft">Uses the saved narration. Recognition is approximate: check each line.</span>
+      </div>
       {sync === "lines" ? (
         <LyricsSync src={src} text={form.transcript_text} onChange={(t) => set("transcript_text", t)} />
       ) : (
