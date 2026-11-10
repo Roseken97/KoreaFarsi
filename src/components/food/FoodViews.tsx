@@ -159,7 +159,7 @@ function Row({ children }: { children: ReactNode }) {
 
 /* ---------- home ---------- */
 
-export function FoodHome({ name, avatar }: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null } }) {
+export function FoodHome({ name, avatar, announcements }: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null }; announcements?: ReactNode }) {
   const { m } = useI18n();
   const t = m.food;
   const f = useFood();
@@ -218,6 +218,8 @@ export function FoodHome({ name, avatar }: { name: string | null; avatar: { name
               <HeroCarousel key={cat} videos={hero} />
             </section>
           )}
+
+          {announcements && <section className="mb-5">{announcements}</section>}
 
           <section className="mb-6">
             <CategoryChips items={chips} active={cat} onChange={(k) => setCat(k as "all" | FoodCategory)} />
