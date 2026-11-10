@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowForwardIcon, SparkleIcon } from "@/components/icons";
+import { SocialCoins } from "@/components/bookstore/SocialCoins";
 import { useI18n } from "@/lib/i18n/client";
 
 export function CommunityBanner({ href }: { href: string | null }) {
@@ -15,6 +16,7 @@ export function CommunityBanner({ href }: { href: string | null }) {
         <p className="font-display text-xl font-semibold">{t.title}</p>
         <p className="mt-1 text-sm leading-6 text-ink-soft">{t.body}</p>
       </div>
+      <SocialCoins />
       {href && (
         <a
           href={href}

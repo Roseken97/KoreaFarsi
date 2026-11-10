@@ -384,3 +384,10 @@ body {
 .pastel-cycle > * {
   --mu-deep: color-mix(in srgb, var(--mu-t) 55%, #1d1533);
 }
+
+/* Social coins (bookstore community banner): one full turn, so the logo's thickness shows as it spins. */
+@keyframes kf-coin {
+  from { transform: rotateY(0deg) rotateX(-8deg); }
+  50% { transform: rotateY(180deg) rotateX(8deg); }
+  to { transform: rotateY(360deg) rotateX(-8deg); }
+}
