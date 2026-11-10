@@ -10,6 +10,7 @@ import type { BotReaction } from "@/components/ai-hub/bot/engine";
 import { LogoMark } from "@/components/brand/Logo";
 import {
   BellIcon,
+  GuideIcon,
   ChatBubbleIcon,
   DictionaryIcon,
   HeadphonesIcon,
@@ -177,16 +178,25 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
             <span className="text-[11px] text-white/75">{t.hub.brand}</span>
           </span>
         </span>
-        <Link
-          href="/notifications"
-          aria-label={t.hub.notifications}
-          className="relative grid size-11 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
-        >
-          <BellIcon width={20} height={20} />
-          {unread && (
-            <span className="absolute top-2.5 end-2.5 size-2 rounded-full bg-[#ff6fdb] ring-2 ring-[#3a1a86]" />
-          )}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/account/help/guide"
+            aria-label={m.guide.helpRow.title}
+            className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+          >
+            <GuideIcon width={20} height={20} />
+          </Link>
+          <Link
+            href="/notifications"
+            aria-label={t.hub.notifications}
+            className="relative grid size-11 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+          >
+            <BellIcon width={20} height={20} />
+            {unread && (
+              <span className="absolute top-2.5 end-2.5 size-2 rounded-full bg-[#ff6fdb] ring-2 ring-[#3a1a86]" />
+            )}
+          </Link>
+        </div>
       </header>
 
       <div className="relative z-10 mt-2 text-center">

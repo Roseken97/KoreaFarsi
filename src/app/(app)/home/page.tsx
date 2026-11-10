@@ -7,6 +7,7 @@ import { Hero } from "@/components/shell/Hero";
 import {
   ArrowForwardIcon,
   BellIcon,
+  GuideIcon,
   BooksStackIcon,
   LanternIcon,
   PlayIcon,
@@ -85,9 +86,14 @@ export default async function HomePage() {
             </span>
           </span>
         </Link>
-        <HeaderIconLink href="/notifications" label={t.notifications} badge={unreadCount > 0}>
-          <BellIcon width={20} height={20} />
-        </HeaderIconLink>
+        <div className="flex items-center gap-2">
+          <HeaderIconLink href="/account/help/guide" label={m.guide.helpRow.title}>
+            <GuideIcon width={20} height={20} />
+          </HeaderIconLink>
+          <HeaderIconLink href="/notifications" label={t.notifications} badge={unreadCount > 0}>
+            <BellIcon width={20} height={20} />
+          </HeaderIconLink>
+        </div>
       </header>
 
       {/* Hero — shows the active /admin/announcements banner, or this default message */}

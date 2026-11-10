@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import {
   BellIcon,
+  GuideIcon,
   BooksStackIcon,
   FlameIcon,
   GlobeIcon,
@@ -55,6 +56,9 @@ export default async function AccountPage() {
       <PageHeader
         actions={
           <>
+            <HeaderIconLink href="/account/help/guide" label={m.guide.helpRow.title}>
+              <GuideIcon width={20} height={20} />
+            </HeaderIconLink>
             <HeaderIconLink href="/notifications" label={m.home.notifications} badge={unreadCount > 0}>
               <BellIcon width={20} height={20} />
             </HeaderIconLink>

@@ -228,6 +228,14 @@ export const HelpIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Open book with a spark: the app guide. */
+export const GuideIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 6.5C10.2 5.2 7.8 4.7 4.5 4.7v12.6c3.3 0 5.7.5 7.5 1.8 1.8-1.3 4.2-1.8 7.5-1.8V4.7c-3.3 0-5.7.5-7.5 1.8zM12 6.5v12.6" />
+    <path d="M15.2 9.2l.5 1.1 1.1.5-1.1.5-.5 1.1-.5-1.1-1.1-.5 1.1-.5z" />
+  </Base>
+);
+
 export const TrophyIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M8 4.5h8v5a4 4 0 0 1-8 0z" />
