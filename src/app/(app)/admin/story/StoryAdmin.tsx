@@ -215,8 +215,10 @@ function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: 
       const ticket = await upload(file, () => createUploadTicket("cover", "story-pages", file.name));
       if (!ticket) break;
       const url = createClient().storage.from("covers").getPublicUrl(ticket.path).data.publicUrl;
-      const last = added[added.length - 1];
-      added = [...added, { t: last ? Math.round((last.t + 10) * 100) / 100 : 0, image: url }];
+      // Pages are spread evenly over the narration (you can re-time them after): page n of N starts at n/N of its length.
+      added = [...added, { t: 0, image: url }];
+      const span = Number(form.duration_seconds) > 0 ? Number(form.duration_seconds) : 0;
+      added = added.map((p, k) => ({ ...p, t: span ? Math.round(((k * span) / added.length) * 100) / 100 : p.t }));
       setForm((f) => ({ ...f, pages: added }));
     }
   }
@@ -298,6 +300,9 @@ function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: 
         <input type="file" accept="image/*" multiple onChange={onPages} className={fileInputClass} />
         {progress !== null && <UploadProgress progress={progress} fileName={fileName} />}
       </Labeled>
+      {form.duration_seconds && form.pages.some((p) => p.t > (form.duration_seconds ?? 0)) && (
+        <Notice tone="error">Some pages start after the narration ends, so they will never appear. Move them before the end of the audio.</Notice>
+      )}
       {form.pages.length > 0 && (
         <ul className="grid gap-2 sm:grid-cols-2">
           {form.pages.map((p, i) => (
