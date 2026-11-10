@@ -35,7 +35,7 @@ const SECTION_STYLE: Record<
     bg: "bg-gradient-to-br from-[#7690ea] to-[#3a4a93]",
     text: "text-white",
     korean: "말하기",
-    live: false,
+    live: true,
     Illustration: MODE_ILLUSTRATIONS.speak,
   },
   listen: {
@@ -43,7 +43,7 @@ const SECTION_STYLE: Record<
     bg: "bg-gradient-to-br from-[#e98a8f] to-[#a2434d]",
     text: "text-white",
     korean: "듣기",
-    live: false,
+    live: true,
     Illustration: MODE_ILLUSTRATIONS.listen,
   },
   shadow: {
@@ -51,7 +51,7 @@ const SECTION_STYLE: Record<
     bg: "bg-gradient-to-br from-[#4fb89b] to-[#1f6e5c]",
     text: "text-white",
     korean: "섀도잉",
-    live: false,
+    live: true,
     Illustration: MODE_ILLUSTRATIONS.shadow,
   },
   grammar: {
@@ -59,7 +59,7 @@ const SECTION_STYLE: Record<
     bg: "bg-gradient-to-br from-[#d99a4f] to-[#8a5612]",
     text: "text-white",
     korean: "문법",
-    live: false,
+    live: true,
     Illustration: MODE_ILLUSTRATIONS.grammar,
   },
 };

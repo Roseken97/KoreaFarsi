@@ -941,6 +941,7 @@ export const en = {
         culture: "HaruKorea Culture",
         life: "HaruKorea Life",
         story: "Korea Story",
+        aiPractice: "AI practice",
         tickets: "Tickets",
         orders: "Orders",
         knowledge: "Knowledge base",

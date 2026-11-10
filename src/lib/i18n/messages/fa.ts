@@ -930,6 +930,7 @@ export const fa: Messages = {
         culture: "فرهنگ HaruKorea",
         life: "زندگی HaruKorea",
         story: "کوریا استوری",
+        aiPractice: "تمرین‌های هوش مصنوعی",
         tickets: "تیکت‌ها",
         orders: "سفارش‌ها",
         knowledge: "دانش‌نامه",

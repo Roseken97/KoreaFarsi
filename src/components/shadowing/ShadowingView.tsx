@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
+import { BackG, BookG, BookmarkG, CheckG, ChevronG, HeadG, LessonPicker, MicG, MoreG, PencilG, PlayG, PURPLE, ReplayG, ROUND, type P } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
 import { getShadowVideoUrl, saveShadowProgress } from "@/lib/shadowing/actions";
@@ -14,29 +15,6 @@ const COPY = {
   fa: { title: "Shadowing", subtitle: "تمرین شنیدن، تکرار و نوشتن", bannerTitle: "تمرین شدوینگ", bannerBody: "به جمله گوش دهید، همزمان تکرار کنید و آن را بنویسید.", of: "{n} از {total}", lesson: "درس {n}", write: "جمله را به کره‌ای بنویسید…", replay: "پخش دوباره", sample: "شنیدن نمونه", repeatHint: "حالا جمله را تکرار کنید", recording: "در حال ضبط… برای پایان دوباره بزنید", listen: "گوش دادن", repeat: "تکرار کردن", writeStep: "نوشتن جمله", next: "تمرین بعدی", prev: "تمرین قبلی", empty: "هنوز درسی منتشر نشده. به‌زودی سر بزن.", notReady: "جدول‌های شدوینگ هنوز ساخته نشده‌اند.", signIn: "برای ذخیره‌ی پیشرفت وارد شو.", micDenied: "دسترسی به میکروفون داده نشد.", back: "بازگشت به هوش مصنوعی" },
   en: { title: "Shadowing", subtitle: "Listen, repeat and write", bannerTitle: "Shadowing practice", bannerBody: "Listen to the sentence, repeat it along with the speaker, then write it.", of: "{n} of {total}", lesson: "Lesson {n}", write: "Write the sentence in Korean…", replay: "Replay", sample: "Play sample", repeatHint: "Now repeat the sentence", recording: "Recording… tap again to stop", listen: "Listen", repeat: "Repeat", writeStep: "Write", next: "Next exercise", prev: "Previous", empty: "No lesson published yet. Check back soon.", notReady: "The shadowing tables aren't set up yet.", signIn: "Sign in to save your progress.", micDenied: "Microphone access was denied.", back: "Back to AI Hub" },
 } as const;
-
-/* ---------- icons ---------- */
-
-type P = { size?: number; className?: string };
-const Svg = ({ size = 22, className, children }: P & { children: ReactNode }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-    {children}
-  </svg>
-);
-const MicG = (p: P) => <Svg {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></Svg>;
-const HeadG = (p: P) => <Svg {...p}><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /></Svg>;
-const BookG = (p: P) => <Svg {...p}><path d="M3.5 5.5C6 4.5 9 4.5 12 6.5c3-2 6-2 8.5-1v13c-2.5-1-5.5-1-8.5.5-3-1.5-6-1.5-8.5-.5z" /><path d="M12 6.5v13" /></Svg>;
-const ReplayG = (p: P) => <Svg {...p}><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></Svg>;
-const PlayG = (p: P) => <Svg {...p}><path d="M8 5.5v13l10-6.5z" fill="currentColor" /></Svg>;
-const PencilG = (p: P) => <Svg {...p}><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></Svg>;
-const CheckG = (p: P) => <Svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Svg>;
-const BackG = (p: P) => <Svg {...p}><path d="m15 5-7 7 7 7" /></Svg>;
-const ChevronG = ({ left = false, ...p }: P & { left?: boolean }) => <Svg {...p}><path d={left ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} /></Svg>;
-const MoreG = (p: P) => <Svg {...p}><circle cx="5.5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="18.5" cy="12" r="1.3" fill="currentColor" /></Svg>;
-const BookmarkG = (p: P) => <Svg {...p}><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" /></Svg>;
-
-const ROUND = "grid size-12 shrink-0 place-items-center rounded-full bg-white text-[#1e1b4b] shadow-[0_8px_20px_-12px_rgba(76,45,160,0.45)] transition active:scale-95";
-const PURPLE = "linear-gradient(135deg,#9b5cff,#6a2fd6)";
 
 /* ---------- view ---------- */
 
@@ -172,12 +150,14 @@ export function ShadowingView({ data }: { data: ShadowData }) {
         </button>
       </header>
 
+      <LessonPicker items={data.lessons.map((l) => ({ id: l.id, label: locale === "en" ? l.title : l.title_fa || l.title }))} activeId={lesson.id} base="/ai-hub/shadow" />
+
       {/* banner */}
       <section className="relative h-[150px] overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,#f1e9ff,#ffffff)] shadow-[0_18px_36px_-22px_rgba(76,45,160,0.5)]">
         {/* the lesson picture sits on the left (end side in RTL); the text and badge sit on the right */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={lesson.banner_url ?? "/ai-hub/palace.webp"} alt="" className="absolute inset-y-0 end-0 h-full w-[55%] object-cover" />
-        <span className="absolute inset-y-0 end-0 w-[55%] bg-[linear-gradient(270deg,transparent_0%,#f4eefc_100%)] rtl:bg-[linear-gradient(90deg,transparent_0%,#f4eefc_100%)]" />
+        <img src={lesson.banner_url ?? "/ai-hub/palace.webp"} alt="" className="absolute inset-y-0 end-0 h-full w-[46%] object-cover" />
+        <span className="absolute inset-y-0 end-0 w-[46%] bg-[linear-gradient(270deg,transparent_0%,#f4eefc_100%)] rtl:bg-[linear-gradient(90deg,transparent_0%,#f4eefc_100%)]" />
         <div className="relative flex h-full items-center gap-3 ps-4 pe-5">
           <span className="grid size-20 shrink-0 place-items-center rounded-[28px] bg-white/90 text-[#6a2fd6] shadow-lg">
             <HeadG size={36} />

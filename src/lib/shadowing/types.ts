@@ -11,4 +11,4 @@ export type ShadowLesson = {
   sentences: ShadowSentence[];
 };
 export type ShadowStep = { listened: boolean; repeated: boolean; written: boolean };
-export type ShadowData = { ready: boolean; lesson: ShadowLesson | null; progress: Record<string, ShadowStep>; signedIn: boolean };
+export type ShadowData = { ready: boolean; lesson: ShadowLesson | null; lessons: { id: string; lesson_no: number; title_fa: string | null; title: string }[]; progress: Record<string, ShadowStep>; signedIn: boolean };

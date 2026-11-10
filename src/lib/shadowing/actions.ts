@@ -23,8 +23,8 @@ export async function getShadowVideoUrl(lessonId: string): Promise<string | null
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return null;
   const preview = await isCreator();
-  const { data: l } = await admin.from("shadow_lessons").select("video_path, is_available, is_preview").eq("id", lessonId).maybeSingle();
-  if (!l?.video_path || !(l.is_available || (preview && l.is_preview))) return null;
+  const { data: l } = await admin.from("shadow_lessons").select("video_path, is_available").eq("id", lessonId).maybeSingle();
+  if (!l?.video_path || !(l.is_available || preview)) return null;
   const { data } = await admin.storage.from("courses").createSignedUrl(l.video_path as string, 60 * 60 * 6);
   return data?.signedUrl ?? null;
 }

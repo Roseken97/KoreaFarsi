@@ -14,6 +14,7 @@ const TABS = [
   { key: "culture", href: "/admin/culture", label: "Culture" },
   { key: "life", href: "/admin/life", label: "Life" },
   { key: "story", href: "/admin/story", label: "Story" },
+  { key: "aipractice", href: "/admin/ai-practice", label: "AI practice" },
   { key: "tickets", href: "/admin/tickets", label: "Tickets" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
   { key: "knowledge", href: "/admin/knowledge", label: "Knowledge base" },
