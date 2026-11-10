@@ -207,7 +207,7 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
           const isLast = i === messages.length - 1;
           return (
             <div key={i} className="flex flex-col gap-2">
-              <Bubble role={msg.role} label={msg.role === "user" ? t.you : t.assistant} error={msg.error} thinking={!msg.content}>
+              <Bubble role={msg.role} label={msg.role === "user" ? t.you : t.assistant} error={msg.error}>
                 {msg.content ? (
                   msg.role === "assistant" ? <RichText text={msg.content} /> : <p className="my-1 whitespace-pre-wrap">{msg.content}</p>
                 ) : (
@@ -334,20 +334,17 @@ function Bubble({
   role,
   label,
   error,
-  thinking,
   children,
 }: {
   role: "user" | "assistant";
   label: string;
   error?: boolean;
-  /** The reply is still on its way: the companion shows its thinking face. */
-  thinking?: boolean;
   children: React.ReactNode;
 }) {
   const isUser = role === "user";
   return (
     <div className={`flex items-end gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
-      {!isUser && <CompanionAvatar size={44} thinking={thinking} />}
+      {!isUser && <CompanionAvatar size={44} />}
       <div
         role="group"
         aria-label={label}
@@ -366,17 +363,17 @@ function Bubble({
   );
 }
 
-/** Rose's companion character as the assistant's face (a crop of her approved model sheet). */
-function CompanionAvatar({ size, thinking = false }: { size: number; thinking?: boolean }) {
+/** The Korean tutor's robot face. One face for every state. */
+function CompanionAvatar({ size }: { size: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={thinking ? "/companion/avatar-thinking.webp" : "/companion/avatar.webp"}
+      src="/companion/tutor.webp"
       alt=""
       aria-hidden="true"
       width={size}
       height={size}
-      className="shrink-0 rounded-full bg-[#f0eade] object-cover ring-2 ring-white"
+      className="shrink-0 rounded-full bg-white object-cover ring-2 ring-white"
       style={{ width: size, height: size }}
     />
   );
