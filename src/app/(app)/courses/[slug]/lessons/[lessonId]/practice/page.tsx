@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Player } from "@/components/practice/Player";
+import { SectionTheme } from "@/components/theme/SectionTheme";
 import { getLessonWithCourse } from "@/lib/courses/queries";
 import { flattenLessons, isLessonUnlocked, lessonNumbers } from "@/lib/courses/types";
 import { fmt, formatNumber } from "@/lib/i18n/config";
@@ -31,6 +32,7 @@ export default async function LessonPracticePage({ params }: PageProps<"/courses
   const { stored, step } = await getPracticeStep(lessonId);
 
   return (
+    <SectionTheme>
     <Player
       lessonId={lessonId}
       courseSlug={slug}
@@ -41,5 +43,6 @@ export default async function LessonPracticePage({ params }: PageProps<"/courses
       backHref={lessonHref}
       nextHref={next ? `/courses/${slug}/lessons/${next.id}` : null}
     />
+    </SectionTheme>
   );
 }

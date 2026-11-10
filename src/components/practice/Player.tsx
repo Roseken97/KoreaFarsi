@@ -104,12 +104,12 @@ export function Player({
         <div className="flex flex-1 flex-col items-center gap-1.5">
           <span className="text-[13px] font-bold text-white/80">{fmt(t.of, { n: nf(index + 1), total: nf(total) })}</span>
           <span className="h-1.5 w-full max-w-[150px] overflow-hidden rounded-full bg-white/15">
-            <span className="block h-full rounded-full bg-gradient-to-r from-[#c9a6ff] to-white transition-all" style={{ width: `${((index + (answered ? 1 : 0)) / total) * 100}%` }} />
+            <span className="block h-full rounded-full bg-gradient-to-r from-[var(--mu-c)] to-white transition-all" style={{ width: `${((index + (answered ? 1 : 0)) / total) * 100}%` }} />
           </span>
         </div>
         <span className="flex w-11 justify-end gap-0.5" aria-label={`${nf(hearts)} ♥`}>
           {Array.from({ length: HEARTS }, (_, i) => (
-            <span key={i} className={`text-[15px] ${i < hearts ? "text-[#ff5fae] drop-shadow-[0_0_6px_#ff5fae]" : "text-white/20"}`}>
+            <span key={i} className={`text-[15px] ${i < hearts ? "text-[var(--mu-a)] drop-shadow-[0_0_6px_var(--mu-a)]" : "text-white/20"}`}>
               ♥
             </span>
           ))}
@@ -242,11 +242,11 @@ function Feedback({ ok, text }: { ok: boolean; text: string }) {
 }
 
 function Tile({ children, highlight = false }: { children: ReactNode; highlight?: boolean }) {
-  return <span className={`grid size-[64px] place-items-center text-[32px] font-black ${highlight ? glassActive : glass} rounded-2xl ${children === "?" ? "text-[#c9a6ff]" : ""}`}>{children}</span>;
+  return <span className={`grid size-[64px] place-items-center text-[32px] font-black ${highlight ? glassActive : glass} rounded-2xl ${children === "?" ? "text-[var(--mu-c)]" : ""}`}>{children}</span>;
 }
 
 function optionClass(option: string, answer: string, picked: string | null, wrong: string | null, answered: boolean) {
-  if (answered && option === answer) return `${glassActive} !border-[#d6bcff]`;
+  if (answered && option === answer) return `${glassActive} !border-[var(--mu-d)]`;
   if (wrong === option) return "rounded-3xl border border-[#f87171]/70 bg-[#7f1d1d]/30";
   return `${glass} ${picked === option ? "!border-white/40" : ""}`;
 }
@@ -308,7 +308,7 @@ function SoundButton({ text, autoPlay = false, big = false, small = false }: { t
 
   if (small)
     return (
-      <button type="button" onClick={play} aria-label={m.practice.playSound} className="grid size-11 place-items-center rounded-full bg-gradient-to-b from-[#a77bff] to-[#6a3bd0] shadow-[0_0_14px_rgba(170,120,255,0.7)]">
+      <button type="button" onClick={play} aria-label={m.practice.playSound} className="grid size-11 place-items-center rounded-full bg-gradient-to-b from-[var(--mu-b)] to-[#6a3bd0] shadow-[0_0_14px_rgba(170,120,255,0.7)]">
         <SoundIcon size={20} />
       </button>
     );
@@ -318,7 +318,7 @@ function SoundButton({ text, autoPlay = false, big = false, small = false }: { t
         type="button"
         onClick={play}
         aria-label={m.practice.playSound}
-        className={`grid ${big ? "size-28" : "size-20"} place-items-center rounded-full border border-white/25 bg-gradient-to-b from-[#9b6cf0] to-[#5a2bb0] shadow-[0_0_34px_rgba(170,120,255,0.75)] transition active:scale-95`}
+        className={`grid ${big ? "size-28" : "size-20"} place-items-center rounded-full border border-white/25 bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-t)] shadow-[0_0_34px_rgba(170,120,255,0.75)] transition active:scale-95`}
       >
         <Waveform active={playing} className="text-white" />
       </button>
@@ -430,14 +430,14 @@ function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman:
 
       {supported ? (
         <>
-          <div className="mt-12 flex items-center gap-5 text-[#c9a6ff]">
+          <div className="mt-12 flex items-center gap-5 text-[var(--mu-c)]">
             <Waveform active={listening} />
             <button
               type="button"
               onClick={listen}
               disabled={listening}
               aria-label={t.tapToRecord}
-              className={`grid size-32 place-items-center rounded-full border border-white/25 bg-gradient-to-b from-[#9b6cf0] to-[#5a2bb0] text-white shadow-[0_0_40px_rgba(170,120,255,0.8)] transition ${listening ? "scale-105 animate-pulse" : "active:scale-95"}`}
+              className={`grid size-32 place-items-center rounded-full border border-white/25 bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-t)] text-white shadow-[0_0_40px_rgba(170,120,255,0.8)] transition ${listening ? "scale-105 animate-pulse" : "active:scale-95"}`}
             >
               <MicIcon width={46} height={46} />
             </button>

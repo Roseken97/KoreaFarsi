@@ -78,7 +78,7 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
 
   return (
     <div>
-      <div className="relative mx-auto aspect-square w-full max-w-[300px] rounded-[28px] bg-gradient-to-br from-white to-[#ece2ff] p-5 shadow-[0_20px_40px_-18px_rgba(140,90,255,0.8)]">
+      <div className="relative mx-auto aspect-square w-full max-w-[300px] rounded-[28px] bg-gradient-to-br from-white to-(--mu-d) p-5 shadow-[0_20px_40px_-18px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]">
         {/* The finished letter, top corner, like a flash card. */}
         <span lang="ko" className="absolute -top-4 -start-4 grid size-16 place-items-center rounded-2xl border border-white/60 bg-gradient-to-b from-white to-[#e5d6ff] text-[34px] font-black text-[#5b2db5] shadow-lg">
           {letter}
@@ -94,22 +94,22 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
           role="img"
           aria-label={letter}
         >
-          <rect x="1" y="1" width="98" height="98" rx="6" fill="none" stroke="#c7b5ef" strokeDasharray="2 3" strokeWidth="0.6" />
-          <path d="M50 1V99M1 50H99" stroke="#ddd0f6" strokeDasharray="2 3" strokeWidth="0.5" />
+          <rect x="1" y="1" width="98" height="98" rx="6" fill="none" stroke="var(--mu-c)" strokeDasharray="2 3" strokeWidth="0.6" />
+          <path d="M50 1V99M1 50H99" stroke="var(--mu-d)" strokeDasharray="2 3" strokeWidth="0.5" />
           {strokes.map((s, i) => (
-            <path key={`g${i}`} d={pathOf(s)} fill="none" stroke="#e3d8f8" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+            <path key={`g${i}`} d={pathOf(s)} fill="none" stroke="var(--mu-d)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
           ))}
           {strokes.slice(0, done).map((s, i) => (
-            <path key={`d${i}`} d={pathOf(s)} fill="none" stroke="#7c4ddc" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+            <path key={`d${i}`} d={pathOf(s)} fill="none" stroke="var(--mu-t)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
           ))}
           {current && (
             <g>
-              <path d={pathOf(current)} fill="none" stroke={miss ? "#f87171" : "#a78bfa"} strokeWidth="2.2" strokeDasharray="4 3" strokeLinecap="round" />
-              <path d={arrow(current)} fill="none" stroke={miss ? "#f87171" : "#7c4ddc"} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={pathOf(current)} fill="none" stroke={miss ? "#f87171" : "var(--mu-b)"} strokeWidth="2.2" strokeDasharray="4 3" strokeLinecap="round" />
+              <path d={arrow(current)} fill="none" stroke={miss ? "#f87171" : "var(--mu-t)"} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               <circle cx={current[0][0]} cy={current[0][1]} r="4.5" fill="#22c55e" stroke="white" strokeWidth="1.5" />
             </g>
           )}
-          {drawing && <path d={pathOf(drawing)} fill="none" stroke="#7c4ddc" strokeOpacity="0.75" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />}
+          {drawing && <path d={pathOf(drawing)} fill="none" stroke="var(--mu-t)" strokeOpacity="0.75" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />}
         </svg>
       </div>
 
@@ -121,7 +121,7 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
               {n > 0 && <span className="text-white/40">›</span>}
               <svg viewBox="0 0 100 100" className={`${strokes.length > 4 ? "size-10" : "size-14"} rounded-xl p-1.5 ${n < done ? "bg-white" : "bg-white/15"}`} aria-hidden="true">
                 {strokes.slice(0, n + 1).map((s, i) => (
-                  <path key={i} d={pathOf(s)} fill="none" stroke={i === n ? "#7c4ddc" : "#b9a6e6"} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+                  <path key={i} d={pathOf(s)} fill="none" stroke={i === n ? "var(--mu-t)" : "var(--mu-c)"} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
                 ))}
               </svg>
             </li>

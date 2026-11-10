@@ -10,7 +10,7 @@ import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 export function PracticeScreen({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   return (
     <div
-      className={`-mx-4 -mt-6 min-h-dvh overflow-hidden bg-[radial-gradient(120%_60%_at_50%_0%,#4a2391_0%,#2a1263_45%,#170a3d_100%)] px-4 pt-5 text-white ${bare ? "-mb-32 pb-10" : "-mb-32 pb-36"}`}
+      className={`-mx-4 -mt-6 min-h-dvh overflow-hidden bg-[radial-gradient(120%_60%_at_50%_0%,var(--mu-t)_0%,var(--mu-deep)_45%,#120c22_100%)] px-4 pt-5 text-white ${bare ? "-mb-32 pb-10" : "-mb-32 pb-36"}`}
     >
       <div className="mx-auto w-full max-w-md">{children}</div>
     </div>
@@ -19,11 +19,11 @@ export function PracticeScreen({ children, bare = false }: { children: ReactNode
 
 export const glass = "rounded-3xl border border-white/10 bg-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_30px_-18px_rgba(0,0,0,0.6)] backdrop-blur-md";
 export const glassActive =
-  "rounded-3xl border border-[#d6bcff]/70 bg-gradient-to-br from-[#8a5ce6]/55 to-[#5a2bb0]/55 shadow-[0_0_24px_rgba(167,123,255,0.45),inset_0_1px_0_rgba(255,255,255,0.18)]";
+  "rounded-3xl border border-[var(--mu-d)]/70 bg-gradient-to-br from-[var(--mu-a)]/55 to-[var(--mu-t)]/55 shadow-[0_0_24px_color-mix(in_srgb,var(--mu-b)_45%,transparent),inset_0_1px_0_rgba(255,255,255,0.18)]";
 
 const pill =
   "inline-flex h-14 w-full items-center justify-center gap-2 rounded-full px-6 text-[17px] font-bold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
-const pillPrimary = `${pill} bg-gradient-to-b from-[#c5a3ff] to-[#7b4bdc] text-white shadow-[0_10px_28px_-8px_rgba(150,100,255,0.75),inset_0_1px_0_rgba(255,255,255,0.45)]`;
+const pillPrimary = `${pill} bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-a)] text-white shadow-[0_10px_28px_-8px_color-mix(in_srgb,var(--mu-a)_75%,transparent),inset_0_1px_0_rgba(255,255,255,0.45)]`;
 const pillGhost = `${pill} border border-white/15 bg-white/[0.08] text-white`;
 
 export function PillButton({ ghost = false, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { ghost?: boolean }) {
@@ -53,21 +53,21 @@ export function GamepadIcon({ size = 28 }: { size?: number }) {
       <defs>
         <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#d9c6ff" />
+          <stop offset="100%" stopColor="var(--mu-d)" />
         </linearGradient>
       </defs>
       <path d="M14 13h20c6 0 10 5 11 12l1 7c1 5-4 8-8 5l-5-4H15l-5 4c-4 3-9 0-8-5l1-7c1-7 5-12 11-12z" fill="url(#pad)" />
-      <path d="M15 20v8M11 24h8" stroke="#8b5cf6" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="32" cy="21" r="2.3" fill="#a855f7" />
-      <circle cx="36.5" cy="25" r="2.3" fill="#ec4899" />
-      <circle cx="27.5" cy="25" r="2.3" fill="#8b5cf6" />
-      <circle cx="32" cy="29" r="2.3" fill="#c084fc" />
+      <path d="M15 20v8M11 24h8" stroke="var(--mu-a)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="32" cy="21" r="2.3" fill="var(--mu-b)" />
+      <circle cx="36.5" cy="25" r="2.3" fill="var(--mu-a)" />
+      <circle cx="27.5" cy="25" r="2.3" fill="var(--mu-a)" />
+      <circle cx="32" cy="29" r="2.3" fill="var(--mu-b)" />
     </svg>
   );
 }
 
 /** Circular progress ring with a label in the middle. */
-export function Ring({ value, size = 72, stroke = 6, color = "#c9a6ff", children }: { value: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
+export function Ring({ value, size = 72, stroke = 6, color = "var(--mu-c)", children }: { value: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
