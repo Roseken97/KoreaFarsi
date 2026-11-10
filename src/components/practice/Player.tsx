@@ -102,14 +102,14 @@ export function Player({
           <BackArrow />
         </Link>
         <div className="flex flex-1 flex-col items-center gap-1.5">
-          <span className="text-[13px] font-bold text-white/80">{fmt(t.of, { n: nf(index + 1), total: nf(total) })}</span>
-          <span className="h-1.5 w-full max-w-[150px] overflow-hidden rounded-full bg-white/15">
+          <span className="text-[13px] font-bold text-ink-soft">{fmt(t.of, { n: nf(index + 1), total: nf(total) })}</span>
+          <span className="h-1.5 w-full max-w-[150px] overflow-hidden rounded-full bg-(--mu-d)">
             <span className="block h-full rounded-full bg-gradient-to-r from-[var(--mu-c)] to-white transition-all" style={{ width: `${((index + (answered ? 1 : 0)) / total) * 100}%` }} />
           </span>
         </div>
         <span className="flex w-11 justify-end gap-0.5" aria-label={`${nf(hearts)} ♥`}>
           {Array.from({ length: HEARTS }, (_, i) => (
-            <span key={i} className={`text-[15px] ${i < hearts ? "text-[var(--mu-a)] drop-shadow-[0_0_6px_var(--mu-a)]" : "text-white/20"}`}>
+            <span key={i} className={`text-[15px] ${i < hearts ? "text-[var(--mu-a)] drop-shadow-[0_0_6px_var(--mu-a)]" : "text-ink-faint"}`}>
               ♥
             </span>
           ))}
@@ -172,9 +172,9 @@ function ExerciseView({ ex, seed, answered, onResult, onNext }: { ex: Exercise; 
         <>
           <div className="mt-2 flex items-center justify-center gap-2.5" dir="ltr" lang="ko">
             <Tile>{ex.initial}</Tile>
-            <span className="text-[26px] font-bold text-white/70">+</span>
+            <span className="text-[26px] font-bold text-ink-soft">+</span>
             <Tile>{ex.vowel}</Tile>
-            <span className="text-[26px] font-bold text-white/70">=</span>
+            <span className="text-[26px] font-bold text-ink-soft">=</span>
             <Tile highlight={answered}>{answered ? answer : "?"}</Tile>
           </div>
           <ChoiceGrid options={options} answer={answer!} picked={picked} wrong={wrong} answered={answered} onPick={(o) => pick(o, answer!)} big />
@@ -232,8 +232,8 @@ function ExerciseView({ ex, seed, answered, onResult, onNext }: { ex: Exercise; 
 
 function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
-    <div role="status" className={`flex items-center justify-between rounded-full border px-5 py-3.5 ${ok ? "border-[#4ade80]/40 bg-[#14532d]/40" : "border-[#f87171]/40 bg-[#7f1d1d]/35"}`}>
-      <span className={`text-[16px] font-bold ${ok ? "text-[#86efac]" : "text-[#fca5a5]"}`}>{text}</span>
+    <div role="status" className={`flex items-center justify-between rounded-full border px-5 py-3.5 ${ok ? "border-[#4ade80] bg-[#dcfce7]" : "border-[#f87171]/40 bg-[#7f1d1d]/35"}`}>
+      <span className={`text-[16px] font-bold ${ok ? "text-[#15803d]" : "text-[#dc2626]"}`}>{text}</span>
       <span className={`grid size-9 place-items-center rounded-full ${ok ? "bg-gradient-to-b from-[#4ade80] to-[#16a34a]" : "bg-gradient-to-b from-[#f87171] to-[#dc2626]"}`}>
         {ok ? <CheckIcon width={18} height={18} /> : <span className="text-lg font-bold">×</span>}
       </span>
@@ -247,8 +247,8 @@ function Tile({ children, highlight = false }: { children: ReactNode; highlight?
 
 function optionClass(option: string, answer: string, picked: string | null, wrong: string | null, answered: boolean) {
   if (answered && option === answer) return `${glassActive} !border-[var(--mu-d)]`;
-  if (wrong === option) return "rounded-3xl border border-[#f87171]/70 bg-[#7f1d1d]/30";
-  return `${glass} ${picked === option ? "!border-white/40" : ""}`;
+  if (wrong === option) return "rounded-3xl border border-[#f87171] bg-[#fee2e2]";
+  return `${glass} ${picked === option ? "!border-(--mu-a)" : ""}`;
 }
 
 function ChoiceGrid({ options, answer, picked, wrong, answered, onPick, big = false }: { options: string[]; answer: string; picked: string | null; wrong: string | null; answered: boolean; onPick: (o: string) => void; big?: boolean }) {
@@ -318,9 +318,9 @@ function SoundButton({ text, autoPlay = false, big = false, small = false }: { t
         type="button"
         onClick={play}
         aria-label={m.practice.playSound}
-        className={`grid ${big ? "size-28" : "size-20"} place-items-center rounded-full border border-white/25 bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-t)] shadow-[0_0_34px_rgba(170,120,255,0.75)] transition active:scale-95`}
+        className={`grid ${big ? "size-28" : "size-20"} place-items-center rounded-full border border-(--mu-d) bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-t)] shadow-[0_0_34px_rgba(170,120,255,0.75)] transition active:scale-95`}
       >
-        <Waveform active={playing} className="text-white" />
+        <Waveform active={playing} className="text-(--mu-a)" />
       </button>
       {noVoice && <p className="mt-3 max-w-xs text-center text-[13px] text-amber-200">{m.practice.noVoice}</p>}
     </div>
@@ -378,28 +378,28 @@ function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman:
               ) : (
                 <span className="text-[44px] font-black">{heard.ok ? "✓" : "✗"}</span>
               )}
-              <span className="text-[12px] text-white/75">{heard.score !== null ? t.scoreLabel : heard.ok ? t.matched : t.mismatch}</span>
+              <span className="text-[12px] text-ink-soft">{heard.score !== null ? t.scoreLabel : heard.ok ? t.matched : t.mismatch}</span>
             </span>
           </Ring>
           <div className="mt-5 grid w-full grid-cols-2 gap-3 text-center">
-            <span className="rounded-2xl bg-white/[0.07] py-3">
-              <span className="block text-[12px] text-white/65">{t.prompts.speak}</span>
+            <span className="rounded-2xl bg-(--mu-e) py-3">
+              <span className="block text-[12px] text-ink-soft">{t.prompts.speak}</span>
               <span lang="ko" className="mt-1 block text-[26px] font-black">
                 {text}
               </span>
             </span>
-            <span className="rounded-2xl bg-white/[0.07] py-3">
-              <span className="block text-[12px] text-white/65">{t.heard}</span>
-              <span lang="ko" className={`mt-1 block text-[26px] font-black ${heard.ok ? "" : "text-[#fca5a5]"}`}>
+            <span className="rounded-2xl bg-(--mu-e) py-3">
+              <span className="block text-[12px] text-ink-soft">{t.heard}</span>
+              <span lang="ko" className={`mt-1 block text-[26px] font-black ${heard.ok ? "" : "text-[#dc2626]"}`}>
                 {heard.text || "—"}
               </span>
             </span>
           </div>
-          <div className="mt-4 flex w-full items-start gap-3 rounded-2xl bg-white/[0.07] px-4 py-3">
+          <div className="mt-4 flex w-full items-start gap-3 rounded-2xl bg-(--mu-e) px-4 py-3">
             <span className="text-[22px]">💡</span>
             <span>
               <span className="block text-[14px] font-bold">{t.tipTitle}</span>
-              <span className="block text-[13px] leading-6 text-white/80">{heard.ok ? t.tipGood : t.tipBad}</span>
+              <span className="block text-[13px] leading-6 text-ink-soft">{heard.ok ? t.tipGood : t.tipBad}</span>
             </span>
           </div>
         </div>
@@ -420,7 +420,7 @@ function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman:
         <span lang="ko" className="text-[80px] leading-none font-black">
           {text}
         </span>
-        <span className="absolute bottom-3 text-[17px] font-bold tracking-widest text-white/80" dir="ltr">
+        <span className="absolute bottom-3 text-[17px] font-bold tracking-widest text-ink-soft" dir="ltr">
           [{roman}]
         </span>
         <span className="absolute top-3 start-3">
@@ -437,18 +437,18 @@ function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman:
               onClick={listen}
               disabled={listening}
               aria-label={t.tapToRecord}
-              className={`grid size-32 place-items-center rounded-full border border-white/25 bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-t)] text-white shadow-[0_0_40px_rgba(170,120,255,0.8)] transition ${listening ? "scale-105 animate-pulse" : "active:scale-95"}`}
+              className={`grid size-32 place-items-center rounded-full border border-(--mu-d) bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-t)] text-white shadow-[0_0_40px_rgba(170,120,255,0.8)] transition ${listening ? "scale-105 animate-pulse" : "active:scale-95"}`}
             >
               <MicIcon width={46} height={46} />
             </button>
             <Waveform active={listening} />
           </div>
-          <p className="mt-6 text-center text-[14px] text-white/80">{listening ? t.listening : t.tapToRecord}</p>
+          <p className="mt-6 text-center text-[14px] text-ink-soft">{listening ? t.listening : t.tapToRecord}</p>
           {error && <p className="mt-3 text-center text-[13px] text-amber-200">{error}</p>}
         </>
       ) : (
         <>
-          <p className="mt-10 max-w-xs text-center text-[14px] leading-7 text-white/80">{t.noRecognition}</p>
+          <p className="mt-10 max-w-xs text-center text-[14px] leading-7 text-ink-soft">{t.noRecognition}</p>
           <PillButton
             className="mt-6"
             onClick={() => {
@@ -513,7 +513,7 @@ function Complete({
             </svg>
           ))}
         </div>
-        <p className="mt-3 text-[13px] text-white/75">{t.finalScore}</p>
+        <p className="mt-3 text-[13px] text-ink-soft">{t.finalScore}</p>
         <p className="text-[28px] font-black" dir="ltr">
           {nf(score)}%
         </p>
@@ -536,7 +536,7 @@ function Complete({
         </ul>
       </section>
 
-      {!stored && <p className="mt-4 text-center text-[12px] text-white/60">{t.guestNote}</p>}
+      {!stored && <p className="mt-4 text-center text-[12px] text-ink-soft">{t.guestNote}</p>}
 
       <div className="mt-6 space-y-3">
         {nextHref ? <PillLink href={nextHref}>{t.nextLesson}</PillLink> : null}

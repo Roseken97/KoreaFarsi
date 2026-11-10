@@ -10,21 +10,21 @@ import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 export function PracticeScreen({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   return (
     <div
-      className={`-mx-4 -mt-6 min-h-dvh overflow-hidden bg-[radial-gradient(120%_60%_at_50%_0%,var(--mu-t)_0%,var(--mu-deep)_45%,#120c22_100%)] px-4 pt-5 text-white ${bare ? "-mb-32 pb-10" : "-mb-32 pb-36"}`}
+      className={`-mx-4 -mt-6 min-h-dvh overflow-hidden bg-[radial-gradient(120%_50%_at_50%_0%,var(--mu-e)_0%,#faf7ff_55%,#ffffff_100%)] px-4 pt-5 text-ink ${bare ? "-mb-32 pb-10" : "-mb-32 pb-36"}`}
     >
       <div className="mx-auto w-full max-w-md">{children}</div>
     </div>
   );
 }
 
-export const glass = "rounded-3xl border border-white/10 bg-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_30px_-18px_rgba(0,0,0,0.6)] backdrop-blur-md";
+export const glass = "rounded-3xl border border-(--mu-d) bg-gradient-to-br from-(--mu-c) to-(--mu-d) text-ink shadow-[0_14px_30px_-18px_color-mix(in_srgb,var(--mu-t)_60%,transparent),inset_0_1px_0_rgba(255,255,255,0.5)]";
 export const glassActive =
-  "rounded-3xl border border-[var(--mu-d)]/70 bg-gradient-to-br from-[var(--mu-a)]/55 to-[var(--mu-t)]/55 shadow-[0_0_24px_color-mix(in_srgb,var(--mu-b)_45%,transparent),inset_0_1px_0_rgba(255,255,255,0.18)]";
+  "rounded-3xl border border-[var(--mu-d)]/70 bg-gradient-to-br from-[var(--mu-b)] to-[var(--mu-a)] text-white shadow-[0_0_24px_color-mix(in_srgb,var(--mu-b)_45%,transparent),inset_0_1px_0_rgba(255,255,255,0.18)]";
 
 const pill =
   "inline-flex h-14 w-full items-center justify-center gap-2 rounded-full px-6 text-[17px] font-bold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 const pillPrimary = `${pill} bg-gradient-to-b from-[var(--mu-b)] to-[var(--mu-a)] text-white shadow-[0_10px_28px_-8px_color-mix(in_srgb,var(--mu-a)_75%,transparent),inset_0_1px_0_rgba(255,255,255,0.45)]`;
-const pillGhost = `${pill} border border-white/15 bg-white/[0.08] text-white`;
+const pillGhost = `${pill} border border-(--mu-d) bg-(--mu-e) text-white`;
 
 export function PillButton({ ghost = false, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { ghost?: boolean }) {
   return <button type="button" className={`${ghost ? pillGhost : pillPrimary} ${className}`} {...props} />;
@@ -35,7 +35,7 @@ export function PillLink({ ghost = false, className = "", ...props }: ComponentP
 }
 
 /** Round frosted icon button (back, bell, …). */
-export const roundButton = "grid size-11 shrink-0 place-items-center rounded-full border border-white/12 bg-white/[0.08] text-white backdrop-blur-md transition hover:bg-white/15";
+export const roundButton = "grid size-11 shrink-0 place-items-center rounded-full border border-(--mu-d) bg-white text-ink shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] transition hover:bg-(--mu-e)";
 
 /** Back arrow that points the way back in either reading direction. */
 export function BackArrow({ className = "" }: { className?: string }) {

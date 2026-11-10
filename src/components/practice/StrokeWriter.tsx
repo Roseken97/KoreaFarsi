@@ -80,7 +80,7 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
     <div>
       <div className="relative mx-auto aspect-square w-full max-w-[300px] rounded-[28px] bg-gradient-to-br from-white to-(--mu-d) p-5 shadow-[0_20px_40px_-18px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]">
         {/* The finished letter, top corner, like a flash card. */}
-        <span lang="ko" className="absolute -top-4 -start-4 grid size-16 place-items-center rounded-2xl border border-white/60 bg-gradient-to-b from-white to-[#e5d6ff] text-[34px] font-black text-[#5b2db5] shadow-lg">
+        <span lang="ko" className="absolute -top-4 -start-4 grid size-16 place-items-center rounded-2xl border border-(--mu-d) bg-gradient-to-b from-white to-[#e5d6ff] text-[34px] font-black text-[#5b2db5] shadow-lg">
           {letter}
         </span>
         <svg
@@ -113,13 +113,13 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
         </svg>
       </div>
 
-      <div className="mt-5 rounded-3xl border border-white/10 bg-white/[0.07] px-3 py-3">
-        <p className="text-center text-[13px] font-bold text-white/85">{guideLabel}</p>
+      <div className="mt-5 rounded-3xl border border-(--mu-d) bg-(--mu-e) px-3 py-3">
+        <p className="text-center text-[13px] font-bold text-ink-soft">{guideLabel}</p>
         <ol className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5" dir="ltr">
           {strokes.map((_, n) => (
             <li key={n} className="flex items-center gap-2">
-              {n > 0 && <span className="text-white/40">›</span>}
-              <svg viewBox="0 0 100 100" className={`${strokes.length > 4 ? "size-10" : "size-14"} rounded-xl p-1.5 ${n < done ? "bg-white" : "bg-white/15"}`} aria-hidden="true">
+              {n > 0 && <span className="text-ink-faint">›</span>}
+              <svg viewBox="0 0 100 100" className={`${strokes.length > 4 ? "size-10" : "size-14"} rounded-xl p-1.5 ${n < done ? "bg-white" : "bg-(--mu-d)"}`} aria-hidden="true">
                 {strokes.slice(0, n + 1).map((s, i) => (
                   <path key={i} d={pathOf(s)} fill="none" stroke={i === n ? "var(--mu-t)" : "var(--mu-c)"} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
                 ))}
