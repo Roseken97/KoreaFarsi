@@ -353,3 +353,16 @@ body {
     transform: scaleY(1);
   }
 }
+
+/* HaruKorea Music: each song's random pastel palette (lib/music/palettes.ts). Registered so the colours glide
+   from one song to the next instead of jumping. */
+@property --mu-a { syntax: "<color>"; inherits: true; initial-value: #ec4f9c; }
+@property --mu-b { syntax: "<color>"; inherits: true; initial-value: #ff8cc4; }
+@property --mu-c { syntax: "<color>"; inherits: true; initial-value: #ffc2dc; }
+@property --mu-d { syntax: "<color>"; inherits: true; initial-value: #ffe3ef; }
+@property --mu-e { syntax: "<color>"; inherits: true; initial-value: #fdf1f7; }
+@property --mu-t { syntax: "<color>"; inherits: true; initial-value: #d23f88; }
+.music-theme {
+  display: contents;
+  transition: --mu-a 0.9s ease, --mu-b 0.9s ease, --mu-c 0.9s ease, --mu-d 0.9s ease, --mu-e 0.9s ease, --mu-t 0.9s ease;
+}

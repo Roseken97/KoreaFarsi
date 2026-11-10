@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { getTrackAudioUrl, setMusicFavorite } from "@/lib/music/actions";
 import { getEnvelope } from "@/lib/music/envelope";
+import { nextPalette, paletteVars } from "@/lib/music/palettes";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 
 export type RepeatMode = "off" | "all" | "one";
@@ -96,6 +97,8 @@ export function MusicProvider({
   const [playerOpen, setPlayerOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [envelope, setEnvelope] = useState<Float32Array | null>(null);
+  // Each new song gets a random pastel palette (starts on blush until the first song).
+  const [palette, setPalette] = useState(0);
   const loadToken = useRef(0);
 
   const getAudio = useCallback(() => audioRef.current, []);
@@ -125,6 +128,7 @@ export function MusicProvider({
       }
       audio.src = url;
       setEnvelope(null);
+      setPalette((p) => nextPalette(p));
       // Analyse the beat a moment after playback starts, off the critical path.
       const signed = url;
       setTimeout(() => {
@@ -286,7 +290,9 @@ export function MusicProvider({
 
   return (
     <MusicContext.Provider value={value}>
-      {children}
+      <div className="music-theme" style={paletteVars(palette) as CSSProperties}>
+        {children}
+      </div>
       <audio
         ref={audioRef}
         preload="auto"

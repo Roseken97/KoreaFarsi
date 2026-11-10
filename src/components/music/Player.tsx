@@ -9,7 +9,7 @@ import { useMusic } from "./MusicProvider";
 import { RhythmHalo } from "./RhythmHalo";
 import { ChevronDownGlyph, HeartGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph, QueueGlyph, RepeatGlyph, ShareGlyph, ShuffleGlyph, TranslateGlyph } from "./icons";
 
-const PINK = "#ec4f9c";
+const PINK = "var(--mu-a)";
 
 /** Wavy progress line (reference): pink up to the playhead, fading grey after it. */
 function WaveProgress({ value, onSeek, max }: { value: number; max: number; onSeek: (s: number) => void }) {
@@ -32,8 +32,8 @@ function WaveProgress({ value, onSeek, max }: { value: number; max: number; onSe
             <stop offset="100%" stopColor="#d9d9e0" />
           </linearGradient>
           <linearGradient id="mp-done" x1="0" x2="1">
-            <stop offset="0%" stopColor="#ff5fa8" />
-            <stop offset="100%" stopColor="#d93a86" />
+            <stop offset="0%" style={{ stopColor: "var(--mu-b)" }} />
+            <stop offset="100%" style={{ stopColor: "var(--mu-t)" }} />
           </linearGradient>
           <clipPath id="mp-clip">
             <rect x="0" y="-10" width={px} height={H + 20} />
@@ -43,7 +43,7 @@ function WaveProgress({ value, onSeek, max }: { value: number; max: number; onSe
         <path d={d} fill="none" stroke="url(#mp-done)" strokeWidth="2.6" strokeLinecap="round" clipPath="url(#mp-clip)" vectorEffect="non-scaling-stroke" />
       </svg>
       <span
-        className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff4f9c] shadow-[0_0_0_4px_rgba(255,79,156,0.18),0_4px_10px_rgba(236,79,156,0.5)]"
+        className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mu-a) shadow-[0_0_0_4px_color-mix(in_srgb,_var(--mu-a)_18%,_transparent),0_4px_10px_color-mix(in_srgb,_var(--mu-a)_50%,_transparent)]"
         style={{ left: `${frac * 100}%`, top: `${(y(px) / H) * 100}%` }}
       />
       <input
@@ -69,7 +69,7 @@ export function CoverDisc({ src, video, size = 196 }: { src: string | null; vide
           {src || video ? (
             <CoverMedia image={src} video={video} sizes={`${size}px`} />
           ) : (
-            <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_30%,#fff,#ffe1ee)] text-[#ec4f9c]">
+            <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_30%,#fff,var(--mu-d))] text-(--mu-a)">
               <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M9 17.5V6.3l10-2v11.2a2.8 2.8 0 1 1-1.6-2.5V7l-6.8 1.4v9.1a2.8 2.8 0 1 1-1.6-2.5z" />
               </svg>
@@ -87,7 +87,7 @@ function Bars({ active }: { active: boolean }) {
       {[0.35, 0.7, 1, 0.55, 0.25].map((h, i) => (
         <span
           key={i}
-          className={`w-[2.5px] rounded-full bg-[#ec4f9c] ${active ? "animate-[kf-wave_0.9s_ease-in-out_infinite]" : ""}`}
+          className={`w-[2.5px] rounded-full bg-(--mu-a) ${active ? "animate-[kf-wave_0.9s_ease-in-out_infinite]" : ""}`}
           style={{ height: `${h * 100}%`, animationDelay: `${i * 0.1}s`, opacity: 0.35 + h * 0.6 }}
         />
       ))}
@@ -145,7 +145,7 @@ export function Player() {
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", stiffness: 260, damping: 30 }}
-          className="fixed inset-0 z-[70] mx-auto flex h-dvh w-full max-w-app flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_20%,#fff_0%,#fff7fb_55%,#fdeef6_100%)] text-ink"
+          className="fixed inset-0 z-[70] mx-auto flex h-dvh w-full max-w-app flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_20%,#fff_0%,var(--mu-e)_55%,var(--mu-d)_100%)] text-ink"
           role="dialog"
           aria-label={t.player}
         >
@@ -164,7 +164,7 @@ export function Player() {
               onClick={() => s.toggleFavorite(current.id)}
               aria-label={fav ? t.removeFavorite : t.addFavorite}
               aria-pressed={fav}
-              className={`${roundBtn} size-11 ${fav ? "bg-[#ffe3ef] text-[#ec4f9c]" : ""}`}
+              className={`${roundBtn} size-11 ${fav ? "bg-(--mu-d) text-(--mu-a)" : ""}`}
             >
               <HeartGlyph size={21} filled={fav} />
             </button>
@@ -213,7 +213,7 @@ export function Player() {
                             {l.ko}
                           </span>
                           {s.showFa && l.fa && (
-                            <span dir="rtl" lang="fa" className={`mt-0.5 block leading-6 ${on ? "text-[14px] font-medium text-[#d23f88]" : "text-[12.5px] text-ink-faint"}`}>
+                            <span dir="rtl" lang="fa" className={`mt-0.5 block leading-6 ${on ? "text-[14px] font-medium text-(--mu-t)" : "text-[12.5px] text-ink-faint"}`}>
                               {l.fa}
                             </span>
                           )}
@@ -236,7 +236,7 @@ export function Player() {
             </div>
 
             <div className="mt-4 flex items-center justify-between px-1">
-              <button type="button" onClick={() => s.setShuffle(!s.shuffle)} aria-label={t.shuffle} aria-pressed={s.shuffle} className={`${roundBtn} size-10 ${s.shuffle ? "text-[#ec4f9c]" : ""}`}>
+              <button type="button" onClick={() => s.setShuffle(!s.shuffle)} aria-label={t.shuffle} aria-pressed={s.shuffle} className={`${roundBtn} size-10 ${s.shuffle ? "text-(--mu-a)" : ""}`}>
                 <ShuffleGlyph size={18} />
               </button>
               <button type="button" onClick={s.previous} aria-label={t.previous} className={`${roundBtn} size-11`}>
@@ -246,15 +246,15 @@ export function Player() {
                 type="button"
                 onClick={s.toggle}
                 aria-label={s.playing ? t.pause : t.play}
-                className="grid size-[56px] place-items-center rounded-full text-white shadow-[0_12px_26px_-8px_rgba(236,79,156,0.75)] transition active:scale-95"
-                style={{ background: `linear-gradient(160deg,#ff8cc4,${PINK})` }}
+                className="grid size-[56px] place-items-center rounded-full text-white shadow-[0_12px_26px_-8px_color-mix(in_srgb,_var(--mu-a)_75%,_transparent)] transition active:scale-95"
+                style={{ background: `linear-gradient(160deg,var(--mu-b),${PINK})` }}
               >
                 {s.loading ? <span className="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : s.playing ? <PauseGlyph size={22} /> : <PlayGlyph size={22} className="translate-x-[1px]" />}
               </button>
               <button type="button" onClick={s.next} aria-label={t.next} className={`${roundBtn} size-11`}>
                 <NextGlyph size={18} />
               </button>
-              <button type="button" onClick={s.cycleRepeat} aria-label={t.repeat} aria-pressed={s.repeat !== "off"} className={`${roundBtn} size-10 ${s.repeat !== "off" ? "text-[#ec4f9c]" : ""}`}>
+              <button type="button" onClick={s.cycleRepeat} aria-label={t.repeat} aria-pressed={s.repeat !== "off"} className={`${roundBtn} size-10 ${s.repeat !== "off" ? "text-(--mu-a)" : ""}`}>
                 <RepeatGlyph size={18} one={s.repeat === "one"} />
               </button>
             </div>
@@ -268,7 +268,7 @@ export function Player() {
                 onClick={() => s.setShowFa(!s.showFa)}
                 aria-label={t.translation}
                 aria-pressed={s.showFa}
-                className={`grid size-10 place-items-center rounded-full transition active:scale-95 ${s.showFa ? "bg-[#ffe3ef] text-[#ec4f9c]" : ""}`}
+                className={`grid size-10 place-items-center rounded-full transition active:scale-95 ${s.showFa ? "bg-(--mu-d) text-(--mu-a)" : ""}`}
               >
                 <TranslateGlyph size={20} />
               </button>
@@ -300,12 +300,12 @@ export function Player() {
                       if (!tr) return null;
                       return (
                         <li key={`${id}-${i}`}>
-                          <button type="button" onClick={() => s.play(id)} className={`flex w-full items-center gap-3 rounded-2xl p-2 text-start ${i === s.index ? "bg-[#fff0f7]" : ""}`}>
-                            <span className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-[#ffe3ef]">
+                          <button type="button" onClick={() => s.play(id)} className={`flex w-full items-center gap-3 rounded-2xl p-2 text-start ${i === s.index ? "bg-(--mu-e)" : ""}`}>
+                            <span className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-(--mu-d)">
                               <CoverMedia image={tr.cover_url} video={tr.cover_video_url} sizes="44px" still />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className={`block truncate text-sm font-semibold ${i === s.index ? "text-[#d23f88]" : "text-ink"}`} dir="auto">
+                              <span className={`block truncate text-sm font-semibold ${i === s.index ? "text-(--mu-t)" : "text-ink"}`} dir="auto">
                                 {tr.title}
                               </span>
                               <span className="block truncate text-xs text-ink-soft" dir="auto">
@@ -345,7 +345,7 @@ export function MiniPlayer() {
             exit={{ y: 40, opacity: 0 }}
             className="fixed inset-x-0 bottom-[104px] z-[45] mx-auto w-full max-w-app px-4"
           >
-            <div className="relative flex items-center gap-3 overflow-hidden rounded-[22px] border border-white/70 bg-white/90 p-2 pe-3 shadow-[0_14px_34px_-14px_rgba(236,79,156,0.55)] backdrop-blur-md">
+            <div className="relative flex items-center gap-3 overflow-hidden rounded-[22px] border border-white/70 bg-white/90 p-2 pe-3 shadow-[0_14px_34px_-14px_color-mix(in_srgb,_var(--mu-a)_55%,_transparent)] backdrop-blur-md">
               <button type="button" onClick={() => s.openPlayer(true)} className="flex min-w-0 flex-1 items-center gap-3 text-start" aria-label={t.nowPlaying}>
                 <RhythmHalo size={36} ring={2.5} aura={1.3}>
                   <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="36px" still />
@@ -363,16 +363,16 @@ export function MiniPlayer() {
                 type="button"
                 onClick={s.toggle}
                 aria-label={s.playing ? t.pause : t.play}
-                className="grid size-10 shrink-0 place-items-center rounded-full text-white shadow-[0_8px_18px_-6px_rgba(236,79,156,0.7)]"
-                style={{ background: `linear-gradient(160deg,#ff8cc4,${PINK})` }}
+                className="grid size-10 shrink-0 place-items-center rounded-full text-white shadow-[0_8px_18px_-6px_color-mix(in_srgb,_var(--mu-a)_70%,_transparent)]"
+                style={{ background: `linear-gradient(160deg,var(--mu-b),${PINK})` }}
               >
                 {s.loading ? <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : s.playing ? <PauseGlyph size={17} /> : <PlayGlyph size={17} />}
               </button>
               <button type="button" onClick={s.next} aria-label={t.next} className="grid size-9 shrink-0 place-items-center rounded-full text-ink-soft">
                 <NextGlyph size={16} />
               </button>
-              <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#ffe3ef]" dir="ltr">
-                <span className="block h-full bg-[#ec4f9c] transition-[width] duration-300" style={{ width: `${frac * 100}%` }} />
+              <span className="absolute inset-x-0 bottom-0 h-[3px] bg-(--mu-d)" dir="ltr">
+                <span className="block h-full bg-(--mu-a) transition-[width] duration-300" style={{ width: `${frac * 100}%` }} />
               </span>
             </div>
           </motion.div>

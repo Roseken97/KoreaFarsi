@@ -13,7 +13,7 @@ import { AllMusicArt, ArtistArt, GenreArt, HeartGlyph, MoodArt, PlayGlyph, Radio
 
 /** Light lavender-pink page that reaches the edges of the app shell. */
 export function MusicScreen({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 -mt-6 min-h-dvh bg-[radial-gradient(120%_50%_at_50%_0%,#fdf2fa_0%,#faf7ff_55%,#ffffff_100%)] px-4 pt-5 pb-40">{children}</div>;
+  return <div className="-mx-4 -mt-6 min-h-dvh bg-[radial-gradient(120%_50%_at_50%_0%,var(--mu-e)_0%,#faf7ff_55%,#ffffff_100%)] px-4 pt-5 pb-40">{children}</div>;
 }
 
 export function BackButton({ href, label }: { href: string; label: string }) {
@@ -30,7 +30,7 @@ export function SectionTitle({ icon, title, href, seeAll }: { icon: ReactNode; t
   return (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="flex items-center gap-2.5 font-display text-[19px] font-bold text-ink">
-        <span className="text-[#ec4f9c]">{icon}</span>
+        <span className="text-(--mu-a)">{icon}</span>
         {title}
       </h2>
       {href && seeAll && (
@@ -133,7 +133,7 @@ export function TrackCard({ track, queue }: { track: MusicTrack; queue: string[]
           )}
         </span>
       </span>
-      <span className={`mt-2 block truncate text-[14px] font-bold ${on ? "text-[#d23f88]" : "text-ink"}`} dir="auto">
+      <span className={`mt-2 block truncate text-[14px] font-bold ${on ? "text-(--mu-t)" : "text-ink"}`} dir="auto">
         {track.title}
       </span>
       <span className="block truncate text-[12px] text-ink-soft" dir="auto">

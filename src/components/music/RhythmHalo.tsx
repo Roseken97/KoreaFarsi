@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { envelopeAt } from "@/lib/music/envelope";
 import { useMusic } from "./MusicProvider";
 
@@ -52,9 +52,9 @@ function smoothPath(pts: [number, number][]) {
 
 /* Three translucent petals (reference): different lobes, speeds and offsets, so they drift against each other. */
 const BLOBS = [
-  { base: 84, amp: 0.13, lobes: 3, speed: 0.55, p0: 0.3, fill: "url(#aura-a)", dx: -4, dy: 2 },
-  { base: 88, amp: 0.11, lobes: 4, speed: -0.4, p0: 2.1, fill: "url(#aura-b)", dx: 5, dy: -3 },
-  { base: 80, amp: 0.09, lobes: 5, speed: 0.75, p0: 4.2, fill: "url(#aura-c)", dx: 0, dy: 4 },
+  { base: 84, amp: 0.13, lobes: 3, speed: 0.55, p0: 0.3, fill: "a", dx: -4, dy: 2 },
+  { base: 88, amp: 0.11, lobes: 4, speed: -0.4, p0: 2.1, fill: "b", dx: 5, dy: -3 },
+  { base: 80, amp: 0.09, lobes: 5, speed: 0.75, p0: 4.2, fill: "c", dx: 0, dy: 4 },
 ];
 const POINTS = 14;
 
@@ -75,6 +75,8 @@ export function BlobAura({ size, className = "" }: { size: number; className?: s
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const dots = useRef<SVGGElement>(null);
   const phase = useRef(0);
+  // Unique gradient ids per instance, so each one picks up the colours of its own palette.
+  const uid = useId().replace(/:/g, "");
 
   useRhythm(({ dt, level }) => {
     phase.current += dt * (0.5 + 3.2 * level);
@@ -86,23 +88,23 @@ export function BlobAura({ size, className = "" }: { size: number; className?: s
   return (
     <svg viewBox="-100 -100 200 200" width={size} height={size} className={`pointer-events-none ${className}`} aria-hidden="true">
       <defs>
-        <radialGradient id="aura-a" r="0.7">
-          <stop offset="0.55" stopColor="#ffbfda" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#ffe0ee" stopOpacity="0.25" />
+        <radialGradient id={`${uid}-a`} r="0.7">
+          <stop offset="0.55" style={{ stopColor: "var(--mu-c)" }} stopOpacity="0.55" />
+          <stop offset="1" style={{ stopColor: "var(--mu-d)" }} stopOpacity="0.25" />
         </radialGradient>
-        <radialGradient id="aura-b" r="0.7">
-          <stop offset="0.5" stopColor="#ffcfe3" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#ffeaf3" stopOpacity="0.18" />
+        <radialGradient id={`${uid}-b`} r="0.7">
+          <stop offset="0.5" style={{ stopColor: "var(--mu-c)" }} stopOpacity="0.45" />
+          <stop offset="1" style={{ stopColor: "var(--mu-e)" }} stopOpacity="0.18" />
         </radialGradient>
-        <radialGradient id="aura-c" r="0.7">
-          <stop offset="0.6" stopColor="#fbb0d2" stopOpacity="0.32" />
-          <stop offset="1" stopColor="#ffdcec" stopOpacity="0.1" />
+        <radialGradient id={`${uid}-c`} r="0.7">
+          <stop offset="0.6" style={{ stopColor: "var(--mu-b)" }} stopOpacity="0.32" />
+          <stop offset="1" style={{ stopColor: "var(--mu-d)" }} stopOpacity="0.1" />
         </radialGradient>
       </defs>
       {BLOBS.map((b, i) => (
-        <path key={i} ref={(el) => void (paths.current[i] = el)} d={blobPath(b, 0, 0)} fill={b.fill} />
+        <path key={i} ref={(el) => void (paths.current[i] = el)} d={blobPath(b, 0, 0)} fill={`url(#${uid}-${b.fill})`} />
       ))}
-      <g ref={dots} fill="#ff6fae" opacity="0.45">
+      <g ref={dots} style={{ fill: "var(--mu-b)" }} opacity="0.45">
         {[
           [-80, -62],
           [78, -70],
@@ -146,11 +148,11 @@ export function RhythmHalo({ size, ring = 5, aura = 1.55, children, className = 
         className="relative rounded-full"
         style={{
           padding: ring,
-          background: "linear-gradient(150deg,#ffc2dc 0%,#ff7ab6 45%,#ec4f9c 70%,#ffb3d6 100%)",
-          boxShadow: "0 0 18px rgba(236,79,156,0.35), inset 0 0 6px rgba(255,255,255,0.6)",
+          background: "linear-gradient(150deg,var(--mu-c) 0%,var(--mu-b) 45%,var(--mu-a) 70%,var(--mu-c) 100%)",
+          boxShadow: "0 0 18px color-mix(in srgb, var(--mu-a) 35%, transparent), inset 0 0 6px rgba(255,255,255,0.6)",
         }}
       >
-        <div className="relative overflow-hidden rounded-full bg-white shadow-[inset_0_0_10px_rgba(236,79,156,0.25)]" style={{ width: size, height: size }}>
+        <div className="relative overflow-hidden rounded-full bg-white shadow-[inset_0_0_10px_color-mix(in_srgb,_var(--mu-a)_25%,_transparent)]" style={{ width: size, height: size }}>
           {children}
         </div>
       </div>

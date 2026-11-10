@@ -15,7 +15,7 @@ function TrackRow({ track, queue }: { track: MusicTrack; queue: string[] }) {
   const on = s.current?.id === track.id;
   const fav = s.favorites.includes(track.id);
   return (
-    <li className={`flex items-center gap-3 rounded-[20px] p-2 pe-1 transition ${on ? "bg-white shadow-[0_10px_24px_-16px_rgba(236,79,156,0.6)]" : ""}`}>
+    <li className={`flex items-center gap-3 rounded-[20px] p-2 pe-1 transition ${on ? "bg-white shadow-[0_10px_24px_-16px_color-mix(in_srgb,_var(--mu-a)_60%,_transparent)]" : ""}`}>
       <button type="button" onClick={() => (on ? s.openPlayer(true) : s.play(track.id, queue))} className="flex min-w-0 flex-1 items-center gap-3 text-start">
         <span className="relative size-[54px] shrink-0 overflow-hidden rounded-[15px] bg-[linear-gradient(140deg,#c9b3ff,#ff9cc9)]">
           <CoverMedia image={track.cover_url} video={track.cover_video_url} sizes="54px" still />
@@ -30,7 +30,7 @@ function TrackRow({ track, queue }: { track: MusicTrack; queue: string[] }) {
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[15px] font-bold ${on ? "text-[#d23f88]" : "text-ink"}`} dir="auto">
+          <span className={`block truncate text-[15px] font-bold ${on ? "text-(--mu-t)" : "text-ink"}`} dir="auto">
             {track.title}
           </span>
           <span className="block truncate text-[12.5px] text-ink-soft" dir="auto">
@@ -44,7 +44,7 @@ function TrackRow({ track, queue }: { track: MusicTrack; queue: string[] }) {
         onClick={() => s.toggleFavorite(track.id)}
         aria-label={fav ? m.music.removeFavorite : m.music.addFavorite}
         aria-pressed={fav}
-        className={`grid size-10 shrink-0 place-items-center rounded-full ${fav ? "text-[#ec4f9c]" : "text-ink-faint"}`}
+        className={`grid size-10 shrink-0 place-items-center rounded-full ${fav ? "text-(--mu-a)" : "text-ink-faint"}`}
       >
         <HeartGlyph size={19} filled={fav} />
       </button>
@@ -75,7 +75,7 @@ function PlayAll({ tracks }: { tracks: MusicTrack[] }) {
         onClick={() => {
           s.play(ids[0], ids, false);
         }}
-        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[linear-gradient(160deg,#ff8cc4,#ec4f9c)] font-bold text-white shadow-[0_12px_24px_-10px_rgba(236,79,156,0.75)] active:scale-[0.98]"
+        className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[linear-gradient(160deg,var(--mu-b),var(--mu-a))] font-bold text-white shadow-[0_12px_24px_-10px_color-mix(in_srgb,_var(--mu-a)_75%,_transparent)] active:scale-[0.98]"
       >
         <PlayGlyph size={18} />
         {m.music.play}
@@ -132,7 +132,7 @@ export function MusicBrowseView({ by, value }: { by: MusicBrowse; value: string 
   const names = [...groups.keys()].sort((a, b) => (a === t.other ? 1 : b === t.other ? -1 : a.localeCompare(b)));
   const selected = value && groups.has(value) ? value : null;
   const chip = (active: boolean) =>
-    `shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition ${active ? "bg-[linear-gradient(160deg,#ff8cc4,#ec4f9c)] text-white shadow-[0_8px_18px_-8px_rgba(236,79,156,0.7)]" : "bg-white text-ink-soft ring-1 ring-[#efe6f3]"}`;
+    `shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition ${active ? "bg-[linear-gradient(160deg,var(--mu-b),var(--mu-a))] text-white shadow-[0_8px_18px_-8px_color-mix(in_srgb,_var(--mu-a)_70%,_transparent)]" : "bg-white text-ink-soft ring-1 ring-[#efe6f3]"}`;
 
   return (
     <MusicScreen>
