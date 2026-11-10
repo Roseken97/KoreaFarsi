@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
+import { mostViewedOf, trendingOf } from "@/lib/shelves";
 import { BookmarkI, CheckI, DownloadI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
@@ -269,7 +270,8 @@ export function CultureHome({
   const [cat, setCat] = useState<"all" | CultureCategory>("all");
   const [query, setQuery] = useState<string | null>(null);
   const vids = c.videos.filter((v) => cat === "all" || v.category === cat);
-  const featured = [...vids.filter((v) => v.is_featured), ...[...vids.filter((v) => !v.is_featured)].sort((a, b) => b.views - a.views)].slice(0, 10);
+  const featured = trendingOf(vids);
+  const mine = c.saved.map((id) => c.byId.get(id)).filter((v): v is CultureVideo => !!v);
   const heroVids = c.videos.filter((v) => v.is_featured).slice(0, 4);
   const slides: Slide[] = [
     { key: "discover", image: images["culture.heritage"] ?? heroVids[0]?.thumbnail_url ?? c.videos[0]?.thumbnail_url ?? null, badge: t.badge, title: t.heroTitle, body: t.heroBody, cta: t.explore, href: "/korea-life/culture/categories" },
@@ -319,7 +321,7 @@ export function CultureHome({
 
           {featured.length > 0 && (
             <section className="mb-7">
-              <SectionTitle icon={<FlameI />} title={t.featured} href={`/korea-life/culture/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
+              <SectionTitle icon={<FlameI />} title={m.shelves.trending} href={`/korea-life/culture/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
               <Row>
                 {featured.map((v) => (
                   <VideoCard key={v.id} v={v} width={148} />
@@ -327,6 +329,30 @@ export function CultureHome({
               </Row>
             </section>
           )}
+
+          {vids.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<EyeI size={22} />} title={m.shelves.mostViewed} href="/korea-life/culture/browse" seeAll={t.seeAll} />
+              <Row>
+                {mostViewedOf(vids).map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myVideos} />
+            {mine.length > 0 ? (
+              <Row>
+                {mine.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{c.signedIn ? m.shelves.myVideosEmpty : m.shelves.myVideosSignIn}</p>
+            )}
+          </section>
 
           <section className="mb-7">
             <SectionTitle icon={<LayersI size={22} />} title={t.categoriesTitle} href="/korea-life/culture/categories" seeAll={t.seeAll} />

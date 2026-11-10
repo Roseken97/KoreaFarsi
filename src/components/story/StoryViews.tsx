@@ -126,6 +126,7 @@ export function StoryHome({ avatar, announcements }: { name: string | null; avat
   const books = s.books.filter((b) => cat === "all" || b.category === cat);
   const featured = [...books.filter((b) => b.is_featured), ...books.filter((b) => !b.is_featured)].slice(0, 10);
   const fresh = [...books].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10);
+  const myBooks = s.favorites.map((id) => s.bookById.get(id)).filter((b): b is StoryBook => !!b);
   const reading = s.progress.map((p) => ({ p, b: s.bookById.get(p.book_id), c: s.chapterById.get(p.chapter_id) })).filter((x) => x.b && x.c).slice(0, 6);
   const hero = s.books.find((b) => b.is_featured) ?? s.books[0];
   const chips = (["all", ...STORY_CATEGORIES] as const).map((k) => ({ key: k, label: t.categories[k], icon: CAT_ICON[k] }));
@@ -239,6 +240,19 @@ export function StoryHome({ avatar, announcements }: { name: string | null; avat
               </Row>
             </section>
           )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myBooks} />
+            {myBooks.length > 0 ? (
+              <Row>
+                {myBooks.map((b) => (
+                  <BookCard key={b.id} b={b} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{m.shelves.myEmptyBooks}</p>
+            )}
+          </section>
 
           <Link href="/korea-life/story/library" className="relative flex h-[110px] items-center gap-4 overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,#3a2a22,#5a3d2c)] px-5 text-white shadow-[0_18px_36px_-18px_rgba(40,20,10,0.8)]">
             <Shelf books={s.books.slice(0, 6)} mini />

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
+import { mostViewedOf, trendingOf } from "@/lib/shelves";
 import { BookmarkI, DownloadI, ListI, MoreI, SearchI, ShareI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
@@ -169,7 +170,8 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
   const vids = f.videos.filter(inCat);
   const flagged = vids.filter((v) => v.is_featured);
   const hero = (flagged.length ? flagged : vids).slice(0, 5);
-  const trending = [...vids].sort((a, b) => b.views - a.views).slice(0, 10);
+  const trending = trendingOf(vids);
+  const mine = f.saved.map((id) => f.byId.get(id)).filter((v): v is FoodVideo => !!v);
   const chips = (["all", ...FOOD_CATEGORIES] as const).map((k) => ({ key: k, label: t.categories[k], icon: CAT_ICON[k](24) }));
   const q = (query ?? "").trim().toLowerCase();
   const hits = q ? f.videos.filter((v) => [v.title, v.title_en, ...v.tags].some((x) => x?.toLowerCase().includes(q))) : null;
@@ -227,7 +229,7 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
 
           {trending.length > 0 && (
             <section className="mb-7">
-              <SectionTitle icon={<FlameIcon />} title={t.trending} href={`/korea-life/food/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
+              <SectionTitle icon={<FlameIcon />} title={m.shelves.trending} href={`/korea-life/food/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
               <Row>
                 {trending.map((v) => (
                   <VideoCard key={v.id} v={v} width={148} />
@@ -235,6 +237,30 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
               </Row>
             </section>
           )}
+
+          {vids.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<EyeI size={22} />} title={m.shelves.mostViewed} href="/korea-life/food/browse" seeAll={t.seeAll} />
+              <Row>
+                {mostViewedOf(vids).map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myVideos} />
+            {mine.length > 0 ? (
+              <Row>
+                {mine.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{f.signedIn ? m.shelves.myVideosEmpty : m.shelves.myVideosSignIn}</p>
+            )}
+          </section>
 
           {f.topics.length > 0 && (
             <section className="mb-7">

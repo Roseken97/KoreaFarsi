@@ -81,6 +81,7 @@ export function PodcastHome({
   const shows = p.shows.filter(inCat);
   const flagged = shows.filter((s) => s.is_featured);
   const featured = (flagged.length ? flagged : shows).slice(0, 8);
+  const mine = [...new Set([...p.saved, ...p.liked])].map((id) => p.byId.get(id)).filter((e): e is PodcastEpisode => !!e).slice(0, 8);
   const trending = [...shows].sort((a, b) => sum(p, b.id) - sum(p, a.id)).slice(0, 10);
   const latest = p.episodes.filter((e) => cat === "all" || (e.show_id && p.showById.get(e.show_id)?.category === cat)).slice(0, 6);
   const categories = ["all", "education", "language", "lifestyle", "culture", "business"].map((k) => ({ key: k, label: t.categories[k as keyof typeof t.categories], icon: CAT_ICONS[k] }));
@@ -179,6 +180,19 @@ export function PodcastHome({
               </ul>
             </section>
           )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myEpisodes} href="/korea-life/podcast/library" seeAll={t.library} />
+            {mine.length > 0 ? (
+              <ul className="pastel-cycle flex flex-col gap-2.5">
+                {mine.map((e) => (
+                  <EpisodeRow key={e.id} ep={e} queue={mine.map((x) => x.id)} showNumber={false} />
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{m.shelves.myEmptyEpisodes}</p>
+            )}
+          </section>
 
           {p.playlists.length > 0 && (
             <section>

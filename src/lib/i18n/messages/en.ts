@@ -1756,6 +1756,7 @@ export const en = {
       none: "Complete a task today to start your streak.",
     },
   },
+  shelves: { trending: "Trending videos", mostViewed: "Most viewed", myVideos: "My videos", myVideosEmpty: "You haven't saved any videos yet. Tap the save icon on a video.", myVideosSignIn: "Sign in to see your saved videos.", myBooks: "My books", myEpisodes: "My episodes", mySongs: "My songs", myEmpty: "Nothing saved yet.", myEmptyBooks: "No favourite books yet.", myEmptyEpisodes: "No saved or liked episodes yet.", myEmptySongs: "No liked songs yet." },
   guide: {
     metaTitle: "App guide",
     title: "App guide",

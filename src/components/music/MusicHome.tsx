@@ -183,6 +183,7 @@ export function MusicHome({
   const all = s.tracks.map((x) => x.id);
   const flagged = s.tracks.filter((x) => x.is_trending);
   const trending = (flagged.length ? flagged : s.tracks).slice(0, 12);
+  const mine = s.favorites.map((id) => s.byId.get(id)).filter((x): x is MusicTrack => !!x).slice(0, 12);
   const songs = (n: number) => t.songs.replace("{n}", String(n));
   const started = useRef(false);
 
@@ -242,6 +243,19 @@ export function MusicHome({
           </div>
         </section>
       )}
+
+      <section className="mb-7">
+        <SectionTitle icon={<HeartGlyph size={20} filled />} title={m.shelves.mySongs} href="/korea-life/music/playlist/favorites" seeAll={t.seeAll} />
+        {mine.length > 0 ? (
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+            {mine.map((track) => (
+              <TrackCard key={track.id} track={track} queue={mine.map((x) => x.id)} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{m.shelves.myEmptySongs}</p>
+        )}
+      </section>
 
       {/* Playlists */}
       <section>

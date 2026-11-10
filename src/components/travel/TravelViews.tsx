@@ -7,6 +7,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
+import { EyeI } from "@/components/food/icons";
+import { mostViewedOf, trendingOf } from "@/lib/shelves";
 import { BookmarkI, CheckI, DownloadI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
@@ -204,7 +206,8 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
   const [cat, setCat] = useState<"all" | TravelVideo["category"]>("all");
   const [query, setQuery] = useState<string | null>(null);
   const vids = tr.videos.filter((v) => cat === "all" || v.category === cat);
-  const trending = [...vids].sort((a, b) => b.views - a.views).slice(0, 10);
+  const trending = trendingOf(vids);
+  const mine = tr.saved.map((id) => tr.byId.get(id)).filter((v): v is TravelVideo => !!v);
   const popular = tr.destinations.filter((d) => d.is_popular).concat(tr.destinations.filter((d) => !d.is_popular)).slice(0, 10);
   const featured = tr.videos.filter((v) => v.is_featured).slice(0, 4);
   const slides: Slide[] = [
@@ -271,7 +274,7 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
 
           {trending.length > 0 && (
             <section className="mb-7">
-              <SectionTitle icon={<FlameIcon />} title={t.trending} href={`/korea-life/travel/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
+              <SectionTitle icon={<FlameIcon />} title={m.shelves.trending} href={`/korea-life/travel/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
               <Row>
                 {trending.map((v) => (
                   <VideoCard key={v.id} v={v} width={148} />
@@ -279,6 +282,30 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
               </Row>
             </section>
           )}
+
+          {vids.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<EyeI size={22} />} title={m.shelves.mostViewed} href="/korea-life/travel/browse" seeAll={t.seeAll} />
+              <Row>
+                {mostViewedOf(vids).map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myVideos} />
+            {mine.length > 0 ? (
+              <Row>
+                {mine.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{tr.signedIn ? m.shelves.myVideosEmpty : m.shelves.myVideosSignIn}</p>
+            )}
+          </section>
 
           {popular.length > 0 && (
             <section className="mb-7">
