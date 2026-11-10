@@ -61,37 +61,10 @@ function WaveProgress({ value, onSeek, max }: { value: number; max: number; onSe
 }
 
 /** Round cover inside a soft pink blob that slowly turns while the song plays. */
-export function CoverDisc({ src, video, playing, size = 196 }: { src: string | null; video?: string | null; playing: boolean; size?: number }) {
+export function CoverDisc({ src, video, size = 196 }: { src: string | null; video?: string | null; playing?: boolean; size?: number }) {
   return (
-    <div className="relative grid place-items-center" style={{ width: size + 70, height: size + 50 }}>
-      <motion.svg
-        viewBox="0 0 200 200"
-        className="absolute inset-0 m-auto"
-        style={{ width: size + 64, height: size + 64 }}
-        animate={playing ? { rotate: 360 } : { rotate: 0 }}
-        transition={playing ? { duration: 24, ease: "linear", repeat: Infinity } : { duration: 0.6 }}
-        aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="mp-blob" cx="50%" cy="50%" r="55%">
-            <stop offset="55%" stopColor="#ffc2dc" stopOpacity=".85" />
-            <stop offset="100%" stopColor="#ffe3ef" stopOpacity=".2" />
-          </radialGradient>
-        </defs>
-        <path d="M104 8c30 2 52 18 70 40s24 52 14 78-34 50-64 62-60 6-84-12S4 132 8 100s16-58 40-74 30-20 56-18z" fill="url(#mp-blob)" />
-        <path d="M100 22c26 0 44 10 58 28s20 44 12 66-28 42-54 50-50 2-68-14-24-38-20-60 14-42 32-56 22-14 40-14z" fill="#ffd1e5" opacity=".55" />
-      </motion.svg>
-      {[
-        [8, 22],
-        [92, 18],
-        [3, 56],
-        [97, 64],
-        [22, 92],
-        [80, 90],
-      ].map(([x, y], i) => (
-        <span key={i} className="absolute size-1.5 rounded-full bg-[#ff7ab6]/70" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true" />
-      ))}
-      <RhythmHalo size={size} ring={6} gap={4} className="drop-shadow-[0_18px_30px_rgba(236,79,156,0.35)]">
+    <div className="relative grid place-items-center" style={{ width: size + 80, height: size + 60 }}>
+      <RhythmHalo size={size} ring={6} aura={1.62}>
         <div className="relative size-full">
           {src || video ? (
             <CoverMedia image={src} video={video} sizes={`${size}px`} />
@@ -374,8 +347,8 @@ export function MiniPlayer() {
           >
             <div className="relative flex items-center gap-3 overflow-hidden rounded-[22px] border border-white/70 bg-white/90 p-2 pe-3 shadow-[0_14px_34px_-14px_rgba(236,79,156,0.55)] backdrop-blur-md">
               <button type="button" onClick={() => s.openPlayer(true)} className="flex min-w-0 flex-1 items-center gap-3 text-start" aria-label={t.nowPlaying}>
-                <RhythmHalo size={38} ring={2.5} gap={1.5}>
-                  <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="38px" still />
+                <RhythmHalo size={36} ring={2.5} aura={1.3}>
+                  <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="36px" still />
                 </RhythmHalo>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ink" dir="auto">

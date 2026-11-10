@@ -198,8 +198,8 @@ export function MusicHome({
     <MusicScreen>
       {/* Greeting */}
       <header className="mb-5 flex items-center gap-3">
-        <RhythmHalo size={54} ring={3} gap={2.5}>
-          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={54} className="ring-0!" />
+        <RhythmHalo size={52} ring={3} aura={1.55}>
+          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={52} className="ring-0!" />
         </RhythmHalo>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[21px] font-extrabold text-ink">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
