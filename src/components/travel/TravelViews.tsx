@@ -46,7 +46,7 @@ export function VideoCard({ v, width }: { v: TravelVideo; width?: number }) {
   const { m, locale } = useI18n();
   return (
     <Link href={vHref(v.id)} className={`shrink-0 snap-start p-1.5 ${CARD} ${width ? "" : "w-full"}`} style={width ? { width } : undefined}>
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#c9d8ff,#d8c4ff)]">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
         <CoverMedia image={v.thumbnail_url} video={null} sizes={`${width ?? 200}px`} still />
         <span className="absolute end-2 bottom-7 grid size-7 place-items-center rounded-full bg-black/30 text-white ring-2 ring-white/90 backdrop-blur-sm">
           <PlayGlyph size={12} className="translate-x-[1px]" />
@@ -78,7 +78,7 @@ function VideoRow({ v, trailing }: { v: TravelVideo; trailing?: ReactNode }) {
   return (
     <li className={`flex items-center gap-3 p-2 ${CARD}`}>
       <Link href={vHref(v.id)} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-[74px] w-[118px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#c9d8ff,#d8c4ff)]">
+        <span className="relative h-[74px] w-[118px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
           <CoverMedia image={v.thumbnail_url} video={null} sizes="118px" still />
           {v.duration_seconds ? (
             <span dir="ltr" className="absolute end-1.5 bottom-1.5 rounded-md bg-black/55 px-1.5 text-[11px] font-semibold text-white tabular-nums">
@@ -114,7 +114,7 @@ function DestinationCard({ d, small = false }: { d: TravelDestination; small?: b
   return (
     <div className={`relative overflow-hidden ${CARD} ${small ? "w-[140px] shrink-0 snap-start" : ""}`}>
       <Link href={`/korea-life/travel/destination/${d.id}`} className="block">
-        <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[4/3]"} bg-[linear-gradient(140deg,#c9d8ff,#ffd6e8)]`}>
+        <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[4/3]"} bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]`}>
           <CoverMedia image={d.image_url} video={null} sizes={small ? "140px" : "200px"} still />
         </span>
         <span className="block bg-white/90 px-3 pt-2 pb-2.5 backdrop-blur-md">
@@ -125,7 +125,7 @@ function DestinationCard({ d, small = false }: { d: TravelDestination; small?: b
         </span>
       </Link>
       {!small && tr.signedIn && (
-        <button type="button" onClick={() => tr.toggleFavorite(d.id)} aria-pressed={fav} aria-label="favorite" className={`absolute end-2.5 top-2.5 grid size-8 place-items-center rounded-full backdrop-blur-md ${fav ? "bg-white text-[#ec4899]" : "bg-black/25 text-white"}`}>
+        <button type="button" onClick={() => tr.toggleFavorite(d.id)} aria-pressed={fav} aria-label="favorite" className={`absolute end-2.5 top-2.5 grid size-8 place-items-center rounded-full backdrop-blur-md ${fav ? "bg-white text-(--mu-a)" : "bg-black/25 text-white"}`}>
           <HeartI size={18} filled={fav} />
         </button>
       )}
@@ -157,12 +157,12 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           if (dx < -40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a + dir)));
           else if (dx > 40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a - dir)));
         }}
-        className="relative h-[236px] touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,#5b3fa8,#e06aa8)] shadow-[0_22px_44px_-22px_rgba(80,40,140,0.8)] select-none"
+        className="relative h-[236px] touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-t)_80%,transparent)] select-none"
       >
         <span key={s.key} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
           <CoverMedia image={s.image} video={null} sizes="420px" priority />
         </span>
-        <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(40,20,80,0.85)_0%,rgba(40,20,80,0.45)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,rgba(40,20,80,0.85)_0%,rgba(40,20,80,0.45)_55%,transparent_100%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)]" />
         <span className="absolute inset-y-0 start-0 flex w-[70%] flex-col justify-center gap-2 ps-5 text-white">
           {s.badge && (
             <span className={`flex w-fit items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold ${GRAD}`}>
@@ -188,7 +188,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
       {slides.length > 1 && (
         <div className="mt-2.5 flex justify-center gap-1.5" dir="ltr">
           {slides.map((x, k) => (
-            <button key={x.key} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-[#ec4899]" : "w-1.5 bg-[#e6d9f2]"}`} />
+            <button key={x.key} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-d)"}`} />
           ))}
         </div>
       )}
@@ -229,21 +229,21 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
   return (
     <PodScreen>
       <header className="mb-4 flex items-center gap-3">
-        <span className="rounded-full bg-[linear-gradient(140deg,#c9d8ff,#ffc2e0)] p-[3px]">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
           <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
           <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
         </div>
-        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-[#c9b4ff]" : ""}>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
           <SearchI size={20} />
         </RoundButton>
         <BackButton href="/korea-life" label={t.back} />
       </header>
 
       {query !== null && (
-        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
       )}
 
       {hits ? (
@@ -312,11 +312,11 @@ function GuidesBanner() {
   const tr = useTravel();
   const img = tr.trips[0]?.cover_url ?? tr.guides[0]?.cover_url ?? null;
   return (
-    <Link href="/korea-life/travel/guides" className="relative mb-4 block h-[128px] overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,#4b3a8f,#8a5cc4)] text-white shadow-[0_18px_36px_-18px_rgba(70,40,140,0.8)]">
+    <Link href="/korea-life/travel/guides" className="relative mb-4 block h-[128px] overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,var(--mu-deep),var(--mu-t))] text-white shadow-[0_18px_36px_-18px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]">
       <span className="absolute inset-y-0 end-0 w-1/2 opacity-80">
         <CoverMedia image={img} video={null} sizes="200px" still />
       </span>
-      <span className="absolute inset-0 bg-[linear-gradient(90deg,#4b3a8f_40%,transparent)] rtl:bg-[linear-gradient(270deg,#4b3a8f_40%,transparent)]" />
+      <span className="absolute inset-0 bg-[linear-gradient(90deg,var(--mu-deep)_40%,transparent)] rtl:bg-[linear-gradient(270deg,var(--mu-deep)_40%,transparent)]" />
       <span className="relative flex h-full flex-col justify-center gap-1 ps-5">
         <span className="font-display text-[22px] font-extrabold">{m.travel.guidesTitle}</span>
         <span className="max-w-[60%] text-[12.5px] leading-5 text-white/85">{m.travel.guidesBody}</span>
@@ -328,7 +328,7 @@ function GuidesBanner() {
 function PlanCta() {
   const { m } = useI18n();
   return (
-    <Link href="/korea-life/travel/plans" className="flex items-center gap-4 rounded-[26px] bg-[linear-gradient(120deg,#e3559c,#a64fc9_55%,#7b5be0)] p-4 text-white shadow-[0_18px_36px_-18px_rgba(200,60,150,0.8)]">
+    <Link href="/korea-life/travel/plans" className="flex items-center gap-4 rounded-[26px] bg-[linear-gradient(120deg,var(--mu-b),var(--mu-a)_55%,var(--mu-t))] p-4 text-white shadow-[0_18px_36px_-18px_color-mix(in_srgb,var(--mu-a)_80%,transparent)]">
       <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/30">
         <CalendarPlusI size={30} />
       </span>
@@ -350,7 +350,7 @@ function PlanCta() {
 function Action({ icon, label, on, onClick, disabled }: { icon: ReactNode; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 disabled:opacity-40">
-      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-[#fde7f3] text-[#e0479e]" : "bg-white text-ink shadow-[0_8px_18px_-12px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]"}`}>{icon}</span>
+      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-(--mu-d) text-(--mu-a)" : "bg-white text-ink shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)"}`}>{icon}</span>
       <span className="max-w-full truncate text-[11.5px] text-ink-soft">{label}</span>
     </button>
   );
@@ -378,9 +378,9 @@ function PlanSheet({ videoId, open, onClose, flash }: { videoId: string; open: b
                         const ids = has ? p.video_ids.filter((x) => x !== videoId) : [...p.video_ids, videoId];
                         if (await tr.savePlan(p.id, { ...p, video_ids: ids }) && !has) flash(t.addedToPlan.replace("{name}", p.title));
                       }}
-                      className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start hover:bg-[#f7f3ff]"
+                      className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start hover:bg-(--mu-e)"
                     >
-                      <span className={`grid size-7 place-items-center rounded-full ${has ? `${GRAD} text-white` : "ring-2 ring-[#ddd3f0]"}`}>{has && <CheckI size={15} />}</span>
+                      <span className={`grid size-7 place-items-center rounded-full ${has ? `${GRAD} text-white` : "ring-2 ring-(--mu-c)"}`}>{has && <CheckI size={15} />}</span>
                       <span className="flex-1 truncate font-semibold" dir="auto">
                         {p.title}
                       </span>
@@ -478,7 +478,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
 
       {ch && (
         <div className="mt-3 flex items-center gap-3">
-          <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-[#ece6fb] ring-2 ring-white">
+          <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-(--mu-d) ring-2 ring-white">
             <CoverMedia image={ch.avatar_url} video={null} sizes="48px" still />
           </span>
           <span className="min-w-0 flex-1">
@@ -489,7 +489,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
             <span className="block text-[12px] text-ink-soft">{t.subscribers.replace("{n}", compact(tr.subscribersOf(ch.id), locale))}</span>
           </span>
           {tr.signedIn && (
-            <button type="button" onClick={() => tr.toggleSubscribe(ch.id)} className={`h-10 shrink-0 rounded-full px-5 text-[13.5px] font-bold ${subbed ? "bg-[#f1ecfa] text-ink-soft" : `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(236,72,153,0.9)]`}`}>
+            <button type="button" onClick={() => tr.toggleSubscribe(ch.id)} className={`h-10 shrink-0 rounded-full px-5 text-[13.5px] font-bold ${subbed ? "bg-(--mu-d) text-ink-soft" : `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]`}`}>
               {subbed ? t.subscribed : t.subscribe}
             </button>
           )}
@@ -506,7 +506,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
 
       <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(139,92,246,0.9)]` : "bg-[#f1ecfa] text-ink-soft"}`}>
+          <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {label}
           </button>
         ))}
@@ -520,7 +520,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
                 <p className={`text-[14px] leading-7 text-ink-soft ${more ? "" : "line-clamp-2"}`} dir="auto">
                   {about}
                 </p>
-                <button type="button" onClick={() => setMore((x) => !x)} className="mt-1 text-[14px] font-semibold text-[#e0479e]">
+                <button type="button" onClick={() => setMore((x) => !x)} className="mt-1 text-[14px] font-semibold text-(--mu-a)">
                   {more ? t.showLess : t.showMore}
                 </button>
               </>
@@ -528,7 +528,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
             {v.tags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {v.tags.map((tag) => (
-                  <Link key={tag} href={`/korea-life/travel/browse?q=${encodeURIComponent(tag)}`} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_6px_14px_-10px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8]" dir="auto">
+                  <Link key={tag} href={`/korea-life/travel/browse?q=${encodeURIComponent(tag)}`} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_6px_14px_-10px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d)" dir="auto">
                     #{tag}
                   </Link>
                 ))}
@@ -545,8 +545,8 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
                 const on = i === chapterAt && time > 0;
                 return (
                   <li key={i}>
-                    <button type="button" onClick={() => seek.current?.(c.t)} className={`flex w-full items-center gap-3 rounded-[18px] p-2.5 text-start ${on ? "bg-[#fdf0f7]" : ""}`}>
-                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-[#ec4899] text-white" : "bg-white shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}>
+                    <button type="button" onClick={() => seek.current?.(c.t)} className={`flex w-full items-center gap-3 rounded-[18px] p-2.5 text-start ${on ? "bg-(--mu-e)" : ""}`}>
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-(--mu-a) text-white" : "bg-white shadow-[0_6px_14px_-8px_color-mix(in_srgb,var(--mu-t)_50%,transparent)]"}`}>
                         <PlayGlyph size={15} className="translate-x-[1px]" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -578,12 +578,12 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
               />
               <div className="flex items-center justify-between gap-3 p-3">
                 <span className="flex min-w-0 items-center gap-1.5 text-[14px] font-bold" dir="auto">
-                  <span className="text-[#e0479e]">
+                  <span className="text-(--mu-a)">
                     <PinI size={18} />
                   </span>
                   <span className="truncate">{v.place_name || (d ? dName(d, locale) : "")}</span>
                 </span>
-                <a href={`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lng}#map=14/${v.lat}/${v.lng}`} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 rounded-full bg-[#f1ecfa] px-3 py-1.5 text-[12.5px] font-semibold">
+                <a href={`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lng}#map=14/${v.lat}/${v.lng}`} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 rounded-full bg-(--mu-d) px-3 py-1.5 text-[12.5px] font-semibold">
                   <MapI size={15} />
                   {t.openMap}
                 </a>
@@ -608,7 +608,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
                   setDraft("");
                 }}
               >
-                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={t.commentPlaceholder} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[14.5px] ring-1 ring-[#e8e0f7] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={t.commentPlaceholder} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[14.5px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
                 <button type="submit" disabled={!draft.trim()} className={`h-12 rounded-full px-5 text-[14px] font-bold text-white ${GRAD} disabled:opacity-50`}>
                   {t.send}
                 </button>
@@ -683,7 +683,7 @@ export function TravelDestinations() {
       </header>
       <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
         {(["popular", ...present] as const).map((r) => (
-          <button key={r} type="button" onClick={() => setRegion(r)} className={`h-11 shrink-0 rounded-full px-5 text-[14px] font-semibold ${region === r ? `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(139,92,246,0.9)]` : "bg-[#f1ecfa] text-ink-soft"}`}>
+          <button key={r} type="button" onClick={() => setRegion(r)} className={`h-11 shrink-0 rounded-full px-5 text-[14px] font-semibold ${region === r ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {t.regions[r]}
           </button>
         ))}
@@ -713,13 +713,13 @@ export function TravelDestinationView({ id }: { id: string }) {
   const fav = tr.favorites.includes(id);
   return (
     <PodScreen bleed>
-      <div className="relative h-[230px] overflow-hidden rounded-b-[34px] bg-[linear-gradient(140deg,#7b6fe0,#e06aa8)]">
+      <div className="relative h-[230px] overflow-hidden rounded-b-[34px] bg-[linear-gradient(140deg,var(--mu-a),var(--mu-a))]">
         <CoverMedia image={d.image_url} video={null} sizes="430px" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,10,50,0.3),transparent_40%,rgba(20,10,50,0.75))]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mu-deep)_30%,transparent),transparent_40%,color-mix(in_srgb,var(--mu-deep)_75%,transparent))]" />
         <div className="absolute inset-x-4 top-4 flex justify-between">
           <BackButton href="/korea-life/travel/destinations" label={t.destinations} glass />
           {tr.signedIn && (
-            <button type="button" onClick={() => tr.toggleFavorite(id)} aria-pressed={fav} className={`grid size-10 place-items-center rounded-full backdrop-blur-md ${fav ? "bg-white text-[#ec4899]" : "bg-black/25 text-white"}`}>
+            <button type="button" onClick={() => tr.toggleFavorite(id)} aria-pressed={fav} className={`grid size-10 place-items-center rounded-full backdrop-blur-md ${fav ? "bg-white text-(--mu-a)" : "bg-black/25 text-white"}`}>
               <HeartI size={20} filled={fav} />
             </button>
           )}
@@ -780,7 +780,7 @@ function TripCard({ trip }: { trip: TravelTrip }) {
   const { locale } = useI18n();
   return (
     <Link href={`/korea-life/travel/trip/${trip.id}`} className={`w-[150px] shrink-0 snap-start overflow-hidden ${CARD}`}>
-      <span className="relative block aspect-[4/3.3] bg-[linear-gradient(140deg,#c9d8ff,#ffd6e8)]">
+      <span className="relative block aspect-[4/3.3] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]">
         <CoverMedia image={trip.cover_url} video={null} sizes="150px" still />
       </span>
       <span className="block px-2.5 pt-2 pb-2.5">
@@ -800,7 +800,7 @@ function GuideRow({ g }: { g: TravelGuide }) {
   return (
     <li>
       <Link href={`/korea-life/travel/guide/${g.id}`} className={`flex items-center gap-3 p-2 pe-3 ${CARD}`}>
-        <span className="relative grid size-[64px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[#f1ecfa] text-[#8b5cf6]">
+        <span className="relative grid size-[64px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-(--mu-d) text-(--mu-a)">
           {g.cover_url ? <CoverMedia image={g.cover_url} video={null} sizes="64px" still /> : KIND_ICON[g.kind]}
         </span>
         <span className="min-w-0 flex-1">
@@ -826,11 +826,11 @@ export function TravelGuides({ kind }: { kind: GuideKind | null }) {
       <div className="mb-4 flex items-center">
         <BackButton href="/korea-life/travel" label={t.backToTravel} />
       </div>
-      <div className="relative mb-5 h-[150px] overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#4b3a8f,#8a5cc4)] text-white shadow-[0_18px_36px_-18px_rgba(70,40,140,0.8)]">
+      <div className="relative mb-5 h-[150px] overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,var(--mu-t),var(--mu-a))] text-white shadow-[0_18px_36px_-18px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]">
         <span className="absolute inset-y-0 end-0 w-1/2">
           <CoverMedia image={img} video={null} sizes="200px" still />
         </span>
-        <span className="absolute inset-0 bg-[linear-gradient(90deg,#4b3a8f_40%,transparent)] rtl:bg-[linear-gradient(270deg,#4b3a8f_40%,transparent)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,var(--mu-deep)_40%,transparent)] rtl:bg-[linear-gradient(270deg,var(--mu-deep)_40%,transparent)]" />
         <span className="relative flex h-full flex-col justify-center gap-1.5 ps-5">
           <h1 className="font-display text-[26px] font-extrabold">{t.guidesTitle}</h1>
           <span className="max-w-[60%] text-[13px] leading-5 text-white/85">{t.guidesBody}</span>
@@ -845,9 +845,9 @@ export function TravelGuides({ kind }: { kind: GuideKind | null }) {
               key={k}
               type="button"
               onClick={() => router.replace(on ? "/korea-life/travel/guides" : `/korea-life/travel/guides?kind=${k}`, { scroll: false })}
-              className={`flex h-[86px] w-[78px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[20px] text-[11.5px] font-semibold transition ${on ? `${GRAD} text-white` : "bg-white text-ink shadow-[0_8px_20px_-14px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]"}`}
+              className={`flex h-[86px] w-[78px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[20px] text-[11.5px] font-semibold transition ${on ? `${GRAD} text-white` : "bg-white text-ink shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)"}`}
             >
-              <span className={on ? "text-white" : "text-[#8b5cf6]"}>{KIND_ICON[k]}</span>
+              <span className={on ? "text-white" : "text-(--mu-a)"}>{KIND_ICON[k]}</span>
               {t.guideKinds[k]}
             </button>
           );
@@ -902,12 +902,12 @@ export function TravelGuideView({ id }: { id: string }) {
           <CoverMedia image={g.cover_url} video={null} sizes="420px" />
         </div>
       )}
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1ecfa] px-3 py-1 text-[12px] font-semibold text-[#7c4ddc]">{t.guideKinds[g.kind]}</span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-(--mu-d) px-3 py-1 text-[12px] font-semibold text-(--mu-t)">{t.guideKinds[g.kind]}</span>
       <h1 className="mt-2 font-display text-[23px] leading-tight font-extrabold" dir="auto">
         {T(g.title, g.title_en, locale)}
       </h1>
       {d && (
-        <Link href={`/korea-life/travel/destination/${d.id}`} className="mt-1 block text-[13.5px] font-semibold text-[#8b6fd6]" dir="auto">
+        <Link href={`/korea-life/travel/destination/${d.id}`} className="mt-1 block text-[13.5px] font-semibold text-(--mu-a)" dir="auto">
           {flagOf(d.country_code)} {dName(d, locale)}
         </Link>
       )}
@@ -946,9 +946,9 @@ export function TravelTripView({ id }: { id: string }) {
 
   return (
     <PodScreen bleed>
-      <div className="relative h-[220px] overflow-hidden rounded-b-[34px] bg-[linear-gradient(140deg,#7b6fe0,#e06aa8)]">
+      <div className="relative h-[220px] overflow-hidden rounded-b-[34px] bg-[linear-gradient(140deg,var(--mu-a),var(--mu-a))]">
         <CoverMedia image={trip.cover_url} video={null} sizes="430px" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,10,50,0.3),transparent_40%,rgba(20,10,50,0.75))]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mu-deep)_30%,transparent),transparent_40%,color-mix(in_srgb,var(--mu-deep)_75%,transparent))]" />
         <div className="absolute inset-x-4 top-4">
           <BackButton href="/korea-life/travel/guides" label={t.guidesTitle} glass />
         </div>
@@ -963,7 +963,7 @@ export function TravelTripView({ id }: { id: string }) {
       </div>
       <div className="px-4 pt-4">
         {tr.signedIn && (
-          <button type="button" onClick={planIt} className={`mb-5 flex h-13 w-full items-center justify-center gap-2 rounded-full font-bold text-white ${GRAD} shadow-[0_12px_24px_-12px_rgba(236,72,153,0.8)]`}>
+          <button type="button" onClick={planIt} className={`mb-5 flex h-13 w-full items-center justify-center gap-2 rounded-full font-bold text-white ${GRAD} shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--mu-a)_80%,transparent)]`}>
             <CalendarPlusI size={20} />
             {t.planTitle}
           </button>
@@ -1015,9 +1015,9 @@ export function TravelPlans() {
               if (id) router.push(`/korea-life/travel/plan/${id}`);
             }}
           >
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.planName} className="h-12 rounded-full bg-[#f5f1fc] px-5 text-[15px] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.planName} className="h-12 rounded-full bg-(--mu-e) px-5 text-[15px] outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
             <div className="flex gap-2">
-              <select value={dest} onChange={(e) => setDest(e.target.value)} className="h-12 min-w-0 flex-1 rounded-full bg-[#f5f1fc] px-4 text-[14px] outline-none">
+              <select value={dest} onChange={(e) => setDest(e.target.value)} className="h-12 min-w-0 flex-1 rounded-full bg-(--mu-e) px-4 text-[14px] outline-none">
                 <option value="">{t.chooseDestination}</option>
                 {tr.destinations.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -1039,7 +1039,7 @@ export function TravelPlans() {
               return (
                 <li key={p.id}>
                   <Link href={`/korea-life/travel/plan/${p.id}`} className={`flex items-center gap-3 p-2 pe-3 ${CARD}`}>
-                    <span className="relative grid size-[64px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#e3559c,#7b5be0)] text-white">
+                    <span className="relative grid size-[64px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-a),var(--mu-a))] text-white">
                       {d?.image_url ? <CoverMedia image={d.image_url} video={null} sizes="64px" still /> : <CalendarI size={26} />}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -1087,7 +1087,7 @@ export function TravelPlanView({ id }: { id: string }) {
   const set = <K extends keyof PlanInput>(k: K, v: PlanInput[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const days = [...new Set(form.items.map((i) => i.day))].sort((a, b) => (a ?? 999) - (b ?? 999));
   const videos = form.video_ids.map((x) => tr.byId.get(x)).filter((v): v is TravelVideo => !!v);
-  const field = "h-12 w-full rounded-full bg-[#f5f1fc] px-4 text-[14px] outline-none focus:ring-2 focus:ring-[#c9b4ff]";
+  const field = "h-12 w-full rounded-full bg-(--mu-e) px-4 text-[14px] outline-none focus:ring-2 focus:ring-(--mu-c)";
 
   return (
     <PodScreen>
@@ -1126,7 +1126,7 @@ export function TravelPlanView({ id }: { id: string }) {
           setText("");
         }}
       >
-        <select value={day} onChange={(e) => setDay(e.target.value)} className="h-12 w-[96px] shrink-0 rounded-full bg-white px-3 text-[13px] ring-1 ring-[#e8e0f7] outline-none" aria-label="day">
+        <select value={day} onChange={(e) => setDay(e.target.value)} className="h-12 w-[96px] shrink-0 rounded-full bg-white px-3 text-[13px] ring-1 ring-(--mu-d) outline-none" aria-label="day">
           <option value="">{t.anyDay}</option>
           {Array.from({ length: 30 }, (_, i) => (
             <option key={i + 1} value={i + 1}>
@@ -1134,7 +1134,7 @@ export function TravelPlanView({ id }: { id: string }) {
             </option>
           ))}
         </select>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t.addItem} className="h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-[14.5px] ring-1 ring-[#e8e0f7] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t.addItem} className="h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-[14.5px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
         <button type="submit" disabled={!text.trim()} aria-label={t.addItem} className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${GRAD} disabled:opacity-50`}>
           <PlusI size={20} />
         </button>
@@ -1143,7 +1143,7 @@ export function TravelPlanView({ id }: { id: string }) {
       <div className="mb-6 flex flex-col gap-4">
         {days.map((dd) => (
           <section key={String(dd)}>
-            <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-[#7c4ddc]">
+            <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-(--mu-t)">
               <CalendarI size={17} />
               {dd ? t.day.replace("{n}", formatNumber(dd, locale)) : t.anyDay}
             </h3>
@@ -1152,7 +1152,7 @@ export function TravelPlanView({ id }: { id: string }) {
                 .filter((i) => i.day === dd)
                 .map((i) => (
                   <li key={i.id} className="flex items-center gap-2 rounded-2xl p-2">
-                    <button type="button" onClick={() => set("items", form.items.map((x) => (x.id === i.id ? { ...x, done: !x.done } : x)))} aria-pressed={i.done} className={i.done ? "text-[#ec4899]" : "text-ink-faint"}>
+                    <button type="button" onClick={() => set("items", form.items.map((x) => (x.id === i.id ? { ...x, done: !x.done } : x)))} aria-pressed={i.done} className={i.done ? "text-(--mu-a)" : "text-ink-faint"}>
                       <CheckBoxI size={24} on={i.done} />
                     </button>
                     <span className={`min-w-0 flex-1 text-[14.5px] ${i.done ? "text-ink-faint line-through" : ""}`} dir="auto">
@@ -1189,11 +1189,11 @@ export function TravelPlanView({ id }: { id: string }) {
 
       <label className="mb-5 flex flex-col gap-1.5 text-[13px] font-semibold">
         {t.notes}
-        <textarea rows={4} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} className="rounded-[20px] bg-white p-4 text-[14px] leading-7 font-normal ring-1 ring-[#e8e0f7] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+        <textarea rows={4} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} className="rounded-[20px] bg-white p-4 text-[14px] leading-7 font-normal ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
       </label>
 
       <div className="flex gap-2.5">
-        <button type="button" onClick={async () => (await tr.savePlan(id, form)) && flash(t.planSaved)} className={`h-13 flex-1 rounded-full font-bold text-white ${GRAD} shadow-[0_12px_24px_-12px_rgba(236,72,153,0.8)]`}>
+        <button type="button" onClick={async () => (await tr.savePlan(id, form)) && flash(t.planSaved)} className={`h-13 flex-1 rounded-full font-bold text-white ${GRAD} shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--mu-a)_80%,transparent)]`}>
           {t.savePlan}
         </button>
         <button
@@ -1203,7 +1203,7 @@ export function TravelPlanView({ id }: { id: string }) {
             if (await tr.removePlan(id)) router.push("/korea-life/travel/plans");
           }}
           aria-label={t.deletePlan}
-          className="grid size-13 place-items-center rounded-full bg-white text-ink-soft ring-1 ring-[#efeaf8] hover:text-danger"
+          className="grid size-13 place-items-center rounded-full bg-white text-ink-soft ring-1 ring-(--mu-d) hover:text-danger"
         >
           <TrashI size={20} />
         </button>

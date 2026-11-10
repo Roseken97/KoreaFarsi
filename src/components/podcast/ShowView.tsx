@@ -45,9 +45,9 @@ export function ShowView({ id }: { id: string }) {
   return (
     <PodScreen bleed>
       {/* banner */}
-      <div className="relative h-[210px] overflow-hidden rounded-b-[34px] bg-[linear-gradient(140deg,#8b6fe0,#3a2a7a)]">
+      <div className="relative h-[210px] overflow-hidden rounded-b-[34px] bg-[linear-gradient(140deg,var(--mu-a),var(--mu-t))]">
         <CoverMedia image={show.banner_url || show.cover_url} video={show.cover_video_url} sizes="430px" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,10,50,0.35),transparent_40%,rgba(20,10,50,0.25))]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mu-deep)_35%,transparent),transparent_40%,color-mix(in_srgb,var(--mu-deep)_25%,transparent))]" />
         <div className="absolute inset-x-4 top-4 flex items-center justify-between">
           <BackButton href="/korea-life/podcast" label={t.backToPodcast} glass />
           <button type="button" onClick={share} aria-label={t.share} className="grid size-10 place-items-center rounded-full bg-black/25 text-white backdrop-blur-md">
@@ -60,7 +60,7 @@ export function ShowView({ id }: { id: string }) {
         {/* host */}
         <div className="-mt-12 flex items-end gap-3">
           <span className="relative">
-            <span className="relative block size-[100px] overflow-hidden rounded-full bg-[#ece6fb] ring-[5px] ring-white">
+            <span className="relative block size-[100px] overflow-hidden rounded-full bg-(--mu-d) ring-[5px] ring-white">
               <CoverMedia image={show.host_image_url || show.cover_url} video={null} sizes="100px" still />
             </span>
             {show.is_verified && (
@@ -75,7 +75,7 @@ export function ShowView({ id }: { id: string }) {
               type="button"
               onClick={() => p.toggleFollow(show.id)}
               aria-pressed={following}
-              className={`mb-1.5 flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-bold transition ${following ? "bg-[#f1ecfa] text-[#6d4bd0]" : "bg-white shadow-[0_8px_20px_-12px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8]"}`}
+              className={`mb-1.5 flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-bold transition ${following ? "bg-(--mu-d) text-(--mu-t)" : "bg-white shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d)"}`}
             >
               {following ? t.following : t.follow}
               {following ? <CheckI size={16} /> : <PlusI size={16} />}
@@ -102,7 +102,7 @@ export function ShowView({ id }: { id: string }) {
         <div className="mt-4 grid grid-cols-4 gap-1 text-center">
           {stats.map((s) => (
             <div key={s.label} className="flex flex-col items-center gap-1">
-              <span className="text-[#8b5cf6]">{s.icon}</span>
+              <span className="text-(--mu-a)">{s.icon}</span>
               <span className="text-[15px] font-bold tabular-nums">{s.value}</span>
               <span className="text-[11.5px] text-ink-soft">{s.label}</span>
             </div>
@@ -118,7 +118,7 @@ export function ShowView({ id }: { id: string }) {
         {/* episodes */}
         <section className="mt-6">
           <h2 className="mb-3 flex items-center gap-2 font-display text-[19px] font-bold">
-            <span className="text-[#e0479e]">
+            <span className="text-(--mu-a)">
               <ListI size={22} />
             </span>
             {t.episodesTitle.replace("{n}", formatNumber(episodes.length, locale))}

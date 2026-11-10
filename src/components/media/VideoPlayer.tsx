@@ -87,7 +87,7 @@ export function VideoPlayer({
   const toggle = () => (video.current?.paused ? void video.current.play() : video.current?.pause());
 
   return (
-    <div ref={box} className="relative aspect-video overflow-hidden rounded-[26px] bg-[#120c25] shadow-[0_20px_40px_-20px_rgba(30,10,70,0.8)]">
+    <div ref={box} className="relative aspect-video overflow-hidden rounded-[26px] bg-[#120c25] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-deep)_80%,transparent)]">
       <video
         ref={video}
         src={src ?? undefined}
@@ -119,7 +119,7 @@ export function VideoPlayer({
       {(failed || !enabled) && labels.unavailable && <p className="absolute inset-x-6 top-1/2 mt-12 text-center text-[12px] text-white/85">{labels.unavailable}</p>}
       <div className="absolute end-3 top-3 flex gap-2">
         {transcript.length > 0 && (
-          <button type="button" onClick={() => setCc((v) => !v)} aria-pressed={cc} aria-label={labels.cc} className={`grid size-10 place-items-center rounded-full backdrop-blur-md ${cc ? "bg-[#ec4899] text-white" : "bg-black/35 text-white"}`}>
+          <button type="button" onClick={() => setCc((v) => !v)} aria-pressed={cc} aria-label={labels.cc} className={`grid size-10 place-items-center rounded-full backdrop-blur-md ${cc ? "bg-(--mu-a) text-white" : "bg-black/35 text-white"}`}>
             <CcIcon />
           </button>
         )}
@@ -155,8 +155,8 @@ export function VideoPlayer({
         </button>
         <span>{formatTime(time)}</span>
         <div className="relative h-1.5 flex-1 rounded-full bg-white/30">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-[#ec4899]" style={{ width: `${frac * 100}%` }} />
-          <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ec4899] ring-2 ring-white" style={{ left: `${frac * 100}%` }} />
+          <span className="absolute inset-y-0 left-0 rounded-full bg-(--mu-a)" style={{ width: `${frac * 100}%` }} />
+          <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mu-a) ring-2 ring-white" style={{ left: `${frac * 100}%` }} />
           <input type="range" min={0} max={dur || 0} step={0.5} value={Math.min(time, dur || 0)} onChange={(e) => video.current && (video.current.currentTime = Number(e.target.value))} aria-label="seek" className="absolute inset-0 -my-2 h-5 w-full cursor-pointer opacity-0" />
         </div>
         <span>{formatTime(dur)}</span>

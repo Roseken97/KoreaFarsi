@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { getTrackAudioUrl, setMusicFavorite } from "@/lib/music/actions";
 import { getEnvelope } from "@/lib/music/envelope";
 import { nextPalette, paletteVars } from "@/lib/music/palettes";
+import { useRoutePalette } from "@/components/theme/SectionTheme";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 
 export type RepeatMode = "off" | "all" | "one";
@@ -87,6 +88,7 @@ export function MusicProvider({
   labels,
   getAudioUrl = getTrackAudioUrl,
   saveFavorite = setMusicFavorite,
+  paletteOnNavigate = false,
   children,
 }: {
   tracks: MusicTrack[];
@@ -95,6 +97,8 @@ export function MusicProvider({
   signedIn: boolean;
   messages: { noAudio: string; signIn: string };
   mode?: PlayerMode;
+  /** Re-roll the pastel palette on every page change as well as on every new track (podcast section). */
+  paletteOnNavigate?: boolean;
   /** Player title and the empty-lyrics line (defaults come from the music copy). */
   labels?: { player: string; noLyrics: string };
   /** Signs an audio URL (server action); podcasts pass their own, which checks premium access. */
@@ -119,8 +123,8 @@ export function MusicProvider({
   const [playerOpen, setPlayerOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [envelope, setEnvelope] = useState<Float32Array | null>(null);
-  // Each new song gets a random pastel palette (starts on blush until the first song).
-  const [palette, setPalette] = useState(0);
+  // Each new song gets a random pastel palette; with `paletteOnNavigate` every page change re-rolls it too.
+  const [palette, setPalette] = useRoutePalette(paletteOnNavigate);
   const [rate, setRate] = useState(1);
   const [sleepAt, setSleepAt] = useState<number | "end" | null>(null);
   const [now, setNow] = useState(0);
@@ -165,7 +169,7 @@ export function MusicProvider({
       setDuration(byId.get(trackId)?.duration_seconds ?? 0);
       if (autoplay) audio.play().catch(() => setPlaying(false));
     },
-    [byId, getAudioUrl, messages.noAudio, messages.signIn, signedIn],
+    [byId, getAudioUrl, messages.noAudio, messages.signIn, setPalette, signedIn],
   );
 
   const play = useCallback(

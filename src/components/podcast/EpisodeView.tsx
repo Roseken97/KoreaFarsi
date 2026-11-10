@@ -36,7 +36,7 @@ function WaveSeek({ seed, value, max, onSeek }: { seed: string; value: number; m
     <div dir="ltr" className="relative h-12">
       <div className="flex h-full items-center justify-between">
         {bars.map((h, i) => (
-          <span key={i} className="w-[3px] rounded-full transition-colors" style={{ height: `${h * 100}%`, background: i / bars.length <= frac ? "linear-gradient(180deg,#c084fc,#ec4899)" : "#ecdff6" }} />
+          <span key={i} className="w-[3px] rounded-full transition-colors" style={{ height: `${h * 100}%`, background: i / bars.length <= frac ? "linear-gradient(180deg,var(--mu-b),var(--mu-a))" : "var(--mu-d)" }} />
         ))}
       </div>
       <input type="range" min={0} max={max || 0} step={0.5} value={Math.min(value, max || 0)} onChange={(e) => onSeek(Number(e.target.value))} aria-label="seek" className="absolute inset-0 cursor-pointer opacity-0" />
@@ -48,7 +48,7 @@ function SideBars({ active }: { active: boolean }) {
   return (
     <span className="flex h-24 items-center gap-[4px]" aria-hidden="true">
       {[0.3, 0.55, 0.85, 0.45, 1, 0.6, 0.35].map((h, i) => (
-        <span key={i} className={`w-[3px] rounded-full bg-[linear-gradient(180deg,#f0abfc,#ec4899)] ${active ? "animate-[kf-wave_0.9s_ease-in-out_infinite]" : ""}`} style={{ height: `${h * 100}%`, animationDelay: `${i * 0.08}s`, opacity: 0.45 + h * 0.5 }} />
+        <span key={i} className={`w-[3px] rounded-full bg-[linear-gradient(180deg,var(--mu-b),var(--mu-a))] ${active ? "animate-[kf-wave_0.9s_ease-in-out_infinite]" : ""}`} style={{ height: `${h * 100}%`, animationDelay: `${i * 0.08}s`, opacity: 0.45 + h * 0.5 }} />
       ))}
     </span>
   );
@@ -57,7 +57,7 @@ function SideBars({ active }: { active: boolean }) {
 function ActionButton({ icon, label, on, onClick, disabled }: { icon: React.ReactNode; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 disabled:opacity-35">
-      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-[#fde7f3] text-[#e0479e]" : "bg-white text-ink shadow-[0_8px_18px_-12px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]"}`}>{icon}</span>
+      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-(--mu-d) text-(--mu-a)" : "bg-white text-ink shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)"}`}>{icon}</span>
       <span className="max-w-full truncate text-[11.5px] text-ink-soft">{label}</span>
     </button>
   );
@@ -98,9 +98,9 @@ function SleepMenu() {
   ];
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t.sleep} className={`relative grid size-12 place-items-center rounded-full ${music.sleep !== null ? "bg-[#f1e8ff] text-[#7c4ddc]" : "bg-[#f4f1f9] text-ink"}`}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t.sleep} className={`relative grid size-12 place-items-center rounded-full ${music.sleep !== null ? "bg-(--mu-d) text-(--mu-t)" : "bg-(--mu-e) text-ink"}`}>
         <MoonI size={21} />
-        {typeof music.sleep === "number" && <span className="absolute -top-1 -end-1 rounded-full bg-[#7c4ddc] px-1.5 text-[10px] font-bold text-white">{formatNumber(music.sleep, locale)}</span>}
+        {typeof music.sleep === "number" && <span className="absolute -top-1 -end-1 rounded-full bg-(--mu-t) px-1.5 text-[10px] font-bold text-white">{formatNumber(music.sleep, locale)}</span>}
       </button>
       <AnimatePresence>
         {open && (
@@ -116,7 +116,7 @@ function SleepMenu() {
                       music.setSleep(o.v);
                       setOpen(false);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-[14px] hover:bg-[#f7f3ff]"
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-[14px] hover:bg-(--mu-e)"
                   >
                     {o.label}
                     {on && <CheckI size={16} />}
@@ -146,8 +146,8 @@ function TranscriptBox({ ep, time, tall, onSeek }: { ep: PodcastEpisode; time: n
       {ep.transcript.map((l, i) => {
         const on = i === at;
         return (
-          <button key={i} data-l={i} type="button" disabled={l.t === null} onClick={() => l.t !== null && onSeek(l.t)} className={`flex w-full items-start gap-3 rounded-[16px] p-2.5 text-start transition ${on ? "bg-[#fdf0f7]" : ""}`}>
-            <span dir="ltr" className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums ${on ? "bg-[#ec4899] text-white" : "bg-[#f3eef9] text-ink-soft"}`}>
+          <button key={i} data-l={i} type="button" disabled={l.t === null} onClick={() => l.t !== null && onSeek(l.t)} className={`flex w-full items-start gap-3 rounded-[16px] p-2.5 text-start transition ${on ? "bg-(--mu-e)" : ""}`}>
+            <span dir="ltr" className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums ${on ? "bg-(--mu-a) text-white" : "bg-(--mu-e) text-ink-soft"}`}>
               {l.t === null ? "--:--" : formatTime(l.t)}
             </span>
             <span className="min-w-0 flex-1">
@@ -251,7 +251,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
     <PodScreen>
       <div className="mb-3 flex items-center justify-between">
         <BackButton href={show ? `/korea-life/podcast/show/${show.id}` : "/korea-life/podcast"} label={t.backToPodcast} />
-        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-[#7c4ddc] shadow-[0_6px_16px_-10px_rgba(76,45,160,0.5)]">
+        <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-(--mu-t) shadow-[0_6px_16px_-10px_color-mix(in_srgb,var(--mu-t)_50%,transparent)]">
           {ep.media_type === "video" ? "▶" : <HeadphonesI size={14} />}
           {ep.media_type === "video" ? "Video" : t.audio}
         </span>
@@ -260,7 +260,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
       {/* media */}
       {ep.locked ? (
         <div className="flex flex-col gap-4">
-          <div className="relative mx-auto aspect-square w-[72%] overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,#c4b2ff,#6d55c9)] shadow-[0_24px_44px_-20px_rgba(76,45,160,0.7)]">
+          <div className="relative mx-auto aspect-square w-[72%] overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-t))] shadow-[0_24px_44px_-20px_color-mix(in_srgb,var(--mu-t)_70%,transparent)]">
             <CoverMedia image={ep.cover_url} video={null} sizes="300px" still />
             <span className="absolute inset-0 grid place-items-center bg-[#1b1240]/45 text-[#ffc94d] backdrop-blur-[2px]">
               <CrownI size={46} />
@@ -279,7 +279,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
           {mode === "audio" && (
             <div className="flex items-center justify-center gap-3">
               <SideBars active={isCurrent && music.playing} />
-              <div className="relative aspect-square w-[62%] overflow-hidden rounded-[32px] bg-[linear-gradient(140deg,#c4b2ff,#6d55c9)] shadow-[0_26px_50px_-22px_rgba(150,60,200,0.85)]">
+              <div className="relative aspect-square w-[62%] overflow-hidden rounded-[32px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-t))] shadow-[0_26px_50px_-22px_color-mix(in_srgb,var(--mu-t)_85%,transparent)]">
                 <CoverMedia image={ep.cover_url} video={ep.cover_video_url} sizes="260px" />
               </div>
               <SideBars active={isCurrent && music.playing} />
@@ -293,14 +293,14 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
         {heading}
       </h1>
       {show && ep.media_type === "audio" && !ep.locked ? (
-        <Link href={`/korea-life/podcast/show/${show.id}`} className="mt-1 block text-center text-[14px] font-medium text-[#8b6fd6]" dir="auto">
+        <Link href={`/korea-life/podcast/show/${show.id}`} className="mt-1 block text-center text-[14px] font-medium text-(--mu-a)" dir="auto">
           {showTitle(show, locale)}
         </Link>
       ) : (
         show && (
           <div className="mt-3 flex items-center gap-3">
             <Link href={`/korea-life/podcast/show/${show.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-              <span className="relative size-11 shrink-0 overflow-hidden rounded-[12px] bg-[#ece6fb]">
+              <span className="relative size-11 shrink-0 overflow-hidden rounded-[12px] bg-(--mu-d)">
                 <CoverMedia image={show.cover_url} video={null} sizes="44px" still />
               </span>
               <span className="min-w-0">
@@ -313,7 +313,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
               </span>
             </Link>
             {p.signedIn && (
-              <button type="button" onClick={() => p.toggleFollow(show.id)} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold ${following ? "bg-[#f1ecfa] text-[#6d4bd0]" : "bg-white shadow-[0_8px_20px_-12px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8]"}`}>
+              <button type="button" onClick={() => p.toggleFollow(show.id)} className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold ${following ? "bg-(--mu-d) text-(--mu-t)" : "bg-white shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d)"}`}>
                 {following ? t.following : t.follow}
                 {following ? <CheckI size={15} /> : <PlusI size={15} />}
               </button>
@@ -325,9 +325,9 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
       {/* audio controls */}
       {!ep.locked && ep.media_type === "audio" && (
         <div className="mt-4">
-          <div className="mx-auto mb-3 flex w-fit rounded-full bg-[#f1ecfa] p-1">
+          <div className="mx-auto mb-3 flex w-fit rounded-full bg-(--mu-d) p-1">
             {(["audio", "transcript"] as const).map((k) => (
-              <button key={k} type="button" onClick={() => setMode(k)} className={`flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition ${mode === k ? `${GRAD} text-white shadow-[0_8px_18px_-10px_rgba(139,92,246,0.9)]` : "text-ink-soft"}`}>
+              <button key={k} type="button" onClick={() => setMode(k)} className={`flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition ${mode === k ? `${GRAD} text-white shadow-[0_8px_18px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "text-ink-soft"}`}>
                 {k === "audio" ? <HeadphonesI size={16} /> : <CcI size={16} />}
                 {k === "audio" ? t.audio : t.transcript}
               </button>
@@ -342,13 +342,13 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
             </div>
           </div>
           <div dir="ltr" className="mt-3 flex items-center justify-between px-1">
-            <button type="button" onClick={music.cycleRate} aria-label={t.speed} className="grid size-12 place-items-center rounded-full bg-[#f4f1f9] text-[14px] font-bold">
+            <button type="button" onClick={music.cycleRate} aria-label={t.speed} className="grid size-12 place-items-center rounded-full bg-(--mu-e) text-[14px] font-bold">
               {music.rate}x
             </button>
             <button type="button" onClick={() => (isCurrent ? music.skip(-15) : undefined)} aria-label="-15s" className="grid size-12 place-items-center rounded-full text-ink">
               <Skip15Glyph size={26} />
             </button>
-            <button type="button" onClick={playPause} aria-label={isCurrent && music.playing ? t.pause : t.play} className={`grid size-[66px] place-items-center rounded-full ${GRAD} text-white shadow-[0_16px_30px_-12px_rgba(236,72,153,0.85)] active:scale-95`}>
+            <button type="button" onClick={playPause} aria-label={isCurrent && music.playing ? t.pause : t.play} className={`grid size-[66px] place-items-center rounded-full ${GRAD} text-white shadow-[0_16px_30px_-12px_color-mix(in_srgb,var(--mu-a)_85%,transparent)] active:scale-95`}>
               {isCurrent && music.loading ? <span className="size-6 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : isCurrent && music.playing ? <PauseGlyph size={26} /> : <PlayGlyph size={26} className="translate-x-[2px]" />}
             </button>
             <button type="button" onClick={() => (isCurrent ? music.skip(30) : undefined)} aria-label="+30s" className="relative grid size-12 place-items-center rounded-full text-ink">
@@ -371,7 +371,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
       {/* tabs */}
       <div className="mt-6 flex gap-2">
         {(["about", "chapters", "comments"] as const).map((k) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 flex-1 rounded-full text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(139,92,246,0.9)]` : "bg-[#f1ecfa] text-ink-soft"}`}>
+          <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 flex-1 rounded-full text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {t.tabs[k]}
             {k === "comments" && comments.length > 0 ? ` ${formatNumber(comments.length, locale)}` : ""}
           </button>
@@ -386,7 +386,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
                 <p className={`text-[14px] leading-7 text-ink-soft ${more ? "" : "line-clamp-3"}`} dir="auto">
                   {about}
                 </p>
-                <button type="button" onClick={() => setMore((v) => !v)} className="mt-1 text-[14px] font-semibold text-[#e0479e]">
+                <button type="button" onClick={() => setMore((v) => !v)} className="mt-1 text-[14px] font-semibold text-(--mu-a)">
                   {more ? t.showLess : t.showMore}
                 </button>
               </>
@@ -394,7 +394,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
             {ep.tags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {ep.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-[#f1ecfa] px-4 py-2 text-[13px] font-semibold" dir="auto">
+                  <span key={tag} className="rounded-full bg-(--mu-d) px-4 py-2 text-[13px] font-semibold" dir="auto">
                     {tag}
                   </span>
                 ))}
@@ -411,8 +411,8 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
                 const on = i === chapterAt && (isCurrent || ep.media_type === "video");
                 return (
                   <li key={i}>
-                    <button type="button" onClick={() => seekTo(c.t)} disabled={ep.locked} className={`flex w-full items-center gap-3 rounded-[18px] p-2.5 text-start transition ${on ? "bg-[#fdf0f7]" : ""}`}>
-                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-[#ec4899] text-white" : "bg-white text-ink shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}>
+                    <button type="button" onClick={() => seekTo(c.t)} disabled={ep.locked} className={`flex w-full items-center gap-3 rounded-[18px] p-2.5 text-start transition ${on ? "bg-(--mu-e)" : ""}`}>
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-(--mu-a) text-white" : "bg-white text-ink shadow-[0_6px_14px_-8px_color-mix(in_srgb,var(--mu-t)_50%,transparent)]"}`}>
                         <PlayGlyph size={15} className="translate-x-[1px]" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -450,7 +450,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
                   setDraft("");
                 }}
               >
-                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={t.commentPlaceholder} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[14.5px] ring-1 ring-[#e8e0f7] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={t.commentPlaceholder} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[14.5px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
                 <button type="submit" disabled={sending || !draft.trim()} className={`h-12 rounded-full px-5 text-[14px] font-bold text-white ${GRAD} disabled:opacity-50`}>
                   {t.send}
                 </button>

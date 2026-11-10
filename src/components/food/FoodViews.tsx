@@ -39,7 +39,7 @@ export function VideoCard({ v, width }: { v: FoodVideo; width?: number }) {
   const { m, locale } = useI18n();
   return (
     <Link href={videoHref(v.id)} className={`shrink-0 snap-start p-1.5 ${CARD} ${width ? "" : "w-full"}`} style={width ? { width } : undefined}>
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#ffc2dc,#b48cff)]">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-b))]">
         <CoverMedia image={v.thumbnail_url} video={null} sizes={`${width ?? 200}px`} still />
         <span className="absolute end-2 bottom-7 grid size-7 place-items-center rounded-full bg-black/30 text-white ring-2 ring-white/90 backdrop-blur-sm">
           <PlayGlyph size={12} className="translate-x-[1px]" />
@@ -68,7 +68,7 @@ function VideoRow({ v }: { v: FoodVideo }) {
   return (
     <li>
       <Link href={videoHref(v.id)} className={`flex items-center gap-3 p-2 ${CARD}`}>
-        <span className="relative h-[78px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#ffc2dc,#b48cff)]">
+        <span className="relative h-[78px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-b))]">
           <CoverMedia image={v.thumbnail_url} video={null} sizes="124px" still />
           {v.duration_seconds ? (
             <span dir="ltr" className="absolute end-1.5 bottom-1.5 rounded-md bg-black/55 px-1.5 text-[11px] font-semibold text-white tabular-nums">
@@ -114,12 +114,12 @@ function HeroCarousel({ videos }: { videos: FoodVideo[] }) {
           if (dx < -40) setAt((a) => Math.max(0, Math.min(videos.length - 1, a + dir)));
           else if (dx > 40) setAt((a) => Math.max(0, Math.min(videos.length - 1, a - dir)));
         }}
-        className="relative h-[196px] cursor-pointer touch-pan-y overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#7a3f7a,#2a1840)] shadow-[0_20px_40px_-20px_rgba(120,30,90,0.75)] select-none"
+        className="relative h-[196px] cursor-pointer touch-pan-y overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-t))] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-t)_75%,transparent)] select-none"
       >
         <span key={v.id} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
           <CoverMedia image={v.thumbnail_url} video={null} sizes="420px" priority />
         </span>
-        <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(40,15,45,0.85)_0%,rgba(40,15,45,0.45)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,rgba(40,15,45,0.85)_0%,rgba(40,15,45,0.45)_55%,transparent_100%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)]" />
         <span className="absolute inset-y-0 start-0 flex w-[66%] flex-col justify-center gap-2 ps-5 text-white">
           {v.is_new && <span className={`w-fit rounded-full px-3 py-1 text-[11.5px] font-bold ${GRAD}`}>{m.food.newVideo}</span>}
           <span className="line-clamp-3 font-display text-[21px] leading-tight font-extrabold" dir="auto">
@@ -132,7 +132,7 @@ function HeroCarousel({ videos }: { videos: FoodVideo[] }) {
       </div>
       <div className="mt-2.5 flex justify-center gap-1.5" dir="ltr">
         {videos.map((x, k) => (
-          <button key={x.id} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-[#ec4899]" : "w-1.5 bg-[#f1d3e4]"}`} />
+          <button key={x.id} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-d)"}`} />
         ))}
       </div>
     </div>
@@ -143,7 +143,7 @@ function TopicCard({ t }: { t: FoodTopic }) {
   const { locale } = useI18n();
   return (
     <Link href={`/korea-life/food/browse?topic=${t.id}`} className={`relative w-[142px] shrink-0 snap-start overflow-hidden ${CARD}`}>
-      <span className="relative block aspect-[4/3] bg-[linear-gradient(140deg,#ffd6e8,#d8c4ff)]">
+      <span className="relative block aspect-[4/3] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
         <CoverMedia image={t.image_url} video={null} sizes="142px" still />
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-white/85 py-2 text-center text-[13.5px] font-bold backdrop-blur-md" dir="auto">
@@ -177,14 +177,14 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
   return (
     <PodScreen>
       <header className="mb-4 flex items-center gap-3">
-        <span className="rounded-full bg-[linear-gradient(140deg,#ffc2e0,#d9c6ff)] p-[3px]">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
           <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
           <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
         </div>
-        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-[#f5b5d6]" : ""}>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
           <SearchI size={20} />
         </RoundButton>
         <BackButton href="/korea-life" label={t.back} />
@@ -196,7 +196,7 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_rgba(120,45,100,0.5)] ring-1 ring-[#f3e4ee] outline-none focus:ring-2 focus:ring-[#f5b5d6]"
+          className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)"
           dir="auto"
         />
       )}
@@ -280,7 +280,7 @@ const FlameIcon = () => (
 function Action({ icon, label, on, onClick, disabled }: { icon: ReactNode; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 disabled:opacity-40">
-      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-[#fde7f3] text-[#e0479e]" : "bg-white text-ink shadow-[0_8px_18px_-12px_rgba(120,45,100,0.45)] ring-1 ring-[#f3e4ee]"}`}>{icon}</span>
+      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-(--mu-d) text-(--mu-a)" : "bg-white text-ink shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)"}`}>{icon}</span>
       <span className="max-w-full truncate text-[11.5px] text-ink-soft">{label}</span>
     </button>
   );
@@ -357,7 +357,7 @@ export function FoodVideoView({ id }: { id: string }) {
 
       {ch && (
         <div className="mt-3 flex items-center gap-3">
-          <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-[#fde7f3] ring-2 ring-white">
+          <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-(--mu-d) ring-2 ring-white">
             <CoverMedia image={ch.avatar_url} video={null} sizes="48px" still />
           </span>
           <span className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export function FoodVideoView({ id }: { id: string }) {
             <span className="block text-[12px] text-ink-soft">{t.subscribers.replace("{n}", compact(f.subscribersOf(ch.id), locale))}</span>
           </span>
           {f.signedIn && (
-            <button type="button" onClick={() => f.toggleSubscribe(ch.id)} className={`h-10 shrink-0 rounded-full px-5 text-[13.5px] font-bold ${subbed ? "bg-[#f4eef6] text-ink-soft" : `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(236,72,153,0.9)]`}`}>
+            <button type="button" onClick={() => f.toggleSubscribe(ch.id)} className={`h-10 shrink-0 rounded-full px-5 text-[13.5px] font-bold ${subbed ? "bg-(--mu-e) text-ink-soft" : `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]`}`}>
               {subbed ? t.subscribed : t.subscribe}
             </button>
           )}
@@ -390,7 +390,7 @@ export function FoodVideoView({ id }: { id: string }) {
               <p className={`text-[14px] leading-7 text-ink-soft ${more ? "" : "line-clamp-2"}`} dir="auto">
                 {about}
               </p>
-              <button type="button" onClick={() => setMore((x) => !x)} className="mt-1 text-[14px] font-semibold text-[#e0479e]">
+              <button type="button" onClick={() => setMore((x) => !x)} className="mt-1 text-[14px] font-semibold text-(--mu-a)">
                 {more ? t.showLess : t.showMore}
               </button>
             </>
@@ -398,7 +398,7 @@ export function FoodVideoView({ id }: { id: string }) {
           {v.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {v.tags.map((tag) => (
-                <Link key={tag} href={`/korea-life/food/browse?q=${encodeURIComponent(tag)}`} className="rounded-full bg-[#f8eef5] px-3.5 py-1.5 text-[13px] font-semibold" dir="auto">
+                <Link key={tag} href={`/korea-life/food/browse?q=${encodeURIComponent(tag)}`} className="rounded-full bg-(--mu-e) px-3.5 py-1.5 text-[13px] font-semibold" dir="auto">
                   #{tag}
                 </Link>
               ))}
@@ -443,12 +443,12 @@ export function FoodCategories({ images, videos }: { images: CardImages; videos:
       <div className="grid grid-cols-2 gap-3">
         {FOOD_CATEGORIES.map((c) => (
           <Link key={c} href={`/korea-life/food/browse?cat=${c}`} className={`overflow-hidden ${CARD}`}>
-            <span className="relative block aspect-[5/4] bg-[linear-gradient(140deg,#ffd6e8,#d8c4ff)]">
+            <span className="relative block aspect-[5/4] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
               <CoverMedia image={images[`food.${c}`]} video={videos[`food.${c}`]} sizes="200px" />
-              {!images[`food.${c}`] && !videos[`food.${c}`] && <span className="absolute inset-0 grid place-items-center text-[#e0479e]/70">{CAT_ICON[c](54)}</span>}
+              {!images[`food.${c}`] && !videos[`food.${c}`] && <span className="absolute inset-0 grid place-items-center text-(--mu-a)/70">{CAT_ICON[c](54)}</span>}
             </span>
-            <span className="flex items-start gap-2.5 bg-[linear-gradient(180deg,#fff,#fdf3f8)] p-3">
-              <span className="mt-0.5 text-[#e0479e]">{CAT_ICON[c](24)}</span>
+            <span className="flex items-start gap-2.5 bg-[linear-gradient(180deg,#fff,var(--mu-e))] p-3">
+              <span className="mt-0.5 text-(--mu-a)">{CAT_ICON[c](24)}</span>
               <span className="min-w-0">
                 <span className="block truncate text-[16px] font-extrabold">{t.categoryCards[c].title}</span>
                 <span className="mt-0.5 block text-[11.5px] leading-5 text-ink-soft">{t.categoryCards[c].sub}</span>
@@ -510,7 +510,7 @@ export function FoodPlaylists() {
       <header className="mb-5 flex items-center gap-3">
         <BackButton href="/korea-life/food" label={t.backToFood} />
         <h1 className="flex flex-1 items-center gap-2 font-display text-[23px] font-extrabold">
-          <span className="text-[#e0479e]">
+          <span className="text-(--mu-a)">
             <ListI size={26} />
           </span>
           {t.playlists}
@@ -520,7 +520,7 @@ export function FoodPlaylists() {
         {rows.map((r) => (
           <li key={r.id}>
             <Link href={`/korea-life/food/playlist/${r.id}`} className={`flex items-center gap-3.5 p-2 pe-3 ${CARD}`}>
-              <span className="relative grid h-[84px] w-[128px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,#ffd6e8,#d8c4ff)]">
+              <span className="relative grid h-[84px] w-[128px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
                 <CoverMedia image={r.cover} video={null} sizes="128px" still />
                 <span className="relative grid size-10 place-items-center rounded-full bg-black/25 text-white ring-2 ring-white/90 backdrop-blur-sm">
                   <PlayGlyph size={15} className="translate-x-[1px]" />

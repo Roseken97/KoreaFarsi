@@ -17,8 +17,8 @@ import { usePodcast } from "./PodcastProvider";
 
 /* ---------- helpers ---------- */
 
-export const GRAD = "bg-[linear-gradient(120deg,#8b5cf6_0%,#c04bd6_55%,#ec4899_100%)]";
-export const CARD = "rounded-[22px] bg-white shadow-[0_12px_32px_-20px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]";
+export const GRAD = "bg-[linear-gradient(160deg,var(--mu-b),var(--mu-a))]";
+export const CARD = "rounded-[22px] bg-white shadow-[0_12px_32px_-20px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)";
 
 export function compact(n: number, locale: Locale) {
   if (n < 1000) return formatNumber(n, locale);
@@ -39,11 +39,11 @@ export const twoDigits = (n: number, locale: Locale) => formatNumber(n, locale).
 
 /** Soft lavender page that reaches the edges of the app shell (references: light podcast UI). */
 export function PodScreen({ children, bleed = false }: { children: ReactNode; bleed?: boolean }) {
-  return <div className={`-mx-4 -mt-6 min-h-dvh overflow-x-clip bg-[linear-gradient(180deg,#f5f0ff_0%,#faf7ff_35%,#ffffff_100%)] pb-44 text-ink ${bleed ? "" : "px-4 pt-5"}`}>{children}</div>;
+  return <div className={`-mx-4 -mt-6 min-h-dvh overflow-x-clip bg-[radial-gradient(120%_50%_at_50%_0%,var(--mu-e)_0%,#faf7ff_55%,#ffffff_100%)] pb-44 text-ink ${bleed ? "" : "px-4 pt-5"}`}>{children}</div>;
 }
 
 export function RoundButton({ onClick, href, label, children, className = "" }: { onClick?: () => void; href?: string; label: string; children: ReactNode; className?: string }) {
-  const cls = `grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_8px_20px_-12px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8] transition active:scale-95 ${className}`;
+  const cls = `grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) transition active:scale-95 ${className}`;
   return href ? (
     <Link href={href} aria-label={label} className={cls}>
       {children}
@@ -57,7 +57,7 @@ export function RoundButton({ onClick, href, label, children, className = "" }: 
 
 export function BackButton({ href, label, glass = false }: { href: string; label: string; glass?: boolean }) {
   return (
-    <Link href={href} aria-label={label} className={`grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 ${glass ? "bg-black/25 text-white backdrop-blur-md" : "bg-white text-ink shadow-[0_8px_20px_-12px_rgba(76,45,160,0.5)]"}`}>
+    <Link href={href} aria-label={label} className={`grid size-10 shrink-0 place-items-center rounded-full transition active:scale-95 ${glass ? "bg-black/25 text-white backdrop-blur-md" : "bg-white text-ink shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--mu-t)_50%,transparent)]"}`}>
       <BackI size={20} />
     </Link>
   );
@@ -67,7 +67,7 @@ export function SectionTitle({ icon, title, href, seeAll }: { icon?: ReactNode; 
   return (
     <div className="mb-3 flex items-center justify-between">
       <h2 className="flex items-center gap-2 font-display text-[19px] font-bold text-ink">
-        {icon && <span className="text-[#e0479e]">{icon}</span>}
+        {icon && <span className="text-(--mu-a)">{icon}</span>}
         {title}
       </h2>
       {href && seeAll && (
@@ -86,7 +86,7 @@ export function AccessLabel({ ep }: { ep: PodcastEpisode }) {
   const { m } = useI18n();
   const t = m.podcast;
   if (!ep.is_premium) return <span className="text-[#1f9a72]">{t.free}</span>;
-  if (!ep.locked) return <span className="text-[#7c4ddc]">{t.purchased}</span>;
+  if (!ep.locked) return <span className="text-(--mu-t)">{t.purchased}</span>;
   return (
     <span className="inline-flex items-center gap-1 text-[#c27a00]">
       <CrownI size={11} />
@@ -100,8 +100,8 @@ export function PremiumCard({ offer, title, body }: { offer: ProductOffer | null
   const { m, locale } = useI18n();
   const t = m.podcast;
   return (
-    <div className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#3b2a7a_0%,#2a1f5c_55%,#4a2a7c_100%)] p-4 text-white shadow-[0_18px_40px_-20px_rgba(40,20,100,0.9)]">
-      <span className="pointer-events-none absolute -top-10 -end-10 size-40 rounded-full bg-[#ec4899]/25 blur-3xl" aria-hidden="true" />
+    <div className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,var(--mu-deep)_0%,color-mix(in_srgb,var(--mu-deep)_80%,black)_55%,var(--mu-deep)_100%)] p-4 text-white shadow-[0_18px_40px_-20px_color-mix(in_srgb,var(--mu-deep)_90%,transparent)]">
+      <span className="pointer-events-none absolute -top-10 -end-10 size-40 rounded-full bg-(--mu-a)/25 blur-3xl" aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 font-display text-[18px] font-bold">
@@ -120,7 +120,7 @@ export function PremiumCard({ offer, title, body }: { offer: ProductOffer | null
         )}
       </div>
       {offer?.available ? (
-        <Link href={`/shop/checkout/${offer.slug}`} className={`relative mt-3.5 flex h-13 items-center justify-center gap-2 rounded-full ${GRAD} text-[16px] font-bold shadow-[0_12px_26px_-10px_rgba(236,72,153,0.8)] active:scale-[0.98]`}>
+        <Link href={`/shop/checkout/${offer.slug}`} className={`relative mt-3.5 flex h-13 items-center justify-center gap-2 rounded-full ${GRAD} text-[16px] font-bold shadow-[0_12px_26px_-10px_color-mix(in_srgb,var(--mu-a)_80%,transparent)] active:scale-[0.98]`}>
           <CartI size={20} />
           {t.buyNow}
         </Link>
@@ -145,10 +145,10 @@ export function CategoryChips({ items, active, onChange }: { items: { key: strin
             onClick={() => onChange(c.key)}
             aria-pressed={on}
             className={`flex h-[78px] w-[74px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[20px] text-[12px] font-semibold transition active:scale-95 ${
-              on ? `${GRAD} text-white shadow-[0_12px_24px_-12px_rgba(139,92,246,0.9)]` : "bg-white text-ink shadow-[0_8px_20px_-14px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]"
+              on ? `${GRAD} text-white shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-white text-ink shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)"
             }`}
           >
-            <span className={on ? "text-white" : "text-[#8b5cf6]"}>{c.icon}</span>
+            <span className={on ? "text-white" : "text-(--mu-a)"}>{c.icon}</span>
             {c.label}
           </button>
         );
@@ -193,13 +193,13 @@ export function FeaturedCarousel({ shows, onPlay }: { shows: PodcastShow[]; onPl
               tabIndex={0}
               onClick={() => (off === 0 ? router.push(`/korea-life/podcast/show/${s.id}`) : setActive(i))}
               onKeyDown={(e) => e.key === "Enter" && router.push(`/korea-life/podcast/show/${s.id}`)}
-              className="absolute top-1/2 left-1/2 w-[72%] cursor-pointer overflow-hidden rounded-[26px] shadow-[0_18px_38px_-18px_rgba(50,20,120,0.75)] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
+              className="absolute top-1/2 left-1/2 w-[72%] cursor-pointer overflow-hidden rounded-[26px] shadow-[0_18px_38px_-18px_color-mix(in_srgb,var(--mu-deep)_75%,transparent)] transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
               style={{ height: abs ? 150 : 186, transform: `translate(calc(-50% + ${off * 62}%), -50%)`, zIndex: 10 - abs, opacity: abs ? 0.9 : 1 }}
             >
-              <span className="absolute inset-0 bg-[linear-gradient(140deg,#8b6fe0,#3a2a7a)]">
+              <span className="absolute inset-0 bg-[linear-gradient(140deg,var(--mu-a),var(--mu-t))]">
                 <CoverMedia image={s.banner_url || s.cover_url} video={off === 0 ? s.cover_video_url : null} sizes="300px" still={off !== 0} />
               </span>
-              <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgba(25,10,60,0.85)_100%)]" />
+              <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_100%)]" />
               {s.is_premium && (
                 <span className="absolute top-3 right-3 text-[#ffc94d] drop-shadow">
                   <CrownI size={24} />
@@ -230,7 +230,7 @@ export function FeaturedCarousel({ shows, onPlay }: { shows: PodcastShow[]; onPl
       </div>
       <div className="mt-2 flex justify-center gap-1.5" dir="ltr">
         {shows.map((s, i) => (
-          <button key={s.id} type="button" aria-label={String(i + 1)} onClick={() => setActive(i)} className={`h-1.5 rounded-full transition-all ${i === at ? "w-5 bg-[#e0479e]" : "w-1.5 bg-[#ddd3f0]"}`} />
+          <button key={s.id} type="button" aria-label={String(i + 1)} onClick={() => setActive(i)} className={`h-1.5 rounded-full transition-all ${i === at ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-c)"}`} />
         ))}
       </div>
     </div>
@@ -243,7 +243,7 @@ export function ShowTile({ show, count }: { show: PodcastShow; count: number }) 
   const { m, locale } = useI18n();
   return (
     <Link href={`/korea-life/podcast/show/${show.id}`} className={`w-[136px] shrink-0 snap-start p-1.5 ${CARD}`}>
-      <span className="relative block aspect-[1.15] overflow-hidden rounded-[17px] bg-[linear-gradient(140deg,#c4b2ff,#6d55c9)]">
+      <span className="relative block aspect-[1.15] overflow-hidden rounded-[17px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-t))]">
         <CoverMedia image={show.cover_url} video={show.cover_video_url} sizes="136px" still />
         <span className="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/30 text-white ring-2 ring-white/90 backdrop-blur-sm">
           <PlayGlyph size={13} className="translate-x-[1px]" />
@@ -271,9 +271,9 @@ export function EpisodeRow({ ep, queue, showNumber = true, onMore }: { ep: Podca
   const on = music.current?.id === ep.id;
   const href = `/korea-life/podcast/episode/${ep.id}`;
   return (
-    <li className={`flex items-center gap-3 p-2 pe-2.5 ${CARD} ${on ? "ring-2 ring-[#d9c6ff]" : ""}`}>
+    <li className={`flex items-center gap-3 p-2 pe-2.5 ${CARD} ${on ? "ring-2 ring-(--mu-c)" : ""}`}>
       <Link href={href} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative size-[66px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#c4b2ff,#6d55c9)]">
+        <span className="relative size-[66px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-t))]">
           <CoverMedia image={ep.cover_url} video={ep.cover_video_url} sizes="66px" still />
           {ep.media_type === "video" && (
             <span className="absolute start-1 bottom-1 grid size-5 place-items-center rounded-md bg-black/45 text-white">
@@ -306,7 +306,7 @@ export function EpisodeRow({ ep, queue, showNumber = true, onMore }: { ep: Podca
           else p.playEpisode(ep.id, queue);
         }}
         aria-label="play"
-        className={`grid size-10 shrink-0 place-items-center rounded-full text-white ${ep.locked ? "bg-[#d9cdf2]" : "bg-[linear-gradient(150deg,#a78bfa,#7c5ce0)]"} shadow-[0_8px_16px_-8px_rgba(124,92,224,0.8)]`}
+        className={`grid size-10 shrink-0 place-items-center rounded-full text-white ${ep.locked ? "bg-(--mu-c)" : "bg-[linear-gradient(150deg,var(--mu-a),var(--mu-a))]"} shadow-[0_8px_16px_-8px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]`}
       >
         {ep.locked ? <CrownI size={15} /> : on && music.playing ? <PauseGlyph size={15} /> : <PlayGlyph size={15} className="translate-x-[1px]" />}
       </button>
@@ -331,7 +331,7 @@ export function PodMiniBar() {
     <AnimatePresence>
       {!hidden && current && (
         <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="fixed inset-x-0 bottom-[100px] z-[45] mx-auto w-full max-w-app px-3">
-          <div className="overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#6b4bb8_0%,#8a4fa8_55%,#a0508f_100%)] p-3 text-white shadow-[0_20px_44px_-18px_rgba(60,20,110,0.85)]">
+          <div className="overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,var(--mu-t)_0%,color-mix(in_srgb,var(--mu-t)_60%,var(--mu-a))_55%,var(--mu-a)_100%)] p-3 text-white shadow-[0_20px_44px_-18px_color-mix(in_srgb,var(--mu-deep)_85%,transparent)]">
             <button type="button" onClick={() => ep && router.push(`/korea-life/podcast/episode/${ep.id}`)} className="flex w-full items-center gap-3 text-start">
               <span className="relative size-12 shrink-0 overflow-hidden rounded-[14px] bg-white/15">
                 <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="48px" still />
@@ -347,8 +347,8 @@ export function PodMiniBar() {
             </button>
             <div dir="ltr" className="mt-2.5">
               <div className="relative h-1 rounded-full bg-white/25">
-                <span className="absolute inset-y-0 left-0 rounded-full bg-[#ff7ac0]" style={{ width: `${frac * 100}%` }} />
-                <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff7ac0] shadow" style={{ left: `${frac * 100}%` }} />
+                <span className="absolute inset-y-0 left-0 rounded-full bg-(--mu-a)" style={{ width: `${frac * 100}%` }} />
+                <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mu-a) shadow" style={{ left: `${frac * 100}%` }} />
                 <input type="range" min={0} max={music.duration || 0} step={1} value={Math.min(music.time, music.duration || 0)} onChange={(e) => music.seek(Number(e.target.value))} aria-label="seek" className="absolute inset-0 -my-2 h-5 w-full cursor-pointer opacity-0" />
               </div>
               <div className="mt-1 flex justify-between text-[11px] text-white/70 tabular-nums">
@@ -406,8 +406,8 @@ export function AddToPlaylistSheet() {
                     const has = pl.episode_ids.includes(id);
                     return (
                       <li key={pl.id}>
-                        <button type="button" onClick={() => p.togglePlaylistEpisode(pl.id, id)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start hover:bg-[#f7f3ff]">
-                          <span className={`grid size-7 place-items-center rounded-full ${has ? `${GRAD} text-white` : "ring-2 ring-[#ddd3f0]"}`}>{has && <CheckI size={15} />}</span>
+                        <button type="button" onClick={() => p.togglePlaylistEpisode(pl.id, id)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start hover:bg-(--mu-e)">
+                          <span className={`grid size-7 place-items-center rounded-full ${has ? `${GRAD} text-white` : "ring-2 ring-(--mu-c)"}`}>{has && <CheckI size={15} />}</span>
                           <span className="flex-1 truncate font-semibold" dir="auto">
                             {pl.title}
                           </span>
@@ -428,7 +428,7 @@ export function AddToPlaylistSheet() {
                     if (ok) setName("");
                   }}
                 >
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.newPlaylist} maxLength={80} className="h-12 min-w-0 flex-1 rounded-full bg-[#f5f1fc] px-4 text-[15px] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.newPlaylist} maxLength={80} className="h-12 min-w-0 flex-1 rounded-full bg-(--mu-e) px-4 text-[15px] outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
                   <button type="submit" disabled={busy || !name.trim()} className={`grid size-12 place-items-center rounded-full ${GRAD} text-white disabled:opacity-50`} aria-label={t.create}>
                     <PlusI size={20} />
                   </button>

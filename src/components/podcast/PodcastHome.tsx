@@ -20,12 +20,12 @@ export function PodcastBannerFallback() {
   const { m } = useI18n();
   const t = m.podcast.banner;
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(120deg,#4b2f99_0%,#8a46c2_55%,#e06aa8_100%)] p-5 text-white">
+    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(120deg,var(--mu-deep)_0%,var(--mu-t)_55%,var(--mu-a)_100%)] p-5 text-white">
       <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-0 size-full opacity-60" aria-hidden="true">
         {Array.from({ length: 34 }, (_, i) => {
           // Whole numbers, so the server and the browser draw identical bars (no hydration mismatch).
           const h = Math.round(18 + Math.abs(Math.sin(i * 1.3)) * 60);
-          return <rect key={i} x={170 + i * 7} y={100 - Math.round(h / 2)} width="3" height={h} rx="1.5" fill="#ffd1ea" opacity={[0.35, 0.5, 0.65][i % 3]} />;
+          return <rect key={i} x={170 + i * 7} y={100 - Math.round(h / 2)} width="3" height={h} rx="1.5" style={{ fill: "var(--mu-c)" }} opacity={[0.35, 0.5, 0.65][i % 3]} />;
         })}
       </svg>
       <span className="absolute end-5 top-1/2 grid size-20 -translate-y-1/2 place-items-center rounded-[26px] bg-white/15 ring-1 ring-white/30 backdrop-blur-md">
@@ -102,14 +102,14 @@ export function PodcastHome({
   return (
     <PodScreen>
       <header className="mb-4 flex items-center gap-3">
-        <span className="rounded-full bg-[linear-gradient(140deg,#d9c6ff,#ffc2e0)] p-[3px]">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
           <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
           <p className="truncate text-[13px] text-ink-soft">{t.discover}</p>
         </div>
-        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-[#c9b4ff]" : ""}>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
           <SearchI size={20} />
         </RoundButton>
         <BackButton href="/korea-life" label={t.back} />
@@ -121,7 +121,7 @@ export function PodcastHome({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8] outline-none focus:ring-2 focus:ring-[#c9b4ff]"
+          className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)"
           dir="auto"
         />
       )}
@@ -209,7 +209,7 @@ function PlaylistRow({ href, title, count, cover, coverVideo, onDelete }: { href
   return (
     <li className={`flex items-center gap-3 p-2 pe-3 ${CARD}`}>
       <Link href={href} className="flex min-w-0 flex-1 items-center gap-3.5">
-        <span className="relative grid h-[74px] w-[104px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,#d5c4ff,#f2b8dc_60%,#9d84e6)]">
+        <span className="relative grid h-[74px] w-[104px] shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-b)_60%,var(--mu-a))]">
           <CoverMedia image={cover} video={coverVideo} sizes="104px" still />
           <span className="relative grid size-9 place-items-center rounded-full bg-black/25 text-white ring-2 ring-white/90 backdrop-blur-sm">
             <PlayGlyph size={14} className="translate-x-[1px]" />
@@ -246,7 +246,7 @@ export function PodcastLibrary() {
       <header className="mb-4 flex items-center gap-3">
         <BackButton href="/korea-life/podcast" label={t.backToPodcast} />
         <h1 className="flex flex-1 items-center gap-2 font-display text-[24px] font-extrabold">
-          <span className="text-[#e0479e]">
+          <span className="text-(--mu-a)">
             <ListI size={26} />
           </span>
           {t.library}
@@ -269,7 +269,7 @@ export function PodcastLibrary() {
             }
           }}
         >
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t.playlistName} maxLength={80} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[15px] ring-1 ring-[#e8e0f7] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t.playlistName} maxLength={80} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[15px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
           <button type="submit" disabled={!name.trim()} className={`h-12 rounded-full px-5 font-bold text-white ${GRAD} disabled:opacity-50`}>
             {t.create}
           </button>
@@ -282,7 +282,7 @@ export function PodcastLibrary() {
             key={k}
             type="button"
             onClick={() => setTab(k)}
-            className={`h-11 shrink-0 rounded-full px-5 text-[14px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(139,92,246,0.9)]` : "bg-[#f1ecfa] text-ink-soft"}`}
+            className={`h-11 shrink-0 rounded-full px-5 text-[14px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}
           >
             {label}
           </button>
@@ -358,7 +358,7 @@ export function PodcastPlaylistView({ id }: { id: string }) {
         <span className="absolute inset-0 scale-125 opacity-70 blur-2xl">
           <CoverMedia image={cover} video={null} sizes="420px" still />
         </span>
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(160,120,230,0.55),rgba(250,246,255,1)_92%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--mu-t)_55%,transparent),var(--mu-e)_92%)]" />
         <div className="relative flex items-center justify-between">
           <BackButton href="/korea-life/podcast/library" label={t.library} />
           {own && (
@@ -373,7 +373,7 @@ export function PodcastPlaylistView({ id }: { id: string }) {
             </RoundButton>
           )}
         </div>
-        <div className="relative mx-auto mt-2 grid size-[168px] place-items-center overflow-hidden rounded-[30px] bg-[linear-gradient(150deg,#cdb8ff,#f4b6d8_55%,#8e74e0)] shadow-[0_22px_40px_-18px_rgba(76,45,160,0.7)] ring-4 ring-white/80">
+        <div className="relative mx-auto mt-2 grid size-[168px] place-items-center overflow-hidden rounded-[30px] bg-[linear-gradient(150deg,var(--mu-c),var(--mu-b)_55%,var(--mu-a))] shadow-[0_22px_40px_-18px_color-mix(in_srgb,var(--mu-t)_70%,transparent)] ring-4 ring-white/80">
           <CoverMedia image={cover} video={curated?.cover_video_url ?? null} sizes="168px" />
           {!cover && (id === "saved" ? <BookmarkI size={54} className="text-white" filled /> : <HeartI size={54} className="text-white" filled />)}
         </div>
@@ -387,7 +387,7 @@ export function PodcastPlaylistView({ id }: { id: string }) {
 
       <div className="px-4">
         <div className="mb-5 flex gap-2.5">
-          <button type="button" disabled={!playable.length} onClick={() => music.play(playable[0], playable, false)} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full ${GRAD} font-bold text-white shadow-[0_12px_24px_-12px_rgba(236,72,153,0.8)] disabled:opacity-50`}>
+          <button type="button" disabled={!playable.length} onClick={() => music.play(playable[0], playable, false)} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-full ${GRAD} font-bold text-white shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--mu-a)_80%,transparent)] disabled:opacity-50`}>
             <PlayGlyph size={17} />
             {t.play}
           </button>
@@ -395,7 +395,7 @@ export function PodcastPlaylistView({ id }: { id: string }) {
             type="button"
             disabled={!playable.length}
             onClick={() => music.play(playable[Math.floor(Math.random() * playable.length)], playable, true)}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white font-bold shadow-[0_8px_20px_-14px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8] disabled:opacity-50"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white font-bold shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) disabled:opacity-50"
           >
             <ShuffleGlyph size={17} />
             {t.shuffle}

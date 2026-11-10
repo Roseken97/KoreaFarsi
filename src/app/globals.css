@@ -366,3 +366,8 @@ body {
   display: contents;
   transition: --mu-a 0.9s ease, --mu-b 0.9s ease, --mu-c 0.9s ease, --mu-d 0.9s ease, --mu-e 0.9s ease, --mu-t 0.9s ease;
 }
+
+/* HaruKorea sections share Music's palette vars; --mu-deep is the dark, palette-tinted tone for banners and overlays. */
+.music-theme {
+  --mu-deep: color-mix(in srgb, var(--mu-t) 55%, #1d1533);
+}

@@ -61,7 +61,7 @@ export function VideoCard({ v, width }: { v: CultureVideo; width?: number }) {
   const { m, locale } = useI18n();
   return (
     <Link href={vHref(v.id)} className={`shrink-0 snap-start p-1.5 ${CARD} ${width ? "" : "w-full"}`} style={width ? { width } : undefined}>
-      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#d8c4ff,#ffc2dc)]">
+      <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
         <CoverMedia image={v.thumbnail_url} video={null} sizes={`${width ?? 200}px`} still />
         {v.duration_seconds ? (
           <span dir="ltr" className="absolute end-2 bottom-1.5 rounded-md bg-black/55 px-1.5 text-[11px] font-semibold text-white tabular-nums">
@@ -87,7 +87,7 @@ function VideoRow({ v, trailing }: { v: CultureVideo; trailing?: ReactNode }) {
   return (
     <li className={`flex items-center gap-2 p-2 ${CARD}`}>
       <Link href={vHref(v.id)} className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="relative h-[78px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#d8c4ff,#ffc2dc)]">
+        <span className="relative h-[78px] w-[124px] shrink-0 overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
           <CoverMedia image={v.thumbnail_url} video={null} sizes="124px" still />
           {v.duration_seconds ? (
             <span dir="ltr" className="absolute end-1.5 bottom-1.5 rounded-md bg-black/55 px-1.5 text-[11px] font-semibold text-white tabular-nums">
@@ -118,9 +118,9 @@ function CategoryCard({ cat, image, video, small = false }: { cat: CultureCatego
   const fallback = useCulture().videos.find((v) => v.category === cat)?.thumbnail_url ?? null;
   return (
     <Link href={`/korea-life/culture/browse?cat=${cat}`} className={`relative block overflow-hidden ${CARD} ${small ? "w-[150px] shrink-0 snap-start" : ""}`}>
-      <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[5/4]"} bg-[linear-gradient(140deg,#e2d4ff,#ffd6e8)]`}>
+      <span className={`relative block ${small ? "aspect-[4/3]" : "aspect-[5/4]"} bg-[linear-gradient(140deg,var(--mu-c),var(--mu-d))]`}>
         <CoverMedia image={image ?? fallback} video={video ?? null} sizes={small ? "150px" : "210px"} still={small} />
-        {!image && !video && !fallback && <span className="absolute inset-0 grid place-items-center text-[#a855f7]/60">{CAT_ICON[cat](54)}</span>}
+        {!image && !video && !fallback && <span className="absolute inset-0 grid place-items-center text-(--mu-a)/60">{CAT_ICON[cat](54)}</span>}
         {!small && (
           <span lang="ko" className="absolute start-2 top-2 rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
             {card.ko}
@@ -128,7 +128,7 @@ function CategoryCard({ cat, image, video, small = false }: { cat: CultureCatego
         )}
       </span>
       <span className="absolute inset-x-1.5 bottom-1.5 flex items-center gap-2.5 rounded-[16px] bg-white/85 px-3 py-2 backdrop-blur-md">
-        <span className="shrink-0 text-[#d946a8]">{CAT_ICON[cat](small ? 20 : 26)}</span>
+        <span className="shrink-0 text-(--mu-a)">{CAT_ICON[cat](small ? 20 : 26)}</span>
         <span className="min-w-0">
           <span className={`block truncate font-extrabold ${small ? "text-[13.5px]" : "text-[16px]"}`}>{card.title}</span>
           {!small && <span className="line-clamp-2 block text-[11.5px] leading-4 text-ink-soft">{card.sub}</span>}
@@ -144,7 +144,7 @@ function PlaylistRow({ id, title, subtitle, cover, count }: { id: string; title:
   return (
     <li>
       <Link href={listHref(id)} className={`flex items-center gap-3.5 p-2 pe-3 ${CARD}`}>
-        <span className="relative grid h-[78px] w-[118px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,#d8c4ff,#ffc2dc)]">
+        <span className="relative grid h-[78px] w-[118px] shrink-0 place-items-center overflow-hidden rounded-[16px] bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))]">
           <CoverMedia image={cover} video={null} sizes="118px" still />
           <span className="absolute end-1.5 bottom-1.5 grid size-8 place-items-center rounded-full bg-black/35 text-white ring-2 ring-white/90 backdrop-blur-sm">
             <PlayGlyph size={12} className="translate-x-[1px]" />
@@ -177,7 +177,7 @@ function GuideCta() {
   return (
     <Link
       href={guide ? listHref(guide.id) : "/korea-life/culture/categories"}
-      className="flex items-center gap-4 rounded-[26px] bg-[linear-gradient(120deg,#e3559c,#a64fc9_55%,#7b5be0)] p-4 text-white shadow-[0_18px_36px_-18px_rgba(200,60,150,0.8)]"
+      className="flex items-center gap-4 rounded-[26px] bg-[linear-gradient(120deg,var(--mu-b),var(--mu-a)_55%,var(--mu-t))] p-4 text-white shadow-[0_18px_36px_-18px_color-mix(in_srgb,var(--mu-a)_80%,transparent)]"
     >
       <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/30">
         <GuideI size={30} />
@@ -217,12 +217,12 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           if (dx < -40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a + dir)));
           else if (dx > 40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a - dir)));
         }}
-        className="relative h-[236px] touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,#4b3fb0,#c86ab8)] shadow-[0_22px_44px_-22px_rgba(80,40,140,0.8)] select-none"
+        className="relative h-[236px] touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-t)_80%,transparent)] select-none"
       >
         <span key={s.key} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
           <CoverMedia image={s.image} video={null} sizes="420px" priority />
         </span>
-        <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(45,30,110,0.88)_0%,rgba(45,30,110,0.45)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,rgba(45,30,110,0.88)_0%,rgba(45,30,110,0.45)_55%,transparent_100%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--mu-deep)_88%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,color-mix(in_srgb,var(--mu-deep)_88%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)]" />
         <span className="absolute inset-y-0 start-0 flex w-[70%] flex-col justify-center gap-2 ps-5 text-white">
           {s.badge && <span className={`w-fit rounded-full px-3 py-1 text-[11.5px] font-bold ${GRAD}`}>{s.badge}</span>}
           <span className="line-clamp-2 font-display text-[26px] leading-[1.15] font-extrabold" dir="auto">
@@ -242,7 +242,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
       {slides.length > 1 && (
         <div className="mt-2.5 flex justify-center gap-1.5" dir="ltr">
           {slides.map((x, k) => (
-            <button key={x.key} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-[#ec4899]" : "w-1.5 bg-[#e6d9f2]"}`} />
+            <button key={x.key} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-d)"}`} />
           ))}
         </div>
       )}
@@ -283,21 +283,21 @@ export function CultureHome({
   return (
     <PodScreen>
       <header className="mb-4 flex items-center gap-3">
-        <span className="rounded-full bg-[linear-gradient(140deg,#d9c6ff,#ffc2e0)] p-[3px]">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
           <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
           <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
         </div>
-        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-[#c9b4ff]" : ""}>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
           <SearchI size={20} />
         </RoundButton>
         <BackButton href="/korea-life" label={t.back} />
       </header>
 
       {query !== null && (
-        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
       )}
 
       {hits ? (
@@ -362,7 +362,7 @@ export function CultureHome({
 function Action({ icon, label, on, onClick, disabled }: { icon: ReactNode; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 disabled:opacity-40">
-      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-[#fde7f3] text-[#e0479e]" : "bg-white text-ink shadow-[0_8px_18px_-12px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]"}`}>{icon}</span>
+      <span className={`grid size-12 place-items-center rounded-full transition active:scale-90 ${on ? "bg-(--mu-d) text-(--mu-a)" : "bg-white text-ink shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] ring-1 ring-(--mu-d)"}`}>{icon}</span>
       <span className="max-w-full truncate text-[11.5px] text-ink-soft">{label}</span>
     </button>
   );
@@ -392,9 +392,9 @@ function ListSheet({ videoId, open, onClose, flash }: { videoId: string; open: b
                         const ids = has ? l.video_ids.filter((x) => x !== videoId) : [...l.video_ids, videoId];
                         if ((await c.saveList(l.id, l.title, ids)) && !has) flash(t.addedTo.replace("{name}", l.title));
                       }}
-                      className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start hover:bg-[#f7f3ff]"
+                      className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-start hover:bg-(--mu-e)"
                     >
-                      <span className={`grid size-7 place-items-center rounded-full ${has ? `${GRAD} text-white` : "ring-2 ring-[#ddd3f0]"}`}>{has && <CheckI size={15} />}</span>
+                      <span className={`grid size-7 place-items-center rounded-full ${has ? `${GRAD} text-white` : "ring-2 ring-(--mu-c)"}`}>{has && <CheckI size={15} />}</span>
                       <span className="flex-1 truncate font-semibold" dir="auto">
                         {l.title}
                       </span>
@@ -415,7 +415,7 @@ function ListSheet({ videoId, open, onClose, flash }: { videoId: string; open: b
                 }
               }}
             >
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.listName} className="h-12 min-w-0 flex-1 rounded-full bg-[#f7f3ff] px-5 text-[14.5px] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t.listName} className="h-12 min-w-0 flex-1 rounded-full bg-(--mu-e) px-5 text-[14.5px] outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
               <button type="submit" disabled={!name.trim()} className={`flex h-12 items-center gap-1.5 rounded-full px-5 text-[14px] font-bold text-white ${GRAD} disabled:opacity-50`}>
                 <PlusI size={17} />
                 {t.create}
@@ -504,7 +504,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
         {T(v.title, v.title_en, locale)}
       </h1>
       <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink-soft">
-        <span className="text-[#a855f7]">{CAT_ICON[v.category](15)}</span>
+        <span className="text-(--mu-a)">{CAT_ICON[v.category](15)}</span>
         <bdi>{t.categories[v.category]}</bdi>
         <span aria-hidden>·</span>
         <bdi>{t.views.replace("{n}", compact(v.views, locale))}</bdi>
@@ -512,7 +512,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
 
       {ch && (
         <div className="mt-3 flex items-center gap-3">
-          <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-[#ece6fb] ring-2 ring-white">
+          <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-(--mu-d) ring-2 ring-white">
             <CoverMedia image={ch.avatar_url} video={null} sizes="48px" still />
           </span>
           <span className="min-w-0 flex-1">
@@ -523,7 +523,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
             <span className="block text-[12px] text-ink-soft">{t.subscribers.replace("{n}", compact(c.subscribersOf(ch.id), locale))}</span>
           </span>
           {c.signedIn && (
-            <button type="button" onClick={() => c.toggleSubscribe(ch.id)} className={`h-10 shrink-0 rounded-full px-5 text-[13.5px] font-bold ${subbed ? "bg-[#f1ecfa] text-ink-soft" : `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(236,72,153,0.9)]`}`}>
+            <button type="button" onClick={() => c.toggleSubscribe(ch.id)} className={`h-10 shrink-0 rounded-full px-5 text-[13.5px] font-bold ${subbed ? "bg-(--mu-d) text-ink-soft" : `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]`}`}>
               {subbed ? t.subscribed : t.subscribe}
             </button>
           )}
@@ -540,7 +540,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
 
       <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_rgba(139,92,246,0.9)]` : "bg-[#f1ecfa] text-ink-soft"}`}>
+          <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {label}
           </button>
         ))}
@@ -554,7 +554,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
                 <p className={`text-[14px] leading-7 text-ink-soft ${more ? "" : "line-clamp-3"}`} dir="auto">
                   {about}
                 </p>
-                <button type="button" onClick={() => setMore((x) => !x)} className="mt-1 text-[14px] font-semibold text-[#e0479e]">
+                <button type="button" onClick={() => setMore((x) => !x)} className="mt-1 text-[14px] font-semibold text-(--mu-a)">
                   {more ? t.showLess : t.showMore}
                 </button>
               </>
@@ -562,7 +562,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
             {v.tags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {v.tags.map((tag) => (
-                  <Link key={tag} href={`/korea-life/culture/browse?q=${encodeURIComponent(tag)}`} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_6px_14px_-10px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8]" dir="auto">
+                  <Link key={tag} href={`/korea-life/culture/browse?q=${encodeURIComponent(tag)}`} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_6px_14px_-10px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d)" dir="auto">
                     #{tag}
                   </Link>
                 ))}
@@ -579,8 +579,8 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
                 const on = i === chapterAt && time > 0;
                 return (
                   <li key={i}>
-                    <button type="button" onClick={() => seek.current?.(x.t)} className={`flex w-full items-center gap-3 rounded-[18px] p-2.5 text-start ${on ? "bg-[#fdf0f7]" : ""}`}>
-                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-[#ec4899] text-white" : "bg-white shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}>
+                    <button type="button" onClick={() => seek.current?.(x.t)} className={`flex w-full items-center gap-3 rounded-[18px] p-2.5 text-start ${on ? "bg-(--mu-e)" : ""}`}>
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? "bg-(--mu-a) text-white" : "bg-white shadow-[0_6px_14px_-8px_color-mix(in_srgb,var(--mu-t)_50%,transparent)]"}`}>
                         <PlayGlyph size={15} className="translate-x-[1px]" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -616,9 +616,9 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
                         type="button"
                         disabled={l.t === null}
                         onClick={() => l.t !== null && seek.current?.(l.t)}
-                        className={`flex w-full gap-3 rounded-[16px] p-2.5 text-start transition ${on ? "bg-[#f5effe]" : ""}`}
+                        className={`flex w-full gap-3 rounded-[16px] p-2.5 text-start transition ${on ? "bg-(--mu-e)" : ""}`}
                       >
-                        <span dir="ltr" className={`w-11 shrink-0 pt-0.5 text-[11.5px] tabular-nums ${on ? "font-bold text-[#a855f7]" : "text-ink-faint"}`}>
+                        <span dir="ltr" className={`w-11 shrink-0 pt-0.5 text-[11.5px] tabular-nums ${on ? "font-bold text-(--mu-a)" : "text-ink-faint"}`}>
                           {l.t !== null ? formatTime(l.t) : ""}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -658,7 +658,7 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
                   setDraft("");
                 }}
               >
-                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={t.commentPlaceholder} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[14.5px] ring-1 ring-[#e8e0f7] outline-none focus:ring-2 focus:ring-[#c9b4ff]" dir="auto" />
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} placeholder={t.commentPlaceholder} className="h-12 min-w-0 flex-1 rounded-full bg-white px-5 text-[14.5px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
                 <button type="submit" disabled={!draft.trim()} className={`h-12 rounded-full px-5 text-[14px] font-bold text-white ${GRAD} disabled:opacity-50`}>
                   {t.send}
                 </button>
@@ -755,7 +755,7 @@ export function CultureBrowse({ cat, q }: { cat: CultureCategory | null; q: stri
           </h1>
           <p className="text-[12.5px] text-ink-soft">{t.videos.replace("{n}", formatNumber(list.length, locale))}</p>
         </div>
-        {cat && <span className="grid size-11 place-items-center rounded-2xl bg-white text-[#d946a8] shadow-[0_8px_18px_-12px_rgba(76,45,160,0.45)]">{CAT_ICON[cat](24)}</span>}
+        {cat && <span className="grid size-11 place-items-center rounded-2xl bg-white text-(--mu-a) shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)]">{CAT_ICON[cat](24)}</span>}
       </header>
       {list.length ? (
         <div className="grid grid-cols-2 gap-3">
@@ -784,7 +784,7 @@ export function CulturePlaylists() {
       <header className="mb-5 flex items-center gap-3">
         <BackButton href="/korea-life/culture" label={t.backToCulture} />
         <h1 className="flex flex-1 items-center gap-2 font-display text-[23px] font-extrabold">
-          <span className="text-[#d946a8]">
+          <span className="text-(--mu-a)">
             <PlaylistI size={26} />
           </span>
           {t.playlists}
@@ -849,7 +849,7 @@ export function CulturePlaylistView({ id }: { id: string }) {
               if (!confirm(`${t.deleteList}?`)) return;
               if (await c.removeList(mine.id)) router.push("/korea-life/culture/playlists");
             }}
-            className="grid size-11 place-items-center rounded-full bg-white text-ink-soft shadow-[0_8px_18px_-12px_rgba(76,45,160,0.45)] hover:text-danger"
+            className="grid size-11 place-items-center rounded-full bg-white text-ink-soft shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)] hover:text-danger"
           >
             <TrashI size={18} />
           </button>

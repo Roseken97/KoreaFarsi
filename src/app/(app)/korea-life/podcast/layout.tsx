@@ -22,6 +22,7 @@ export default async function PodcastLayout({ children }: LayoutProps<"/korea-li
       labels={{ player: m.podcast.nowPlaying, noLyrics: m.podcast.noTranscript }}
       getAudioUrl={getPodcastAudioUrl}
       saveFavorite={setPodcastSave}
+      paletteOnNavigate
     >
       <PodcastProvider data={data}>
         {children}
