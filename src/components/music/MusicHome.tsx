@@ -8,6 +8,7 @@ import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 import { useMusic } from "./MusicProvider";
+import { RhythmHalo } from "./RhythmHalo";
 import { AllMusicArt, ArtistArt, GenreArt, HeartGlyph, MoodArt, PlayGlyph, RadioArt } from "./icons";
 
 /** Light lavender-pink page that reaches the edges of the app shell. */
@@ -197,9 +198,9 @@ export function MusicHome({
     <MusicScreen>
       {/* Greeting */}
       <header className="mb-5 flex items-center gap-3">
-        <span className="rounded-full bg-[linear-gradient(140deg,#ffb3d6,#f6d4ff)] p-[3px] shadow-[0_8px_18px_-8px_rgba(236,79,156,0.6)]">
-          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={54} />
-        </span>
+        <RhythmHalo size={54} ring={3} gap={2.5}>
+          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={54} className="ring-0!" />
+        </RhythmHalo>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[21px] font-extrabold text-ink">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
           <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>

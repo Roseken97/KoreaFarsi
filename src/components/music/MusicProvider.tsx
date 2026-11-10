@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getTrackAudioUrl, setMusicFavorite } from "@/lib/music/actions";
+import { getEnvelope } from "@/lib/music/envelope";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 
 export type RepeatMode = "off" | "all" | "one";
@@ -24,6 +25,10 @@ type MusicState = {
   showFa: boolean;
   playerOpen: boolean;
   notice: string | null;
+  /** Beat/loudness curve of the current song (null until analysed, or when it can't be). */
+  envelope: Float32Array | null;
+  /** The shared <audio>, for animations that read currentTime every frame. */
+  getAudio: () => HTMLAudioElement | null;
   /** `shuffleMode` also switches shuffle on/off for this queue (Play all / Shuffle / Radio). */
   play: (trackId: string, queue?: string[], shuffleMode?: boolean) => void;
   toggle: () => void;
@@ -90,8 +95,10 @@ export function MusicProvider({
   const [showFa, setShowFa] = useState(true);
   const [playerOpen, setPlayerOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [envelope, setEnvelope] = useState<Float32Array | null>(null);
   const loadToken = useRef(0);
 
+  const getAudio = useCallback(() => audioRef.current, []);
   const current = queue.length ? (byId.get(queue[index]) ?? null) : null;
 
   const load = useCallback(
@@ -117,6 +124,14 @@ export function MusicProvider({
         return;
       }
       audio.src = url;
+      setEnvelope(null);
+      // Analyse the beat a moment after playback starts, off the critical path.
+      const signed = url;
+      setTimeout(() => {
+        void getEnvelope(trackId, signed).then((env) => {
+          if (token === loadToken.current) setEnvelope(env);
+        });
+      }, 900);
       setTime(0);
       setDuration(byId.get(trackId)?.duration_seconds ?? 0);
       if (autoplay) audio.play().catch(() => setPlaying(false));
@@ -254,6 +269,8 @@ export function MusicProvider({
     showFa,
     playerOpen,
     notice,
+    envelope,
+    getAudio,
     play,
     toggle,
     next,

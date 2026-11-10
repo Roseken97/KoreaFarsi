@@ -6,6 +6,7 @@ import { activeLine, formatTime } from "@/lib/music/lyrics";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import { useMusic } from "./MusicProvider";
+import { RhythmHalo } from "./RhythmHalo";
 import { ChevronDownGlyph, HeartGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph, QueueGlyph, RepeatGlyph, ShareGlyph, ShuffleGlyph, TranslateGlyph } from "./icons";
 
 const PINK = "#ec4f9c";
@@ -90,8 +91,8 @@ export function CoverDisc({ src, video, playing, size = 196 }: { src: string | n
       ].map(([x, y], i) => (
         <span key={i} className="absolute size-1.5 rounded-full bg-[#ff7ab6]/70" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true" />
       ))}
-      <div className="relative rounded-full p-[5px] shadow-[0_18px_40px_-12px_rgba(236,79,156,0.55)]" style={{ background: "linear-gradient(140deg,#ff9ccc,#ec4f9c 55%,#ffc7e1)" }}>
-        <div className="relative overflow-hidden rounded-full bg-white ring-4 ring-white" style={{ width: size, height: size }}>
+      <RhythmHalo size={size} ring={6} gap={4} className="drop-shadow-[0_18px_30px_rgba(236,79,156,0.35)]">
+        <div className="relative size-full">
           {src || video ? (
             <CoverMedia image={src} video={video} sizes={`${size}px`} />
           ) : (
@@ -102,7 +103,7 @@ export function CoverDisc({ src, video, playing, size = 196 }: { src: string | n
             </div>
           )}
         </div>
-      </div>
+      </RhythmHalo>
     </div>
   );
 }
@@ -373,9 +374,9 @@ export function MiniPlayer() {
           >
             <div className="relative flex items-center gap-3 overflow-hidden rounded-[22px] border border-white/70 bg-white/90 p-2 pe-3 shadow-[0_14px_34px_-14px_rgba(236,79,156,0.55)] backdrop-blur-md">
               <button type="button" onClick={() => s.openPlayer(true)} className="flex min-w-0 flex-1 items-center gap-3 text-start" aria-label={t.nowPlaying}>
-                <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-[#ffe3ef] ring-2 ring-[#ffc2dc]">
-                  <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="44px" still className={`object-cover ${s.playing ? "animate-[spin_12s_linear_infinite]" : ""}`} />
-                </span>
+                <RhythmHalo size={38} ring={2.5} gap={1.5}>
+                  <CoverMedia image={current.cover_url} video={current.cover_video_url} sizes="38px" still />
+                </RhythmHalo>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ink" dir="auto">
                     {current.title}
