@@ -360,7 +360,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
       )}
 
       {/* actions */}
-      <div className="mt-5 flex justify-between gap-1">
+      <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <ActionButton icon={<HeartI size={21} filled={liked} />} label={compact(p.likesOf(ep.id), locale)} on={liked} onClick={() => p.toggleLike(ep.id)} disabled={!p.signedIn} />
         <ActionButton icon={<BookmarkI size={20} filled={saved} />} label={compact(p.savesOf(ep.id), locale)} on={saved} onClick={() => p.toggleSave(ep.id)} disabled={!p.signedIn} />
         <ActionButton icon={<DownloadI size={21} />} label={t.download} onClick={download} disabled={ep.is_premium} />
@@ -459,7 +459,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
               <p className="text-center text-[13px] text-ink-soft">{t.signInToComment}</p>
             )}
             {comments.length ? (
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {comments.map((c) => (
                   <li key={c.id} className={`p-3.5 ${CARD}`}>
                     <div className="flex items-center justify-between gap-2">

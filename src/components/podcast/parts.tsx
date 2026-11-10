@@ -135,7 +135,7 @@ export function PremiumCard({ offer, title, body }: { offer: ProductOffer | null
 
 export function CategoryChips({ items, active, onChange }: { items: { key: string; label: string; icon: ReactNode }[]; active: string; onChange: (k: string) => void }) {
   return (
-    <div className="-mx-4 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+    <div className="pastel-cycle -mx-4 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
       {items.map((c) => {
         const on = c.key === active;
         return (
@@ -401,7 +401,7 @@ export function AddToPlaylistSheet() {
               <p className="text-sm text-ink-soft">{t.signIn}</p>
             ) : (
               <>
-                <ul className="flex flex-col gap-1">
+                <ul className="pastel-cycle flex flex-col gap-1">
                   {p.userPlaylists.map((pl) => {
                     const has = pl.episode_ids.includes(id);
                     return (

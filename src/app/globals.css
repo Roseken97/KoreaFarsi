@@ -371,3 +371,16 @@ body {
 .music-theme {
   --mu-deep: color-mix(in srgb, var(--mu-t) 55%, #1d1533);
 }
+
+/* HaruKorea sections are multicoloured like Music: every item in a row, list or grid marked .pastel-cycle takes the
+   next Music palette (blush, lavender, mint, peach, periwinkle, butter, coral), so a row of cards reads as many colours. */
+.pastel-cycle > :nth-child(7n+1) { --mu-a: #ec4f9c; --mu-b: #ff8cc4; --mu-c: #ffc2dc; --mu-d: #ffe3ef; --mu-e: #fdf1f7; --mu-t: #d23f88; } /* blush */
+.pastel-cycle > :nth-child(7n+2) { --mu-a: #9466e6; --mu-b: #bd9cfa; --mu-c: #d8c7fc; --mu-d: #ece4ff; --mu-e: #f6f2ff; --mu-t: #7a4dcc; } /* lavender */
+.pastel-cycle > :nth-child(7n+3) { --mu-a: #26a98c; --mu-b: #6fd3b9; --mu-c: #aaeedd; --mu-d: #dcf8f0; --mu-e: #effcf8; --mu-t: #16876e; } /* mint */
+.pastel-cycle > :nth-child(7n+4) { --mu-a: #ee7a52; --mu-b: #f9a684; --mu-c: #fccdb4; --mu-d: #ffeadf; --mu-e: #fff5ef; --mu-t: #cc5e3a; } /* peach */
+.pastel-cycle > :nth-child(7n+5) { --mu-a: #5b7fe6; --mu-b: #8ea9f5; --mu-c: #bfd0fa; --mu-d: #e2e9ff; --mu-e: #f2f5ff; --mu-t: #4466cc; } /* periwinkle */
+.pastel-cycle > :nth-child(7n+6) { --mu-a: #d9a21f; --mu-b: #f2c75a; --mu-c: #f8de99; --mu-d: #fff3d2; --mu-e: #fffaec; --mu-t: #a97a0e; } /* butter */
+.pastel-cycle > :nth-child(7n+7) { --mu-a: #e85d78; --mu-b: #f798a8; --mu-c: #fbc6cf; --mu-d: #ffe6ea; --mu-e: #fff4f6; --mu-t: #c4445f; } /* coral */
+.pastel-cycle > * {
+  --mu-deep: color-mix(in srgb, var(--mu-t) 55%, #1d1533);
+}

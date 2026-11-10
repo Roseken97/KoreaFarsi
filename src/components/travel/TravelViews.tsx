@@ -27,7 +27,7 @@ const dName = (d: TravelDestination, l: Locale) => T(d.name, d.name_en, l);
 const KIND_ICON: Record<GuideKind, ReactNode> = { tips: <PlaneI size={26} />, itineraries: <CalendarI size={26} />, budget: <CoinsI size={26} />, packing: <BagI size={26} />, visa: <IdCardI size={26} /> };
 
 function Row({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
+  return <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
 }
 
 function useFlash() {
@@ -255,7 +255,7 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
               ))}
             </Row>
           )}
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {hits.vids.map((v) => (
               <VideoRow key={v.id} v={v} />
             ))}
@@ -291,8 +291,10 @@ export function TravelHome({ name, avatar, announcements }: { name: string | nul
             </section>
           )}
 
-          <GuidesBanner />
-          <PlanCta />
+          <div className="pastel-cycle">
+            <GuidesBanner />
+            <PlanCta />
+          </div>
 
           {tr.videos.length === 0 && tr.destinations.length === 0 && <p className={`mt-5 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}
         </>
@@ -367,7 +369,7 @@ function PlanSheet({ videoId, open, onClose, flash }: { videoId: string; open: b
           <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 320, damping: 32 }} onClick={(e) => e.stopPropagation()} className="max-h-[70dvh] w-full overflow-y-auto rounded-t-[30px] bg-white px-5 pt-3 pb-8">
             <span className="mx-auto mb-3 block h-1 w-10 rounded-full bg-line" />
             <h3 className="mb-3 font-display text-[17px] font-bold">{t.addToPlan}</h3>
-            <ul className="flex flex-col gap-1">
+            <ul className="pastel-cycle flex flex-col gap-1">
               {tr.plans.map((p) => {
                 const has = p.video_ids.includes(videoId);
                 return (
@@ -496,7 +498,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
         </div>
       )}
 
-      <div className="mt-5 flex justify-between gap-1">
+      <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <Action icon={<HeartI size={21} filled={liked} />} label={compact(tr.likesOf(v.id), locale)} on={liked} onClick={() => tr.toggleLike(v.id)} disabled={!tr.signedIn} />
         <Action icon={<BookmarkI size={20} filled={saved} />} label={t.save} on={saved} onClick={() => tr.toggleSave(v.id)} disabled={!tr.signedIn} />
         <Action icon={<DownloadI size={21} />} label={t.download} onClick={download} />
@@ -504,7 +506,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
         <Action icon={<PlaylistAddI size={21} />} label={t.addToPlan} onClick={() => (tr.signedIn ? setSheet(true) : flash(t.signInToPlan))} />
       </div>
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
+      <div className="pastel-cycle -mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
           <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {label}
@@ -617,7 +619,7 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
               <p className="text-center text-[13px] text-ink-soft">{t.signInToComment}</p>
             )}
             {comments.length ? (
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {comments.map((c) => (
                   <li key={c.id} className={`p-3.5 ${CARD}`}>
                     <div className="flex items-center justify-between gap-2">
@@ -681,7 +683,7 @@ export function TravelDestinations() {
         <BackButton href="/korea-life/travel" label={t.backToTravel} />
         <h1 className="flex-1 font-display text-[24px] font-extrabold">{t.destinations}</h1>
       </header>
-      <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
+      <nav className="pastel-cycle -mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
         {(["popular", ...present] as const).map((r) => (
           <button key={r} type="button" onClick={() => setRegion(r)} className={`h-11 shrink-0 rounded-full px-5 text-[14px] font-semibold ${region === r ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {t.regions[r]}
@@ -689,7 +691,7 @@ export function TravelDestinations() {
         ))}
       </nav>
       {list.length ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="pastel-cycle grid grid-cols-2 gap-3">
           {list.map((d) => (
             <DestinationCard key={d.id} d={d} />
           ))}
@@ -742,7 +744,7 @@ export function TravelDestinationView({ id }: { id: string }) {
         {videos.length > 0 && (
           <section className="mb-6">
             <SectionTitle title={m.travel.destVideos} />
-            <ul className="flex flex-col gap-2.5">
+            <ul className="pastel-cycle flex flex-col gap-2.5">
               {videos.map((v) => (
                 <VideoRow key={v.id} v={v} />
               ))}
@@ -762,7 +764,7 @@ export function TravelDestinationView({ id }: { id: string }) {
         {guides.length > 0 && (
           <section>
             <SectionTitle title={t.guides} />
-            <ul className="flex flex-col gap-2.5">
+            <ul className="pastel-cycle flex flex-col gap-2.5">
               {guides.map((g) => (
                 <GuideRow key={g.id} g={g} />
               ))}
@@ -837,7 +839,7 @@ export function TravelGuides({ kind }: { kind: GuideKind | null }) {
         </span>
       </div>
 
-      <div className="-mx-4 mb-6 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+      <div className="pastel-cycle -mx-4 mb-6 flex gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
         {GUIDE_KINDS.map((k) => {
           const on = kind === k;
           return (
@@ -858,7 +860,7 @@ export function TravelGuides({ kind }: { kind: GuideKind | null }) {
         <section className="mb-6">
           <SectionTitle title={kind ? t.guideKinds[kind] : t.guides} />
           {guides.length ? (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="pastel-cycle flex flex-col gap-2.5">
               {guides.map((g) => (
                 <GuideRow key={g.id} g={g} />
               ))}
@@ -974,7 +976,7 @@ export function TravelTripView({ id }: { id: string }) {
           </article>
         )}
         {videos.length > 0 && (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {videos.map((v) => (
               <VideoRow key={v.id} v={v} />
             ))}
@@ -1032,7 +1034,7 @@ export function TravelPlans() {
             </div>
           </form>
 
-          <ul className="mb-7 flex flex-col gap-2.5">
+          <ul className="pastel-cycle mb-7 flex flex-col gap-2.5">
             {tr.plans.map((p) => {
               const d = p.destination_id ? tr.destById.get(p.destination_id) : undefined;
               const done = p.items.filter((i) => i.done).length;
@@ -1059,7 +1061,7 @@ export function TravelPlans() {
           {saved.length > 0 && (
             <section>
               <SectionTitle title={t.savedVideos} />
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {saved.map((v) => (
                   <VideoRow key={v.id} v={v} />
                 ))}
@@ -1105,7 +1107,7 @@ export function TravelPlanView({ id }: { id: string }) {
             </option>
           ))}
         </select>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="pastel-cycle grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-[12px] text-ink-soft">
             {t.startDate}
             <input type="date" value={form.start_date ?? ""} onChange={(e) => set("start_date", e.target.value || null)} className={field} dir="ltr" />
@@ -1171,7 +1173,7 @@ export function TravelPlanView({ id }: { id: string }) {
       {videos.length > 0 && (
         <section className="mb-6">
           <SectionTitle title={t.planVideos} />
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {videos.map((v) => (
               <VideoRow
                 key={v.id}
@@ -1233,7 +1235,7 @@ export function TravelBrowse({ cat, q }: { cat: TravelVideo["category"] | null; 
         </div>
       </header>
       {list.length ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="pastel-cycle grid grid-cols-2 gap-3">
           {list.map((v) => (
             <VideoCard key={v.id} v={v} />
           ))}

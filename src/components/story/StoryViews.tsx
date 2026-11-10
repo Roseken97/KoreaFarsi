@@ -34,7 +34,7 @@ const CAT_ICON: Record<"all" | StoryCategory, ReactNode> = {
 };
 
 function Row({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
+  return <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
 }
 
 function useFlash() {
@@ -154,7 +154,7 @@ export function StoryHome({ avatar, announcements }: { name: string | null; avat
 
       {hits ? (
         hits.length ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="pastel-cycle grid grid-cols-2 gap-3">
             {hits.map((b) => (
               <BookCard key={b.id} b={b} />
             ))}
@@ -442,7 +442,7 @@ export function StoryBookView({ id }: { id: string }) {
       {chapters.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-3 font-display text-[18px] font-bold">{t.contents}</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="pastel-cycle flex flex-col gap-2">
             {chapters.map((c) => {
               const here = prog?.chapter_id === c.id;
               return (
@@ -889,7 +889,7 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
           )}
           {pageNav}
 
-          <div className="mt-4 flex justify-between gap-1">
+          <div className="pastel-cycle mt-4 flex justify-between gap-1">
             <Tool label={t.contents} icon={<ListI size={20} />} onClick={() => setSheet("toc")} theme={theme} />
             <Tool
               label={t.bookmark}
@@ -917,7 +917,7 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
 
       {/* contents + bookmarks/notes */}
       <Sheet open={sheet === "toc"} onClose={() => setSheet(null)} title={t.contents} dark={s.settings.theme === "dark"}>
-        <ul className="flex flex-col gap-1.5">
+        <ul className="pastel-cycle flex flex-col gap-1.5">
           {chapters.map((c) => (
             <li key={c.id}>
               <button
@@ -940,7 +940,7 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
         </ul>
         <h4 className="mt-6 mb-2 font-bold">{t.marks}</h4>
         {bookMarks.length ? (
-          <ul className="flex flex-col gap-2">
+          <ul className="pastel-cycle flex flex-col gap-2">
             {bookMarks.map((mk) => {
               const mc = s.chapterById.get(mk.chapter_id);
               return (
@@ -1029,7 +1029,7 @@ export function StoryReader({ chapterId }: { chapterId: string }) {
           </div>
           <div>
             <span className="font-semibold">{t.theme}</span>
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="pastel-cycle mt-2 grid grid-cols-3 gap-2">
               {(["light", "sepia", "dark"] as const).map((k) => (
                 <button
                   key={k}

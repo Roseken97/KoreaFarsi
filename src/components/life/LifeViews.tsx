@@ -54,7 +54,7 @@ const Chevron = ({ size = 16 }: { size?: number }) => (
 );
 
 function Row({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
+  return <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
 }
 
 function useFlash() {
@@ -370,7 +370,7 @@ export function LifeHome({
 
       {hits ? (
         hits.length || articleHits.length ? (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {hits.map((v) => (
               <VideoRow key={v.id} v={v} />
             ))}
@@ -411,7 +411,7 @@ export function LifeHome({
           {latest.length > 0 && (
             <section className="mb-7">
               <SectionTitle icon={<ArticleI size={22} />} title={t.articles} href="/korea-life/life/articles" seeAll={t.seeAll} />
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {latest.map((a) => (
                   <ArticleRow key={a.id} a={a} />
                 ))}
@@ -422,7 +422,7 @@ export function LifeHome({
           {lists.length > 0 && (
             <section className="mb-6">
               <SectionTitle icon={<PlaylistI size={22} />} title={t.playlists} href="/korea-life/life/playlists" seeAll={t.seeAll} />
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {lists.map((p) => (
                   <PlaylistRow key={p.id} id={p.id} title={T(p.title, p.title_en, locale)} subtitle={p.subtitle ? T(p.subtitle, p.subtitle_en, locale) : null} cover={p.cover_url ?? c.byId.get(p.video_ids[0] ?? "")?.thumbnail_url ?? null} count={p.video_ids.filter((x) => c.byId.has(x)).length} />
                 ))}
@@ -463,7 +463,7 @@ function ListSheet({ videoId, open, onClose, flash }: { videoId: string; open: b
           <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 320, damping: 32 }} onClick={(e) => e.stopPropagation()} className="max-h-[70dvh] w-full overflow-y-auto rounded-t-[30px] bg-white px-5 pt-3 pb-8">
             <span className="mx-auto mb-3 block h-1 w-10 rounded-full bg-line" />
             <h3 className="mb-3 font-display text-[17px] font-bold">{t.addToPlaylist}</h3>
-            <ul className="flex flex-col gap-1">
+            <ul className="pastel-cycle flex flex-col gap-1">
               {c.lists.map((l) => {
                 const has = l.video_ids.includes(videoId);
                 return (
@@ -613,7 +613,7 @@ export function LifeVideoView({ id, comments: initial, myName }: { id: string; c
         </div>
       )}
 
-      <div className="mt-5 flex justify-between gap-1">
+      <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <Action icon={<HeartI size={21} filled={liked} />} label={compact(c.likesOf(v.id), locale)} on={liked} onClick={() => c.toggleLike(v.id)} disabled={!c.signedIn} />
         <Action icon={<BookmarkI size={20} filled={saved} />} label={t.save} on={saved} onClick={() => c.toggleSave(v.id)} disabled={!c.signedIn} />
         <Action icon={<DownloadI size={21} />} label={t.download} onClick={download} />
@@ -621,7 +621,7 @@ export function LifeVideoView({ id, comments: initial, myName }: { id: string; c
         <Action icon={<PlaylistAddI size={21} />} label={t.addToPlaylist} onClick={() => (c.signedIn ? setSheet(true) : flash(t.signInToList))} />
       </div>
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
+      <div className="pastel-cycle -mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
           <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-d) text-ink-soft"}`}>
             {label}
@@ -775,7 +775,7 @@ export function LifeVideoView({ id, comments: initial, myName }: { id: string; c
               <p className="text-center text-[13px] text-ink-soft">{t.signInToComment}</p>
             )}
             {comments.length ? (
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {comments.map((x) => (
                   <li key={x.id} className={`p-3.5 ${CARD}`}>
                     <div className="flex items-center justify-between gap-2">
@@ -835,7 +835,7 @@ export function LifeCategories({ images, videos }: { images: CardImages; videos:
         <BackButton href="/korea-life/life" label={t.backToLife} />
         <h1 className="flex-1 font-display text-[23px] font-extrabold">{t.categoriesTitle}</h1>
       </header>
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="pastel-cycle grid grid-cols-3 gap-2.5">
         {LIFE_CATEGORIES.map((k) => (
           <CategoryTile key={k} cat={k} image={images[`life.${k}`]} video={videos[`life.${k}`]} />
         ))}
@@ -867,7 +867,7 @@ export function LifeBrowse({ cat, q }: { cat: LifeCategory | null; q: string | n
         {cat && <span className="grid size-11 place-items-center rounded-2xl bg-white text-(--mu-a) shadow-[0_8px_18px_-12px_color-mix(in_srgb,var(--mu-t)_45%,transparent)]">{CAT_ICON[cat](24)}</span>}
       </header>
       {list.length > 0 && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="pastel-cycle grid grid-cols-2 gap-3">
           {list.map((v) => (
             <VideoCard key={v.id} v={v} />
           ))}
@@ -876,7 +876,7 @@ export function LifeBrowse({ cat, q }: { cat: LifeCategory | null; q: string | n
       {arts.length > 0 && (
         <section className="mt-6">
           <SectionTitle icon={<ArticleI size={22} />} title={t.articles} />
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {arts.map((a) => (
               <ArticleRow key={a.id} a={a} />
             ))}
@@ -910,7 +910,7 @@ export function LifePlaylists() {
       </header>
 
       {curated.length > 0 ? (
-        <ul className="mb-6 flex flex-col gap-3">
+        <ul className="pastel-cycle mb-6 flex flex-col gap-3">
           {curated.map((p) => (
             <PlaylistRow key={p.id} id={p.id} title={T(p.title, p.title_en, locale)} subtitle={p.subtitle ? T(p.subtitle, p.subtitle_en, locale) : null} cover={cover(p)} count={count(p.video_ids)} />
           ))}
@@ -922,7 +922,7 @@ export function LifePlaylists() {
       {c.signedIn && (
         <section className="mb-6">
           <SectionTitle title={t.myLists} />
-          <ul className="flex flex-col gap-3">
+          <ul className="pastel-cycle flex flex-col gap-3">
             <PlaylistRow id="saved" title={t.saved} subtitle={null} cover={c.byId.get(c.saved[0] ?? "")?.thumbnail_url ?? null} count={count(c.saved)} />
             {c.lists.map((l) => (
               <PlaylistRow key={l.id} id={l.id} title={l.title} subtitle={null} cover={cover(l)} count={count(l.video_ids)} />
@@ -974,7 +974,7 @@ export function LifePlaylistView({ id }: { id: string }) {
         )}
       </header>
       {list.length ? (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="pastel-cycle flex flex-col gap-2.5">
           {list.map((v) => (
             <VideoRow
               key={v.id}
@@ -1040,7 +1040,7 @@ export function LifeArticles({ tab: initial }: { tab: ArticleTab | null }) {
       {query !== null && (
         <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
       )}
-      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
+      <div className="pastel-cycle -mx-4 mb-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
           <button key={k} type="button" onClick={() => setTab(k)} className={`h-11 shrink-0 rounded-full px-5 text-[13.5px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_10px_20px_-10px_color-mix(in_srgb,var(--mu-a)_90%,transparent)]` : "bg-(--mu-e) text-ink-soft ring-1 ring-(--mu-d)"}`}>
             {label}
@@ -1049,7 +1049,7 @@ export function LifeArticles({ tab: initial }: { tab: ArticleTab | null }) {
       </div>
       {tab === "vlogs" ? (
         vlogs.length ? (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {vlogs.map((v) => (
               <VideoRow key={v.id} v={v} />
             ))}
@@ -1058,7 +1058,7 @@ export function LifeArticles({ tab: initial }: { tab: ArticleTab | null }) {
           <p className="py-10 text-center text-sm text-ink-soft">{t.noResults}</p>
         )
       ) : list.filter(match).length ? (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="pastel-cycle flex flex-col gap-2.5">
           {list.filter(match).map((a) => (
             <ArticleRow key={a.id} a={a} />
           ))}
@@ -1165,7 +1165,7 @@ export function LifeArticleView({ id }: { id: string }) {
         {related.length > 0 && (
           <section className="mt-8">
             <SectionTitle title={t.relatedArticles} />
-            <ul className="flex flex-col gap-2.5">
+            <ul className="pastel-cycle flex flex-col gap-2.5">
               {related.map((x) => (
                 <ArticleRow key={x.id} a={x} />
               ))}

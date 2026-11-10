@@ -154,7 +154,7 @@ function TopicCard({ t }: { t: FoodTopic }) {
 }
 
 function Row({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
+  return <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
 }
 
 /* ---------- home ---------- */
@@ -203,7 +203,7 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
 
       {hits ? (
         hits.length ? (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {hits.map((v) => (
               <VideoRow key={v.id} v={v} />
             ))}
@@ -247,7 +247,7 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
             </section>
           )}
 
-          <section className="grid grid-cols-2 gap-3">
+          <section className="pastel-cycle grid grid-cols-2 gap-3">
             <Link href="/korea-life/food/categories" className={`flex items-center gap-3 p-3.5 ${CARD}`}>
               <span className={`grid size-11 place-items-center rounded-2xl text-white ${GRAD}`}>
                 <BowlI size={22} />
@@ -375,7 +375,7 @@ export function FoodVideoView({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="mt-5 flex justify-between gap-1">
+      <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <Action icon={<HeartIcon filled={reaction === 1} />} label={compact(f.likesOf(v.id), locale)} on={reaction === 1} onClick={() => f.react(v.id, 1)} disabled={!f.signedIn} />
         <Action icon={<ThumbI size={21} down />} label={t.dislike} on={reaction === -1} onClick={() => f.react(v.id, -1)} disabled={!f.signedIn} />
         <Action icon={<BookmarkI size={20} filled={saved} />} label={t.save} on={saved} onClick={() => f.toggleSave(v.id)} disabled={!f.signedIn} />
@@ -440,7 +440,7 @@ export function FoodCategories({ images, videos }: { images: CardImages; videos:
         <BackButton href="/korea-life/food" label={t.backToFood} />
         <h1 className="flex-1 font-display text-[23px] font-extrabold">{t.categoriesTitle}</h1>
       </header>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="pastel-cycle grid grid-cols-2 gap-3">
         {FOOD_CATEGORIES.map((c) => (
           <Link key={c} href={`/korea-life/food/browse?cat=${c}`} className={`overflow-hidden ${CARD}`}>
             <span className="relative block aspect-[5/4] bg-[linear-gradient(140deg,var(--mu-d),var(--mu-c))]">
@@ -483,7 +483,7 @@ export function FoodBrowse({ cat, topic, q }: { cat: FoodCategory | null; topic:
         </div>
       </header>
       {list.length ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="pastel-cycle grid grid-cols-2 gap-3">
           {list.map((v) => (
             <VideoCard key={v.id} v={v} />
           ))}
@@ -516,7 +516,7 @@ export function FoodPlaylists() {
           {t.playlists}
         </h1>
       </header>
-      <ul className="flex flex-col gap-3">
+      <ul className="pastel-cycle flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.id}>
             <Link href={`/korea-life/food/playlist/${r.id}`} className={`flex items-center gap-3.5 p-2 pe-3 ${CARD}`}>
@@ -564,7 +564,7 @@ export function FoodPlaylistView({ id }: { id: string }) {
         </div>
       </header>
       {list.length ? (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="pastel-cycle flex flex-col gap-2.5">
           {list.map((v) => (
             <VideoRow key={v.id} v={v} />
           ))}

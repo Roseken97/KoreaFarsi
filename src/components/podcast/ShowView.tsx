@@ -124,7 +124,7 @@ export function ShowView({ id }: { id: string }) {
             {t.episodesTitle.replace("{n}", formatNumber(episodes.length, locale))}
           </h2>
           {episodes.length ? (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="pastel-cycle flex flex-col gap-2.5">
               {episodes.map((e) => (
                 <EpisodeRow key={e.id} ep={e} queue={ids} />
               ))}

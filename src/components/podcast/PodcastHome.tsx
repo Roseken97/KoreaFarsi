@@ -129,13 +129,13 @@ export function PodcastHome({
       {hits ? (
         <section className="flex flex-col gap-4">
           {hits.shows.length > 0 && (
-            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+            <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
               {hits.shows.map((s) => (
                 <ShowTile key={s.id} show={s} count={p.episodesOf(s.id).length} />
               ))}
             </div>
           )}
-          <ul className="flex flex-col gap-2.5">
+          <ul className="pastel-cycle flex flex-col gap-2.5">
             {hits.episodes.map((e) => (
               <EpisodeRow key={e.id} ep={e} queue={hits.episodes.map((x) => x.id)} showNumber={false} />
             ))}
@@ -161,7 +161,7 @@ export function PodcastHome({
           {trending.length > 0 && (
             <section className="mb-7">
               <SectionTitle icon={<FlameI size={22} />} title={t.trending} />
-              <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+              <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
                 {trending.map((s) => (
                   <ShowTile key={s.id} show={s} count={p.episodesOf(s.id).length} />
                 ))}
@@ -172,7 +172,7 @@ export function PodcastHome({
           {latest.length > 0 && (
             <section className="mb-7">
               <SectionTitle icon={<ListI size={22} />} title={t.latest} href="/korea-life/podcast/library" seeAll={t.library} />
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {latest.map((e) => (
                   <EpisodeRow key={e.id} ep={e} queue={latest.map((x) => x.id)} showNumber={false} />
                 ))}
@@ -183,7 +183,7 @@ export function PodcastHome({
           {p.playlists.length > 0 && (
             <section>
               <SectionTitle title={t.suggested} href="/korea-life/podcast/library" seeAll={t.library} />
-              <ul className="flex flex-col gap-2.5">
+              <ul className="pastel-cycle flex flex-col gap-2.5">
                 {p.playlists.map((pl) => (
                   <PlaylistRow key={pl.id} href={`/korea-life/podcast/playlist/${pl.id}`} title={locale === "en" ? pl.title_en || pl.title : pl.title} count={pl.episode_ids.length} cover={pl.cover_url} coverVideo={pl.cover_video_url} />
                 ))}
@@ -276,7 +276,7 @@ export function PodcastLibrary() {
         </form>
       )}
 
-      <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
+      <nav className="pastel-cycle -mx-4 mb-5 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]">
         {tabs.map(({ k, label }) => (
           <button
             key={k}
@@ -290,7 +290,7 @@ export function PodcastLibrary() {
       </nav>
 
       {tab === "mine" && (
-        <ul className="flex flex-col gap-3">
+        <ul className="pastel-cycle flex flex-col gap-3">
           <PlaylistRow href="/korea-life/podcast/playlist/saved" title={t.savedTitle} count={eps(p.saved).length} cover={null} />
           {p.userPlaylists.map((pl) => (
             <PlaylistRow
@@ -311,7 +311,7 @@ export function PodcastLibrary() {
         <EpisodeList episodes={eps(tab === "liked" ? p.liked : p.saved)} empty={t.emptyList} />
       )}
       {tab === "followed" && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="pastel-cycle grid grid-cols-2 gap-3">
           {p.shows
             .filter((s) => p.followed.includes(s.id))
             .map((s) => (
@@ -328,7 +328,7 @@ function EpisodeList({ episodes, empty, onRemove }: { episodes: PodcastEpisode[]
   if (!episodes.length) return <p className="py-10 text-center text-sm text-ink-soft">{empty}</p>;
   const ids = episodes.map((e) => e.id);
   return (
-    <ul className="flex flex-col gap-2.5">
+    <ul className="pastel-cycle flex flex-col gap-2.5">
       {episodes.map((e) => (
         <EpisodeRow key={e.id} ep={e} queue={ids} showNumber={false} onMore={onRemove ? () => onRemove(e.id) : undefined} />
       ))}
