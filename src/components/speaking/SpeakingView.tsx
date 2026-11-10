@@ -3,7 +3,7 @@
 import { AiCoach } from "@/components/ai-practice/AiCoach";
 import { useSpeechHeard } from "@/components/ai-practice/useSpeechHeard";
 import { useEffect, useRef, useState } from "react";
-import { CARD, CheckG, ChatG, Empty, LessonPicker, MicG, PlayG, PracticeBanner, PracticeHeader, PrevNext, ProgressCard, PURPLE, ReplayG, SpeakerG, speakKorean } from "@/components/ai-practice/kit";
+import { CARD, CheckG, ChatG, Empty, LessonPicker, MicG, PlayG, PracticeBanner, PracticeHeader, PrevNext, ProgressCard, PURPLE, ReplayG, SpeakerG, speakKorean, DemoNote } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
 import { saveModeProgress } from "@/lib/ai-modes/actions";
@@ -73,7 +73,7 @@ export function SpeakingView({ data }: { data: SpeakData }) {
   function markDone() {
     if (!p) return;
     setDone((d) => ({ ...d, [p.id]: true }));
-    if (data.signedIn) void saveModeProgress("speak", p.id, true, null);
+    if (data.signedIn && !data.demo) void saveModeProgress("speak", p.id, true, null);
   }
 
   if (!data.ready) return <Empty text={c.notReady} />;
@@ -89,6 +89,7 @@ export function SpeakingView({ data }: { data: SpeakData }) {
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
       <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={MicG} back="/ai-hub" backLabel={c.back} />
       <LessonPicker items={data.topics.map((t) => ({ id: t.id, label: locale === "en" ? t.title : t.title_fa || t.title }))} activeId={topic.id} base="/ai-hub/speak" />
+      {data.demo && <DemoNote locale={locale} />}
       <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={topic.banner_url} Icon={ChatG} />
       <ProgressCard left={c.of.replace("{n}", nf(index + 1)).replace("{total}", nf(prompts.length))} right={`${c.topic.replace("{n}", nf(topic.topic_no))} : ${label}`} fraction={doneCount / prompts.length} />
 

@@ -145,3 +145,12 @@ export function speakKorean(text: string): boolean {
   synth.speak(u);
   return true;
 }
+
+/** Shown while the built-in sample content stands in for real lessons. */
+export function DemoNote({ locale }: { locale: string }) {
+  return (
+    <p className="rounded-2xl bg-[#fff4d6] px-4 py-2 text-center text-[12.5px] font-semibold text-[#8a6100]">
+      {locale === "en" ? "Sample content: real lessons appear here once they are published." : "محتوای نمونه: بعد از انتشار درس‌ها از پنل ادمین، محتوای واقعی اینجا نمایش داده می‌شود."}
+    </p>
+  );
+}

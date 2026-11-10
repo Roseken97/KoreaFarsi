@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookG, BulbG, CARD, CheckG, CrossG, Empty, PracticeBanner, PracticeHeader, ProgressCard, PURPLE, SpeakerG, speakKorean } from "@/components/ai-practice/kit";
+import { BookG, BulbG, CARD, CheckG, CrossG, Empty, PracticeBanner, PracticeHeader, ProgressCard, PURPLE, SpeakerG, speakKorean, DemoNote } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
 import { saveModeProgress } from "@/lib/ai-modes/actions";
@@ -29,6 +29,7 @@ export function GrammarView({ data }: { data: GrammarData }) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
       <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={BookG} back="/ai-hub" backLabel={c.back} />
+      {data.demo && <DemoNote locale={locale} />}
       <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={data.points[0]?.banner_url ?? null} Icon={BookG} />
       <ProgressCard left={nf(data.points.length)} right={c.learned.replace("{n}", nf(learned)).replace("{total}", nf(data.points.length))} fraction={learned / data.points.length} />
 
@@ -47,7 +48,7 @@ export function GrammarView({ data }: { data: GrammarData }) {
           <li key={g.id}>
             <Point g={g} c={c} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} learned={!!done[g.id]} onLearned={() => {
               setDone((d) => ({ ...d, [g.id]: true }));
-              if (data.signedIn) void saveModeProgress("grammar", g.id, true, g.quiz.length);
+              if (data.signedIn && !data.demo) void saveModeProgress("grammar", g.id, true, g.quiz.length);
             }} />
           </li>
         ))}

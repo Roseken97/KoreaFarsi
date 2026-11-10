@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { BulbG, CARD, CheckG, CrossG, Empty, HeadG, LessonPicker, PlayG, PracticeBanner, PracticeHeader, PrevNext, ProgressCard, PURPLE } from "@/components/ai-practice/kit";
+import { BulbG, CARD, CheckG, CrossG, Empty, HeadG, LessonPicker, PlayG, PracticeBanner, PracticeHeader, PrevNext, ProgressCard, PURPLE, DemoNote } from "@/components/ai-practice/kit";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
@@ -47,7 +47,7 @@ export function ListeningView({ data }: { data: ListenData }) {
     if (!q || answered) return;
     const next = { ...picked, [q.id]: i };
     setPicked(next);
-    if (data.signedIn) void saveModeProgress("listen", q.id, true, i === q.answer ? 1 : 0);
+    if (data.signedIn && !data.demo) void saveModeProgress("listen", q.id, true, i === q.answer ? 1 : 0);
   }
   function move(i: number) {
     stopAt.current = null;
@@ -65,17 +65,18 @@ export function ListeningView({ data }: { data: ListenData }) {
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
       <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={HeadG} back="/ai-hub" backLabel={c.back} />
       <LessonPicker items={data.lessons.map((l) => ({ id: l.id, label: locale === "en" ? l.title : l.title_fa || l.title }))} activeId={lesson.id} base="/ai-hub/listen" />
+      {data.demo && <DemoNote locale={locale} />}
       <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={lesson.banner_url} Icon={HeadG} />
       <ProgressCard left={c.of.replace("{n}", nf(index + 1)).replace("{total}", nf(qs.length))} right={`${c.lesson.replace("{n}", nf(lesson.lesson_no))} : ${label}`} fraction={Object.keys(picked).length / qs.length} />
 
       <section className={`overflow-hidden p-2 ${CARD} rounded-[26px]`}>
         <VideoPlayer
           loadSrc={() => getListenVideoUrl(lesson.id)}
-          enabled={data.signedIn}
+          enabled={data.signedIn && !data.demo}
           poster={lesson.poster_url}
           transcript={[]}
           durationHint={lesson.duration_seconds}
-          labels={{ play: "play", cc: "CC", speed: "speed", fullscreen: "fullscreen", unavailable: data.signedIn ? null : c.signIn }}
+          labels={{ play: "play", cc: "CC", speed: "speed", fullscreen: "fullscreen", unavailable: data.demo ? "—" : data.signedIn ? null : c.signIn }}
           onTime={onTime}
           controlRef={control}
         />

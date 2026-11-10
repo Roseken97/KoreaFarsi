@@ -5,7 +5,7 @@ import { useSpeechHeard } from "@/components/ai-practice/useSpeechHeard";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
-import { BackG, BookG, BookmarkG, CheckG, ChevronG, HeadG, LessonPicker, MicG, MoreG, PencilG, PlayG, PURPLE, ReplayG, ROUND, type P } from "@/components/ai-practice/kit";
+import { BackG, BookG, BookmarkG, CheckG, ChevronG, HeadG, LessonPicker, MicG, MoreG, PencilG, PlayG, PURPLE, ReplayG, ROUND, type P, DemoNote } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
 import { getShadowVideoUrl, saveShadowProgress } from "@/lib/shadowing/actions";
@@ -50,11 +50,11 @@ export function ShadowingView({ data }: { data: ShadowData }) {
     (id: string, patch: Partial<Mark>) => {
       setMarks((m) => {
         const next = { ...(m[id] ?? EMPTY_MARK), ...patch };
-        if (data.signedIn) void saveShadowProgress(id, { listened: next.listened, repeated: next.repeated, written: next.written });
+        if (data.signedIn && !data.demo) void saveShadowProgress(id, { listened: next.listened, repeated: next.repeated, written: next.written });
         return { ...m, [id]: next };
       });
     },
-    [data.signedIn],
+    [data.signedIn, data.demo],
   );
 
   // Play one sentence from the video, and pause at its end.
@@ -156,6 +156,7 @@ export function ShadowingView({ data }: { data: ShadowData }) {
         </button>
       </header>
 
+      {data.demo && <DemoNote locale={locale} />}
       <LessonPicker items={data.lessons.map((l) => ({ id: l.id, label: locale === "en" ? l.title : l.title_fa || l.title }))} activeId={lesson.id} base="/ai-hub/shadow" />
 
       {/* banner */}
@@ -194,11 +195,11 @@ export function ShadowingView({ data }: { data: ShadowData }) {
       <section className="overflow-hidden rounded-[26px] bg-white p-2 shadow-[0_14px_30px_-18px_rgba(76,45,160,0.4)] ring-1 ring-[#efeaf8]">
         <VideoPlayer
           loadSrc={() => getShadowVideoUrl(lesson.id)}
-          enabled={data.signedIn}
+          enabled={data.signedIn && !data.demo}
           poster={lesson.poster_url}
           transcript={[]}
           durationHint={lesson.duration_seconds}
-          labels={{ play: "play", cc: "CC", speed: "speed", fullscreen: "fullscreen", unavailable: data.signedIn ? null : c.signIn }}
+          labels={{ play: "play", cc: "CC", speed: "speed", fullscreen: "fullscreen", unavailable: data.demo ? "—" : data.signedIn ? null : c.signIn }}
           onTime={onTime}
           controlRef={control}
         />
