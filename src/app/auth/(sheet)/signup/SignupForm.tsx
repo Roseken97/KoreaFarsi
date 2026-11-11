@@ -185,9 +185,8 @@ export function SignupForm({ next, image, levelCourses }: { next: string; image?
       </form>
 
       <OrDivider label={m.auth.orSignupWith} />
-      <div className="flex justify-center">
-        <GoogleButton next={successPath} onError={setFormError} round />
-      </div>
+      {/* The same Google button as the app's sign-in (full width, redirect flow), landing straight in the app. */}
+      <GoogleButton next={next} onError={setFormError} />
 
       <p className="mt-auto pt-6 text-center text-sm text-ink-soft">
         {t.haveAccount}{" "}

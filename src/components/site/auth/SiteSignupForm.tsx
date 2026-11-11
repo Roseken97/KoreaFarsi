@@ -127,8 +127,8 @@ export function SiteSignupForm({ next }: { next: string }) {
         {m.auth.orSignupWith}
         <span className="h-px flex-1 bg-white/15" />
       </div>
-      <div className="flex justify-center" onClickCapture={askLevelAfterSignup}>
-        <GoogleButton next={next} onError={setFormError} round />
+      <div onClickCapture={askLevelAfterSignup}>
+        <GoogleButton next={next} onError={setFormError} />
       </div>
 
       <p className="m-0 text-center text-sm text-[#C9BEE3]">
