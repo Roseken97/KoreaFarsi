@@ -20,7 +20,7 @@ export function PodcastBannerFallback() {
   const { m } = useI18n();
   const t = m.podcast.banner;
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(120deg,var(--mu-deep)_0%,var(--mu-t)_55%,var(--mu-a)_100%)] p-5 text-white">
+    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(120deg,var(--mu-t)_0%,var(--mu-a)_55%,var(--mu-b)_100%)] p-5 text-white">
       <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-0 size-full opacity-60" aria-hidden="true">
         {Array.from({ length: 34 }, (_, i) => {
           // Whole numbers, so the server and the browser draw identical bars (no hydration mismatch).

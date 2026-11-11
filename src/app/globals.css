@@ -369,7 +369,7 @@ body {
 
 /* HaruKorea sections share Music's palette vars; --mu-deep is the dark, palette-tinted tone for banners and overlays. */
 .music-theme {
-  --mu-deep: color-mix(in srgb, var(--mu-t) 55%, #1d1533);
+  --mu-deep: color-mix(in srgb, var(--mu-a) 78%, #3a2a78);
 }
 
 /* HaruKorea sections are multicoloured like Music: every item in a row, list or grid marked .pastel-cycle takes the
@@ -382,7 +382,7 @@ body {
 .pastel-cycle > :nth-child(7n+6) { --mu-a: #d9a21f; --mu-b: #f2c75a; --mu-c: #f8de99; --mu-d: #fff3d2; --mu-e: #fffaec; --mu-t: #a97a0e; } /* butter */
 .pastel-cycle > :nth-child(7n+7) { --mu-a: #e85d78; --mu-b: #f798a8; --mu-c: #fbc6cf; --mu-d: #ffe6ea; --mu-e: #fff4f6; --mu-t: #c4445f; } /* coral */
 .pastel-cycle > * {
-  --mu-deep: color-mix(in srgb, var(--mu-t) 55%, #1d1533);
+  --mu-deep: color-mix(in srgb, var(--mu-a) 78%, #3a2a78);
 }
 
 /* Social coins (bookstore community banner): one full turn, so the logo's thickness shows as it spins. */

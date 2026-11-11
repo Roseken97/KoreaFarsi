@@ -100,7 +100,7 @@ export function PremiumCard({ offer, title, body }: { offer: ProductOffer | null
   const { m, locale } = useI18n();
   const t = m.podcast;
   return (
-    <div className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,var(--mu-deep)_0%,color-mix(in_srgb,var(--mu-deep)_80%,black)_55%,var(--mu-deep)_100%)] p-4 text-white shadow-[0_18px_40px_-20px_color-mix(in_srgb,var(--mu-deep)_90%,transparent)]">
+    <div className="relative overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,var(--mu-t)_0%,var(--mu-a)_55%,var(--mu-b)_100%)] p-4 text-white shadow-[0_18px_40px_-20px_color-mix(in_srgb,var(--mu-deep)_90%,transparent)]">
       <span className="pointer-events-none absolute -top-10 -end-10 size-40 rounded-full bg-(--mu-a)/25 blur-3xl" aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
