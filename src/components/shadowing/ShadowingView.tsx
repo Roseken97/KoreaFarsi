@@ -126,7 +126,29 @@ export function ShadowingView({ data }: { data: ShadowData }) {
   useEffect(() => () => recorder.current?.stop(), []);
 
   if (!data.ready) return <Empty text={c.notReady} />;
-  if (!lesson || total === 0) return <Empty text={c.empty} />;
+  if (!lesson) return <Empty text={c.empty} />;
+  // A lesson with its video but no sentences yet: show the video so the upload can be checked, and say what is missing.
+  if (total === 0)
+    return (
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
+        <Link href="/ai-hub" aria-label={c.back} className={ROUND}>
+          <BackG size={22} />
+        </Link>
+        <section className="overflow-hidden rounded-[26px] bg-white p-2 shadow-[0_14px_30px_-18px_rgba(76,45,160,0.4)] ring-1 ring-[#efeaf8]">
+          <VideoPlayer
+            loadSrc={() => getShadowVideoUrl(lesson.id)}
+            enabled={data.signedIn}
+            poster={lesson.poster_url}
+            transcript={[]}
+            durationHint={lesson.duration_seconds}
+            labels={{ play: "play", cc: "CC", speed: "speed", fullscreen: "fullscreen", unavailable: data.signedIn ? null : c.signIn }}
+          />
+        </section>
+        <p className="rounded-2xl bg-[#fff4d6] px-4 py-3 text-center text-[13px] font-semibold text-[#8a6100]">
+          {locale === "en" ? "This lesson has no sentences yet. Add them in Admin → AI practice." : "این درس هنوز جمله ندارد. جمله‌ها را در ادمین ← تمرین هوش مصنوعی اضافه کن."}
+        </p>
+      </div>
+    );
 
   const lessonLabel = c.lesson.replace("{n}", numFmt(lesson.lesson_no));
   const sub = locale === "en" ? lesson.title : lesson.subtitle_fa || "";

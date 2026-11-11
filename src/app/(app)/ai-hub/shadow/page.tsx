@@ -10,6 +10,6 @@ export const metadata: Metadata = { title: "Shadowing", robots: NOINDEX };
 export default async function ShadowingPage({ searchParams }: PageProps<"/ai-hub/shadow">) {
   const p = await searchParams;
   const real = await getShadowingData(typeof p.lesson === "string" ? p.lesson : null);
-  const data = real.lesson && real.lesson.sentences.length > 0 ? real : demoShadow(real.signedIn);
+  const data = real.lesson ? real : demoShadow(real.signedIn);
   return <ShadowingView key={data.lesson?.id ?? "none"} data={data} />;
 }
