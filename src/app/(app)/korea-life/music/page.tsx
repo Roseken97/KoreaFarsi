@@ -19,7 +19,7 @@ export default async function MusicPage({ searchParams }: PageProps<"/korea-life
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
       autoPlay={play}
       banner={
-        <Hero placement="music" locale={locale} size="lg">
+        <Hero placement="music" locale={locale} size="md">
           <MusicBannerFallback />
         </Hero>
       }

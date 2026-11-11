@@ -17,11 +17,11 @@ export async function Hero({
 }: {
   placement: AnnouncementPlacement;
   locale: Locale;
-  size?: "sm" | "lg";
+  size?: "sm" | "md" | "lg";
   children?: React.ReactNode;
 }) {
   const announcements = await getActiveAnnouncements(placement);
-  const height = size === "lg" ? "h-40" : "h-24";
+  const height = size === "lg" ? "h-48" : size === "md" ? "h-40" : "h-28";
 
   if (announcements.length === 0) {
     return <section className={`relative overflow-hidden rounded-hero bg-gradient-to-br from-blush-soft via-cream to-sage-soft shadow-lift ${height}`}>{children}</section>;

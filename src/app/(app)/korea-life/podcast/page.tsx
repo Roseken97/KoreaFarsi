@@ -17,7 +17,7 @@ export default async function PodcastPage({ searchParams }: PageProps<"/korea-li
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
       openEpisode={typeof params.ep === "string" ? params.ep : null}
       banner={
-        <Hero placement="podcast" locale={locale} size="lg">
+        <Hero placement="podcast" locale={locale} size="md">
           <PodcastBannerFallback />
         </Hero>
       }
