@@ -18,6 +18,11 @@ export type StoryChapter = {
   has_audio: boolean;
 };
 
+/** An episode in a chapter's list (its pages are fetched when it is opened). */
+export type StoryEpisode = { id: string; chapter_id: string; number: number; title: string | null; title_fa: string | null; page_count: number };
+/** One short page of an episode: a few lines, an optional picture and its own voice (signed URL). */
+export type StoryEpisodePage = { id: string; position: number; text_ko: string | null; text_fa: string | null; image_url: string | null; audio_url: string | null; duration_seconds: number | null };
+
 export type StoryBook = {
   id: string;
   title: string;
@@ -35,12 +40,13 @@ export type StoryBook = {
   created_at: string;
 };
 
-export type StoryProgress = { book_id: string; chapter_id: string; position: number; updated_at: string };
+export type StoryProgress = { book_id: string; chapter_id: string; position: number; updated_at: string; episode_id?: string | null; page_index?: number | null };
 export type StoryMark = { id: string; chapter_id: string; page: number; note: string | null; created_at: string };
 
 export type StoryData = {
   books: StoryBook[];
   chapters: StoryChapter[];
+  episodes: StoryEpisode[];
   favorites: string[];
   progress: StoryProgress[];
   marks: StoryMark[];
@@ -48,6 +54,8 @@ export type StoryData = {
 };
 
 /** Admin rows. */
+export type StoryEpisodeRow = StoryEpisode & { is_available: boolean };
+export type StoryPageRow = { id: string; episode_id: string; position: number; text_ko: string | null; text_fa: string | null; image_url: string | null; audio_path: string | null; duration_seconds: number | null };
 export type StoryBookRow = StoryBook & { is_available: boolean; is_preview: boolean; sort_order: number };
 export type StoryChapterRow = Omit<StoryChapter, "has_audio"> & { audio_path: string | null; is_available: boolean };
 

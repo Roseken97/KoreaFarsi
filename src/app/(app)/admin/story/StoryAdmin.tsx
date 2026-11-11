@@ -22,6 +22,7 @@ import {
 import { STORY_CATEGORIES, type StoryBookRow, type StoryCategory, type StoryChapterRow, type StoryPage } from "@/lib/story/types";
 import { createClient } from "@/lib/supabase/client";
 import { Check, Labeled, LyricsSync, textareaClass } from "../music/MusicAdmin";
+import { EpisodesAdmin } from "./EpisodesAdmin";
 
 type Status = { tone: "error" | "success"; text: string } | null;
 const selectClass = "h-13 rounded-field border border-line bg-surface px-4 text-[15px] outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";
@@ -359,6 +360,7 @@ export function StoryAdmin({ books, chapters }: { books: StoryBookRow[]; chapter
   const [book, setBook] = useState(EMPTY_BOOK);
   const [open, setOpen] = useState<string | null>(books[0]?.id ?? null);
   const [chapter, setChapter] = useState<StoryChapterInput | null>(null);
+  const [episodesOf, setEpisodesOf] = useState<StoryChapterRow | null>(null);
   const [round, setRound] = useState(0);
   const [status, setStatus] = useState<Status>(null);
   const done = (msg: string) => {
@@ -436,6 +438,9 @@ export function StoryAdmin({ books, chapters }: { books: StoryBookRow[]; chapter
                     {!c.is_available && " · hidden"}
                   </p>
                 </div>
+                <button onClick={() => setEpisodesOf(episodesOf?.id === c.id ? null : c)} className="rounded-full bg-teal px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                  Episodes
+                </button>
                 <button
                   onClick={() =>
                     setChapter({
@@ -469,6 +474,9 @@ export function StoryAdmin({ books, chapters }: { books: StoryBookRow[]; chapter
               </li>
             ))}
           </ul>
+          {episodesOf && episodesOf.book_id === current.id && (
+            <EpisodesAdmin key={episodesOf.id} chapterId={episodesOf.id} chapterLabel={[episodesOf.title, episodesOf.title_fa].filter(Boolean).join(" · ") || `Chapter ${episodesOf.number}`} onClose={() => setEpisodesOf(null)} />
+          )}
           <ChapterForm key={`c-${chapter?.id ?? "new"}-${current.id}-${round}`} initial={chapter ?? EMPTY_CHAPTER(current.id, ofBook(current.id).length + 1)} onDone={done} />
         </section>
       )}

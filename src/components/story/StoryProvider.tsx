@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { addStoryMark, deleteStoryMark, saveStoryProgress, setStoryFavorite } from "@/lib/story/actions";
-import type { StoryBook, StoryChapter, StoryData, StoryMark, StoryProgress } from "@/lib/story/types";
+import { addStoryMark, deleteStoryMark, saveStoryEpisodeProgress, saveStoryProgress, setStoryFavorite } from "@/lib/story/actions";
+import type { StoryBook, StoryChapter, StoryData, StoryEpisode, StoryMark, StoryProgress } from "@/lib/story/types";
 
 /* ---------- reading settings (per device) ---------- */
 
@@ -43,6 +43,9 @@ type StoryState = StoryData & {
   bookById: Map<string, StoryBook>;
   chapterById: Map<string, StoryChapter>;
   chaptersOf: (bookId: string) => StoryChapter[];
+  episodesOf: (chapterId: string) => StoryEpisode[];
+  episodeById: Map<string, StoryEpisode>;
+  saveEpisodeProgress: (bookId: string, chapterId: string, episodeId: string, pageIndex: number) => void;
   progressOf: (bookId: string) => StoryProgress | undefined;
   toggleFavorite: (bookId: string) => void;
   saveProgress: (bookId: string, chapterId: string, position: number) => void;
@@ -69,6 +72,12 @@ export function StoryProvider({ data, children }: { data: StoryData; children: R
     for (const c of data.chapters) m.set(c.book_id, [...(m.get(c.book_id) ?? []), c]);
     return m;
   }, [data.chapters]);
+  const episodeById = useMemo(() => new Map(data.episodes.map((e) => [e.id, e])), [data.episodes]);
+  const byChapter = useMemo(() => {
+    const m = new Map<string, StoryEpisode[]>();
+    for (const e of data.episodes) m.set(e.chapter_id, [...(m.get(e.chapter_id) ?? []), e]);
+    return m;
+  }, [data.episodes]);
   const [favorites, setFavorites] = useState(data.favorites);
   const [progress, setProgress] = useState(data.progress);
   const [marks, setMarks] = useState<StoryMark[]>(data.marks);
@@ -94,6 +103,16 @@ export function StoryProvider({ data, children }: { data: StoryData; children: R
     [data.signedIn],
   );
 
+  const saveEpisodeProgress = useCallback(
+    (bookId: string, chapterId: string, episodeId: string, pageIndex: number) => {
+      if (!data.signedIn) return;
+      const row = { book_id: bookId, chapter_id: chapterId, position: 0, updated_at: new Date().toISOString(), episode_id: episodeId, page_index: pageIndex };
+      setProgress((p) => [row, ...p.filter((x) => x.book_id !== bookId)]);
+      void saveStoryEpisodeProgress(bookId, chapterId, episodeId, pageIndex);
+    },
+    [data.signedIn],
+  );
+
   const addMark = useCallback(async (chapterId: string, page: number, note: string | null) => {
     const res = await addStoryMark(chapterId, page, note);
     if (res) setMarks((m) => [{ id: res.id, chapter_id: chapterId, page, note: note?.trim() || null, created_at: res.created_at }, ...m]);
@@ -113,6 +132,9 @@ export function StoryProvider({ data, children }: { data: StoryData; children: R
     bookById,
     chapterById,
     chaptersOf: (id) => byBook.get(id) ?? [],
+    episodesOf: (id) => byChapter.get(id) ?? [],
+    episodeById,
+    saveEpisodeProgress,
     progressOf: (id) => progress.find((p) => p.book_id === id),
     toggleFavorite,
     saveProgress,

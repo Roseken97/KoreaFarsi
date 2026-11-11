@@ -23,6 +23,7 @@ import { useStory, type ReadTheme } from "./StoryProvider";
 
 const bookHref = (id: string) => `/korea-life/story/book/${id}`;
 const readHref = (id: string) => `/korea-life/story/read/${id}`;
+export const episodeHref = (id: string) => `/korea-life/story/episode/${id}`;
 /** The Persian (or English) title under the Korean one. */
 const subTitle = (b: StoryBook, l: Locale) => (l === "en" ? b.title_en || b.title_fa : b.title_fa || b.title_en);
 const CAT_ICON: Record<"all" | StoryCategory, ReactNode> = {
@@ -395,7 +396,9 @@ export function StoryBookView({ id }: { id: string }) {
   if (!b) return <PodScreen>{<p className={`mt-10 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}</PodScreen>;
   const chapters = s.chaptersOf(b.id);
   const prog = s.progressOf(b.id);
-  const first = prog?.chapter_id ?? chapters[0]?.id;
+  // Chapters with episodes open an episode (like a lesson list); older chapters with one narration open the reader.
+  const firstEpisode = chapters.map((c) => s.episodesOf(c.id)[0]).find(Boolean);
+  const startHref = prog?.episode_id && s.episodeById.has(prog.episode_id) ? episodeHref(prog.episode_id) : prog?.chapter_id ? readHref(prog.chapter_id) : firstEpisode ? episodeHref(firstEpisode.id) : chapters[0] ? readHref(chapters[0].id) : null;
   const fav = s.favorites.includes(b.id);
   const about = locale === "en" ? b.description_en || b.description : b.description;
   return (
@@ -437,8 +440,8 @@ export function StoryBookView({ id }: { id: string }) {
         </p>
       </div>
 
-      {first && (
-        <button type="button" onClick={() => router.push(readHref(first))} className="mx-auto mt-6 flex flex-col items-center gap-2">
+      {startHref && (
+        <button type="button" onClick={() => router.push(startHref)} className="mx-auto mt-6 flex flex-col items-center gap-2">
           <span className="grid size-16 place-items-center rounded-full bg-white/10 ring-2 ring-white/80 backdrop-blur-md transition active:scale-95">
             <PlayGlyph size={26} className="translate-x-[2px]" />
           </span>
@@ -459,6 +462,36 @@ export function StoryBookView({ id }: { id: string }) {
           <ul className="pastel-cycle flex flex-col gap-2">
             {chapters.map((c) => {
               const here = prog?.chapter_id === c.id;
+              const eps = s.episodesOf(c.id);
+              if (eps.length > 0)
+                return (
+                  <li key={c.id} className="rounded-[20px] bg-white/5 p-3 ring-1 ring-white/10 backdrop-blur-md">
+                    <div className="mb-2 flex items-center gap-3 px-1">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-[13px] font-bold tabular-nums">{formatNumber(c.number, locale)}</span>
+                      <span className="min-w-0 flex-1">
+                        {c.title && <span lang="ko" className="block truncate text-[15px] font-bold">{c.title}</span>}
+                        <span className="block truncate text-[12.5px] text-white/65" dir="auto">{c.title_fa || t.chapter.replace("{n}", formatNumber(c.number, locale))}</span>
+                      </span>
+                      <span className="text-[12px] text-white/55">{locale === "en" ? `${eps.length} episodes` : `${formatNumber(eps.length, locale)} اپیزود`}</span>
+                    </div>
+                    <ul className="flex flex-col gap-1.5">
+                      {eps.map((e) => {
+                        const on = prog?.episode_id === e.id;
+                        return (
+                          <li key={e.id}>
+                            <Link href={episodeHref(e.id)} className={`flex items-center gap-3 rounded-[14px] px-3 py-2.5 ${on ? "bg-white/15 ring-1 ring-(--mu-b)" : "bg-white/5"}`}>
+                              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-(--mu-a)/80 text-[12px] font-bold tabular-nums">{formatNumber(e.number, locale)}</span>
+                              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold" dir="auto">
+                                {(locale === "en" ? e.title : e.title_fa || e.title) || (locale === "en" ? `Episode ${e.number}` : `اپیزود ${formatNumber(e.number, locale)}`)}
+                              </span>
+                              <span className="text-[11.5px] text-white/55">{locale === "en" ? `${e.page_count} pages` : `${formatNumber(e.page_count, locale)} صفحه`}</span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                );
               return (
                 <li key={c.id}>
                   <Link href={readHref(c.id)} className={`flex items-center gap-3 rounded-[18px] p-3 ring-1 backdrop-blur-md ${here ? "bg-white/15 ring-(--mu-b)" : "bg-white/5 ring-white/10"}`}>
@@ -564,7 +597,7 @@ function KaraokeLine({ text, state, start, end, getTime, rtl, className }: { tex
  * 16:9 frames that turn like a book page (hinged on the left edge, as Korean books open). Forward: the shown page
  * lifts and turns away over the next one. Back: the previous page turns back in on top.
  */
-function PageFlip({ pages, index, onSwipe, overlay }: { pages: StoryPage[]; index: number; onSwipe: (dir: 1 | -1) => void; overlay?: ReactNode }) {
+export function PageFlip({ pages, index, onSwipe, overlay }: { pages: StoryPage[]; index: number; onSwipe: (dir: 1 | -1) => void; overlay?: ReactNode }) {
   const [st, setSt] = useState({ cur: index, prev: null as number | null, forward: true, key: 0 });
   if (st.cur !== index) setSt({ cur: index, prev: st.cur, forward: index > st.cur, key: st.key + 1 });
   const startX = useRef<number | null>(null);
