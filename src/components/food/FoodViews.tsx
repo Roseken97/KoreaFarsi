@@ -90,6 +90,23 @@ function VideoRow({ v }: { v: FoodVideo }) {
   );
 }
 
+/** Default announcement slot while no banner is published in Admin → Announcements. */
+function FoodBanner() {
+  const { m } = useI18n();
+  return (
+    <div className="relative h-40 overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] p-5 text-white shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-t)_75%,transparent)]">
+      <span className="absolute -end-6 -top-6 size-32 rounded-full bg-white/15" aria-hidden="true" />
+      <span className="absolute end-5 bottom-4 grid size-14 place-items-center rounded-[20px] bg-white/20 ring-1 ring-white/40 backdrop-blur-md">
+        <BowlI size={30} />
+      </span>
+      <span className="relative flex h-full max-w-[68%] flex-col justify-center gap-1">
+        <span className="font-display text-[22px] leading-tight font-extrabold">{m.food.metaTitle}</span>
+        <span className="text-[13px] text-white/85">{m.food.subtitle}</span>
+      </span>
+    </div>
+  );
+}
+
 /** Big swipeable featured card with "New Video" badge, title and play, dots below (reference hero). */
 function HeroCarousel({ videos }: { videos: FoodVideo[] }) {
   const { m, locale } = useI18n();
@@ -115,7 +132,7 @@ function HeroCarousel({ videos }: { videos: FoodVideo[] }) {
           if (dx < -40) setAt((a) => Math.max(0, Math.min(videos.length - 1, a + dir)));
           else if (dx > 40) setAt((a) => Math.max(0, Math.min(videos.length - 1, a - dir)));
         }}
-        className="relative h-[196px] cursor-pointer touch-pan-y overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-t))] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-t)_75%,transparent)] select-none"
+        className="relative h-40 cursor-pointer touch-pan-y overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-t))] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-t)_75%,transparent)] select-none"
       >
         <span key={v.id} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
           <CoverMedia image={v.thumbnail_url} video={null} sizes="420px" priority />
@@ -215,13 +232,7 @@ export function FoodHome({ name, avatar, announcements }: { name: string | null;
         )
       ) : (
         <>
-          {hero.length > 0 && (
-            <section className="mb-5">
-              <HeroCarousel key={cat} videos={hero} />
-            </section>
-          )}
-
-          {announcements && <section className="mb-5">{announcements}</section>}
+          <section className="mb-5">{announcements ?? (hero.length > 0 ? <HeroCarousel key={cat} videos={hero} /> : <FoodBanner />)}</section>
 
           <section className="mb-6">
             <CategoryChips items={chips} active={cat} onChange={(k) => setCat(k as "all" | FoodCategory)} />

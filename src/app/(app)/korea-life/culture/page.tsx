@@ -17,7 +17,7 @@ export default async function CulturePage() {
   return (
     <CultureHome
       // Banners from Admin → Announcements ("HaruKorea Culture only" or "All pages") take the top slot; otherwise the Discover banner shows.
-      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-48" /> : null}
+      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-40" /> : null}
       name={profile?.name?.split(/\s+/)[0] ?? null}
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
       images={images}

@@ -16,7 +16,7 @@ export default async function TravelPage() {
   return (
     <TravelHome
       // Banners from Admin → Announcements ("HaruKorea Travel only" or "All pages") take the top slot; otherwise the Explore banner shows.
-      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-48" /> : null}
+      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-40" /> : null}
       name={profile?.name?.split(/\s+/)[0] ?? null}
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
     />

@@ -159,7 +159,7 @@ function HeroCarousel({ slides }: { slides: Slide[] }) {
           if (dx < -40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a + dir)));
           else if (dx > 40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a - dir)));
         }}
-        className="relative h-[236px] touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-t)_80%,transparent)] select-none"
+        className="relative h-40 touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-t)_80%,transparent)] select-none"
       >
         <span key={s.key} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
           <CoverMedia image={s.image} video={null} sizes="420px" priority />

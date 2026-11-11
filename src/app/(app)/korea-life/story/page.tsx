@@ -16,7 +16,7 @@ export default async function StoryPage() {
   return (
     <StoryHome
       // Banners from Admin → Announcements ("Korea Story only" or "All pages") take the hero slot.
-      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-48" /> : null}
+      announcements={announcements.length ? <AnnouncementCarousel items={announcements} locale={locale} height="h-40" /> : null}
       name={profile?.name?.split(/\s+/)[0] ?? null}
       avatar={{ name: profile?.name ?? null, email: profile?.user.email ?? null, avatarKey: profile?.avatarKey ?? null, customAvatarUrl: profile?.customAvatarUrl ?? null }}
     />

@@ -167,7 +167,7 @@ export function StoryHome({ avatar, announcements }: { name: string | null; avat
         <>
           <section className="mb-5">
             {announcements ?? (
-              <div className="relative h-[200px] overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-deep),var(--mu-t))] text-white shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-deep)_90%,transparent)]">
+              <div className="relative h-40 overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-deep),var(--mu-t))] text-white shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-deep)_90%,transparent)]">
                 {hero?.cover_url && (
                   <span className="absolute inset-y-0 end-0 w-[62%]">
                     <CoverMedia image={hero.cover_url} video={null} sizes="260px" priority />
