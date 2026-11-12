@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DailyPanel } from "@/components/planner/DailyPanel";
@@ -79,6 +80,10 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
           <p className="mt-0.5 text-sm text-ink-soft">{m.planner.subtitle}</p>
         </div>
         <span className="rounded-full bg-surface/80 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">{theme.label}</span>
+      </div>
+
+      <div className="mb-5">
+        <VocabReviewCard locale={locale} />
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>

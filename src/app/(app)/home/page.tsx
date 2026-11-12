@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
@@ -166,6 +167,7 @@ export default async function HomePage() {
 
 
       <div className="mt-8 grid gap-6">
+        <VocabReviewCard locale={locale} />
         {/* Continue Your Journey — circular progress + color block, real once a course exists */}
         <section>
           <h2 className="font-display text-xl font-semibold">{t.continue.title}</h2>

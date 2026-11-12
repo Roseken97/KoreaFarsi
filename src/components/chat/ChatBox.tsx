@@ -75,6 +75,16 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
       if (typeof cfg.topic === "string") setTopic(cfg.topic);
       if (LEVELS.some((l) => l.id === cfg.level)) setLevel(cfg.level);
     } catch {}
+    // A link from the vocabulary review (?talk=…) opens a conversation on that topic with those words.
+    const linked = new URLSearchParams(window.location.search).get("talk");
+    if (linked) {
+      m = "talk";
+      setTopic(linked.slice(0, 300));
+      setMode(m);
+      setMessages([]);
+      setLoaded(true);
+      return;
+    }
     setMode(m);
     setMessages(loadHistory(m));
     setLoaded(true);
@@ -286,6 +296,11 @@ export function ChatBox({ hideHeader = false, onMood }: { hideHeader?: boolean; 
           <p className="rounded-2xl bg-[#f3f0fb] px-4 py-2 text-[13px] text-[#6b6a80]">
             {fa ? "موضوع: " : "Topic: "}
             <b className="text-[#1b1340]">{(TOPICS.find((x) => x.en === topic) ?? { fa: topic, en: topic })[fa ? "fa" : "en"]}</b> · {(LEVELS.find((l) => l.id === level) ?? LEVELS[0])[fa ? "fa" : "en"]}
+            {messages.length === 0 && status?.configured && !limitReached && (
+              <button type="button" onClick={() => ask("안녕하세요!")} className="ms-2 rounded-full bg-[#6a2fd6] px-3 py-1 text-[12px] font-bold text-white">
+                {fa ? "شروع مکالمه" : "Start"}
+              </button>
+            )}
           </p>
         ) : null}
         {mode === "ask" && (

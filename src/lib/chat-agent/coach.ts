@@ -37,10 +37,14 @@ export type CoachRequest = { sessionId: string; ipHash: string; userId: string |
 
 /** Reads and bounds the untrusted request body into a CoachInput (or null). */
 export function readCoachInput(body: Record<string, unknown>): CoachInput | null {
-  const context = body.context === "speak" ? "speak" : body.context === "shadow" ? "shadow" : null;
   const target = clean(body.target);
-  if (!context || !target) return null;
   const situation = clean(body.situation) || undefined;
+  if (body.kind === "write") {
+    const text = clean(body.text, 1200);
+    return body.context === "vocab" && target && text ? { kind: "write", context: "vocab", target, text, situation } : null;
+  }
+  const context = body.context === "speak" ? "speak" : body.context === "shadow" ? "shadow" : null;
+  if (!context || !target) return null;
   if (body.kind === "voice") {
     const heard = clean(body.heard);
     return heard ? { kind: "voice", context, target, heard, situation } : null;
@@ -59,7 +63,8 @@ export async function handleCoach(req: CoachRequest & { input: CoachInput }): Pr
   if (usage.remaining <= 0) return { type: "limited", usage };
 
   const store = chatStore();
-  const asked = req.input.kind === "voice" ? `[voice:${req.input.context}] ${req.input.heard}` : `[question:${req.input.context}] ${req.input.question}`;
+  const i = req.input;
+  const asked = i.kind === "voice" ? `[voice:${i.context}] ${i.heard}` : i.kind === "write" ? `[write:vocab] ${i.text}` : `[question:${i.context}] ${i.question}`;
   if (store) {
     const { error } = await store.from("chat_messages").insert({ session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, role: "user", content: asked, mode: "coach" });
     if (error) console.error("[coach] failed to log:", error.message);
@@ -70,13 +75,13 @@ export async function handleCoach(req: CoachRequest & { input: CoachInput }): Pr
   try {
     const res = await anthropic().messages.create({
       model: chatConfig.model,
-      max_tokens: chatConfig.maxShortOutputTokens,
+      max_tokens: i.kind === "write" ? 1500 : chatConfig.maxShortOutputTokens,
       system: coachPrompt(req.input, req.locale),
-      messages: [{ role: "user", content: req.input.kind === "voice" ? req.input.heard : req.input.question }],
+      messages: [{ role: "user", content: i.kind === "voice" ? i.heard : i.kind === "write" ? i.text : i.question }],
     });
     const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
     if (!text) return { type: "failed" };
-    if (req.input.kind === "question") return { type: "answer", text, usage: after };
+    if (i.kind === "question") return { type: "answer", text, usage: after };
     const feedback = parseFeedback(text);
     return feedback ? { type: "voice", feedback, usage: after } : { type: "failed" };
   } catch (error) {
