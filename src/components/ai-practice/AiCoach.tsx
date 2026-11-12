@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { useAiReady } from "./useAiReady";
 
 type Issue = { said: string; should: string; tip: string };
 type Voice = { score: number; summary: string; corrected: string; issues: Issue[]; next: string };
@@ -21,6 +22,7 @@ export function AiCoach({ context, target, situation, heard, speechSupported, si
   const [voice, setVoice] = useState<Voice | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const aiOn = useAiReady();
 
   async function call(body: Record<string, unknown>) {
     setBusy(true);
@@ -59,6 +61,8 @@ export function AiCoach({ context, target, situation, heard, speechSupported, si
     if (d?.kind === "answer") setAnswer(d.text);
   }
 
+  // Hidden until the AI is connected; appears by itself once it works.
+  if (!aiOn) return null;
   const btn = "flex-1 rounded-2xl px-3 py-3 text-[14px] font-bold transition active:scale-95 disabled:opacity-50";
   return (
     <section className="mt-4 rounded-[26px] bg-white p-3 shadow-[0_10px_26px_-16px_rgba(60,30,120,0.4)] ring-1 ring-[#efeaf8]">

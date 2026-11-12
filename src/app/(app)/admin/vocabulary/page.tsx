@@ -6,6 +6,7 @@ import { getAdminUser } from "@/lib/admin";
 import { hasServiceRole } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { aiReady } from "@/lib/ai/status";
 import { listVocabLessons } from "@/lib/vocab/admin-actions";
 import { VocabAdmin } from "./VocabAdmin";
 
@@ -18,10 +19,10 @@ export default async function VocabAdminPage() {
   if (!isSupabaseConfigured || !hasServiceRole()) return <Shell><Notice>Supabase isn&apos;t configured yet.</Notice></Shell>;
   if (!(await getCurrentUser())) redirect("/auth/login?next=/admin/vocabulary");
   if (!(await getAdminUser())) return <Shell><Notice tone="error">This page is only available to KoreaFarsi admins.</Notice></Shell>;
-  const { ready, lessons } = await listVocabLessons();
+  const [{ ready, lessons }, ai] = await Promise.all([listVocabLessons(), aiReady()]);
   return (
     <Shell>
-      {ready ? <VocabAdmin lessons={lessons} /> : <Notice tone="error">The vocabulary tables don&apos;t exist yet. Run supabase/migrations/0057_vocab_review.sql in the Supabase SQL editor, then reload.</Notice>}
+      {ready ? <VocabAdmin lessons={lessons} ai={ai} /> : <Notice tone="error">The vocabulary tables don&apos;t exist yet. Run supabase/migrations/0057_vocab_review.sql in the Supabase SQL editor, then reload.</Notice>}
     </Shell>
   );
 }

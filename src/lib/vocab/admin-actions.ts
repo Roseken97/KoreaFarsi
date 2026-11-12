@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { aiReady } from "@/lib/ai/status";
 import { draftVocabulary } from "./generate";
 import { toContent, type VocabContent, type VocabItemRow, type VocabStatus } from "./types";
 
@@ -70,6 +71,7 @@ export async function draftLessonVocab(lessonId: string, source: string): Promis
   if (!store) return { ok: false, error: "Only admins can do this." };
   const text = source.trim().slice(0, 8000);
   if (!text) return { ok: false, error: "Paste the words from your book first." };
+  if (!(await aiReady())) return { ok: false, error: "AI isn't active yet. Add the words by hand below; AI drafting turns on by itself once the API key works." };
   const { data: lesson } = await store.from("course_lessons").select("id, title, course_id").eq("id", lessonId).maybeSingle();
   if (!lesson) return { ok: false, error: "Lesson not found." };
 
@@ -147,4 +149,40 @@ export async function redraftVocabItem(id: string): Promise<{ ok: true; content:
   if (error) return { ok: false, error: "Couldn't save." };
   refresh();
   return { ok: true, content: toContent(content) };
+}
+
+/**
+ * Adds words without AI, one per line: Korean | Persian | pronunciation | example (Korean) | example (Persian).
+ * Only the word and meaning are required; the rest can be filled in the editor. Marked as hand-made, so a later AI
+ * draft never replaces them.
+ */
+export async function addVocabManual(lessonId: string, text: string): Promise<DraftOutcome> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "Only admins can do this." };
+  const { data: lesson } = await store.from("course_lessons").select("id, course_id").eq("id", lessonId).maybeSingle();
+  if (!lesson) return { ok: false, error: "Lesson not found." };
+  const rows = text
+    .split("\n")
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter(([ko, fa]) => ko && fa);
+  if (rows.length === 0) return { ok: false, error: "Write at least one line: Korean | Persian" };
+  const { data: existing } = await store.from("vocab_items").select("ko, position").eq("lesson_id", lessonId);
+  const have = new Set((existing ?? []).map((e) => e.ko as string));
+  let next = Math.max(0, ...(existing ?? []).map((e) => Number(e.position))) + 1;
+  let added = 0;
+  const skipped: string[] = [];
+  for (const [ko, fa, pron = "", exKo = "", exFa = ""] of rows) {
+    if (have.has(ko)) {
+      skipped.push(ko);
+      continue;
+    }
+    const content = toContent({ fa, pronunciation: pron, examples: exKo ? [{ ko: exKo, fa: exFa, from_source: true }] : [] });
+    const { error } = await store.from("vocab_items").insert({ lesson_id: lessonId, course_id: lesson.course_id, ko, content, source_text: rows.map((r) => r.join(" | ")).join("\n"), status: "draft", edited: true, position: next++ });
+    if (!error) {
+      added++;
+      have.add(ko);
+    }
+  }
+  refresh();
+  return { ok: true, added, updated: 0, skipped };
 }

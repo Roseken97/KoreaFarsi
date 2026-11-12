@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { noteAiFailure } from "./ai-state";
 import { anthropic } from "./anthropic-client";
 import { chatConfig, isChatConfigured } from "./config";
 import { loadKnowledge } from "./knowledge-loader";
@@ -106,6 +107,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
           console.info(`[chat-agent] tokens in=${u.input_tokens} cache_read=${u.cache_read_input_tokens ?? 0} cache_write=${u.cache_creation_input_tokens ?? 0} out=${u.output_tokens}`);
         }
       } catch (error) {
+        noteAiFailure(error);
         if (error instanceof Anthropic.RateLimitError) console.error("[chat-agent] Anthropic rate limit");
         else if (error instanceof Anthropic.AuthenticationError) console.error("[chat-agent] invalid ANTHROPIC_API_KEY");
         else if (error instanceof Anthropic.APIConnectionError) console.error("[chat-agent] could not reach the Anthropic API");

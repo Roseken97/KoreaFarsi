@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BookG, CARD, CheckG, ChatG, CrossG, PencilG, PracticeHeader, ProgressCard, PURPLE, SpeakerG, speakKorean } from "@/components/ai-practice/kit";
+import { useAiReady } from "@/components/ai-practice/useAiReady";
 import { saveReviewResult } from "@/lib/vocab/actions";
 import type { ReviewData, ReviewWord } from "@/lib/vocab/types";
 
@@ -21,7 +22,7 @@ function shuffle<T>(a: T[], seed: string): T[] {
   });
 }
 
-function stepsOf(w: ReviewWord): Step[] {
+function stepsOf(w: ReviewWord, ai: boolean): Step[] {
   const c = w.content;
   return [
     ...(w.isNew ? (["learn"] as Step[]) : []),
@@ -29,7 +30,8 @@ function stepsOf(w: ReviewWord): Step[] {
     "recall",
     ...(c.collocations.length ? (["collocation"] as Step[]) : []),
     ...(c.transform.sentence_ko && c.transform.options.length > 1 ? (["transform"] as Step[]) : []),
-    "create",
+    // The AI-checked sentence appears only while the AI is connected.
+    ...(ai ? (["create"] as Step[]) : []),
     "self",
   ];
 }
@@ -39,8 +41,9 @@ export function VocabReview({ data }: { data: ReviewData }) {
   const [wi, setWi] = useState(0);
   const [si, setSi] = useState(0);
   const [score, setScore] = useState({ correct: 0, wrong: 0 });
+  const ai = useAiReady() === true;
   const w = words[wi];
-  const steps = useMemo(() => (w ? stepsOf(w) : []), [w]);
+  const steps = useMemo(() => (w ? stepsOf(w, ai) : []), [w, ai]);
   const step = steps[si];
 
   if (!data.ready) return <Note text="بخش مرور واژگان هنوز آماده نشده است." />;
@@ -59,7 +62,7 @@ export function VocabReview({ data }: { data: ReviewData }) {
       </Shell>
     );
 
-  if (!w) return <Finish words={words} />;
+  if (!w) return <Finish words={words} ai={ai} />;
 
   async function nextStep(result?: boolean) {
     const s = result === undefined ? score : { correct: score.correct + (result ? 1 : 0), wrong: score.wrong + (result ? 0 : 1) };
@@ -308,7 +311,7 @@ function Self({ w, score, onPick }: { w: ReviewWord; score: { correct: number; w
 
 /* ---------- end of session: writing + speaking mission ---------- */
 
-function Finish({ words }: { words: ReviewWord[] }) {
+function Finish({ words, ai }: { words: ReviewWord[]; ai: boolean }) {
   const list = words.map((w) => w.ko).join("، ");
   const [text, setText] = useState("");
   const coach = useCoach();
@@ -322,6 +325,8 @@ function Finish({ words }: { words: ReviewWord[] }) {
         <p className="text-[14px] text-[#6b6a80]">{words.length} واژه مرور شد. هر کدام سر وقتش دوباره برمی‌گردد.</p>
       </section>
 
+      {ai && (
+      <>
       <section className={`flex flex-col gap-3 p-5 ${CARD}`}>
         <p className="flex items-center gap-2 text-[15px] font-bold text-[#1e1b4b]"><PencilG size={18} /> نوشتن (اختیاری)</p>
         <p className="text-[14px] leading-7 text-[#6b6a80]">{task}</p>
@@ -336,6 +341,8 @@ function Finish({ words }: { words: ReviewWord[] }) {
         <p className="text-[14px] leading-7 text-[#6b6a80]">با AI درباره‌ی روزت گفتگو کن و سعی کن این واژه‌ها را به کار ببری: <span lang="ko">{list}</span></p>
         <Link href={`/ai-hub/chat?talk=${encodeURIComponent(topic)}`} className="grid h-12 place-items-center rounded-full text-[15px] font-bold text-white" style={{ background: PURPLE }}>شروع مکالمه</Link>
       </section>
+      </>
+      )}
     </Shell>
   );
 }

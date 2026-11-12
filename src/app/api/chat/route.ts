@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { CONTACT } from "@/config/contact";
-import { getChatUsage, handleChat, hashIp, isChatConfigured } from "@/lib/chat-agent";
+import { aiReady } from "@/lib/ai/status";
+import { getChatUsage, handleChat, hashIp } from "@/lib/chat-agent";
 import { getLocale } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/supabase/server";
 
@@ -41,7 +42,8 @@ const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(request: Request) {
-  if (!isChatConfigured()) return json({ configured: false });
+  // Turns itself on as soon as a working API key is connected (lib/ai/status).
+  if (!(await aiReady())) return json({ configured: false });
   const { sessionId, ipHash } = await visitor();
   const m = new URL(request.url).searchParams.get("mode");
   const usage = await getChatUsage(sessionId, ipHash, m === "talk" ? "talk" : "ask");
@@ -56,6 +58,7 @@ export async function POST(request: Request) {
     return json({ error: "invalid" }, 400);
   }
 
+  if (!(await aiReady())) return json({ error: "not_configured" }, 503);
   const [{ sessionId, ipHash }, user, locale] = await Promise.all([visitor(), getCurrentUser(), getLocale()]);
 
   try {

@@ -1,5 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { noteAiFailure } from "@/lib/chat-agent/ai-state";
 import { anthropic } from "@/lib/chat-agent/anthropic-client";
 import { isChatConfigured } from "@/lib/chat-agent/config";
 import { toContent, type VocabContent } from "./types";
@@ -68,6 +69,7 @@ export async function draftVocabulary(source: string, lessonTitle: string): Prom
       .filter((x) => x.ko);
     return items.length ? { ok: true, items } : { ok: false, error: "failed" };
   } catch (error) {
+    noteAiFailure(error);
     if (error instanceof Anthropic.APIError) console.error(`[vocab] API error ${error.status}: ${error.message}`);
     else console.error("[vocab] draft failed:", error);
     return { ok: false, error: "failed" };

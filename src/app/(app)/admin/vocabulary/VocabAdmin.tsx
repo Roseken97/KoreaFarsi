@@ -4,17 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { deleteVocabItem, draftLessonVocab, listLessonVocab, redraftVocabItem, saveVocabItem, setVocabStatus, type LessonOption } from "@/lib/vocab/admin-actions";
+import { addVocabManual, deleteVocabItem, draftLessonVocab, listLessonVocab, redraftVocabItem, saveVocabItem, setVocabStatus, type LessonOption } from "@/lib/vocab/admin-actions";
 import type { VocabContent, VocabItemRow } from "@/lib/vocab/types";
 
 type Status = { tone: "error" | "success"; text: string } | null;
 const inputClass = "h-11 w-full rounded-field border border-line bg-surface px-3 text-[14px] outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";
 const areaClass = "w-full rounded-field border border-line bg-surface px-3 py-2 text-[14px] leading-7 outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";
 
-export function VocabAdmin({ lessons }: { lessons: LessonOption[] }) {
+export function VocabAdmin({ lessons, ai }: { lessons: LessonOption[]; ai: boolean }) {
   const [lessonId, setLessonId] = useState(() => lessons.find((l) => l.drafts + l.approved > 0)?.id ?? lessons[0]?.id ?? "");
   const [items, setItems] = useState<VocabItemRow[] | null>(null);
   const [source, setSource] = useState("");
+  const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [filter, setFilter] = useState<"all" | "draft" | "approved">("all");
@@ -40,6 +41,17 @@ export function VocabAdmin({ lessons }: { lessons: LessonOption[] }) {
       text: `Drafted: ${r.added} new, ${r.updated} updated.${r.skipped.length ? ` Kept your edited/approved version of: ${r.skipped.join("، ")}.` : ""} Check each word below, then approve it.`,
     });
     setSource("");
+    await load();
+  }
+
+  async function addByHand() {
+    setBusy(true);
+    setStatus(null);
+    const r = await addVocabManual(lessonId, manual);
+    setBusy(false);
+    if (!r.ok) return setStatus({ tone: "error", text: r.error });
+    setStatus({ tone: "success", text: `Added ${r.added} words.${r.skipped.length ? ` Already in this lesson: ${r.skipped.join("، ")}.` : ""} Fill in the rest in each word's card, then approve.` });
+    setManual("");
     await load();
   }
 
@@ -83,8 +95,23 @@ export function VocabAdmin({ lessons }: { lessons: LessonOption[] }) {
           <span className="text-xs font-normal text-ink-faint">Paste the entries as they are in the book (word, meaning, pronunciation, examples). About 8–10 words at a time works best. The AI keeps your meanings and examples and only adds what is missing.</span>
         </label>
         {status && <Notice tone={status.tone}>{status.text}</Notice>}
-        <Button type="button" onClick={draft} loading={busy} disabled={!lessonId || !source.trim()} className="self-start">
-          {busy ? "Drafting… (can take a minute)" : "Draft with AI"}
+        {ai ? (
+          <Button type="button" onClick={draft} loading={busy} disabled={!lessonId || !source.trim()} className="self-start">
+            {busy ? "Drafting… (can take a minute)" : "Draft with AI"}
+          </Button>
+        ) : (
+          <p className="rounded-field bg-amber-50 p-3 text-[13px] text-amber-900">
+            AI drafting isn&apos;t active yet (the API key isn&apos;t working). It switches on by itself once it does — until then, add words by hand below.
+          </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-card bg-surface p-5 shadow-soft">
+        <h2 className="font-display text-lg font-semibold">Add words by hand (no AI)</h2>
+        <textarea rows={5} value={manual} onChange={(e) => setManual(e.target.value)} dir="auto" placeholder={"먹다 | خوردن | [먹따] | 밥을 먹어요. | غذا می‌خورم.\n학교 | مدرسه"} className={areaClass} />
+        <span className="text-xs text-ink-faint">One word per line: Korean | Persian | pronunciation | example (Korean) | example (Persian). Only the first two are required.</span>
+        <Button type="button" onClick={addByHand} loading={busy} disabled={!lessonId || !manual.trim()} className="self-start">
+          Add words
         </Button>
       </section>
 
@@ -116,7 +143,7 @@ export function VocabAdmin({ lessons }: { lessons: LessonOption[] }) {
         {items?.length === 0 && <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">No words yet for this lesson.</p>}
         <ul className="flex flex-col gap-3">
           {shown.map((it) => (
-            <ItemEditor key={`${it.id}-${it.updated_at}`} item={it} reload={load} onStatus={setStatus} />
+            <ItemEditor key={`${it.id}-${it.updated_at}`} item={it} ai={ai} reload={load} onStatus={setStatus} />
           ))}
         </ul>
       </section>
@@ -128,7 +155,7 @@ export function VocabAdmin({ lessons }: { lessons: LessonOption[] }) {
 
 const lines = (s: string) => s.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((p) => p.some(Boolean));
 
-function ItemEditor({ item, reload, onStatus }: { item: VocabItemRow; reload: () => Promise<void>; onStatus: (s: Status) => void }) {
+function ItemEditor({ item, ai, reload, onStatus }: { item: VocabItemRow; ai: boolean; reload: () => Promise<void>; onStatus: (s: Status) => void }) {
   const c = item.content;
   const [open, setOpen] = useState(false);
   const [ko, setKo] = useState(item.ko);
@@ -208,7 +235,7 @@ function ItemEditor({ item, reload, onStatus }: { item: VocabItemRow; reload: ()
             >
               {approved ? "Back to draft" : "Approve"}
             </button>
-            <button
+            {ai && <button
               type="button"
               onClick={async () => {
                 if (!confirm(item.edited ? "Make a new AI draft? Your edits to this word will be replaced." : "Make a new AI draft of this word?")) return;
@@ -220,7 +247,7 @@ function ItemEditor({ item, reload, onStatus }: { item: VocabItemRow; reload: ()
               className="rounded-full border border-line px-4 py-2 text-sm"
             >
               New AI draft
-            </button>
+            </button>}
             <button
               type="button"
               aria-label="Delete"

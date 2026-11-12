@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { noteAiFailure } from "./ai-state";
 import { anthropic } from "./anthropic-client";
 import { chatConfig, isChatConfigured } from "./config";
 import { countQuestionInMemory, getUsage, type Usage } from "./rate-limiter";
@@ -85,6 +86,7 @@ export async function handleCoach(req: CoachRequest & { input: CoachInput }): Pr
     const feedback = parseFeedback(text);
     return feedback ? { type: "voice", feedback, usage: after } : { type: "failed" };
   } catch (error) {
+    noteAiFailure(error);
     if (error instanceof Anthropic.APIError) console.error(`[coach] API error ${error.status}: ${error.message}`);
     else console.error("[coach] failed:", error);
     return { type: "failed" };

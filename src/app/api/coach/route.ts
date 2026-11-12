@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { aiReady } from "@/lib/ai/status";
 import { handleCoach, hashIp, readCoachInput } from "@/lib/chat-agent";
 import { getLocale } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -6,7 +7,13 @@ import { getCurrentUser } from "@/lib/supabase/server";
 /** Voice correction / one question about a sentence, for Speaking and Shadowing only. Signed-in learners only. */
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+/** Whether the coach (and the other AI helpers) can run now; the UI hides its AI buttons until it can. */
+export async function GET() {
+  return json({ ready: await aiReady() });
+}
+
 export async function POST(request: Request) {
+  if (!(await aiReady())) return json({ error: "not_configured" }, 503);
   let body: Record<string, unknown>;
   try {
     body = await request.json();
