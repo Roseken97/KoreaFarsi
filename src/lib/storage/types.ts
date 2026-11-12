@@ -30,6 +30,8 @@ export interface FileStats {
   totalSize: number;
   byType: Record<string, { count: number; size: number }>;
   byBucket: Record<string, { count: number; size: number }>;
+  /** Per app section (Music, Podcast, Courses…), worked out from each file's bucket and top folder. */
+  bySection: Record<string, { count: number; size: number }>;
   largestFiles: Array<{ name: string; size: number; path: string }>;
 }
 

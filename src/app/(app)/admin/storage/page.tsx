@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getAdminUser } from "@/lib/admin";
-import { getStorageStats, getStorageWarnings, getDatabaseStats, getFileStats, storagePlan } from "@/lib/storage/stats";
+import { getStorageStats, getStorageWarnings, getDatabaseStats, getFileStats, storagePlan, STORAGE_SECTIONS } from "@/lib/storage/stats";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StorageIndicator } from "@/components/admin/StorageIndicator";
 import { serverLogger } from "@/lib/logger/server";
@@ -80,6 +80,41 @@ export default async function StoragePage() {
           </div>
         </div>
         <p className="text-xs text-ink-faint">The limit follows SUPABASE_PLAN (free or pro). Set STORAGE_FILE_LIMIT_GB to the exact limit of your plan if it differs.</p>
+      </div>
+
+      {/* By app section: how many MB each part of the app takes, and the total */}
+      <div className="rounded-card bg-surface p-5 shadow-soft space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-semibold text-ink">By section · به تفکیک بخش</h2>
+          <span className="text-xs text-ink-soft">Uploaded files only (videos, audio, images, PDFs)</span>
+        </div>
+        <div className="space-y-1.5">
+          {STORAGE_SECTIONS.filter((name) => fileStats.bySection[name]?.size).map((name) => {
+            const row = fileStats.bySection[name];
+            const pct = fileStats.totalSize ? (row.size / fileStats.totalSize) * 100 : 0;
+            return (
+              <div key={name} className="rounded-field bg-surface-muted/50 p-2 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-ink">{name}</span>
+                  <span className="shrink-0 tabular-nums text-ink">
+                    {toMB(row.size)} MB <span className="text-xs text-ink-soft">· {row.count} files · {pct.toFixed(1)}%</span>
+                  </span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                  <div className="h-full rounded-full bg-violet" style={{ width: `${Math.max(1, pct)}%` }} />
+                </div>
+              </div>
+            );
+          })}
+          {fileStats.totalFiles === 0 && <p className="text-sm text-ink-soft">No uploaded files yet.</p>}
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-line pt-3 text-sm">
+          <span className="font-semibold text-ink">Total · جمع کل</span>
+          <span className="tabular-nums font-bold text-ink">
+            {toMB(fileStats.totalSize)} MB <span className="text-xs font-normal text-ink-soft">· {fileStats.totalFiles} files</span>
+          </span>
+        </div>
+        <p className="text-xs text-ink-faint">Sections are worked out from each file&apos;s folder. The database (text, settings, progress) is counted separately below.</p>
       </div>
 
       {/* By bucket: what the space is used for */}
@@ -234,6 +269,11 @@ const BUCKET_PURPOSE: Record<string, string> = {
   covers: "Cover images for courses, Korea Life and announcements (app and website)",
   avatars: "Profile pictures (app)",
 };
+
+/** Megabytes with one decimal (1 MB = 1024 × 1024 bytes). */
+function toMB(bytes: number): string {
+  return (bytes / 1048576).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";

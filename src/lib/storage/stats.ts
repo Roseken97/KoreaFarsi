@@ -64,6 +64,52 @@ async function listBucketFiles(supabase: Awaited<ReturnType<typeof createClient>
   return out;
 }
 
+/** The app sections, in the order the storage page lists them. */
+export const STORAGE_SECTIONS = [
+  "Courses",
+  "Library (books)",
+  "Shop",
+  "Music",
+  "Podcast",
+  "Food",
+  "Travel",
+  "Culture",
+  "Life",
+  "Korea Story",
+  "AI practice",
+  "Announcements",
+  "Onboarding",
+  "Card photos",
+  "Profile photos",
+  "Other",
+] as const;
+
+/** Which app section a file belongs to, from its bucket and the first folder of its path (as the uploaders name them). */
+export function sectionOf(bucket: string, path: string): (typeof STORAGE_SECTIONS)[number] {
+  if (bucket === "library") return "Library (books)";
+  if (bucket === "avatars") return "Profile photos";
+  const top = path.split("/")[0] ?? "";
+  const rules: [string, (typeof STORAGE_SECTIONS)[number]][] = [
+    ["music", "Music"],
+    ["podcast", "Podcast"],
+    ["food", "Food"],
+    ["travel", "Travel"],
+    ["culture", "Culture"],
+    ["life", "Life"],
+    ["story", "Korea Story"],
+    ["ai-practice", "AI practice"],
+    ["announcements", "Announcements"],
+    ["onboarding", "Onboarding"],
+    ["cards", "Card photos"],
+    ["bookstore", "Shop"],
+    ["products", "Shop"],
+  ];
+  for (const [prefix, section] of rules) if (top.startsWith(prefix)) return section;
+  // Course files live under the course's own folder (its slug) in the courses and covers buckets.
+  if ((bucket === "courses" || bucket === "covers") && top && path.includes("/")) return "Courses";
+  return "Other";
+}
+
 /**
  * File storage: every file in every bucket, with the total per bucket, per file type and the largest files.
  * The app and the website share one project, so their files are counted together here.
@@ -75,13 +121,14 @@ export async function getFileStats(): Promise<FileStats> {
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
     if (bucketsError) {
       serverLogger.dbWarn("Failed to list buckets", { error: bucketsError.message });
-      return { totalFiles: 0, totalSize: 0, byType: {}, byBucket: {}, largestFiles: [] };
+      return { totalFiles: 0, totalSize: 0, byType: {}, byBucket: {}, bySection: {}, largestFiles: [] };
     }
 
     let totalSize = 0;
     let totalFiles = 0;
     const byType: Record<string, { count: number; size: number }> = {};
     const byBucket: Record<string, { count: number; size: number }> = {};
+    const bySection: Record<string, { count: number; size: number }> = {};
     const allFiles: Array<{ name: string; size: number; path: string }> = [];
 
     for (const bucket of buckets || []) {
@@ -94,6 +141,10 @@ export async function getFileStats(): Promise<FileStats> {
           totalFiles += 1;
           byBucket[bucket.name].count += 1;
           byBucket[bucket.name].size += file.size;
+          const section = sectionOf(bucket.name, file.path);
+          bySection[section] = bySection[section] || { count: 0, size: 0 };
+          bySection[section].count += 1;
+          bySection[section].size += file.size;
           byType[ext] = byType[ext] || { count: 0, size: 0 };
           byType[ext].count += 1;
           byType[ext].size += file.size;
@@ -106,10 +157,10 @@ export async function getFileStats(): Promise<FileStats> {
 
     const largestFiles = allFiles.sort((a, b) => b.size - a.size).slice(0, 10);
     serverLogger.dbDebug("File stats retrieved", { totalFiles, totalSize, typeCount: Object.keys(byType).length });
-    return { totalFiles, totalSize, byType, byBucket, largestFiles };
+    return { totalFiles, totalSize, byType, byBucket, bySection, largestFiles };
   } catch (error) {
     serverLogger.dbError("Error getting file stats", {}, error as Error);
-    return { totalFiles: 0, totalSize: 0, byType: {}, byBucket: {}, largestFiles: [] };
+    return { totalFiles: 0, totalSize: 0, byType: {}, byBucket: {}, bySection: {}, largestFiles: [] };
   }
 }
 
