@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ComponentType, SVGProps } from "react";
 import { BowlIcon, BooksStackIcon, GlobeIcon, HomeIcon, BookmarkIcon, ImageIcon, LanternIcon, MusicIcon, PodcastMicIcon, LayersIcon, MicIcon, PlayIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon, WatchIcon } from "@/components/icons";
+import { ADMIN_GROUPS, type AdminKey } from "@/components/admin/admin-sections";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -12,43 +13,50 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.account.adminHub.panel.title, robots: { index: false } };
 }
 
-const ITEMS: { key: "products" | "courses" | "announcements" | "onboarding" | "cardImages" | "koreaLife" | "music" | "podcasts" | "food" | "travel" | "culture" | "life" | "story" | "aiPractice" | "tickets" | "orders" | "knowledge" | "devices" | "updates" | "storage"; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
-  { key: "products", href: "/admin/products", Icon: ShoppingBagIcon },
-  { key: "courses", href: "/admin/courses", Icon: BooksStackIcon },
-  { key: "announcements", href: "/admin/announcements", Icon: SparkleIcon },
-  { key: "onboarding", href: "/admin/onboarding", Icon: LayersIcon },
-  { key: "cardImages", href: "/admin/card-images", Icon: ImageIcon },
-  { key: "koreaLife", href: "/admin/korea-life", Icon: LanternIcon },
-  { key: "music", href: "/admin/music", Icon: MusicIcon },
-  { key: "podcasts", href: "/admin/podcasts", Icon: PodcastMicIcon },
-  { key: "food", href: "/admin/food", Icon: BowlIcon },
-  { key: "travel", href: "/admin/travel", Icon: GlobeIcon },
-  { key: "culture", href: "/admin/culture", Icon: LanternIcon },
-  { key: "life", href: "/admin/life", Icon: HomeIcon },
-  { key: "story", href: "/admin/story", Icon: BookmarkIcon },
-  { key: "aiPractice", href: "/admin/ai-practice", Icon: MicIcon },
-  { key: "tickets", href: "/admin/tickets", Icon: TicketIcon },
-  { key: "orders", href: "/admin/orders", Icon: BookmarkIcon },
-  { key: "knowledge", href: "/admin/knowledge", Icon: LayersIcon },
-  { key: "devices", href: "/admin/devices", Icon: ShieldIcon },
-  { key: "updates", href: "/admin/updates", Icon: PlayIcon },
-  { key: "storage", href: "/admin/storage", Icon: WatchIcon },
-];
+const ICONS: Record<AdminKey, ComponentType<SVGProps<SVGSVGElement>>> = {
+  products: ShoppingBagIcon,
+  courses: BooksStackIcon,
+  orders: BookmarkIcon,
+  announcements: SparkleIcon,
+  onboarding: LayersIcon,
+  cardImages: ImageIcon,
+  updates: PlayIcon,
+  korealife: LanternIcon,
+  music: MusicIcon,
+  podcasts: PodcastMicIcon,
+  food: BowlIcon,
+  travel: GlobeIcon,
+  culture: LanternIcon,
+  life: HomeIcon,
+  story: BookmarkIcon,
+  aipractice: MicIcon,
+  knowledge: LayersIcon,
+  tickets: TicketIcon,
+  devices: ShieldIcon,
+  storage: WatchIcon,
+};
 
 /** Admin Panel group: links to the existing internal admin pages. */
 export default async function AdminPanelPage() {
-  const [{ m }, access] = await Promise.all([getMessages(), appAdminAccess("/admin/panel")]);
+  const [{ m, locale }, access] = await Promise.all([getMessages(), appAdminAccess("/admin/panel")]);
   const t = m.account.adminHub;
 
   return (
     <div className="animate-fade-up max-w-lg">
       <SubPageHeader title={t.panel.title} backHref="/admin" backLabel={t.title} />
       {access === "ok" ? (
-        <ListGroup>
-          {ITEMS.map(({ key, href, Icon }) => (
-            <ListRow key={key} href={href} Icon={Icon} title={t.panelItems[key]} />
+        <div className="flex flex-col gap-6">
+          {ADMIN_GROUPS.map((g) => (
+            <section key={g.key} id={g.key} className="scroll-mt-24">
+              <h2 className="mb-2 px-1 text-[13px] font-bold tracking-wide text-ink-soft uppercase">{locale === "en" ? g.label : g.fa}</h2>
+              <ListGroup>
+                {g.pages.map((p) => (
+                  <ListRow key={p.key} href={p.href} Icon={ICONS[p.key]} title={locale === "en" ? p.label : p.fa} />
+                ))}
+              </ListGroup>
+            </section>
           ))}
-        </ListGroup>
+        </div>
       ) : (
         <Notice tone={access === "forbidden" ? "error" : undefined}>{t[access]}</Notice>
       )}

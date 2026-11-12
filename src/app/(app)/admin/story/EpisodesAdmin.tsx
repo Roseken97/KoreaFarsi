@@ -25,7 +25,7 @@ const MIN_PAGES = 20;
 type Status = { tone: "error" | "success"; text: string } | null;
 
 /** The episodes of one chapter: at least 10 slots, each with at least 20 pages (text, optional 16:9 picture, own voice). */
-export function EpisodesAdmin({ chapterId, chapterLabel, onClose }: { chapterId: string; chapterLabel: string; onClose: () => void }) {
+export function EpisodesAdmin({ chapterId, bookTitle, chapterLabel, onClose }: { chapterId: string; bookTitle: string; chapterLabel: string; onClose: () => void }) {
   const [episodes, setEpisodes] = useState<StoryEpisodeRow[] | null>(null);
   const [pages, setPages] = useState<StoryPageRow[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -55,7 +55,7 @@ export function EpisodesAdmin({ chapterId, chapterLabel, onClose }: { chapterId:
     <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-soft">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-display text-lg font-semibold" dir="auto">
-          Episodes · {chapterLabel}
+          <span lang="ko">{bookTitle}</span> › {chapterLabel} › Episodes
         </h3>
         <button type="button" onClick={onClose} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
           Close
@@ -81,7 +81,7 @@ export function EpisodesAdmin({ chapterId, chapterLabel, onClose }: { chapterId:
                     {e.page_count}/{MIN_PAGES} pages{e.is_available ? "" : " · hidden"}
                   </span>
                 </button>
-                {open === e.id && <EpisodeEditor key={e.id} episode={e} pages={pages.filter((p) => p.episode_id === e.id)} reload={load} onStatus={setStatus} />}
+                {open === e.id && <EpisodeEditor key={e.id} label={`${chapterLabel} › ${[e.title, e.title_fa].filter(Boolean).join(" · ") || `Episode ${e.number}`}`} episode={e} pages={pages.filter((p) => p.episode_id === e.id)} reload={load} onStatus={setStatus} />}
               </li>
             ))}
           </ul>
@@ -94,7 +94,7 @@ export function EpisodesAdmin({ chapterId, chapterLabel, onClose }: { chapterId:
   );
 }
 
-function EpisodeEditor({ episode, pages, reload, onStatus }: { episode: StoryEpisodeRow; pages: StoryPageRow[]; reload: () => Promise<void>; onStatus: (s: Status) => void }) {
+function EpisodeEditor({ label, episode, pages, reload, onStatus }: { label: string; episode: StoryEpisodeRow; pages: StoryPageRow[]; reload: () => Promise<void>; onStatus: (s: Status) => void }) {
   const [title, setTitle] = useState(episode.title ?? "");
   const [titleFa, setTitleFa] = useState(episode.title_fa ?? "");
   const [available, setAvailable] = useState(episode.is_available);
@@ -142,7 +142,10 @@ function EpisodeEditor({ episode, pages, reload, onStatus }: { episode: StoryEpi
         </button>
       </div>
 
-      <ul className="flex flex-col gap-3">
+      <h4 className="text-[13px] font-semibold text-ink-soft" dir="auto">
+        {label} › Pages ({pages.length})
+      </h4>
+      <ul className="flex flex-col gap-3 border-s-2 border-line ps-3">
         {pages.map((p) => (
           <PageEditor key={p.id} page={p} reload={reload} onStatus={onStatus} />
         ))}

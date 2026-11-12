@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { Fragment, useRef, useState, type ChangeEvent } from "react";
 import { CoverUpload, FileUpload, UploadProgress, fileInputClass, useProgressUpload } from "@/components/admin/MediaUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -180,7 +180,7 @@ function PageSync({ src, pages, onChange }: { src: string | null; pages: StoryPa
 
 const EMPTY_CHAPTER = (book: string, number: number): StoryChapterInput => ({ id: null, book_id: book, number, title: "", title_fa: "", audio_path: null, duration_seconds: null, transcript_text: "", pages: [], is_available: true });
 
-function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: (msg: string) => void }) {
+function ChapterForm({ initial, onDone, bookTitle }: { initial: StoryChapterInput; onDone: (msg: string) => void; bookTitle: string }) {
   const [form, setForm] = useState(initial);
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
@@ -246,7 +246,7 @@ function ChapterForm({ initial, onDone }: { initial: StoryChapterInput; onDone: 
       className="flex flex-col gap-4 rounded-card bg-surface p-5 shadow-soft"
     >
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-lg font-semibold">{form.id ? `Edit chapter ${form.number}` : "New chapter"}</h3>
+        <h3 className="font-display text-lg font-semibold" dir="auto">{form.id ? `Edit chapter ${form.number} of «${bookTitle}»` : `New chapter in «${bookTitle}»`}</h3>
         {form.id && (
           <button type="button" onClick={() => onDone("")} className="text-sm text-ink-soft hover:text-ink">
             Cancel edit
@@ -378,10 +378,12 @@ export function StoryAdmin({ books, chapters }: { books: StoryBookRow[]; chapter
       <BookForm key={`b-${book.id ?? "new"}-${round}`} initial={book} onDone={done} />
 
       <section>
-        <h2 className="mb-3 font-display text-xl font-semibold">Books ({books.length})</h2>
+        <h2 className="mb-1 font-display text-xl font-semibold">Books ({books.length})</h2>
+        <p className="mb-3 text-xs text-ink-soft">Tap a book to see its chapters under it; open a chapter&apos;s Episodes to edit its episodes and pages.</p>
         <ul className="flex flex-col gap-3">
           {books.map((b) => (
-            <li key={b.id} className={`flex items-center gap-3 rounded-card bg-surface p-3 shadow-soft ${open === b.id ? "ring-2 ring-violet" : ""}`}>
+            <Fragment key={b.id}>
+            <li className={`flex items-center gap-3 rounded-card bg-surface p-3 shadow-soft ${open === b.id ? "ring-2 ring-violet" : ""}`}>
               {b.cover_url ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={b.cover_url} alt="" className="h-14 w-10 rounded-md object-cover" />
@@ -413,19 +415,15 @@ export function StoryAdmin({ books, chapters }: { books: StoryBookRow[]; chapter
                 <TrashIcon width={16} height={16} />
               </button>
             </li>
-          ))}
-          {books.length === 0 && <li className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">No books yet.</li>}
-        </ul>
-      </section>
-
-      {current && (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl font-semibold" lang="ko">
-            Chapters of {current.title}
-          </h2>
+              {open === b.id && current && (
+                <li className="ms-4 flex flex-col gap-3 border-s-2 border-violet/30 ps-4">
+                  <h3 className="text-[13px] font-semibold text-ink-soft">
+                    <span lang="ko">{current.title}</span> › Chapters ({ofBook(current.id).length})
+                  </h3>
           <ul className="flex flex-col gap-2">
             {ofBook(current.id).map((c) => (
-              <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft">
+              <Fragment key={c.id}>
+              <li className={`flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft ${episodesOf?.id === c.id ? "ring-2 ring-teal" : ""}`}>
                 <span className="grid size-9 place-items-center rounded-full bg-cream-deep text-sm font-bold">{c.number}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold" dir="auto">
@@ -472,14 +470,24 @@ export function StoryAdmin({ books, chapters }: { books: StoryBookRow[]; chapter
                   <TrashIcon width={16} height={16} />
                 </button>
               </li>
+              {episodesOf?.id === c.id && (
+                <li className="ms-3 border-s-2 border-teal/40 ps-3">
+                  <EpisodesAdmin key={c.id} chapterId={c.id} bookTitle={current.title} chapterLabel={[c.title, c.title_fa].filter(Boolean).join(" · ") || `Chapter ${c.number}`} onClose={() => setEpisodesOf(null)} />
+                </li>
+              )}
+              </Fragment>
             ))}
+            {ofBook(current.id).length === 0 && <li className="rounded-2xl border border-dashed border-line p-4 text-center text-sm text-ink-soft">No chapters yet — add the first one below.</li>}
           </ul>
-          {episodesOf && episodesOf.book_id === current.id && (
-            <EpisodesAdmin key={episodesOf.id} chapterId={episodesOf.id} chapterLabel={[episodesOf.title, episodesOf.title_fa].filter(Boolean).join(" · ") || `Chapter ${episodesOf.number}`} onClose={() => setEpisodesOf(null)} />
-          )}
-          <ChapterForm key={`c-${chapter?.id ?? "new"}-${current.id}-${round}`} initial={chapter ?? EMPTY_CHAPTER(current.id, ofBook(current.id).length + 1)} onDone={done} />
-        </section>
-      )}
+          <ChapterForm bookTitle={current.title} key={`c-${chapter?.id ?? "new"}-${current.id}-${round}`} initial={chapter ?? EMPTY_CHAPTER(current.id, ofBook(current.id).length + 1)} onDone={done} />
+                </li>
+              )}
+            </Fragment>
+          ))}
+          {books.length === 0 && <li className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">No books yet.</li>}
+        </ul>
+      </section>
+
     </div>
   );
 }

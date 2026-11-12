@@ -592,8 +592,18 @@ export function PodcastsAdmin({ shows, showsReady, episodes, playlists, products
 
       <section>
         <h2 className="mb-3 font-display text-xl font-semibold">Episodes ({episodes.length})</h2>
-        <ul className="flex flex-col gap-3">
-          {episodes.map((ep) => (
+        <p className="mb-3 text-xs text-ink-soft">Grouped under the podcast (show) each episode belongs to.</p>
+        <div className="flex flex-col gap-5">
+          {[...shows.map((sh) => ({ id: sh.id as string | null, title: sh.title })), { id: null, title: "Not in a podcast" }].map((group) => {
+            const list = episodes.filter((ep) => (ep.show_id ?? null) === group.id);
+            if (list.length === 0 && group.id === null) return null;
+            return (
+              <div key={group.id ?? "none"}>
+                <h3 className="mb-2 text-[13px] font-semibold text-ink-soft" dir="auto">
+                  {group.title} › Episodes ({list.length})
+                </h3>
+        <ul className="ms-2 flex flex-col gap-3 border-s-2 border-violet/25 ps-3">
+          {list.map((ep) => (
             <li key={ep.id} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-soft">
               {ep.cover_url ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -629,8 +639,12 @@ export function PodcastsAdmin({ shows, showsReady, episodes, playlists, products
               </button>
             </li>
           ))}
-          {episodes.length === 0 && <li className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">No episodes yet.</li>}
+          {list.length === 0 && <li className="rounded-card border border-dashed border-line p-4 text-center text-sm text-ink-soft">No episodes yet.</li>}
         </ul>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       <PlaylistForm key={`p-${list.id ?? "new"}-${round}`} initial={list} episodes={episodes} onDone={done} />
