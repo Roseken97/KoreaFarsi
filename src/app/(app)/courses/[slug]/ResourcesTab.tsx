@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DownloadIcon } from "@/components/icons";
+import { FileViewer } from "@/components/media/FileViewer";
 import { getCourseResourceUrl } from "@/lib/courses/actions";
 import type { CourseResource } from "@/lib/courses/types";
 import type { Locale } from "@/lib/i18n/config";
@@ -24,9 +24,10 @@ export function ResourcesTab({ resources, locale }: { resources: CourseResource[
   );
 }
 
-function ResourceRow({ resource, locale, downloadLabel, preparingLabel }: { resource: CourseResource; locale: Locale; downloadLabel: string; preparingLabel: string }) {
+function ResourceRow({ resource, locale, preparingLabel }: { resource: CourseResource; locale: Locale; downloadLabel: string; preparingLabel: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
   const title = locale === "en" ? resource.title_en || resource.title : resource.title;
 
   async function download() {
@@ -35,7 +36,7 @@ function ResourceRow({ resource, locale, downloadLabel, preparingLabel }: { reso
     const result = await getCourseResourceUrl(resource.id).catch(() => ({ ok: false as const, error: "generic" as const }));
     setLoading(false);
     if (!result.ok) return setError(true);
-    window.open(result.url, "_blank", "noopener,noreferrer");
+    setViewing(result.url);
   }
 
   return (
@@ -48,10 +49,12 @@ function ResourceRow({ resource, locale, downloadLabel, preparingLabel }: { reso
         disabled={loading}
         className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-violet px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-violet-deep disabled:opacity-50"
       >
-        <DownloadIcon width={14} height={14} />
-        {loading ? preparingLabel : downloadLabel}
+        {loading ? preparingLabel : locale === "en" ? "Open" : "مشاهده"}
       </button>
       {error && <span className="text-xs text-danger">!</span>}
+      {viewing && (
+        <FileViewer url={viewing} path={resource.file_path} title={title} onClose={() => setViewing(null)} />
+      )}
     </li>
   );
 }

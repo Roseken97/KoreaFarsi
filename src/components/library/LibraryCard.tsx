@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ProductCover } from "@/components/bookstore/ProductCover";
-import { DownloadIcon } from "@/components/icons";
+import { DownloadIcon, LibraryIcon } from "@/components/icons";
+import { FileViewer } from "@/components/media/FileViewer";
 import { MotionSurface } from "@/components/motion/MotionCard";
 import { getLibraryDownloadUrl } from "@/lib/library/actions";
 import type { LibraryEntry } from "@/lib/library/types";
@@ -15,8 +16,9 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
   const { primary, secondary } = titles(entry.product, locale);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [viewing, setViewing] = useState<string | null>(null);
 
-  async function download() {
+  async function open(view: boolean) {
     setError("");
     setLoading(true);
     const result = await getLibraryDownloadUrl(entry.product.id).catch(
@@ -24,8 +26,9 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
     );
     setLoading(false);
     if (!result.ok) return setError(t.errors[result.error === "unauthenticated" ? "generic" : result.error]);
-    // Signed URL is single-use-ish and short-lived; open immediately rather than storing it.
-    window.open(result.url, "_blank", "noopener,noreferrer");
+    // Read inside the app; downloading stays possible but is never required.
+    if (view) setViewing(result.url);
+    else window.open(result.url, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -46,15 +49,19 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
 
         <div className="mt-auto flex items-center gap-3 pt-3">
           <button
-            onClick={download}
+            onClick={() => open(true)}
             disabled={loading}
             className="inline-flex items-center gap-2 rounded-full bg-violet px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-deep disabled:opacity-50"
           >
+            <LibraryIcon width={16} height={16} />
+            {loading ? t.preparing : locale === "en" ? "Read" : "مطالعه"}
+          </button>
+          <button onClick={() => open(false)} disabled={loading} aria-label={t.download} title={t.download} className="grid size-9 place-items-center rounded-full border border-line text-ink-soft transition hover:text-ink disabled:opacity-50">
             <DownloadIcon width={16} height={16} />
-            {loading ? t.preparing : t.download}
           </button>
         </div>
         {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+        {viewing && <FileViewer url={viewing} path={viewing} title={primary} onClose={() => setViewing(null)} />}
       </div>
     </MotionSurface>
   );

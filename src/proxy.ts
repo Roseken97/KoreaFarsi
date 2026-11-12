@@ -17,6 +17,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip static assets, image optimisation and PWA files (the manifest is checked above, per host).
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|offline|icons/|brand/|splash/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|offline|icons/|brand/|splash/|pdfjs/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm|mjs)$).*)",
   ],
 };

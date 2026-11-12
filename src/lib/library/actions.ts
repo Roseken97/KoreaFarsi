@@ -6,7 +6,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export type DownloadLinkResult = { ok: true; url: string } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
 
-const SIGNED_URL_TTL_SECONDS = 60;
+// Long enough to read a book in the in-app viewer, which fetches the PDF in parts as pages are opened.
+const SIGNED_URL_TTL_SECONDS = 60 * 60 * 2;
 
 /**
  * Signed, time-limited download URL for a library item's file. Verifies the

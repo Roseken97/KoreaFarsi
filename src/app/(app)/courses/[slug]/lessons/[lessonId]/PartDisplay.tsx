@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { ChevronIcon, DownloadIcon } from "@/components/icons";
+import { FileViewer } from "@/components/media/FileViewer";
+import { PdfViewer } from "@/components/media/PdfViewer";
 import { Notice } from "@/components/ui/Notice";
 import { getLessonPartUrl, type PartUrlResult } from "@/lib/courses/actions";
 import { partKind, type LessonPart } from "@/lib/courses/types";
@@ -13,6 +15,7 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
   const t = m.courses.lesson;
   const title = (locale === "en" ? part.title_en || part.title : part.title) || part.title;
   const [result, setResult] = useState<PartUrlResult | null>(null);
+  const [full, setFull] = useState(false);
   const kind = partKind(part.file_path);
 
   useEffect(() => {
@@ -77,6 +80,17 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
       ) : kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL, not a build-time asset
         <img src={result.url} alt={title} className="w-full rounded-card bg-surface shadow-soft" />
+      ) : kind === "pdf" ? (
+        // Read the PDF right in the lesson; full screen for comfortable reading. No download needed.
+        <div className="overflow-hidden rounded-card bg-surface shadow-soft">
+          <div className="h-[70vh]">
+            <PdfViewer url={result.url} labels={{ loading: t.partLoading, failed: t.errors.generic, page: locale === "en" ? "Page {n} of {total}" : "صفحه {n} از {total}" }} />
+          </div>
+          <button type="button" onClick={() => setFull(true)} className="flex w-full items-center justify-center gap-2 border-t border-line p-3 text-sm font-semibold text-teal-deep">
+            {locale === "en" ? "Full screen" : "تمام‌صفحه"}
+          </button>
+          {full && <FileViewer url={result.url} path={part.file_path ?? "file.pdf"} title={title} onClose={() => setFull(false)} />}
+        </div>
       ) : (
         <a href={result.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-card bg-surface p-5 text-sm font-semibold text-teal-deep shadow-soft">
           <DownloadIcon width={18} height={18} />

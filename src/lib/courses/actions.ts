@@ -41,7 +41,7 @@ export async function getCourseVideoUrl(lessonId: string): Promise<VideoUrlResul
   return { ok: true, url: signed.signedUrl };
 }
 
-const RESOURCE_URL_TTL_SECONDS = 60 * 10;
+const RESOURCE_URL_TTL_SECONDS = 60 * 60 * 2; // files open in the in-app viewer, read for a while
 
 export type PartUrlResult = { ok: true; url: string; kind: PartKind } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
 
