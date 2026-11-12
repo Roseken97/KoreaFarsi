@@ -59,6 +59,12 @@ export default async function StoragePage() {
         </div>
       </div>
 
+      {/* Traffic light: one clear message for the files space (and the database), green → yellow → red */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <UsageAlert title="فضای فایل‌ها (ویدیو، صدا، عکس)" used={fileStats.totalSize} limit={stats.breakdown[1]?.limit ?? 0} />
+        <UsageAlert title="دیتابیس (متن‌ها و اطلاعات کاربران)" used={dbStats.totalSize} limit={stats.breakdown[0]?.limit ?? 0} />
+      </div>
+
       {/* Upload space: what matters before uploading a video */}
       <div className="rounded-card bg-surface p-5 shadow-soft space-y-4">
         <div className="flex items-baseline justify-between gap-3">
@@ -276,6 +282,37 @@ const BUCKET_PURPOSE: Record<string, string> = {
   covers: "Cover images for courses, Korea Life and announcements (app and website)",
   avatars: "Profile pictures (app)",
 };
+
+/** Green under 60%, yellow up to 85%, red above: how full a space is, in plain Persian. */
+function UsageAlert({ title, used, limit }: { title: string; used: number; limit: number }) {
+  const pct = limit > 0 ? (used / limit) * 100 : 0;
+  const level = pct >= 85 ? "red" : pct >= 60 ? "yellow" : "green";
+  const tone = {
+    green: { box: "border-emerald-300 bg-emerald-50 text-emerald-900", bar: "bg-emerald-500", icon: "✓", text: "وضعیت خوب است؛ جای کافی برای آپلود داری." },
+    yellow: { box: "border-amber-300 bg-amber-50 text-amber-900", bar: "bg-amber-500", icon: "!", text: "بیش از نیمه پر شده؛ قبل از آپلودهای بزرگ فایل‌های اضافه را پاک کن یا ارتقا را در نظر بگیر." },
+    red: { box: "border-red-300 bg-red-50 text-red-900", bar: "bg-red-500", icon: "!", text: "تقریباً پر است؛ به‌زودی آپلود جدید خطا می‌دهد. فایل‌های اضافه را پاک کن یا پلن را ارتقا بده." },
+  }[level];
+  const left = Math.max(0, limit - used);
+  return (
+    <div dir="rtl" className={`rounded-card border-2 p-4 ${tone.box}`}>
+      <div className="flex items-center gap-3">
+        <span className={`grid size-9 shrink-0 place-items-center rounded-full text-lg font-black text-white ${tone.bar}`} aria-hidden="true">
+          {tone.icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-bold">{title}</p>
+          <p className="text-sm tabular-nums">
+            {toMB(used)} از {toMB(limit)} مگابایت · {pct.toFixed(0)}٪ پر · {toMB(left)} مگابایت خالی
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/70">
+        <div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${Math.min(100, Math.max(1, pct))}%` }} />
+      </div>
+      <p className="mt-2 text-sm">{tone.text}</p>
+    </div>
+  );
+}
 
 /** Megabytes with one decimal (1 MB = 1024 × 1024 bytes). */
 function toMB(bytes: number): string {
