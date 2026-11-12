@@ -5,7 +5,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { Notice } from "@/components/ui/Notice";
 import { getMessages } from "@/lib/i18n/server";
 import { listCopyOverridesAdmin } from "@/lib/site-copy/admin-actions";
-import { entriesForArea, getCopyArea } from "@/lib/site-copy/areas";
+import { COPY_GROUPS, entriesForArea, getCopyArea } from "@/lib/site-copy/areas";
 import { appAdminAccess } from "../../guard";
 
 export async function generateMetadata(props: PageProps<"/admin/app/[area]">): Promise<Metadata> {
@@ -38,6 +38,9 @@ export default async function AppAdminAreaPage(props: PageProps<"/admin/app/[are
   return (
     <div className="animate-fade-up max-w-4xl">
       {header}
+      <p className="mb-4 text-[13px] text-ink-soft">
+        {t.appAdmin.title} › {COPY_GROUPS.find((g) => g.id === area.group)?.label[locale]} › <span className="font-semibold text-ink">{area.label[locale]}</span>
+      </p>
       <CopyEditor entries={entriesForArea(id)} initialOverrides={overrides} />
     </div>
   );

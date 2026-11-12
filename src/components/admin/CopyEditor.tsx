@@ -1,12 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Notice } from "@/components/ui/Notice";
 import type { Locale } from "@/lib/i18n/config";
 import { resetCopy, saveCopy, type CopyResult } from "@/lib/site-copy/admin-actions";
 import type { CopyEntry, CopyOverrides } from "@/lib/site-copy/entries";
 
 const PAGE_SIZE = 40;
+
+/** The part of a page a string belongs to: its first two key parts ("music.player"), or just the section for top-level strings. */
+const subOf = (key: string) => {
+  const p = key.split(".");
+  return p.length > 2 ? `${p[0]}.${p[1]}` : p[0];
+};
+/** "music.playerBar" → "Music › Player bar". */
+const human = (path: string) =>
+  path
+    .split(".")
+    .map((w) => (/^\d+$/.test(w) ? `#${Number(w) + 1}` : w.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, (c) => c.toUpperCase())))
+    .join(" › ");
 
 type Overrides = Record<Locale, CopyOverrides>;
 
@@ -16,6 +28,12 @@ export function CopyEditor({ entries, initialOverrides }: { entries: CopyEntry[]
   const [editedOnly, setEditedOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [part, setPart] = useState<string | null>(null);
+  const parts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of entries) m.set(subOf(e.key), (m.get(subOf(e.key)) ?? 0) + 1);
+    return [...m];
+  }, [entries]);
 
   const isEdited = (key: string) => key in overrides.en || key in overrides.fa;
   const editedCount = entries.filter((e) => isEdited(e.key)).length;
@@ -23,11 +41,12 @@ export function CopyEditor({ entries, initialOverrides }: { entries: CopyEntry[]
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return entries.filter((e) => {
+      if (part && subOf(e.key) !== part) return false;
       if (editedOnly && !(e.key in overrides.en || e.key in overrides.fa)) return false;
       if (!q) return true;
       return [e.key, e.en, e.fa, overrides.en[e.key], overrides.fa[e.key]].some((t) => t?.toLowerCase().includes(q));
     });
-  }, [entries, overrides, editedOnly, query]);
+  }, [entries, overrides, editedOnly, query, part]);
 
   function onSaved(key: string, locale: Locale, value: string | null) {
     setOverrides((o) => {
@@ -66,14 +85,31 @@ export function CopyEditor({ entries, initialOverrides }: { entries: CopyEntry[]
         </label>
       </div>
 
+      {parts.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => { setPart(null); setLimit(PAGE_SIZE); }} className={`rounded-full px-3 py-1.5 text-xs font-medium ${part === null ? "bg-violet text-white" : "border border-line bg-surface text-ink-soft hover:text-ink"}`}>
+            All parts ({entries.length})
+          </button>
+          {parts.map(([k, n]) => (
+            <button key={k} type="button" onClick={() => { setPart(k); setLimit(PAGE_SIZE); }} className={`rounded-full px-3 py-1.5 text-xs font-medium ${part === k ? "bg-violet text-white" : "border border-line bg-surface text-ink-soft hover:text-ink"}`}>
+              {human(k)} ({n})
+            </button>
+          ))}
+        </div>
+      )}
+
       {filtered.length === 0 ? (
         <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">
           {editedOnly && !query ? "Nothing here has been edited yet." : "No text matches your search."}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {filtered.slice(0, limit).map((e) => (
-            <li key={e.key} className="rounded-card bg-surface p-4 shadow-soft">
+          {filtered.slice(0, limit).map((e, i, list) => (
+            <Fragment key={e.key}>
+            {(i === 0 || subOf(list[i - 1].key) !== subOf(e.key)) && (
+              <li className="mt-2 border-b border-line pb-1 text-[13px] font-bold text-ink-soft">{human(subOf(e.key))}</li>
+            )}
+            <li className="ms-3 rounded-card bg-surface p-4 shadow-soft">
               <p className="mb-3 text-xs text-ink-faint" dir="ltr">
                 <code>{e.key}</code>
               </p>
@@ -82,6 +118,7 @@ export function CopyEditor({ entries, initialOverrides }: { entries: CopyEntry[]
                 <CopyField entry={e} locale="fa" override={overrides.fa[e.key]} onSaved={onSaved} />
               </div>
             </li>
+            </Fragment>
           ))}
         </ul>
       )}
