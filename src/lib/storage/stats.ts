@@ -174,9 +174,13 @@ export async function getFileStats(): Promise<FileStats> {
   }
 }
 
-/** The Supabase plan this project is on (SUPABASE_PLAN = free | pro). Defaults to pro, the plan the limits were written for. */
+/**
+ * The Supabase plan this project is on (SUPABASE_PLAN = free | pro). Defaults to free — the project's actual plan
+ * (checked Nov 2026) — so the page never shows the Pro limits (100 GB files, 8 GB database) before an upgrade.
+ * After upgrading, set SUPABASE_PLAN=pro on Vercel.
+ */
 export function storagePlan(): "free" | "pro" {
-  return process.env.SUPABASE_PLAN === "free" ? "free" : "pro";
+  return process.env.SUPABASE_PLAN === "pro" ? "pro" : "free";
 }
 
 /** The file storage limit in bytes when STORAGE_FILE_LIMIT_GB is set (the exact limit of the plan), else null. */
