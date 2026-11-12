@@ -185,7 +185,18 @@ export function LessonView({
             </div>
           )
         ) : videoUrl ? (
-          <video src={videoUrl} controls onEnded={advance} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
+          // Lesson videos are watched in the app only: no download item, no right-click / long-press menu, no picture-in-picture.
+          <video
+            src={videoUrl}
+            controls
+            controlsList="nodownload noremoteplayback"
+            disablePictureInPicture
+            disableRemotePlayback
+            playsInline
+            onContextMenu={(e) => e.preventDefault()}
+            onEnded={advance}
+            className="aspect-video w-full rounded-card bg-ink shadow-soft"
+          />
         ) : (
           <div className="grid aspect-video w-full place-items-center rounded-card bg-cream-deep">
             <Notice tone={videoError === "generic" ? "error" : "info"}>
