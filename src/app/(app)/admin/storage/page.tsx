@@ -4,7 +4,11 @@ import { getAdminUser } from "@/lib/admin";
 import { getStorageStats, getStorageWarnings, getDatabaseStats, getFileStats, storagePlan, STORAGE_SECTIONS } from "@/lib/storage/stats";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StorageIndicator } from "@/components/admin/StorageIndicator";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { serverLogger } from "@/lib/logger/server";
+
+/** Always read fresh numbers (never a cached render). */
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Storage Management",
@@ -50,6 +54,9 @@ export default async function StoragePage() {
       <div>
         <h1 className="text-2xl font-bold text-ink">Storage Management</h1>
         <p className="mt-1 text-sm text-ink-soft">How much room is left for uploads. The app and the website share this project&apos;s storage.</p>
+        <div className="mt-3">
+          <AutoRefresh seconds={60} renderedAt={new Date().toISOString()} />
+        </div>
       </div>
 
       {/* Upload space: what matters before uploading a video */}

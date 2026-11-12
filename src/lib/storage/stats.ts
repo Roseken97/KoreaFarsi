@@ -1,4 +1,14 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+
+/**
+ * Storage and table stats need the service role: with the signed-in user's client, Supabase hides the bucket list and
+ * the files (RLS), so the page showed nothing. Falls back to the user client only when the service role isn't set.
+ */
+async function statsClient(): Promise<SupabaseClient> {
+  return (supabaseAdmin() as SupabaseClient | null) ?? ((await createClient()) as unknown as SupabaseClient);
+}
 import type { DatabaseStats, FileStats, StorageStats, StorageWarning } from "./types";
 import { STORAGE_LIMITS } from "./types";
 import { serverLogger } from "@/lib/logger/server";
@@ -8,7 +18,7 @@ import { serverLogger } from "@/lib/logger/server";
  */
 export async function getDatabaseStats(): Promise<DatabaseStats> {
   try {
-    const supabase = await createClient();
+    const supabase = await statsClient();
 
     // Get list of tables
     const { data: tables, error: tablesError } = await supabase.rpc("get_table_stats", {});
@@ -48,7 +58,7 @@ export async function getDatabaseStats(): Promise<DatabaseStats> {
 }
 
 /** Every file under a bucket, folders included: Supabase lists one folder level per call, so this walks them all. */
-async function listBucketFiles(supabase: Awaited<ReturnType<typeof createClient>>, bucket: string, prefix = "", out: { path: string; size: number }[] = []) {
+async function listBucketFiles(supabase: SupabaseClient, bucket: string, prefix = "", out: { path: string; size: number }[] = []) {
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase.storage.from(bucket).list(prefix, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
     if (error) throw new Error(error.message);
@@ -116,7 +126,7 @@ export function sectionOf(bucket: string, path: string): (typeof STORAGE_SECTION
  */
 export async function getFileStats(): Promise<FileStats> {
   try {
-    const supabase = await createClient();
+    const supabase = await statsClient();
 
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
     if (bucketsError) {
@@ -180,7 +190,7 @@ function fileLimitOverride(): number | null {
  */
 export async function getAuthStats(): Promise<{ userCount: number }> {
   try {
-    const supabase = await createClient();
+    const supabase = await statsClient();
 
     // This requires admin access
     const { data, error } = await supabase.from("profiles").select("id", { count: "exact", head: true });
