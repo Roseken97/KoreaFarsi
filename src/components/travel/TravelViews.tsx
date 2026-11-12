@@ -9,7 +9,7 @@ import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
 import { EyeI } from "@/components/food/icons";
 import { mostViewedOf, trendingOf } from "@/lib/shelves";
-import { BookmarkI, CheckI, DownloadI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
+import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
 import type { AvatarKey } from "@/lib/avatars";
@@ -472,11 +472,6 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
       /* cancelled */
     }
   }
-  async function download() {
-    const url = await getTravelVideoUrl(id, true);
-    if (url) window.location.assign(url);
-    else flash(tr.signedIn ? t.unavailable : t.signIn);
-  }
 
   const tabs = [
     { k: "about" as const, label: t.tabs.about },
@@ -528,7 +523,6 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
       <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <Action icon={<HeartI size={21} filled={liked} />} label={compact(tr.likesOf(v.id), locale)} on={liked} onClick={() => tr.toggleLike(v.id)} disabled={!tr.signedIn} />
         <Action icon={<BookmarkI size={20} filled={saved} />} label={t.save} on={saved} onClick={() => tr.toggleSave(v.id)} disabled={!tr.signedIn} />
-        <Action icon={<DownloadI size={21} />} label={t.download} onClick={download} />
         <Action icon={<ShareI size={20} />} label={t.share} onClick={share} />
         <Action icon={<PlaylistAddI size={21} />} label={t.addToPlan} onClick={() => (tr.signedIn ? setSheet(true) : flash(t.signInToPlan))} />
       </div>

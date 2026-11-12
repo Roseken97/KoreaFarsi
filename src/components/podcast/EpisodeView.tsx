@@ -10,9 +10,9 @@ import { PauseGlyph, PlayGlyph, Skip15Glyph } from "@/components/music/icons";
 import { formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { activeLine, formatTime } from "@/lib/music/lyrics";
-import { addPodcastComment, deletePodcastComment, getPodcastAudioUrl, getPodcastDownloadUrl } from "@/lib/podcast/actions";
+import { addPodcastComment, deletePodcastComment, getPodcastAudioUrl } from "@/lib/podcast/actions";
 import type { PodcastComment, PodcastEpisode } from "@/lib/podcast/types";
-import { BookmarkI, CcI, CheckI, CrownI, DownloadI, HeadphonesI, HeartI, MoonI, PlaylistAddI, PlusI, ShareI, TrashI } from "./icons";
+import { BookmarkI, CcI, CheckI, CrownI, HeadphonesI, HeartI, MoonI, PlaylistAddI, PlusI, ShareI, TrashI } from "./icons";
 import { BackButton, CARD, GRAD, PodScreen, PremiumCard, compact, epDescription, epTitle, showTitle } from "./parts";
 import { usePodcast } from "./PodcastProvider";
 
@@ -238,12 +238,6 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
       /* cancelled */
     }
   }
-  async function download() {
-    if (!ep) return;
-    const url = await getPodcastDownloadUrl(ep.id);
-    if (url) window.location.assign(url);
-    else flash(music.signedIn ? t.noAudio : t.signIn);
-  }
 
   const heading = `${ep.number ? `${t.episode.replace("{n}", formatNumber(ep.number, locale))} – ` : ""}${epTitle(ep, locale)}`;
 
@@ -363,7 +357,6 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
       <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <ActionButton icon={<HeartI size={21} filled={liked} />} label={compact(p.likesOf(ep.id), locale)} on={liked} onClick={() => p.toggleLike(ep.id)} disabled={!p.signedIn} />
         <ActionButton icon={<BookmarkI size={20} filled={saved} />} label={compact(p.savesOf(ep.id), locale)} on={saved} onClick={() => p.toggleSave(ep.id)} disabled={!p.signedIn} />
-        <ActionButton icon={<DownloadI size={21} />} label={t.download} onClick={download} disabled={ep.is_premium} />
         <ActionButton icon={<ShareI size={20} />} label={t.share} onClick={share} />
         <ActionButton icon={<PlaylistAddI size={21} />} label={t.addToPlaylist} onClick={() => p.openSheet(ep.id)} />
       </div>

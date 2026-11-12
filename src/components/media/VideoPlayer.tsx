@@ -100,7 +100,7 @@ export function VideoPlayer({
   const toggle = () => (video.current?.paused ? void video.current.play() : video.current?.pause());
 
   return (
-    <div ref={box} className="relative aspect-video overflow-hidden rounded-[26px] bg-[#120c25] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-deep)_80%,transparent)]">
+    <div ref={box} onContextMenu={(e) => e.preventDefault()} className="relative aspect-video overflow-hidden rounded-[26px] bg-[#120c25] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-deep)_80%,transparent)]">
       <video
         ref={video}
         src={src ?? undefined}
@@ -108,6 +108,10 @@ export function VideoPlayer({
         playsInline
         autoPlay={autoPlay}
         preload="metadata"
+        // Videos are watched in the app, never saved: no download item, no long-press/right-click menu.
+        controlsList="nodownload"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
         className="size-full object-cover"
         onPlay={() => {
           setPlaying(true);

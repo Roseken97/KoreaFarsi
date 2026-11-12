@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { ProductCover } from "@/components/bookstore/ProductCover";
 import { DownloadIcon, LibraryIcon } from "@/components/icons";
-import { FileViewer } from "@/components/media/FileViewer";
+import { FileViewer, fileKind } from "@/components/media/FileViewer";
+import { downloadBrandedPdf } from "@/lib/pdf/brand";
 import { MotionSurface } from "@/components/motion/MotionCard";
 import { getLibraryDownloadUrl } from "@/lib/library/actions";
 import type { LibraryEntry } from "@/lib/library/types";
@@ -28,7 +29,13 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
     if (!result.ok) return setError(t.errors[result.error === "unauthenticated" ? "generic" : result.error]);
     // Read inside the app; downloading stays possible but is never required.
     if (view) setViewing(result.url);
-    else window.open(result.url, "_blank", "noopener,noreferrer");
+    // PDFs are saved with KoreaFarsi credited on them; other book files (e.g. EPUB) download as they are.
+    else if (fileKind(result.url) === "pdf") {
+      setLoading(true);
+      const ok = await downloadBrandedPdf(result.url, primary);
+      setLoading(false);
+      if (!ok) setError(t.errors.generic);
+    } else window.open(result.url, "_blank", "noopener,noreferrer");
   }
 
   return (

@@ -7,7 +7,7 @@ import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
 import { mostViewedOf, trendingOf } from "@/lib/shelves";
-import { BookmarkI, DownloadI, ListI, MoreI, SearchI, ShareI, VerifiedI } from "@/components/podcast/icons";
+import { BookmarkI, ListI, MoreI, SearchI, ShareI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
 import type { AvatarKey } from "@/lib/avatars";
@@ -364,11 +364,6 @@ export function FoodVideoView({ id }: { id: string }) {
       /* cancelled */
     }
   }
-  async function download() {
-    const url = await getFoodVideoUrl(id, true);
-    if (url) window.location.assign(url);
-    else flash(f.signedIn ? t.unavailable : t.signIn);
-  }
 
   return (
     <PodScreen>
@@ -416,7 +411,6 @@ export function FoodVideoView({ id }: { id: string }) {
         <Action icon={<HeartIcon filled={reaction === 1} />} label={compact(f.likesOf(v.id), locale)} on={reaction === 1} onClick={() => f.react(v.id, 1)} disabled={!f.signedIn} />
         <Action icon={<ThumbI size={21} down />} label={t.dislike} on={reaction === -1} onClick={() => f.react(v.id, -1)} disabled={!f.signedIn} />
         <Action icon={<BookmarkI size={20} filled={saved} />} label={t.save} on={saved} onClick={() => f.toggleSave(v.id)} disabled={!f.signedIn} />
-        <Action icon={<DownloadI size={21} />} label={t.download} onClick={download} />
         <Action icon={<ShareI size={20} />} label={t.share} onClick={share} />
       </div>
 

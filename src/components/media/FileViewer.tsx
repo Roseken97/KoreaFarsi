@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { downloadBrandedPdf } from "@/lib/pdf/brand";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n/client";
 import { PdfViewer } from "./PdfViewer";
@@ -20,8 +21,8 @@ export function fileKind(pathOrUrl: string): FileKind {
 const noop = () => () => {};
 
 const COPY = {
-  fa: { close: "بستن", loading: "در حال باز کردن…", failed: "فایل باز نشد. دوباره امتحان کن.", page: "صفحه {n} از {total}", other: "این نوع فایل داخل اپ نمایش داده نمی‌شود.", open: "باز کردن فایل" },
-  en: { close: "Close", loading: "Opening…", failed: "The file didn't open. Try again.", page: "Page {n} of {total}", other: "This kind of file can't be shown in the app.", open: "Open the file" },
+  fa: { close: "بستن", download: "دانلود PDF", downloading: "در حال آماده‌سازی…", downloadFailed: "دانلود نشد. دوباره امتحان کن.", loading: "در حال باز کردن…", failed: "فایل باز نشد. دوباره امتحان کن.", page: "صفحه {n} از {total}", other: "این نوع فایل داخل اپ نمایش داده نمی‌شود.", open: "باز کردن فایل" },
+  en: { close: "Close", download: "Download PDF", downloading: "Preparing…", downloadFailed: "Download failed. Try again.", loading: "Opening…", failed: "The file didn't open. Try again.", page: "Page {n} of {total}", other: "This kind of file can't be shown in the app.", open: "Open the file" },
 };
 
 /** Opens a file inside the app — PDF pages, pictures, audio and video — so the learner never has to download it. */
@@ -30,6 +31,8 @@ export function FileViewer({ url, path, title, onClose }: { url: string; path: s
   const c = locale === "en" ? COPY.en : COPY.fa;
   const kind = fileKind(path);
   // Portals need the browser's document: render nothing on the server and on the first client pass.
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const mounted = useSyncExternalStore(noop, () => true, () => false);
 
   useEffect(() => {
@@ -50,10 +53,28 @@ export function FileViewer({ url, path, title, onClose }: { url: string; path: s
         <p className="min-w-0 flex-1 truncate font-semibold" dir="auto">
           {title}
         </p>
+        {/* Books and PDFs may be saved — with KoreaFarsi credited on them. Pictures, audio and video stay in the app. */}
+        {kind === "pdf" && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              setSaveFailed(false);
+              const ok = await downloadBrandedPdf(url, title);
+              setSaving(false);
+              setSaveFailed(!ok);
+            }}
+            className="rounded-full bg-violet px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {saving ? c.downloading : c.download}
+          </button>
+        )}
         <button type="button" onClick={onClose} className="rounded-full border border-line px-4 py-1.5 text-sm font-medium hover:bg-cream">
           {c.close}
         </button>
       </header>
+      {saveFailed && <p className="bg-red-50 px-4 py-2 text-center text-xs text-red-800">{c.downloadFailed}</p>}
       <div className="min-h-0 flex-1">
         {kind === "pdf" && <PdfViewer url={url} labels={{ loading: c.loading, failed: c.failed, page: c.page }} />}
         {kind === "image" && (

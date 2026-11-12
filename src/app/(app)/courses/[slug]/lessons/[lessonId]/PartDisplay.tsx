@@ -72,14 +72,14 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
   return (
     <div>
       {kind === "video" ? (
-        <video src={result.url} controls onEnded={onFinished} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
+        <video src={result.url} controls controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
       ) : kind === "audio" ? (
         <div className="rounded-card bg-surface p-4 shadow-soft">
-          <audio src={result.url} controls onEnded={onFinished} className="w-full" />
+          <audio src={result.url} controls controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="w-full" />
         </div>
       ) : kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL, not a build-time asset
-        <img src={result.url} alt={title} className="w-full rounded-card bg-surface shadow-soft" />
+        <img src={result.url} alt={title} draggable={false} onContextMenu={(e) => e.preventDefault()} className="w-full rounded-card bg-surface shadow-soft select-none" />
       ) : kind === "pdf" ? (
         // Read the PDF right in the lesson; full screen for comfortable reading. No download needed.
         <div className="overflow-hidden rounded-card bg-surface shadow-soft">
@@ -87,7 +87,7 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
             <PdfViewer url={result.url} labels={{ loading: t.partLoading, failed: t.errors.generic, page: locale === "en" ? "Page {n} of {total}" : "صفحه {n} از {total}" }} />
           </div>
           <button type="button" onClick={() => setFull(true)} className="flex w-full items-center justify-center gap-2 border-t border-line p-3 text-sm font-semibold text-teal-deep">
-            {locale === "en" ? "Full screen" : "تمام‌صفحه"}
+            {locale === "en" ? "Full screen · download" : "تمام‌صفحه و دانلود"}
           </button>
           {full && <FileViewer url={result.url} path={part.file_path ?? "file.pdf"} title={title} onClose={() => setFull(false)} />}
         </div>

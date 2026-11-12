@@ -8,7 +8,7 @@ import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
 import { mostViewedOf, trendingOf } from "@/lib/shelves";
-import { BookmarkI, CheckI, DownloadI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
+import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
 import type { AvatarKey } from "@/lib/avatars";
@@ -497,11 +497,6 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
       /* cancelled */
     }
   }
-  async function download() {
-    const url = await getCultureVideoUrl(id, true);
-    if (url) window.location.assign(url);
-    else flash(c.signedIn ? t.unavailable : t.signIn);
-  }
 
   const tabs = [
     { k: "about" as const, label: t.tabs.about },
@@ -559,7 +554,6 @@ export function CultureVideoView({ id, comments: initial, myName }: { id: string
       <div className="pastel-cycle mt-5 flex justify-between gap-1">
         <Action icon={<HeartI size={21} filled={liked} />} label={compact(c.likesOf(v.id), locale)} on={liked} onClick={() => c.toggleLike(v.id)} disabled={!c.signedIn} />
         <Action icon={<BookmarkI size={20} filled={saved} />} label={t.save} on={saved} onClick={() => c.toggleSave(v.id)} disabled={!c.signedIn} />
-        <Action icon={<DownloadI size={21} />} label={t.download} onClick={download} />
         <Action icon={<ShareI size={20} />} label={t.share} onClick={share} />
         <Action icon={<PlaylistAddI size={21} />} label={t.addToPlaylist} onClick={() => (c.signedIn ? setSheet(true) : flash(t.signInToList))} />
       </div>
