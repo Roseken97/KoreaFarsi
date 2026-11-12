@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { anthropic } from "@/lib/chat-agent/anthropic-client";
 import { aiState, noteAiFailure } from "@/lib/chat-agent/ai-state";
-import { chatConfig, isChatConfigured } from "@/lib/chat-agent/config";
+import { isChatConfigured } from "@/lib/chat-agent/config";
 
 /**
  * Whether the AI features can run right now. Every AI part of the app (chat, conversation, voice coach, vocabulary
@@ -21,11 +21,12 @@ export async function aiReady(): Promise<boolean> {
   if (state && Date.now() - state.at < (state.ok ? OK_FOR : OFF_FOR)) return state.ok;
   let ok = false;
   try {
-    await anthropic().models.retrieve(chatConfig.model);
+    // Lists one model: proves the key works without spending tokens, whatever model the features use.
+    await anthropic().models.list({ limit: 1 });
     ok = true;
   } catch (error) {
     // Only an account problem turns the AI off; a passing network error keeps the last answer.
-    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError || error instanceof Anthropic.NotFoundError) ok = false;
+    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) ok = false;
     else ok = state?.ok ?? true;
     console.error("[ai] status check:", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
   }
