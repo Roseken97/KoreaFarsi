@@ -256,7 +256,7 @@ export function ChatBox({ mode, title, backHref = "/ai-hub", tabs }: { mode: Cha
 
   return (
     // Full-bleed under the shell's padding so the banner reaches the screen edges.
-    <div className="-mx-4 -mt-6 flex min-h-[calc(100dvh-5rem)] flex-col bg-[#f6f3fd]">
+    <div className="-mx-4 -mt-6 -mb-32 flex min-h-dvh flex-col bg-[#f6f3fd]">
       {/* Banner: Namsan tower and blossoms under a purple wash, with the robot, the chat's name and its state */}
       <header className="relative h-[136px] shrink-0 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -392,11 +392,11 @@ export function ChatBox({ mode, title, backHref = "/ai-hub", tabs }: { mode: Cha
             </SystemNote>
           )}
           {/* scroll target sits clear of the sticky composer */}
-          <div ref={bottomRef} className="scroll-mb-44" />
+          <div ref={bottomRef} className="scroll-mb-32" />
         </div>
 
         {/* Composer: white pill with plus, the text, a mic, and the round purple send button */}
-        <div className="sticky bottom-[4.5rem] z-10 -mx-4 mt-3 bg-gradient-to-t from-[#f6f3fd] from-70% to-transparent px-4 pt-5 pb-3">
+        <div className="sticky bottom-0 z-10 -mx-4 mt-3 bg-gradient-to-t from-[#f6f3fd] from-70% to-transparent px-4 pt-5 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
           <form onSubmit={onSubmit} dir="ltr" className="flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_16px_36px_-16px_rgba(60,30,120,0.4)] ring-1 ring-[#ece9f6]">
             <button type="button" aria-label={t.newChat} title={t.newChat} onClick={newChat} disabled={busy || messages.length === 0} className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f3eefc] text-[#1e1b4b] transition active:scale-95 disabled:opacity-60">
               <PlusI size={24} />

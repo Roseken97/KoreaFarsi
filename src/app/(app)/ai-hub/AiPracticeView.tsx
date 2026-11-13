@@ -196,6 +196,16 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
               <span className="absolute top-2.5 end-2.5 size-2 rounded-full bg-[#ff6fdb] ring-2 ring-[#3a1a86]" />
             )}
           </Link>
+          {/* No tab bar in the AI section: this is the way back to the app's home. */}
+          <Link
+            href="/home"
+            aria-label={locale === "en" ? "Back" : "بازگشت"}
+            className="grid size-11 place-items-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={locale === "en" ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} />
+            </svg>
+          </Link>
         </div>
       </header>
 

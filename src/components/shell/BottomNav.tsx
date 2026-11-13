@@ -12,6 +12,8 @@ export function BottomNav() {
   const { m } = useI18n();
   // The exercise player is a focused full-screen flow, like the mockup: no tab bar while answering.
   if (/^\/courses\/[^/]+\/lessons\/[^/]+\/practice/.test(pathname)) return null;
+  // The AI section is a focused space too: each page has its own back button at the top instead of the tab bar.
+  if (pathname === "/ai-hub" || pathname.startsWith("/ai-hub/")) return null;
 
   return (
     <nav aria-label={m.nav.label} className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-app px-3 pb-3">
