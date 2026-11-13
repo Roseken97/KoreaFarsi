@@ -4,7 +4,8 @@
  * service (e.g. a Telegram bot) unchanged. Everything comes from env vars.
  */
 export const chatConfig = {
-  anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? "",
+  // Trimmed: a pasted key often carries a stray space or line break, which the provider rejects.
+  anthropicApiKey: (process.env.ANTHROPIC_API_KEY ?? "").trim(),
   // Brief named claude-sonnet-4-6; switched to claude-sonnet-5 (current
   // generation, same tier, cheaper per-token — see chat with Rose 2026-09-27).
   // Override with CHAT_MODEL without touching code.
