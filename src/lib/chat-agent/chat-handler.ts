@@ -91,6 +91,8 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         const response = anthropic().messages.stream({
           model: chatConfig.model,
           max_tokens: mode === "talk" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
+          // Quick replies: little thinking for a conversation turn, a bit more for answering a question.
+          output_config: { effort: mode === "talk" ? "low" : "medium" },
           system: mode === "talk" ? talkPrompt(level, topic, req.locale) : buildSystemPrompt(sources, req.contactLine),
           messages,
         });

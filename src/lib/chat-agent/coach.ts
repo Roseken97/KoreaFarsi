@@ -76,7 +76,8 @@ export async function handleCoach(req: CoachRequest & { input: CoachInput }): Pr
   try {
     const res = await anthropic().messages.create({
       model: chatConfig.model,
-      max_tokens: i.kind === "write" ? 1500 : chatConfig.maxShortOutputTokens,
+      max_tokens: i.kind === "write" ? 4000 : chatConfig.maxShortOutputTokens,
+      output_config: { effort: "low" },
       system: coachPrompt(req.input, req.locale),
       messages: [{ role: "user", content: i.kind === "voice" ? i.heard : i.kind === "write" ? i.text : i.question }],
     });

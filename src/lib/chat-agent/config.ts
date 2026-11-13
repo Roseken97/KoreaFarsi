@@ -9,9 +9,10 @@ export const chatConfig = {
   // generation, same tier, cheaper per-token — see chat with Rose 2026-09-27).
   // Override with CHAT_MODEL without touching code.
   model: process.env.CHAT_MODEL || "claude-sonnet-5",
-  maxOutputTokens: 4096,
-  // Corrections and conversation turns are short.
-  maxShortOutputTokens: 700,
+  maxOutputTokens: 8000,
+  // Corrections and conversation turns are short. Opus/Fable always think first and thinking counts toward
+  // max_tokens, so the budget leaves room for it; effort "low" keeps that thinking brief.
+  maxShortOutputTokens: 3000,
   dailyLimit: Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 10),
   // Topic conversations and the voice coach take many short turns, so they get their own, larger daily budgets.
   talkDailyLimit: Math.max(1, Number(process.env.CHAT_TALK_DAILY_LIMIT) || 60),
