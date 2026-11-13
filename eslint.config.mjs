@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored agent skills (third-party, not app code):
     ".claude/**",
+    // pdf.js build files copied into public/ for the in-app PDF reader (third-party, minified):
+    "public/pdf.worker.min.mjs",
+    "public/pdfjs/**",
   ]),
 ]);
 
