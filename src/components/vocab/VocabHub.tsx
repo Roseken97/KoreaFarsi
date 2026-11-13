@@ -15,7 +15,6 @@ export function VocabHub({ data }: { data: HubData }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/landing/cta-seoul.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
         <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(124,82,214,0.62)_0%,rgba(236,150,200,0.32)_48%,rgba(241,239,251,0.97)_100%)]" />
-        <Petals />
         <div className="relative flex items-start justify-between px-4 pt-5">
           <RoundBtn href="/home" label="بازگشت"><I.back size={20} /></RoundBtn>
           <div className="text-center text-white drop-shadow">
@@ -67,20 +66,6 @@ export function VocabHub({ data }: { data: HubData }) {
         </>
       )}
     </VocabScreen>
-  );
-}
-
-/** Soft blossom petals drifting over the hero (pure CSS shapes). */
-function Petals() {
-  const petals = [
-    [8, 14, 18, -20], [22, 6, 12, 30], [70, 10, 16, 15], [84, 22, 11, -35], [58, 28, 9, 50], [36, 18, 10, -10], [92, 4, 14, 20], [14, 34, 8, 60],
-  ];
-  return (
-    <span className="pointer-events-none absolute inset-0" aria-hidden="true">
-      {petals.map(([x, y, s, r], i) => (
-        <span key={i} className="absolute rounded-[60%_40%_60%_40%] bg-[radial-gradient(circle_at_30%_30%,#fff1f7,#f9a8d4)] opacity-90 shadow-[0_2px_6px_rgba(190,80,140,0.35)]" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s * 0.8, transform: `rotate(${r}deg)` }} />
-      ))}
-    </span>
   );
 }
 
