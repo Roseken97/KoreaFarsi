@@ -19,8 +19,8 @@ export function VocabWord({ w, initialTab }: { w: ReviewWord; initialTab?: strin
       <header className="flex items-center gap-3">
         <RoundBtn href="/vocab/words" label="بازگشت"><I.back size={20} /></RoundBtn>
         <div className="flex-1 text-center">
-          <h1 className={`font-display text-[22px] font-extrabold ${INK}`}>{tab === "meaning" ? "معنی و کاربرد" : tab === "collocations" ? "کالوکیشن‌ها" : "جملات نمونه"}</h1>
-          <p className={`text-[13px] ${SOFT}`} dir="ltr">{tab === "meaning" ? "Meaning & Usage" : tab === "collocations" ? "Collocations" : "Example Sentences"}</p>
+          <h1 className="font-display text-[22px] font-extrabold text-white">{tab === "meaning" ? "معنی و کاربرد" : tab === "collocations" ? "کالوکیشن‌ها" : "جملات نمونه"}</h1>
+          <p className="text-[13px] text-white/75" dir="ltr">{tab === "meaning" ? "Meaning & Usage" : tab === "collocations" ? "Collocations" : "Example Sentences"}</p>
         </div>
         <RoundBtn
           label="ذخیره"

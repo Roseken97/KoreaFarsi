@@ -139,7 +139,7 @@ function Flash({ w, starred, onStar, onPrev, onNext }: { w: ReviewWord; starred:
     <>
       <div className="relative pt-4">
         {/* the stacked card behind */}
-        <span className="absolute inset-x-6 top-0 h-10 rounded-t-[28px] bg-white/60" aria-hidden="true" />
+        <span className="absolute inset-x-6 top-0 h-10 rounded-t-[28px] bg-white/45 ring-1 ring-white/40" aria-hidden="true" />
         <section className={`relative flex flex-col items-center gap-3 p-5 ${GLASS}`}>
           <div className="flex w-full items-center justify-between">
             {c.level ? <span className="rounded-full bg-[#dcfce7] px-3 py-1 text-[12px] font-bold text-[#15803d]">{c.level}</span> : <span />}
@@ -169,11 +169,11 @@ function Flash({ w, starred, onStar, onPrev, onNext }: { w: ReviewWord; starred:
         </section>
       </div>
       <div className="flex items-center justify-center gap-6">
-        <RoundBtn onClick={onPrev} label="قبلی"><I.back size={20} /></RoundBtn>
+        <RoundBtn tone="light" onClick={onPrev} label="قبلی"><I.back size={20} /></RoundBtn>
         <button type="button" aria-label="برگرداندن کارت" onClick={() => setBack(!back)} className={`grid size-16 place-items-center rounded-full text-white shadow-[0_14px_28px_-12px_rgba(109,40,217,0.9)] transition active:scale-90 ${GRAD}`}>
           <I.flip size={28} />
         </button>
-        <RoundBtn onClick={onNext} label="بعدی"><I.next size={20} /></RoundBtn>
+        <RoundBtn tone="light" onClick={onNext} label="بعدی"><I.next size={20} /></RoundBtn>
       </div>
     </>
   );
@@ -368,7 +368,7 @@ function Build({ w, starred, onStar, onPrev, onDone }: { w: ReviewWord; starred:
         </section>
       )}
       <div className="flex items-center gap-3">
-        <RoundBtn onClick={onPrev} label="قبلی"><I.back size={20} /></RoundBtn>
+        <RoundBtn tone="light" onClick={onPrev} label="قبلی"><I.back size={20} /></RoundBtn>
         <PrimaryBtn onClick={() => onDone(ok)} disabled={!done}>سؤال بعدی <I.next size={18} /></PrimaryBtn>
       </div>
     </>
@@ -469,7 +469,7 @@ function Finish({ words, correct, wrong, ai }: { words: ReviewWord[]; correct: n
           <span key={i} className="absolute h-3 w-1.5 rounded-full" style={{ background: c, top: `${10 + i * 14}%`, [i % 2 ? "left" : "right"]: `${12 + i * 5}%`, transform: `rotate(${i * 40 - 30}deg)` }} />
         ))}
         <Medal />
-        <p className={`font-display text-[28px] font-black ${INK}`}>مرور تکمیل شد!</p>
+        <p className="font-display text-[28px] font-black text-white drop-shadow">مرور تکمیل شد!</p>
       </section>
       <section className={`flex items-center gap-4 p-5 ${GLASS}`}>
         <div className="min-w-0 flex-1">

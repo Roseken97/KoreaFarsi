@@ -6,8 +6,8 @@ import { speakKorean } from "@/components/ai-practice/kit";
 
 /* The vocabulary review's look (reference: soft lavender glass, white rounded cards, purple gradient actions). */
 
-export const GLASS = "rounded-[28px] bg-white/80 ring-1 ring-white shadow-[0_18px_40px_-26px_rgba(76,52,170,0.55)] backdrop-blur-md";
-export const TILE = "rounded-[22px] bg-white/85 ring-1 ring-[#ece8fb] shadow-[0_10px_24px_-18px_rgba(76,52,170,0.5)]";
+export const GLASS = "rounded-[28px] bg-white/95 ring-1 ring-white shadow-[0_18px_40px_-26px_rgba(76,52,170,0.55)] backdrop-blur-md";
+export const TILE = "rounded-[22px] bg-white/92 ring-1 ring-[#ece8fb] shadow-[0_10px_24px_-18px_rgba(76,52,170,0.5)]";
 export const GRAD = "bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)]";
 export const INK = "text-[#1e1b4b]";
 export const SOFT = "text-[#6b6a80]";
@@ -45,10 +45,10 @@ export const I = {
   chat: (p: P) => <Svg {...p}><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4 3v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" /></Svg>,
 };
 
-/** Page background: the lavender wash of the reference, edge to edge under the app shell. */
+/** Page background (reference top row): deep indigo at the top fading into soft lavender, edge to edge under the app shell. */
 export function VocabScreen({ children }: { children: ReactNode }) {
   return (
-    <div dir="rtl" className="-mx-4 -mt-6 min-h-dvh bg-[radial-gradient(120%_60%_at_80%_0%,#e9e3ff_0%,#f1effb_45%,#f7f3fc_100%)] px-4 pt-5 pb-32">
+    <div dir="rtl" className="-mx-4 -mt-6 min-h-dvh bg-[linear-gradient(180deg,#2a2850_0%,#3f3c74_16%,#6e69a6_36%,#b3aed6_58%,#dedaf0_78%,#efecf8_100%)] px-4 pt-5 pb-32">
       <div className="mx-auto flex w-full max-w-md flex-col gap-4">{children}</div>
     </div>
   );
@@ -62,8 +62,9 @@ export function Say({ text, size = 40, className = "" }: { text: string; size?: 
   );
 }
 
-export function RoundBtn({ href, onClick, label, children }: { href?: string; onClick?: () => void; label: string; children: ReactNode }) {
-  const cls = "grid size-11 shrink-0 place-items-center rounded-full bg-white/90 text-[#1e1b4b] shadow-[0_8px_20px_-12px_rgba(76,52,170,0.5)] ring-1 ring-white transition active:scale-95";
+/** Round button: frosted glass on the dark top of the screen (default), or white lower down ("light"). */
+export function RoundBtn({ href, onClick, label, children, tone = "glass" }: { href?: string; onClick?: () => void; label: string; children: ReactNode; tone?: "glass" | "light" }) {
+  const cls = `grid size-11 shrink-0 place-items-center rounded-full transition active:scale-95 ${tone === "glass" ? "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md" : "bg-white/90 text-[#1e1b4b] shadow-[0_8px_20px_-12px_rgba(76,52,170,0.5)] ring-1 ring-white"}`;
   return href ? (
     <Link href={href} aria-label={label} className={cls}>{children}</Link>
   ) : (
@@ -77,14 +78,14 @@ export function SessionBar({ title, n, total, onClose }: { title: string; n: num
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
         <span className="size-11" />
-        <p className={`flex-1 text-center font-display text-[20px] font-extrabold ${INK}`}>{title}</p>
+        <p className="flex-1 text-center font-display text-[20px] font-extrabold text-white">{title}</p>
         <RoundBtn onClick={onClose} label="بستن"><I.close size={20} /></RoundBtn>
       </div>
       <div className="flex items-center gap-3 px-1">
-        <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#e4dff7]">
+        <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20">
           <span className={`block h-full rounded-full ${GRAD} transition-all duration-500`} style={{ width: `${Math.max(4, (n / Math.max(1, total)) * 100)}%` }} />
         </span>
-        <span className={`text-[13px] font-semibold tabular-nums ${INK}`}>{n.toLocaleString("fa-IR")} از {total.toLocaleString("fa-IR")}</span>
+        <span className="text-[13px] font-semibold tabular-nums text-white/90">{n.toLocaleString("fa-IR")} از {total.toLocaleString("fa-IR")}</span>
       </div>
     </div>
   );
@@ -99,13 +100,13 @@ export function PrimaryBtn({ children, onClick, disabled, className = "" }: { ch
 }
 
 /** A circle that fills with a percentage. */
-export function Ring({ pct, size = 76, stroke = 8, color = "#8b5cf6", children }: { pct: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
+export function Ring({ pct, size = 76, stroke = 8, color = "#8b5cf6", track = "#e7e2f8", children }: { pct: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#e7e2f8" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, Math.max(0, pct / 100)))} className="transition-[stroke-dashoffset] duration-700" />
       </svg>
       <span className="absolute inset-0 grid place-items-center">{children}</span>

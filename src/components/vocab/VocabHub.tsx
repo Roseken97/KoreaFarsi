@@ -14,7 +14,7 @@ export function VocabHub({ data }: { data: HubData }) {
       <section className="relative -mx-4 -mt-5 h-[320px] overflow-hidden rounded-b-[36px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/vocab/seoul-blossom.webp" alt="" className="absolute inset-0 size-full object-cover object-[35%_50%]" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(60,30,140,0.25)_0%,transparent_35%,transparent_62%,rgba(241,239,251,0.9)_100%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(42,40,80,0.45)_0%,transparent_32%,transparent_60%,rgba(52,48,96,0.85)_100%)]" />
         <div className="relative flex items-start justify-between px-4 pt-5">
           <RoundBtn href="/home" label="بازگشت"><I.back size={20} /></RoundBtn>
           <div className="text-center text-white drop-shadow">
@@ -34,15 +34,15 @@ export function VocabHub({ data }: { data: HubData }) {
           <div className="relative -mt-20">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/vocab/robot.webp" alt="" className="pointer-events-none absolute start-3 bottom-[calc(100%-6px)] w-48 drop-shadow-[0_18px_24px_rgba(60,30,140,0.45)]" />
-          <section className={`relative z-10 flex items-center gap-4 p-4 ${GLASS} bg-[linear-gradient(120deg,rgba(255,255,255,0.92),rgba(237,233,254,0.9))]`}>
-            <Ring pct={pct}>
-              <span className={`text-[17px] font-extrabold ${INK}`}>{fa(pct)}٪</span>
+          <section className="relative z-10 flex items-center gap-4 rounded-[28px] bg-[linear-gradient(120deg,rgba(40,36,82,0.88),rgba(66,58,122,0.82))] p-4 shadow-[0_20px_40px_-22px_rgba(20,10,60,0.9)] ring-1 ring-white/15 backdrop-blur-md">
+            <Ring pct={pct} track="rgba(255,255,255,0.18)" color="#a78bfa">
+              <span className="text-[17px] font-extrabold text-white">{fa(pct)}٪</span>
             </Ring>
             <div className="min-w-0 flex-1">
-              <p className={`text-[16px] font-bold ${INK}`}>پیشرفت مرور</p>
-              <p className={`text-[13px] ${SOFT}`}>{fa(data.mastered)} از {fa(data.total)} لغت در حافظه‌ی بلندمدت</p>
+              <p className="text-[16px] font-bold text-white">پیشرفت مرور</p>
+              <p className="text-[13px] text-white/75">{fa(data.mastered)} از {fa(data.total)} لغت در حافظه‌ی بلندمدت</p>
             </div>
-            <span className="text-[#8b5cf6]"><I.chart size={28} /></span>
+            <span className="text-[#a78bfa]"><I.chart size={28} /></span>
           </section>
           </div>
 

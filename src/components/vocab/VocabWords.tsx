@@ -37,8 +37,8 @@ export function VocabWords({ words, signedIn, initial }: { words: WordListItem[]
       <header className="flex items-center gap-3">
         <RoundBtn href="/vocab" label="بازگشت"><I.back size={20} /></RoundBtn>
         <div className="flex-1 text-center">
-          <h1 className={`font-display text-[22px] font-extrabold ${INK}`}>همه لغات</h1>
-          <p className={`text-[13px] ${SOFT}`}>{fa(words.length)} لغت</p>
+          <h1 className="font-display text-[22px] font-extrabold text-white">همه لغات</h1>
+          <p className="text-[13px] text-white/75">{fa(words.length)} لغت</p>
         </div>
         <span className="size-11" />
       </header>
@@ -60,7 +60,7 @@ export function VocabWords({ words, signedIn, initial }: { words: WordListItem[]
           {groups.length === 0 && <p className={`p-6 text-center text-[14px] ${SOFT} ${GLASS}`}>لغتی پیدا نشد.</p>}
           {groups.map(([g, list]) => (
             <section key={g} className="flex flex-col gap-2">
-              <h2 className={`px-1 text-[13px] font-bold ${SOFT}`} dir="auto">{g}</h2>
+              <h2 className="px-1 text-[13px] font-bold text-white/85" dir="auto">{g}</h2>
               <ul className="flex flex-col gap-2">
                 {list.map((w) => (
                   <li key={w.id} className={`flex items-center gap-3 p-3 ${TILE}`}>
