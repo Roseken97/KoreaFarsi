@@ -21,3 +21,16 @@ export const ShareI = (p: P) => <I {...p}><circle cx="18" cy="5.5" r="2.5" /><ci
 export const BookmarkI = (p: P) => <I {...p}><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" /></I>;
 export const ThumbUpI = (p: P) => <I {...p}><path d="M7 11v9H4.5v-9zM7 11l4-7.5c1.5 0 2.5 1 2.3 2.8L13 10h6a2 2 0 0 1 2 2.3l-1.2 6.2A2.5 2.5 0 0 1 17.3 21H7" /></I>;
 export const ThumbDownI = (p: P) => <I {...p}><path d="M17 13V4h2.5v9zM17 13l-4 7.5c-1.5 0-2.5-1-2.3-2.8L11 14H5a2 2 0 0 1-2-2.3l1.2-6.2A2.5 2.5 0 0 1 6.7 3H17" /></I>;
+export const MicI = (p: P) => <I {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></I>;
+export const MenuI = (p: P) => <I {...p}><path d="M4 7h16M4 12h16M4 17h16" /></I>;
+export const InfoI = (p: P) => <I {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 7.8h.01" /></I>;
+export const DoubleCheckI = (p: P) => <I {...p}><path d="m2.5 12.5 4 4 8-9M10.5 15.5l1 1 8-9" /></I>;
+export const RefreshI = (p: P) => <I {...p}><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></I>;
+/** A filled purple circle with a white tick, for the answer's checklist. */
+export const CheckDot = ({ size = 22 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="11" fill="#8b5cf6" />
+    <path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+export const PlaneI = (p: P) => <I {...p}><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" /></I>;
