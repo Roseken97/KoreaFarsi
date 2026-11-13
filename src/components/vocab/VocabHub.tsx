@@ -10,11 +10,11 @@ export function VocabHub({ data }: { data: HubData }) {
   const pct = data.total ? Math.round((data.mastered / data.total) * 100) : 0;
   return (
     <VocabScreen>
-      {/* hero: Seoul at blossom time, the tutor robot, the title */}
-      <section className="relative -mx-4 -mt-5 h-[300px] overflow-hidden rounded-b-[36px]">
+      {/* hero: Seoul at blossom time (Rose's picture), the KoreaFarsi robot sitting on the progress card, the title */}
+      <section className="relative -mx-4 -mt-5 h-[320px] overflow-hidden rounded-b-[36px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/landing/cta-seoul.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(124,82,214,0.62)_0%,rgba(236,150,200,0.32)_48%,rgba(241,239,251,0.97)_100%)]" />
+        <img src="/vocab/seoul-blossom.webp" alt="" className="absolute inset-0 size-full object-cover object-[35%_50%]" />
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(60,30,140,0.25)_0%,transparent_35%,transparent_62%,rgba(241,239,251,0.9)_100%)]" />
         <div className="relative flex items-start justify-between px-4 pt-5">
           <RoundBtn href="/home" label="بازگشت"><I.back size={20} /></RoundBtn>
           <div className="text-center text-white drop-shadow">
@@ -24,7 +24,7 @@ export function VocabHub({ data }: { data: HubData }) {
           <RoundBtn href="/planner" label="برنامه‌ریز"><I.calendar size={20} /></RoundBtn>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/companion/tutor.webp" alt="" className="absolute end-5 bottom-14 size-28 rounded-full shadow-[0_18px_30px_-12px_rgba(60,30,140,0.6)]" />
+        <img src="/vocab/robot.webp" alt="" className="absolute start-[38%] -bottom-2 w-44 drop-shadow-[0_18px_24px_rgba(60,30,140,0.45)]" />
       </section>
 
       {!data.signedIn ? (
@@ -32,7 +32,7 @@ export function VocabHub({ data }: { data: HubData }) {
       ) : (
         <>
           {/* progress */}
-          <section className={`-mt-16 flex items-center gap-4 p-4 ${GLASS} bg-[linear-gradient(120deg,rgba(255,255,255,0.92),rgba(237,233,254,0.9))]`}>
+          <section className={`relative z-10 -mt-20 flex items-center gap-4 p-4 ${GLASS} bg-[linear-gradient(120deg,rgba(255,255,255,0.92),rgba(237,233,254,0.9))]`}>
             <Ring pct={pct}>
               <span className={`text-[17px] font-extrabold ${INK}`}>{fa(pct)}٪</span>
             </Ring>

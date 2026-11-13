@@ -118,8 +118,7 @@ export function WordPicture({ src, className = "" }: { src?: string; className?:
   return (
     <span className={`relative block overflow-hidden rounded-[20px] bg-[linear-gradient(160deg,#f3e8ff,#e0e7ff)] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src || "/landing/cta-seoul.webp"} alt="" className="absolute inset-0 size-full object-cover" />
-      {!src && <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(244,114,182,0.18),rgba(167,139,250,0.28))]" />}
+      <img src={src || "/vocab/seoul-blossom.webp"} alt="" className="absolute inset-0 size-full object-cover" />
     </span>
   );
 }
