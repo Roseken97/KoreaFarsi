@@ -34,3 +34,4 @@ export const CheckDot = ({ size = 22 }: { size?: number }) => (
   </svg>
 );
 export const PlaneI = (p: P) => <I {...p}><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" /></I>;
+export const SlidersI = (p: P) => <I {...p}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></I>;

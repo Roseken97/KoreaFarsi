@@ -2,7 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import type { Done, GrammarData, GrammarExample, GrammarLevel, GrammarPoint, GrammarQuiz, ListenData, ListenQuestion, SpeakData, SpeakPrompt } from "./types";
+import type { Done, GrammarData, GrammarExample, GrammarLevel, GrammarPoint, GrammarQuiz, ListenData, ListenQuestion, SpeakData, SpeakPrompt, ConversationHub, DialogueLine, KoFa, Speaker } from "./types";
 
 async function who() {
   const supabase = await createClient();
@@ -49,13 +49,18 @@ export async function getSpeakData(topicId?: string | null): Promise<SpeakData> 
   const { data: rows, error } = await admin.from("speak_topics").select("id, topic_no, title, title_fa, subtitle_fa, banner_url").eq("is_available", true).order("sort_order", { ascending: true }).order("topic_no", { ascending: true });
   if (error) return { ...empty, signedIn: !!userId };
   const topics = (rows ?? []).map((t) => ({ id: t.id as string, topic_no: Number(t.topic_no), title: t.title as string, title_fa: t.title_fa as string | null }));
-  const row = rows?.find((t) => t.id === topicId) ?? rows?.[0];
-  if (!row) return { ready: true, topic: null, topics, done: {}, signedIn: !!userId };
+  const found = rows?.find((t) => t.id === topicId) ?? rows?.[0];
+  if (!found) return { ready: true, topic: null, topics, done: {}, signedIn: !!userId };
+  // The conversation columns (0060) are read separately so the page still works before that migration runs.
+  const { data: extra } = await admin.from("speak_topics").select("video_path, poster_url, speakers, dialogue, keywords, phrases").eq("id", found.id).maybeSingle();
+  let video_url: string | null = null;
+  if (extra?.video_path) video_url = (await admin.storage.from("courses").createSignedUrl(extra.video_path as string, 60 * 60 * 6)).data?.signedUrl ?? null;
+  const row = { ...found, video_url, poster_url: (extra?.poster_url as string | null) ?? null, speakers: list<Speaker>(extra?.speakers), dialogue: list<DialogueLine>(extra?.dialogue), keywords: list<KoFa>(extra?.keywords), phrases: list<KoFa>(extra?.phrases) };
   const { data: ps } = await admin.from("speak_prompts").select("id, position, prompt_fa, prompt_ko, sample_ko, romanization, sample_fa").eq("topic_id", row.id).order("position", { ascending: true });
   const prompts: SpeakPrompt[] = (ps ?? []).map((p) => ({ id: p.id as string, position: Number(p.position), prompt_fa: p.prompt_fa as string, prompt_ko: p.prompt_ko as string | null, sample_ko: p.sample_ko as string, romanization: p.romanization as string | null, sample_fa: p.sample_fa as string | null }));
   return {
     ready: true,
-    topic: { id: row.id as string, topic_no: Number(row.topic_no), title: row.title as string, title_fa: row.title_fa as string | null, subtitle_fa: row.subtitle_fa as string | null, banner_url: row.banner_url as string | null, prompts },
+    topic: { id: row.id as string, topic_no: Number(row.topic_no), title: row.title as string, title_fa: row.title_fa as string | null, subtitle_fa: row.subtitle_fa as string | null, banner_url: row.banner_url as string | null, prompts, video_url: row.video_url, poster_url: row.poster_url, speakers: row.speakers, dialogue: row.dialogue, keywords: row.keywords, phrases: row.phrases },
     topics,
     done: await progress("speak", prompts.map((p) => p.id)),
     signedIn: !!userId,
@@ -76,4 +81,28 @@ export async function getGrammarData(): Promise<GrammarData> {
   if (error) return { ...empty, signedIn: !!userId };
   const points: GrammarPoint[] = (data ?? []).map((g) => ({ id: g.id as string, level: g.level as GrammarLevel, pattern: g.pattern as string, title_fa: g.title_fa as string | null, summary_fa: g.summary_fa as string | null, body_fa: g.body_fa as string | null, examples: examples(g.examples), quiz: quiz(g.quiz), banner_url: g.banner_url as string | null }));
   return { ready: true, points, done: await progress("grammar", points.map((p) => p.id)), signedIn: !!userId };
+}
+
+const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+/** The Conversation hub: published lesson conversations and how many the learner has finished (every situation done). */
+export async function getConversationHub(): Promise<ConversationHub | null> {
+  const admin = supabaseAdmin();
+  if (!isSupabaseConfigured || !admin) return null;
+  const { userId } = await who();
+  const { data: rows, error } = await admin.from("speak_topics").select("id, topic_no, title, title_fa").eq("is_available", true).order("sort_order", { ascending: true }).order("topic_no", { ascending: true });
+  if (error || !rows?.length) return null;
+  const topics = rows.map((t) => ({ id: t.id as string, topic_no: Number(t.topic_no), title: t.title as string, title_fa: t.title_fa as string | null }));
+  let completed = 0;
+  if (userId) {
+    const { data: ps } = await admin.from("speak_prompts").select("id, topic_id").in("topic_id", topics.map((t) => t.id));
+    const done = await progress("speak", (ps ?? []).map((p) => p.id as string));
+    const byTopic = new Map<string, string[]>();
+    for (const p of ps ?? []) byTopic.set(p.topic_id as string, [...(byTopic.get(p.topic_id as string) ?? []), p.id as string]);
+    completed = topics.filter((t) => {
+      const ids = byTopic.get(t.id) ?? [];
+      return ids.length > 0 && ids.every((id) => done[id]?.done);
+    }).length;
+  }
+  return { topics, total: topics.length, completed, signedIn: !!userId };
 }

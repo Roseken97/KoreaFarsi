@@ -94,8 +94,14 @@ function LessonEditor({ kind, initial, onDone }: { kind: "shadow" | "listen"; in
 
 /* ---------- speaking topics ---------- */
 
-type TopicForm = { id: string | null; topic_no: number; title: string; title_fa: string; subtitle_fa: string; banner_url: string | null; is_available: boolean; sort_order: number; text: string };
-const emptyTopic = (n: number): TopicForm => ({ id: null, topic_no: n, title: "", title_fa: "", subtitle_fa: "", banner_url: null, is_available: true, sort_order: 0, text: "" });
+type TopicForm = {
+  id: string | null; topic_no: number; title: string; title_fa: string; subtitle_fa: string; banner_url: string | null; is_available: boolean; sort_order: number; text: string;
+  video_path: string | null; poster_url: string | null; speaker_a: string; speaker_a_image: string | null; speaker_b: string; speaker_b_image: string | null; dialogue_text: string; keywords_text: string; phrases_text: string;
+};
+const emptyTopic = (n: number): TopicForm => ({
+  id: null, topic_no: n, title: "", title_fa: "", subtitle_fa: "", banner_url: null, is_available: true, sort_order: 0, text: "",
+  video_path: null, poster_url: null, speaker_a: "", speaker_a_image: null, speaker_b: "", speaker_b_image: null, dialogue_text: "", keywords_text: "", phrases_text: "",
+});
 
 function TopicEditor({ initial, onDone }: { initial: TopicForm; onDone: (msg: string) => void }) {
   const [f, setF] = useState(initial);
@@ -109,7 +115,10 @@ function TopicEditor({ initial, onDone }: { initial: TopicForm; onDone: (msg: st
       onSubmit={async (e) => {
         e.preventDefault();
         setSaving(true);
-        const r = await saveSpeakTopic({ id: f.id, topic_no: f.topic_no, title: f.title, title_fa: f.title_fa, subtitle_fa: f.subtitle_fa, banner_url: f.banner_url, is_available: f.is_available, sort_order: f.sort_order, prompts_text: f.text });
+        const r = await saveSpeakTopic({
+          id: f.id, topic_no: f.topic_no, title: f.title, title_fa: f.title_fa, subtitle_fa: f.subtitle_fa, banner_url: f.banner_url, is_available: f.is_available, sort_order: f.sort_order, prompts_text: f.text,
+          conversation: { video_path: f.video_path, poster_url: f.poster_url, speaker_a: f.speaker_a, speaker_a_image: f.speaker_a_image, speaker_b: f.speaker_b, speaker_b_image: f.speaker_b_image, dialogue_text: f.dialogue_text, keywords_text: f.keywords_text, phrases_text: f.phrases_text },
+        });
         setSaving(false);
         if (!r.ok) return setStatus({ tone: "error", text: err(r) });
         onDone(f.id ? "Topic updated." : "Topic added.");
@@ -134,7 +143,39 @@ function TopicEditor({ initial, onDone }: { initial: TopicForm; onDone: (msg: st
       <Labeled label="Banner picture (landscape)">
         <CoverUpload image={f.banner_url} onImage={(u) => set("banner_url", u)} folder="ai-practice" onError={(text) => setStatus({ tone: "error", text })} onBusy={setBusy} />
       </Labeled>
-      <Labeled label="Situations (one per line)" hint="Situation (Persian) | situation (Korean, optional) | model answer (Korean) | romanization | model answer (Persian)  — e.g.  خودت را معرفی کن. |  | 저는 로즈예요. | jeo-neun ro-jeu-ye-yo | من رز هستم.">
+      <Field label="Subtitle (Persian) — e.g. معرفی و آشنایی" value={f.subtitle_fa} onChange={(e) => set("subtitle_fa", e.target.value)} />
+      <h3 className="mt-2 font-display text-base font-semibold">Lesson conversation</h3>
+      <Labeled label="Conversation video (optional)" hint={f.video_path ? `Uploaded: ${f.video_path}` : "MP4 / WebM. Shown at the top of the lesson; it can't be downloaded."}>
+        <FileUpload accept="video/mp4,video/webm,video/quicktime" getTicket={(file) => createAiUploadTicket(file.name)} onUploaded={(t) => set("video_path", t.path)} onError={(text) => setStatus({ tone: "error", text })} onBusy={setBusy} />
+      </Labeled>
+      {f.video_path && (
+        <button type="button" onClick={() => set("video_path", null)} className="self-start text-sm text-danger">
+          Remove video
+        </button>
+      )}
+      <Labeled label="Video poster (optional)">
+        <CoverUpload image={f.poster_url} onImage={(u) => set("poster_url", u)} folder="ai-practice" onError={(text) => setStatus({ tone: "error", text })} onBusy={setBusy} />
+      </Labeled>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Speaker A name — e.g. 민수" value={f.speaker_a} onChange={(e) => set("speaker_a", e.target.value)} />
+        <Field label="Speaker B name — e.g. 지은" value={f.speaker_b} onChange={(e) => set("speaker_b", e.target.value)} />
+        <Labeled label="Speaker A picture (square)">
+          <CoverUpload image={f.speaker_a_image} onImage={(u) => set("speaker_a_image", u)} folder="ai-practice" onError={(text) => setStatus({ tone: "error", text })} onBusy={setBusy} />
+        </Labeled>
+        <Labeled label="Speaker B picture (square)">
+          <CoverUpload image={f.speaker_b_image} onImage={(u) => set("speaker_b_image", u)} folder="ai-practice" onError={(text) => setStatus({ tone: "error", text })} onBusy={setBusy} />
+        </Labeled>
+      </div>
+      <Labeled label="Dialogue (one line each)" hint="A or B | Korean | Persian  — e.g.  A | 안녕하세요! | سلام!">
+        <textarea rows={8} value={f.dialogue_text} onChange={(e) => set("dialogue_text", e.target.value)} dir="auto" className={mono} />
+      </Labeled>
+      <Labeled label="Key words (one per line)" hint="Korean | Persian  — e.g.  학생 | دانشجو">
+        <textarea rows={5} value={f.keywords_text} onChange={(e) => set("keywords_text", e.target.value)} dir="auto" className={mono} />
+      </Labeled>
+      <Labeled label="Useful phrases (one per line)" hint="Korean | Persian  — e.g.  만나서 반가워요. | از آشنایی‌تان خوشحالم.">
+        <textarea rows={5} value={f.phrases_text} onChange={(e) => set("phrases_text", e.target.value)} dir="auto" className={mono} />
+      </Labeled>
+      <Labeled label="Spoken practice — situations (one per line)" hint="Situation (Persian) | situation (Korean, optional) | model answer (Korean) | romanization | model answer (Persian)  — e.g.  خودت را معرفی کن. |  | 저는 로즈예요. | jeo-neun ro-jeu-ye-yo | من رز هستم.">
         <textarea rows={8} value={f.text} onChange={(e) => set("text", e.target.value)} dir="auto" className={mono} />
       </Labeled>
       <Check label="Available" checked={f.is_available} onChange={(v) => set("is_available", v)} />
@@ -236,7 +277,7 @@ export function AiPracticeAdmin({ shadow, listen, speak, grammar }: { shadow: Ro
   const tabs: { k: Tab; label: string; count: number }[] = [
     { k: "shadow", label: "Shadowing", count: shadow.length },
     { k: "listen", label: "Listening", count: listen.length },
-    { k: "speak", label: "Speaking", count: speak.length },
+    { k: "speak", label: "Conversation lessons", count: speak.length },
     { k: "grammar", label: "Grammar", count: grammar.length },
   ];
   const lessonRows = tab === "shadow" ? shadow : listen;
@@ -308,11 +349,20 @@ export function AiPracticeAdmin({ shadow, listen, speak, grammar }: { shadow: Ro
               itemCard(
                 s(t.id),
                 `${s(t.topic_no)}. ${s(t.title_fa) || s(t.title)}`,
-                `${((t.prompts as Row[]) ?? []).length} situations${t.is_available ? "" : " · hidden"}`,
+                `${((t.dialogue as Row[]) ?? []).length} dialogue lines · ${((t.prompts as Row[]) ?? []).length} situations${t.video_path ? "" : " · no video"}${t.is_available ? "" : " · hidden"}`,
                 () =>
                   setTopic({
                     id: s(t.id), topic_no: Number(t.topic_no), title: s(t.title), title_fa: s(t.title_fa), subtitle_fa: s(t.subtitle_fa), banner_url: (t.banner_url as string) ?? null, is_available: !!t.is_available, sort_order: Number(t.sort_order),
                     text: lines(t.prompts, (r) => [s(r.prompt_fa), s(r.prompt_ko), s(r.sample_ko), s(r.romanization), s(r.sample_fa)].join(" | ")),
+                    video_path: (t.video_path as string) ?? null,
+                    poster_url: (t.poster_url as string) ?? null,
+                    speaker_a: s((t.speakers as Row[] | undefined)?.[0]?.name),
+                    speaker_a_image: ((t.speakers as Row[] | undefined)?.[0]?.image_url as string) ?? null,
+                    speaker_b: s((t.speakers as Row[] | undefined)?.[1]?.name),
+                    speaker_b_image: ((t.speakers as Row[] | undefined)?.[1]?.image_url as string) ?? null,
+                    dialogue_text: lines(t.dialogue, (r) => [Number(r.who) === 1 ? "B" : "A", s(r.ko), s(r.fa)].join(" | ")),
+                    keywords_text: lines(t.keywords, (r) => [s(r.ko), s(r.fa)].join(" | ")),
+                    phrases_text: lines(t.phrases, (r) => [s(r.ko), s(r.fa)].join(" | ")),
                   }),
                 () => remove("speak", s(t.id), s(t.title)),
               ),

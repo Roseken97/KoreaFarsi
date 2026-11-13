@@ -124,7 +124,19 @@ export async function saveListenLesson(i: LessonBase & { questions_text: string 
 }
 
 /** Prompts, one per line: situation (Persian) | situation (Korean, optional) | model answer (Korean) | romanization | model answer (Persian) */
-export async function saveSpeakTopic(i: { id: string | null; topic_no: number; title: string; title_fa: string; subtitle_fa: string; banner_url: string | null; is_available: boolean; sort_order: number; prompts_text: string }): Promise<AiAdminResult> {
+export async function saveSpeakTopic(i: {
+  id: string | null;
+  topic_no: number;
+  title: string;
+  title_fa: string;
+  subtitle_fa: string;
+  banner_url: string | null;
+  is_available: boolean;
+  sort_order: number;
+  prompts_text: string;
+  /** The lesson conversation (migration 0060). Dialogue lines: A or B | Korean | Persian. Words and phrases: Korean | Persian. */
+  conversation?: { video_path: string | null; poster_url: string | null; speaker_a: string; speaker_a_image: string | null; speaker_b: string; speaker_b_image: string | null; dialogue_text: string; keywords_text: string; phrases_text: string };
+}): Promise<AiAdminResult> {
   const store = await guard();
   if (!store) return { ok: false, error: "forbidden" };
   if (!i.title.trim()) return { ok: false, error: "title" };
@@ -133,6 +145,27 @@ export async function saveSpeakTopic(i: { id: string | null; topic_no: number; t
   if (!parent) return { ok: false, error: "generic" };
   const ok = await replaceChildren(store, "speak_prompts", "topic_id", parent.id, lines.map((r, k) => ({ position: k + 1, prompt_fa: r[0], prompt_ko: opt(r[1]), sample_ko: r[2], romanization: opt(r[3]), sample_fa: opt(r[4]) })));
   if (!ok) return { ok: false, error: "generic" };
+  if (i.conversation) {
+    const c = i.conversation;
+    const pairs = (text: string) => rows(text).filter((r) => r[0]).map((r) => ({ ko: r[0], fa: opt(r[1]) }));
+    const { error } = await store
+      .from("speak_topics")
+      .update({
+        video_path: c.video_path,
+        poster_url: c.poster_url,
+        speakers: [
+          { name: c.speaker_a.trim() || "A", image_url: c.speaker_a_image },
+          { name: c.speaker_b.trim() || "B", image_url: c.speaker_b_image },
+        ],
+        dialogue: rows(c.dialogue_text)
+          .filter((r) => r[1])
+          .map((r) => ({ who: /^(b|2|ب)$/i.test(r[0]) || r[0] === c.speaker_b.trim() ? 1 : 0, ko: r[1], fa: opt(r[2]) })),
+        keywords: pairs(c.keywords_text),
+        phrases: pairs(c.phrases_text),
+      })
+      .eq("id", parent.id);
+    if (error) return { ok: false, error: "generic" };
+  }
   refresh();
   return { ok: true };
 }

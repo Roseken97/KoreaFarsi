@@ -1171,7 +1171,7 @@ export const fa: Messages = {
     subtitle: "همراه شخصی یادگیری زبانت",
     greeting: "안녕하세요!",
     levelLabel: "سطح",
-    sections: { chat: "چت", speak: "صحبت‌کردن", listen: "شنیدن", shadow: "سایه‌گویی", grammar: "گرامر" },
+    sections: { chat: "چت", speak: "مکالمه", listen: "شنیدن", shadow: "سایه‌گویی", grammar: "گرامر" },
     comingSoonLabel: "حالت‌های تمرین بیشتر (به‌زودی)",
     tabComingSoon: {
       speak: "تمرین صحبت‌کردن به‌زودی اضافه می‌شود.",

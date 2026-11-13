@@ -1,4 +1,4 @@
-import type { GrammarData, ListenData, SpeakData } from "./types";
+import type { ConversationHub, GrammarData, ListenData, SpeakData } from "./types";
 import type { ShadowData } from "@/lib/shadowing/types";
 
 /* Built-in sample content shown while nothing is published yet, so every AI Hub mode has a complete UI.
@@ -62,8 +62,34 @@ export const demoSpeak = (signedIn: boolean): SpeakData => ({
     topic_no: 1,
     title: "Introducing myself",
     title_fa: "معرفی خود",
-    subtitle_fa: null,
+    subtitle_fa: "معرفی و آشنایی",
     banner_url: null,
+    video_url: null,
+    poster_url: null,
+    speakers: [
+      { name: "민수", image_url: null },
+      { name: "지은", image_url: null },
+    ],
+    dialogue: [
+      { who: 0, ko: "안녕하세요!", fa: "سلام!" },
+      { who: 1, ko: "안녕하세요!", fa: "سلام!" },
+      { who: 0, ko: "저는 민수예요. 만나서 반가워요.", fa: "من مین‌سو هستم. از آشنایی با شما خوشحالم." },
+      { who: 1, ko: "저도 반가워요! 저는 지은이에요.", fa: "من هم خوشحالم! من جی‌اون هستم." },
+      { who: 0, ko: "지은 씨는 학생이에요?", fa: "جی‌اون، دانشجو هستی؟" },
+      { who: 1, ko: "네, 저는 대학생이에요.", fa: "بله، دانشجوی دانشگاه هستم." },
+    ],
+    keywords: [
+      { ko: "안녕하세요", fa: "سلام" },
+      { ko: "저", fa: "من (مؤدبانه)" },
+      { ko: "학생", fa: "دانشجو / دانش‌آموز" },
+      { ko: "대학생", fa: "دانشجوی دانشگاه" },
+      { ko: "만나다", fa: "ملاقات کردن" },
+    ],
+    phrases: [
+      { ko: "만나서 반가워요.", fa: "از آشنایی‌تان خوشحالم." },
+      { ko: "저는 ___예요/이에요.", fa: "من ___ هستم." },
+      { ko: "저도 반가워요.", fa: "من هم خوشحالم." },
+    ],
     prompts: [
       { id: "demo-p1", position: 1, prompt_fa: "خودت را معرفی کن: اسم و ملیتت را بگو.", prompt_ko: "자기소개를 해 보세요.", sample_ko: "안녕하세요. 저는 로즈예요. 이란 사람이에요.", romanization: "annyeonghaseyo. jeoneun rojeuyeyo. iran saramieyo", sample_fa: "سلام. من رز هستم. ایرانی‌ام." },
       { id: "demo-p2", position: 2, prompt_fa: "بگو چه کاری می‌کنی.", prompt_ko: "무슨 일을 해요?", sample_ko: "저는 한국어 선생님이에요.", romanization: "jeoneun hangugeo seonsaengnimieyo", sample_fa: "من معلم کره‌ای هستم." },
@@ -92,4 +118,12 @@ export const demoGrammar = (signedIn: boolean): GrammarData => ({
       quiz: [{ question: "저___ 학생이에요.", options: ["은", "는", "이"], answer: 1 }],
     },
   ],
+});
+
+export const demoConversationHub = (signedIn: boolean): ConversationHub => ({
+  demo: true,
+  signedIn: S(signedIn),
+  topics: [{ id: "demo-topic", topic_no: 1, title: "Introducing myself", title_fa: "معرفی خود" }],
+  total: 1,
+  completed: 0,
 });

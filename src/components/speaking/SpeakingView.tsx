@@ -2,7 +2,7 @@
 
 import { AiCoach } from "@/components/ai-practice/AiCoach";
 import { useSpeechHeard } from "@/components/ai-practice/useSpeechHeard";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CARD, CheckG, ChatG, Empty, LessonPicker, MicG, PlayG, PracticeBanner, PracticeHeader, PrevNext, ProgressCard, PURPLE, ReplayG, SpeakerG, speakKorean, DemoNote } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
@@ -14,7 +14,8 @@ const COPY = {
   en: { title: "Speaking", subtitle: "Practise speaking", bannerTitle: "Speaking practice", bannerBody: "Think about the situation, answer out loud, then compare with the model answer.", of: "{n} of {total}", topic: "Topic {n}", say: "Say this in Korean, out loud", hint: "Tap the microphone and answer", recording: "Recording… tap again to stop", replay: "Hear my voice", show: "Show model answer", sample: "Model answer", listen: "Hear the model", done: "I did it", doneOn: "Done", next: "Next situation", prev: "Previous", empty: "No topic published yet. Check back soon.", notReady: "This section's tables aren't set up yet.", micDenied: "Microphone access was denied.", noVoice: "This browser has no Korean voice.", steps: ["Say", "Compare", "Done"], back: "Back to AI Hub" },
 } as const;
 
-export function SpeakingView({ data, tabs }: { data: SpeakData; tabs?: ReactNode }) {
+/** `embedded`: inside a lesson conversation, which has its own header, lesson picker and banner. */
+export function SpeakingView({ data, embedded = false }: { data: SpeakData; embedded?: boolean }) {
   const { locale } = useI18n();
   const c = locale === "en" ? COPY.en : COPY.fa;
   const topic = data.topic;
@@ -79,7 +80,6 @@ export function SpeakingView({ data, tabs }: { data: SpeakData; tabs?: ReactNode
   if (!data.ready || !topic || prompts.length === 0)
     return (
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
-        {tabs}
         <Empty text={data.ready ? c.empty : c.notReady} />
       </div>
     );
@@ -91,12 +91,15 @@ export function SpeakingView({ data, tabs }: { data: SpeakData; tabs?: ReactNode
   const stepOn = [has, reveal, isDone];
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
-      <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={MicG} back="/ai-hub" backLabel={c.back} />
-      {tabs}
-      <LessonPicker items={data.topics.map((t) => ({ id: t.id, label: locale === "en" ? t.title : t.title_fa || t.title }))} activeId={topic.id} base="/ai-hub/speak" />
-      {data.demo && <DemoNote locale={locale} />}
-      <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={topic.banner_url} Icon={ChatG} />
+    <div className={`mx-auto flex w-full max-w-md flex-col gap-4 ${embedded ? "" : "pb-10"}`}>
+      {!embedded && (
+        <>
+          <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={MicG} back="/ai-hub/speak" backLabel={c.back} />
+          <LessonPicker items={data.topics.map((t) => ({ id: t.id, label: locale === "en" ? t.title : t.title_fa || t.title }))} activeId={topic.id} base="/ai-hub/speak/lesson" />
+          {data.demo && <DemoNote locale={locale} />}
+          <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={topic.banner_url} Icon={ChatG} />
+        </>
+      )}
       <ProgressCard left={c.of.replace("{n}", nf(index + 1)).replace("{total}", nf(prompts.length))} right={`${c.topic.replace("{n}", nf(topic.topic_no))} : ${label}`} fraction={doneCount / prompts.length} />
 
       <section className={`flex flex-col items-center gap-3 px-5 py-6 text-center ${CARD} rounded-[26px]`}>

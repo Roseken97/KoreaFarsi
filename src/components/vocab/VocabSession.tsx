@@ -503,7 +503,7 @@ function Finish({ words, correct, wrong, ai }: { words: ReviewWord[]; correct: n
           <section className={`flex flex-col gap-3 p-5 ${GLASS}`}>
             <p className={`flex items-center gap-2 text-[16px] font-bold ${INK}`}><span className="text-[#8b5cf6]"><I.chat size={20} /></span> مأموریت مکالمه (اختیاری)</p>
             <p className={`text-[14px] leading-7 ${SOFT}`}>با AI گفتگو کن و سعی کن این لغت‌ها را به کار ببری: <span lang="ko">{list}</span></p>
-            <Link href={`/ai-hub/speak?talk=${encodeURIComponent(`Daily life — practise these words: ${words.map((w) => w.ko).join(", ")}`)}`} className={`flex h-14 items-center justify-center rounded-full text-[16px] font-bold text-white ${GRAD}`}>شروع مکالمه</Link>
+            <Link href={`/ai-hub/speak/free?talk=${encodeURIComponent(`Daily life — practise these words: ${words.map((w) => w.ko).join(", ")}`)}`} className={`flex h-14 items-center justify-center rounded-full text-[16px] font-bold text-white ${GRAD}`}>شروع مکالمه</Link>
           </section>
         </>
       )}

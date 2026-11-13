@@ -35,7 +35,7 @@ const SECTION_STYLE: Record<
     Icon: MicIcon,
     bg: "bg-gradient-to-br from-[#7690ea] to-[#3a4a93]",
     text: "text-white",
-    korean: "말하기",
+    korean: "회화",
     live: true,
     Illustration: MODE_ILLUSTRATIONS.speak,
   },
