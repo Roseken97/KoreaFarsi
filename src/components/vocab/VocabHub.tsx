@@ -23,8 +23,6 @@ export function VocabHub({ data }: { data: HubData }) {
           </div>
           <RoundBtn href="/planner" label="برنامه‌ریز"><I.calendar size={20} /></RoundBtn>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/vocab/robot.webp" alt="" className="absolute start-3 bottom-[76px] w-48 drop-shadow-[0_18px_24px_rgba(60,30,140,0.45)]" />
       </section>
 
       {!data.signedIn ? (
@@ -32,7 +30,11 @@ export function VocabHub({ data }: { data: HubData }) {
       ) : (
         <>
           {/* progress */}
-          <section className={`relative z-10 -mt-20 flex items-center gap-4 p-4 ${GLASS} bg-[linear-gradient(120deg,rgba(255,255,255,0.92),rgba(237,233,254,0.9))]`}>
+          {/* the robot is anchored to the card itself, so it always sits exactly on its top edge */}
+          <div className="relative -mt-20">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/vocab/robot.webp" alt="" className="pointer-events-none absolute start-3 bottom-[calc(100%-6px)] w-48 drop-shadow-[0_18px_24px_rgba(60,30,140,0.45)]" />
+          <section className={`relative z-10 flex items-center gap-4 p-4 ${GLASS} bg-[linear-gradient(120deg,rgba(255,255,255,0.92),rgba(237,233,254,0.9))]`}>
             <Ring pct={pct}>
               <span className={`text-[17px] font-extrabold ${INK}`}>{fa(pct)}٪</span>
             </Ring>
@@ -42,6 +44,7 @@ export function VocabHub({ data }: { data: HubData }) {
             </div>
             <span className="text-[#8b5cf6]"><I.chart size={28} /></span>
           </section>
+          </div>
 
           {data.total === 0 && (
             <p className={`p-5 text-center text-[14px] leading-7 ${SOFT} ${GLASS}`}>وقتی درسی را تمام کنی، لغت‌هایش اینجا برای مرور می‌آیند.</p>
