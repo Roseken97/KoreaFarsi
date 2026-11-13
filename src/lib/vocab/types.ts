@@ -15,6 +15,8 @@ export type VocabContent = {
   transform: VocabTransform;
   create_prompt_fa: string;
   mistake_fa: string;
+  /** Optional picture for the word card (public URL). */
+  image_url: string;
   /** Things the AI was unsure about, for the admin to check. Never shown to learners. */
   flags: string[];
 };
@@ -23,7 +25,21 @@ export type VocabStatus = "draft" | "approved";
 export type VocabItemRow = { id: string; lesson_id: string; course_id: string; position: number; ko: string; content: VocabContent; source_text: string | null; status: VocabStatus; edited: boolean; updated_at: string };
 
 /** A word in a learner's review session. */
-export type ReviewWord = { id: string; ko: string; content: VocabContent; box: number; isNew: boolean };
+export type ReviewWord = { id: string; ko: string; content: VocabContent; box: number; isNew: boolean; starred: boolean; lesson: string; course: string };
+
+export type ReviewMode = "today" | "hard" | "saved" | "all" | "word";
+export type HubData = {
+  ready: boolean;
+  signedIn: boolean;
+  total: number;
+  mastered: number;
+  due: number;
+  scheduled: number;
+  hard: number;
+  saved: number;
+};
+export type SessionData = { ready: boolean; signedIn: boolean; mode: ReviewMode; words: ReviewWord[]; pool: { ko: string; fa: string; collocations: string[] }[] };
+export type WordListItem = { id: string; ko: string; fa: string; pronunciation: string; level: string; box: number; starred: boolean; isNew: boolean; lesson: string; course: string };
 export type ReviewData = {
   ready: boolean;
   signedIn: boolean;
@@ -48,6 +64,7 @@ export const EMPTY_CONTENT: VocabContent = {
   transform: { sentence_ko: "", sentence_fa: "", answer: "", options: [] },
   create_prompt_fa: "",
   mistake_fa: "",
+  image_url: "",
   flags: [],
 };
 
@@ -70,6 +87,7 @@ export function toContent(v: unknown): VocabContent {
     transform: { sentence_ko: s(t.sentence_ko), sentence_fa: s(t.sentence_fa), answer: s(t.answer), options: Array.isArray(t.options) ? t.options.filter((x): x is string => typeof x === "string") : [] },
     create_prompt_fa: s(o.create_prompt_fa),
     mistake_fa: s(o.mistake_fa),
+    image_url: s(o.image_url),
     flags: Array.isArray(o.flags) ? o.flags.filter((x): x is string => typeof x === "string") : [],
   };
 }

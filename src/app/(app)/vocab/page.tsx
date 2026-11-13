@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { VocabReview } from "@/components/vocab/VocabReview";
+import { VocabHub } from "@/components/vocab/VocabHub";
 import { NOINDEX } from "@/lib/seo";
-import { getReviewData } from "@/lib/vocab/queries";
+import { getVocabHub } from "@/lib/vocab/queries";
 
-export const metadata: Metadata = { title: "مرور واژگان", robots: NOINDEX };
+export const metadata: Metadata = { title: "مرور لغات", robots: NOINDEX };
 export const dynamic = "force-dynamic";
 
-/** Vocabulary review: the words of the lessons the learner finished, on a spaced-repetition schedule. */
+/** Vocabulary review home: progress and the ways into a review. */
 export default async function VocabPage() {
-  const data = await getReviewData();
-  return <VocabReview data={data} />;
+  return <VocabHub data={await getVocabHub()} />;
 }

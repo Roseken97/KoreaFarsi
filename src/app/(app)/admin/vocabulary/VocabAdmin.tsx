@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CoverUpload } from "@/components/admin/MediaUpload";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -218,6 +219,9 @@ function ItemEditor({ item, ai, reload, onStatus }: { item: VocabItemRow; ai: bo
             <Lbl t="Transform: correct answer"><input value={f.transform.answer} onChange={(e) => set("transform", { ...f.transform, answer: e.target.value })} lang="ko" className={inputClass} /></Lbl>
             <Lbl t="Transform: options (comma-separated, include the answer)"><input value={options} onChange={(e) => setOptions(e.target.value)} dir="auto" className={inputClass} /></Lbl>
           </div>
+          <Lbl t="Picture for the word card (optional — otherwise a default illustration)">
+            <CoverUpload image={f.image_url || null} onImage={(u) => set("image_url", u ?? "")} folder="vocab" onError={(text) => onStatus({ tone: "error", text })} />
+          </Lbl>
           <Lbl t="Create-a-sentence task (Persian)"><input value={f.create_prompt_fa} onChange={(e) => set("create_prompt_fa", e.target.value)} dir="rtl" className={inputClass} /></Lbl>
           <div className="grid gap-3 sm:grid-cols-2">
             <Lbl t="Usage note (Persian, optional)"><textarea rows={2} value={f.notes_fa} onChange={(e) => set("notes_fa", e.target.value)} dir="rtl" className={areaClass} /></Lbl>

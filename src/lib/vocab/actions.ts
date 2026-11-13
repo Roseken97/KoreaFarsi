@@ -33,3 +33,15 @@ export async function saveReviewResult(itemId: string, correct: number, wrong: n
   });
   return !error;
 }
+
+/** Star / unstar a word ("saved words"). */
+export async function setVocabStar(itemId: string, on: boolean): Promise<boolean> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return false;
+  const { data: old } = await supabase.from("vocab_reviews").select("item_id").eq("user_id", auth.user.id).eq("item_id", itemId).maybeSingle();
+  const { error } = old
+    ? await supabase.from("vocab_reviews").update({ starred: on }).eq("user_id", auth.user.id).eq("item_id", itemId)
+    : await supabase.from("vocab_reviews").insert({ user_id: auth.user.id, item_id: itemId, starred: on, box: 0, due_at: new Date().toISOString() });
+  return !error;
+}
