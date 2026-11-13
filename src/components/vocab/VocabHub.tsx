@@ -24,7 +24,7 @@ export function VocabHub({ data }: { data: HubData }) {
           <RoundBtn href="/planner" label="برنامه‌ریز"><I.calendar size={20} /></RoundBtn>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/vocab/robot.webp" alt="" className="absolute start-2 bottom-7 w-48 drop-shadow-[0_18px_24px_rgba(60,30,140,0.45)]" />
+        <img src="/vocab/robot.webp" alt="" className="absolute start-3 bottom-[76px] w-48 drop-shadow-[0_18px_24px_rgba(60,30,140,0.45)]" />
       </section>
 
       {!data.signedIn ? (
