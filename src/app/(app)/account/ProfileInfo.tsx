@@ -40,13 +40,13 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
       </Cell>
       <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
         {/* One line: smaller, and cut with "…" when it doesn't fit (copy still copies all of it) */}
-        <span dir="ltr" title={email} className="block truncate text-[12px] font-semibold">
+        <span dir="ltr" title={email} className="block truncate text-[12px] font-semibold rtl:text-right">
           {email || "—"}
         </span>
       </Cell>
       <Cell icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
         {/* Start and end of the ID are enough to recognise it; copy gives the whole thing */}
-        <span dir="ltr" title={userId} className="block truncate text-[12px] font-semibold text-ink-soft">
+        <span dir="ltr" title={userId} className="block truncate text-[12px] font-semibold text-ink-soft rtl:text-right">
           {userId.length > 16 ? `${userId.slice(0, 8)}…${userId.slice(-6)}` : userId}
         </span>
       </Cell>
@@ -66,7 +66,8 @@ function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string;
           </button>
         )}
       </div>
-      <div className="min-w-0 text-start text-ink">{children}</div>
+      {/* Short values line up under the label (past the icon); long ones (email, ID) use the whole cell */}
+      <div className={`min-w-0 text-start text-ink ${copy ? "" : "ps-11"}`}>{children}</div>
     </div>
   );
 }
