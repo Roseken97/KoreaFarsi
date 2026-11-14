@@ -85,10 +85,10 @@ export default async function AccountPage() {
           {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
 
           {/* Progress tracking starts with the courses */}
-          <Link href="/courses" className="flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#8f6af5,#6a46d8)] px-5 py-3.5 text-white shadow-[0_14px_28px_-14px_rgba(106,70,216,0.8)] transition active:scale-[0.99]">
+          <Link href="/courses" className="mx-auto flex w-[92%] items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#8f6af5,#6a46d8)] px-4 py-2 text-white shadow-[0_10px_22px_-14px_rgba(106,70,216,0.8)] transition active:scale-[0.99]">
             <RocketGlyph />
-            <span className="flex-1 text-[14px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
-            <ChevronIcon width={20} height={20} />
+            <span className="flex-1 text-[12.5px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
+            <ChevronIcon width={16} height={16} />
           </Link>
 
         </div>
@@ -119,7 +119,7 @@ export default async function AccountPage() {
 
 function RocketGlyph() {
   return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 rtl:-scale-x-100">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 rtl:-scale-x-100">
       <path d="M14.5 4.5c2.5-1 4.6-1 5.5-.5.5.9.5 3-.5 5.5-1.2 3-3.8 5.8-7 7.5l-4.5-4.5c1.7-3.2 4.5-5.8 6.5-8z" />
       <circle cx="15.5" cy="8.5" r="1.6" />
       <path d="M8 12 5 11.5l2.5-3h3M12 16l.5 3 3-2.5v-3M6.5 16.5 4 20M8.5 18.5 7 21M5.5 14.5 3 16" />
