@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import {
+  ChevronIcon,
   BellIcon,
   GuideIcon,
   BooksStackIcon,
@@ -78,38 +79,51 @@ export default async function AccountPage() {
 
       <div className="grid gap-6">
         <div className="flex flex-col gap-4">
-          {/* Profile: picture on the left, the name and motto right next to it */}
-          <section dir="ltr" className="flex items-center gap-4">
-            <Link href="/account/profile" className="relative shrink-0" aria-label={t.editProfile}>
-              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={84} className="shadow-soft" />
-              <span className="absolute -right-0.5 -bottom-0.5 grid size-7 place-items-center rounded-full bg-violet text-white ring-2 ring-white">
-                <PencilIcon width={14} height={14} />
+          {/* Profile: picture at the start side (right in Persian, left in English), name and motto beside it */}
+          <section className="flex items-center gap-4">
+            <Link href="/account/profile" className="relative shrink-0 rounded-full p-1 ring-2 ring-violet/30" aria-label={t.editProfile}>
+              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={92} className="shadow-soft" />
+              <span className="absolute -end-0.5 bottom-0.5 grid size-8 place-items-center rounded-full bg-violet text-white ring-[3px] ring-white">
+                <PencilIcon width={15} height={15} />
               </span>
             </Link>
-            <div dir={locale === "en" ? "ltr" : "rtl"} className="min-w-0 text-start">
-              <h1 className="truncate font-display text-2xl font-semibold">{profile?.name || t.title}</h1>
-              <p className="mt-0.5 text-sm text-ink-soft">{t.motto}</p>
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-[28px] leading-tight font-bold">{profile?.name || t.title}</h1>
+              <p className="mt-1 text-sm text-ink-soft">{t.motto}</p>
             </div>
           </section>
 
-          {/* Progress summary — smaller tiles */}
-          <section>
-            <ul className="grid grid-cols-3 gap-2.5">
-              {stats.map(({ label, Icon, tone, value, soon }) => (
-                <li key={label} className="flex flex-col items-center rounded-2xl bg-surface px-2 py-2.5 text-center shadow-soft">
-                  <Icon width={18} height={18} className={tone} />
-                  <span className={`mt-1 font-display text-lg leading-6 font-semibold ${soon ? "text-ink-faint" : "text-ink"}`}>{value}</span>
-                  <span className="text-[11px] text-ink-soft">{label}</span>
-                </li>
-              ))}
-            </ul>
-            {stats.some((s) => s.soon) && <p className="mt-1.5 text-center text-[11px] text-ink-faint">{t.stats.soon}</p>}
-          </section>
+          {/* Progress tiles: label then value in Persian, value then label in English */}
+          <ul className="grid grid-cols-3 gap-2.5">
+            {stats.map(({ label, Icon, tone, value }) => (
+              <li key={label} className={`flex flex-col items-center gap-0.5 rounded-2xl bg-surface px-2 py-2.5 text-center shadow-soft`}>
+                <Icon width={20} height={20} className={tone} />
+                {locale === "en" ? (
+                  <>
+                    <span className={`mt-1 font-display text-lg leading-6 font-bold text-ink`}>{value}</span>
+                    <span className="text-[12px] text-ink-soft">{label}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="mt-1 text-[12.5px] text-ink-soft">{label}</span>
+                    <span className="font-display text-lg leading-6 font-bold text-ink">{value}</span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {/* Progress tracking starts with the courses */}
+          <Link href="/courses" className="flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#8f6af5,#6a46d8)] px-5 py-3.5 text-white shadow-[0_14px_28px_-14px_rgba(106,70,216,0.8)] transition active:scale-[0.99]">
+            <RocketGlyph />
+            <span className="flex-1 text-[14px] font-semibold">{locale === "en" ? "Progress tracking starts once the courses are live." : "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود."}</span>
+            <ChevronIcon width={20} height={20} />
+          </Link>
 
           {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={locale !== "en"} />}
 
           {/* Motivational banner */}
-          <section className="flex items-center gap-3 rounded-card bg-gradient-to-br from-blush-soft to-cream-deep p-4">
+          <section className="flex items-center gap-3 rounded-card bg-blush-soft/70 p-4">
             <SparkleIcon width={22} height={22} className="shrink-0 text-blush" />
             <p className="text-sm font-medium text-ink">{t.banner}</p>
           </section>
@@ -136,5 +150,15 @@ export default async function AccountPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function RocketGlyph() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 rtl:-scale-x-100">
+      <path d="M14.5 4.5c2.5-1 4.6-1 5.5-.5.5.9.5 3-.5 5.5-1.2 3-3.8 5.8-7 7.5l-4.5-4.5c1.7-3.2 4.5-5.8 6.5-8z" />
+      <circle cx="15.5" cy="8.5" r="1.6" />
+      <path d="M8 12 5 11.5l2.5-3h3M12 16l.5 3 3-2.5v-3M6.5 16.5 4 20M8.5 18.5 7 21M5.5 14.5 3 16" />
+    </svg>
   );
 }
