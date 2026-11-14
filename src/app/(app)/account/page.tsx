@@ -77,8 +77,8 @@ export default async function AccountPage() {
         </div>
       )}
 
-      <div className="grid gap-6">
-        <div className="flex flex-col gap-4">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+        <div className="flex min-w-0 flex-col gap-4">
           {/* Profile: picture at the start side (right in Persian, left in English), name and motto beside it */}
           <section className="flex items-center gap-4">
             <Link href="/account/profile" className="relative shrink-0 rounded-full p-1 ring-2 ring-violet/30" aria-label={t.editProfile}>
@@ -129,7 +129,7 @@ export default async function AccountPage() {
           </section>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <ListGroup>
             <ListRow href="/courses" Icon={BooksStackIcon} title={t.items.courses.title} body={t.items.courses.body} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/library" Icon={LibraryIcon} title={t.items.books.title} body={t.items.books.body} tone="bg-sage-soft text-teal-deep" />
