@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { activateMediaStorage, allowMediaBrowserAccess, copyMediaBatch, getMediaStatus, type MediaStatus } from "@/lib/media/admin-actions";
+import { activateMediaStorage, allowMediaBrowserAccess, browserTestUrls, copyMediaBatch, finishBrowserTest, getMediaStatus, type MediaStatus } from "@/lib/media/admin-actions";
 
 const mb = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : `${(b / 1024 ** 2).toFixed(1)} MB`);
 
@@ -28,6 +28,29 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
     setBusy("cors");
     const r = await allowMediaBrowserAccess();
     note(r.ok ? "✅ دسترسی مرورگر (CORS) تنظیم شد." : `⚠️ تنظیم CORS انجام نشد: ${r.error}`);
+    setBusy(null);
+  }
+
+  // Uploads from admin pages and the PDF reader talk to the bucket from the browser, which needs CORS.
+  async function browserTest() {
+    setBusy("test");
+    const t = await browserTestUrls();
+    if (!t.ok) {
+      note(`❌ ${t.error}`);
+      return setBusy(null);
+    }
+    let put = false;
+    let get = false;
+    try {
+      put = (await fetch(t.put, { method: "PUT", body: "ok", headers: { "Content-Type": "text/plain" } })).ok;
+    } catch {}
+    try {
+      get = put && (await (await fetch(t.get)).text()) === "ok";
+    } catch {}
+    const written = await finishBrowserTest();
+    if (put && get) note("✅ تست مرورگر موفق: آپلود از ادمین و نمایش PDF بعد از فعال‌سازی کار می‌کنند.");
+    else if (written) note("⚠️ آپلود رسید ولی مرورگر اجازه‌ی خواندن پاسخ را ندارد (CORS). تنظیم CORS لازم است.");
+    else note("⚠️ مرورگر اجازه‌ی آپلود مستقیم ندارد (CORS). تنظیم CORS لازم است.");
     setBusy(null);
   }
 
@@ -115,6 +138,9 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
                 </button>
                 <button type="button" onClick={copyAll} disabled={!!busy || s.missing === 0} className={`${btn} bg-violet text-white`}>
                   {busy === "copy" ? "در حال انتقال…" : s.copied.count ? "۲. ادامه‌ی انتقال فایل‌ها" : "۲. انتقال فایل‌ها"}
+                </button>
+                <button type="button" onClick={browserTest} disabled={!!busy} className={`${btn} bg-cream-deep text-ink`}>
+                  {busy === "test" ? "…" : "تست آپلود از مرورگر"}
                 </button>
                 <button type="button" onClick={activate} disabled={!!busy || s.missing > 0 || s.active} className={`${btn} bg-teal-600 text-white`}>
                   {busy === "activate" ? "…" : "۳. فعال‌سازی لیارا"}

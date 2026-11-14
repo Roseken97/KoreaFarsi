@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { listBucketFiles } from "@/lib/storage/stats";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { s3AllowBrowser, s3Bucket, s3Check, s3Client, s3Configured, s3List } from "./s3";
+import { s3AllowBrowser, s3Bucket, s3Check, s3Client, s3Configured, s3Head, s3List, s3Remove, s3SignGet, s3SignPut } from "./s3";
 import { MIGRATED_MARKER, markMigrated, mediaOnS3 } from "./store";
 
 /**
@@ -112,4 +112,21 @@ export async function activateMediaStorage(): Promise<{ ok: true } | { ok: false
   await markMigrated({ files: source.length, marker: MIGRATED_MARKER });
   revalidatePath("/admin/storage");
   return { ok: true };
+}
+
+/** A signed PUT and GET for a tiny test file, so the admin's browser can show whether it may reach the bucket (CORS). */
+export async function browserTestUrls(): Promise<{ ok: true; put: string; get: string } | { ok: false; error: string }> {
+  if (!(await guard())) return { ok: false, error: "forbidden" };
+  const check = await s3Check();
+  if (!check.ok) return { ok: false, error: check.error };
+  const key = ".kf/browser-test.txt";
+  return { ok: true, put: await s3SignPut(key, 600), get: await s3SignGet(key, 600) };
+}
+
+/** Removes the test file once the browser test is done; true if it had been written. */
+export async function finishBrowserTest(): Promise<boolean> {
+  if (!(await guard())) return false;
+  const there = !!(await s3Head(".kf/browser-test.txt"));
+  await s3Remove([".kf/browser-test.txt"]).catch(() => {});
+  return there;
 }
