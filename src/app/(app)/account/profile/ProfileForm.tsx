@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { CheckIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -167,8 +167,14 @@ async function onSubmit(e: FormEvent) {
           <p dir="ltr" className="min-w-0 flex-1 truncate text-start text-[13px] text-ink-soft">
             {userId}
           </p>
-          <button type="button" onClick={copyUserId} className="shrink-0 text-xs font-semibold text-teal-deep">
-            {copied ? t.copied : t.copy}
+          <button
+            type="button"
+            onClick={copyUserId}
+            aria-label={copied ? t.copied : t.copy}
+            title={copied ? t.copied : t.copy}
+            className={`grid size-8 shrink-0 place-items-center rounded-full transition active:scale-90 ${copied ? "bg-teal-mist text-teal-deep" : "text-ink-soft hover:text-ink"}`}
+          >
+            {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
           </button>
         </div>
         <p className="text-xs text-ink-faint">{t.userIdNote}</p>
