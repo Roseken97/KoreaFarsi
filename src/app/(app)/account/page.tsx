@@ -55,17 +55,18 @@ export default async function AccountPage() {
 
   return (
     <div className="animate-fade-up">
+      {/* Logo at the start; settings sits next to it, the guide at the outer edge — mirrored for Persian and English */}
       <PageHeader
         actions={
           <>
-            <HeaderIconLink href="/account/help/guide" label={m.guide.helpRow.title}>
-              <GuideIcon width={20} height={20} />
+            <HeaderIconLink href="/account/settings" label={t.settings}>
+              <SettingsIcon width={20} height={20} />
             </HeaderIconLink>
             <HeaderIconLink href="/notifications" label={m.home.notifications} badge={unreadCount > 0}>
               <BellIcon width={20} height={20} />
             </HeaderIconLink>
-            <HeaderIconLink href="/account/settings" label={t.settings}>
-              <SettingsIcon width={20} height={20} />
+            <HeaderIconLink href="/account/help/guide" label={m.guide.helpRow.title}>
+              <GuideIcon width={20} height={20} />
             </HeaderIconLink>
           </>
         }
