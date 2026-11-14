@@ -25,7 +25,14 @@ export function PdfViewer({ url, labels }: { url: string; labels: { loading: str
     void loadPdfJs()
       .then((pdfjs) => {
         // cMaps (Korean/CJK text) and the standard fonts come from public/pdfjs, copied from the same pdfjs-dist version.
-        const t = pdfjs.getDocument({ url, isEvalSupported: false, cMapUrl: "/pdfjs/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdfjs/standard_fonts/" });
+        // Files on the media object storage are read through our own origin (its bucket sends no CORS headers);
+        // Supabase and same-origin URLs are fetched directly.
+        let src = url;
+        try {
+          const u = new URL(url, window.location.href);
+          if (u.origin !== window.location.origin && !u.hostname.endsWith(".supabase.co")) src = `/api/media/file?u=${encodeURIComponent(u.href)}`;
+        } catch {}
+        const t = pdfjs.getDocument({ url: src, isEvalSupported: false, cMapUrl: "/pdfjs/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdfjs/standard_fonts/" });
         task = t;
         return t.promise;
       })

@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import { createUploadTicket } from "@/lib/products/admin-actions";
+import { verifyMediaUpload } from "@/lib/media/admin-actions";
 import { createClient } from "@/lib/supabase/client";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
@@ -38,7 +39,14 @@ export function putWithProgress(ticket: UploadTicket, file: File, onProgress: (p
       } catch {}
       reject(new Error(message));
     };
-    xhr.onerror = () => reject(new Error("network error"));
+    xhr.onerror = () => {
+      // A direct upload can succeed while the browser may not read the bucket's reply (CORS): check on the server.
+      if (!direct) return reject(new Error("network error"));
+      verifyMediaUpload(ticket.path, file.size).then(
+        (ok) => (ok ? (onProgress(100), resolve()) : reject(new Error("network error"))),
+        () => reject(new Error("network error")),
+      );
+    };
     xhr.onabort = () => reject(new Error("cancelled"));
     if (direct) return xhr.send(file);
     const body = new FormData();

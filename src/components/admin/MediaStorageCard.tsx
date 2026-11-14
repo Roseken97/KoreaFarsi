@@ -48,9 +48,9 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
       get = put && (await (await fetch(t.get)).text()) === "ok";
     } catch {}
     const written = await finishBrowserTest();
-    if (put && get) note("✅ تست مرورگر موفق: آپلود از ادمین و نمایش PDF بعد از فعال‌سازی کار می‌کنند.");
-    else if (written) note("⚠️ آپلود رسید ولی مرورگر اجازه‌ی خواندن پاسخ را ندارد (CORS). تنظیم CORS لازم است.");
-    else note("⚠️ مرورگر اجازه‌ی آپلود مستقیم ندارد (CORS). تنظیم CORS لازم است.");
+    if (put && get) note("✅ تست مرورگر موفق: باکت پاسخ‌ها را به مرورگر می‌دهد (CORS درست است).");
+    else if (written) note("✅ آپلود از مرورگر کار می‌کند. باکت پاسخ را به مرورگر نشان نمی‌دهد (CORS)، ولی اپ این را جبران می‌کند: آپلود روی سرور تأیید می‌شود و PDFها از طریق خود سایت باز می‌شوند.");
+    else note("⚠️ مرورگر اجازه‌ی آپلود مستقیم ندارد (CORS). تنظیم CORS در پنل لیارا لازم است.");
     setBusy(null);
   }
 

@@ -130,3 +130,14 @@ export async function finishBrowserTest(): Promise<boolean> {
   await s3Remove([".kf/browser-test.txt"]).catch(() => {});
   return there;
 }
+
+/**
+ * The bucket doesn't let the browser read its upload responses (no CORS headers), so an upload can arrive while the
+ * browser reports a network error. The uploader then asks here whether the file is really there, at full size.
+ */
+export async function verifyMediaUpload(path: string, size: number): Promise<boolean> {
+  if (!(await getAdminUser())) return false;
+  if (!/^[\w\-./]+$/.test(path) || path.includes("..")) return false;
+  const head = await s3Head(path).catch(() => null);
+  return !!head && head.size === size;
+}
