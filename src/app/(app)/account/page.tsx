@@ -32,6 +32,7 @@ import { computeStreak, getActivePlan } from "@/lib/planner/queries";
 import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SignOutRow } from "./SignOutButton";
+import { ProfileInfo } from "./ProfileInfo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -77,19 +78,18 @@ export default async function AccountPage() {
 
       <div className="grid gap-6">
         <div className="flex flex-col gap-4">
-          {/* Profile */}
-          <section className="flex items-center gap-4">
+          {/* Profile, Telegram style: big picture and name in the middle, then the details card */}
+          <section className="flex flex-col items-center pt-1 text-center">
             <Link href="/account/profile" className="relative" aria-label={t.editProfile}>
-              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={72} className="shadow-soft" />
-              <span className="absolute -end-0.5 -bottom-0.5 grid size-7 place-items-center rounded-full bg-violet text-white ring-2 ring-white">
-                <PencilIcon width={14} height={14} />
+              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={104} className="shadow-lift" />
+              <span className="absolute end-1 bottom-1 grid size-8 place-items-center rounded-full bg-violet text-white ring-[3px] ring-white">
+                <PencilIcon width={15} height={15} />
               </span>
             </Link>
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-2xl font-semibold">{profile?.name || t.title}</h1>
-              <p className="mt-0.5 text-sm text-ink-soft">{t.motto}</p>
-            </div>
+            <h1 className="mt-3 max-w-full truncate font-display text-2xl font-semibold">{profile?.name || t.title}</h1>
+            <p className="mt-0.5 text-sm text-ink-soft">{t.motto}</p>
           </section>
+          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={locale !== "en"} />}
 
           {/* Progress summary — Phase 1 placeholder values */}
           <section>
