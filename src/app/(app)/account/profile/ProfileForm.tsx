@@ -9,7 +9,6 @@ import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { BirthDateField } from "@/components/profile/BirthDateField";
 import { normalizePhone, validBirthDate } from "@/lib/profile/contact";
-import { PencilIcon } from "@/components/icons";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { AVATAR_KEYS, type AvatarKey } from "@/lib/avatars";
 import { useI18n } from "@/lib/i18n/client";
@@ -45,9 +44,6 @@ export function ProfileForm({
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
-  // Once name, phone and birth date are saved, the page shows a short card; "Edit" opens the full form.
-  const [today] = useState(() => Date.now());
-  const [editing, setEditing] = useState(!(initialName.trim() && initialPhone && initialBirthDate));
 
 async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -88,10 +84,8 @@ async function onSubmit(e: FormEvent) {
       }
 
       setStatus({ tone: "success", text: t.saved });
-      if (trimmed && cleanPhone && birth) {
-        setPhone(cleanPhone);
-        setEditing(false);
-      }
+      // Saved: back to My account, where the details are shown.
+      router.push("/account");
       logger.profileInfo("Profile update completed successfully", { userId });
       router.refresh();
     } catch (err) {
@@ -107,50 +101,6 @@ async function onSubmit(e: FormEvent) {
     await navigator.clipboard.writeText(userId).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
-  }
-
-  if (!editing) {
-    const years = birth ? Math.floor((today - new Date(`${birth}T00:00:00Z`).getTime()) / (365.25 * 24 * 3600 * 1000)) : null;
-    const num = (v: string | number) => (fa ? String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]) : String(v));
-    return (
-      <section className="flex flex-col items-center gap-3 rounded-card bg-surface p-6 text-center shadow-soft">
-        {status?.tone === "success" && <Notice tone="success">{status.text}</Notice>}
-        <Avatar name={name || initialName} email={email} avatarKey={avatarKey} size={96} />
-        <h2 className="font-display text-xl font-semibold text-ink" dir="auto">
-          {name}
-        </h2>
-        <p className="flex flex-wrap items-center justify-center gap-2 text-[15px] text-ink-soft">
-          <span dir="ltr" className="font-medium text-ink">
-            {num(phone)}
-          </span>
-          {years !== null && (
-            <span className="rounded-full bg-cream-deep px-2.5 py-0.5 text-[13px] font-semibold text-ink">
-              {fa ? `${num(years)} ساله` : `${years} years old`}
-            </span>
-          )}
-        </p>
-        <div className="mt-1 flex w-full items-center gap-2 rounded-field bg-cream px-4 py-3">
-          <span className="shrink-0 text-xs font-semibold text-ink-faint">{t.userId}</span>
-          <p dir="ltr" className="min-w-0 flex-1 truncate text-start text-[13px] text-ink-soft">
-            {userId}
-          </p>
-          <button type="button" onClick={copyUserId} className="shrink-0 text-xs font-semibold text-teal-deep">
-            {copied ? t.copied : t.copy}
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setStatus(null);
-            setEditing(true);
-          }}
-          className="mt-2 flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-cream-deep"
-        >
-          <PencilIcon width={16} height={16} />
-          {fa ? "ویرایش اطلاعات" : "Edit details"}
-        </button>
-      </section>
-    );
   }
 
   return (
