@@ -5,6 +5,7 @@ import { getAdminUser } from "@/lib/admin";
 import { parseLyrics } from "@/lib/music/lyrics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { GuideKind, TravelCategory, TravelChannelRow, TravelDestinationRow, TravelGuideRow, TravelRegion, TravelTripRow, TravelVideoRow } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 export type TravelAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "generic" };
 
@@ -49,7 +50,7 @@ export async function createTravelUploadTicket(fileName: string): Promise<{ ok: 
   const store = await guard();
   if (!store) return { ok: false };
   const safe = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
-  const { data, error } = await store.storage.from("courses").createSignedUploadUrl(`travel/${Date.now()}-${safe}`);
+  const { data, error } = await courseFiles(store).createSignedUploadUrl(`travel/${Date.now()}-${safe}`);
   return error || !data ? { ok: false } : { ok: true, bucket: "courses", path: data.path, token: data.token };
 }
 
@@ -125,7 +126,7 @@ export async function deleteTravelVideo(id: string): Promise<TravelAdminResult> 
   const { data } = await store.from("travel_videos").select("video_path").eq("id", id).maybeSingle();
   const { error } = await store.from("travel_videos").delete().eq("id", id);
   if (error) return { ok: false, error: "generic" };
-  if (data?.video_path) await store.storage.from("courses").remove([data.video_path]);
+  if (data?.video_path) await courseFiles(store).remove([data.video_path]);
   refresh();
   return { ok: true };
 }

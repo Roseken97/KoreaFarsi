@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { GrammarLevel } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 export type AiAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "lines" | "generic" };
 
@@ -63,7 +64,7 @@ export async function createAiUploadTicket(fileName: string): Promise<{ ok: true
   const store = await guard();
   if (!store) return { ok: false };
   const safe = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
-  const { data, error } = await store.storage.from("courses").createSignedUploadUrl(`ai-practice/${Date.now()}-${safe}`);
+  const { data, error } = await courseFiles(store).createSignedUploadUrl(`ai-practice/${Date.now()}-${safe}`);
   return error || !data ? { ok: false } : { ok: true, bucket: "courses", path: data.path, token: data.token };
 }
 
@@ -196,7 +197,7 @@ export async function deleteAiItem(kind: "shadow" | "listen" | "speak" | "gramma
     const { data } = await store.from(table).select("video_path").eq("id", id).maybeSingle();
     const { error } = await store.from(table).delete().eq("id", id);
     if (error) return { ok: false, error: "generic" };
-    if (data?.video_path) await store.storage.from("courses").remove([data.video_path as string]);
+    if (data?.video_path) await courseFiles(store).remove([data.video_path as string]);
   } else {
     const { error } = await store.from(table).delete().eq("id", id);
     if (error) return { ok: false, error: "generic" };

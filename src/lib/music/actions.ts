@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isCreator } from "@/lib/preview";
+import { courseFiles } from "@/lib/media/store";
 
 const AUDIO_URL_TTL_SECONDS = 60 * 60 * 6;
 
@@ -19,7 +20,7 @@ export async function getTrackAudioUrl(trackId: string): Promise<string | null> 
   if (!track?.audio_path || !(track.is_available || (preview && track.is_preview))) return null;
   const admin = supabaseAdmin();
   if (!admin) return null;
-  const { data, error } = await admin.storage.from("courses").createSignedUrl(track.audio_path, AUDIO_URL_TTL_SECONDS);
+  const { data, error } = await courseFiles(admin).createSignedUrl(track.audio_path, AUDIO_URL_TTL_SECONDS);
   if (error || !data) {
     console.error("[music] sign:", error?.message);
     return null;

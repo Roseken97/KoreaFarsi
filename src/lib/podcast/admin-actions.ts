@@ -5,6 +5,7 @@ import { getAdminUser } from "@/lib/admin";
 import { parseLyrics } from "@/lib/music/lyrics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Chapter, MediaType, PodcastEpisodeRow, PodcastLevel, PodcastPlaylist, PodcastShowRow, ShowCategory } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 export type PodcastAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "product" | "migration" | "generic" };
 
@@ -44,7 +45,7 @@ export async function createPodcastUploadTicket(fileName: string): Promise<{ ok:
   const store = await guard();
   if (!store) return { ok: false };
   const safeName = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
-  const { data, error } = await store.storage.from("courses").createSignedUploadUrl(`podcasts/${Date.now()}-${safeName}`);
+  const { data, error } = await courseFiles(store).createSignedUploadUrl(`podcasts/${Date.now()}-${safeName}`);
   if (error || !data) return { ok: false };
   return { ok: true, bucket: "courses", path: data.path, token: data.token };
 }
@@ -53,7 +54,7 @@ export async function createPodcastUploadTicket(fileName: string): Promise<{ ok:
 export async function getAdminPodcastAudioUrl(path: string): Promise<string | null> {
   const store = await guard();
   if (!store || !path.startsWith("podcasts/")) return null;
-  const { data } = await store.storage.from("courses").createSignedUrl(path, 60 * 60);
+  const { data } = await courseFiles(store).createSignedUrl(path, 60 * 60);
   return data?.signedUrl ?? null;
 }
 
@@ -134,7 +135,7 @@ export async function deleteEpisode(id: string): Promise<PodcastAdminResult> {
   const { data: ep } = await store.from("podcast_episodes").select("audio_path").eq("id", id).maybeSingle();
   const { error } = await store.from("podcast_episodes").delete().eq("id", id);
   if (error) return { ok: false, error: "generic" };
-  if (ep?.audio_path) await store.storage.from("courses").remove([ep.audio_path]);
+  if (ep?.audio_path) await courseFiles(store).remove([ep.audio_path]);
   refresh();
   return { ok: true };
 }

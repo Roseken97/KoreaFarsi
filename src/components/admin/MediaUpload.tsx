@@ -14,12 +14,19 @@ export type UploadTicket = { bucket: string; path: string; token: string };
 
 /** PUTs a file to a signed upload URL and reports 0–100. Same request the storage client sends. */
 export function putWithProgress(ticket: UploadTicket, file: File, onProgress: (percent: number) => void, baseUrl: string = SUPABASE_URL) {
+  // Files moved to the media object storage (Liara) come with the signed PUT URL itself as the token: the raw file
+  // is sent to it. Otherwise it's a Supabase signed upload.
+  const direct = /^https?:\/\//.test(ticket.token);
   return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("PUT", `${baseUrl}/storage/v1/object/upload/sign/${ticket.bucket}/${ticket.path}?token=${encodeURIComponent(ticket.token)}`);
-    xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
-    xhr.setRequestHeader("Authorization", `Bearer ${SUPABASE_ANON_KEY}`);
-    xhr.setRequestHeader("x-upsert", "false");
+    if (direct) {
+      xhr.open("PUT", ticket.token);
+    } else {
+      xhr.open("PUT", `${baseUrl}/storage/v1/object/upload/sign/${ticket.bucket}/${ticket.path}?token=${encodeURIComponent(ticket.token)}`);
+      xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+      xhr.setRequestHeader("Authorization", `Bearer ${SUPABASE_ANON_KEY}`);
+      xhr.setRequestHeader("x-upsert", "false");
+    }
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
     };
@@ -33,6 +40,7 @@ export function putWithProgress(ticket: UploadTicket, file: File, onProgress: (p
     };
     xhr.onerror = () => reject(new Error("network error"));
     xhr.onabort = () => reject(new Error("cancelled"));
+    if (direct) return xhr.send(file);
     const body = new FormData();
     body.append("cacheControl", "3600");
     body.append("", file);

@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { Done, GrammarData, GrammarExample, GrammarLevel, GrammarPoint, GrammarQuiz, ListenData, ListenQuestion, SpeakData, SpeakPrompt, ConversationHub, DialogueLine, KoFa, Speaker } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 async function who() {
   const supabase = await createClient();
@@ -54,7 +55,7 @@ export async function getSpeakData(topicId?: string | null): Promise<SpeakData> 
   // The conversation columns (0060) are read separately so the page still works before that migration runs.
   const { data: extra } = await admin.from("speak_topics").select("video_path, poster_url, speakers, dialogue, keywords, phrases").eq("id", found.id).maybeSingle();
   let video_url: string | null = null;
-  if (extra?.video_path) video_url = (await admin.storage.from("courses").createSignedUrl(extra.video_path as string, 60 * 60 * 6)).data?.signedUrl ?? null;
+  if (extra?.video_path) video_url = (await courseFiles(admin).createSignedUrl(extra.video_path as string, 60 * 60 * 6)).data?.signedUrl ?? null;
   const row = { ...found, video_url, poster_url: (extra?.poster_url as string | null) ?? null, speakers: list<Speaker>(extra?.speakers), dialogue: list<DialogueLine>(extra?.dialogue), keywords: list<KoFa>(extra?.keywords), phrases: list<KoFa>(extra?.phrases) };
   const { data: ps } = await admin.from("speak_prompts").select("id, position, prompt_fa, prompt_ko, sample_ko, romanization, sample_fa").eq("topic_id", row.id).order("position", { ascending: true });
   const prompts: SpeakPrompt[] = (ps ?? []).map((p) => ({ id: p.id as string, position: Number(p.position), prompt_fa: p.prompt_fa as string, prompt_ko: p.prompt_ko as string | null, sample_ko: p.sample_ko as string, romanization: p.romanization as string | null, sample_fa: p.sample_fa as string | null }));

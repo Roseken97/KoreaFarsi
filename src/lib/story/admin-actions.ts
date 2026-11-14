@@ -5,6 +5,7 @@ import { getAdminUser } from "@/lib/admin";
 import { parseLyrics } from "@/lib/music/lyrics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { StoryBookRow, StoryCategory, StoryChapterRow, StoryEpisodeRow, StoryPage, StoryPageRow } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 export type StoryAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "generic" };
 
@@ -34,7 +35,7 @@ export async function createStoryUploadTicket(fileName: string): Promise<{ ok: t
   const store = await guard();
   if (!store) return { ok: false };
   const safe = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
-  const { data, error } = await store.storage.from("courses").createSignedUploadUrl(`story/${Date.now()}-${safe}`);
+  const { data, error } = await courseFiles(store).createSignedUploadUrl(`story/${Date.now()}-${safe}`);
   return error || !data ? { ok: false } : { ok: true, bucket: "courses", path: data.path, token: data.token };
 }
 
@@ -42,7 +43,7 @@ export async function createStoryUploadTicket(fileName: string): Promise<{ ok: t
 export async function getStoryAdminAudioUrl(path: string): Promise<string | null> {
   const store = await guard();
   if (!store || !path.startsWith("story/")) return null;
-  const { data } = await store.storage.from("courses").createSignedUrl(path, 60 * 60);
+  const { data } = await courseFiles(store).createSignedUrl(path, 60 * 60);
   return data?.signedUrl ?? null;
 }
 
@@ -142,7 +143,7 @@ export async function deleteStoryItem(kind: "book" | "chapter", id: string): Pro
   const { error } = await store.from(table).delete().eq("id", id);
   if (error) return { ok: false, error: "generic" };
   const files = [...(paths ?? []).map((p) => p.audio_path as string | null), ...pageFiles].filter((p): p is string => !!p);
-  if (files.length) await store.storage.from("courses").remove(files);
+  if (files.length) await courseFiles(store).remove(files);
   refresh();
   return { ok: true };
 }
@@ -233,14 +234,14 @@ export async function deleteStoryEpisodeItem(kind: "episode" | "page", id: strin
     const { data: row } = await store.from("story_pages").select("episode_id, audio_path").eq("id", id).maybeSingle();
     const { error } = await store.from("story_pages").delete().eq("id", id);
     if (error) return { ok: false, error: "generic" };
-    if (row?.audio_path) await store.storage.from("courses").remove([row.audio_path as string]);
+    if (row?.audio_path) await courseFiles(store).remove([row.audio_path as string]);
     if (row?.episode_id) await recount(store, row.episode_id as string);
   } else {
     const { data: rows } = await store.from("story_pages").select("audio_path").eq("episode_id", id);
     const { error } = await store.from("story_episodes").delete().eq("id", id);
     if (error) return { ok: false, error: "generic" };
     const files = (rows ?? []).map((r) => r.audio_path as string | null).filter((p): p is string => !!p);
-    if (files.length) await store.storage.from("courses").remove(files);
+    if (files.length) await courseFiles(store).remove(files);
   }
   refresh();
   return { ok: true };

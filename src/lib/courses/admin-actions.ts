@@ -9,6 +9,7 @@ import { isLessonKind } from "./lessonKinds";
 import { sanitizeExercises } from "@/lib/practice/exercises";
 import type { LessonKind } from "./types";
 import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "category" | "generic" };
 export type UploadTicketResult = { ok: true; path: string; token: string; bucket: "courses" } | { ok: false; error: "forbidden" | "generic" };
@@ -61,7 +62,7 @@ export async function createVideoUploadTicket(courseSlug: string, fileName: stri
   const admin = supabaseAdmin()!;
   const safeName = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
   const path = `${courseSlug}/${Date.now()}-${safeName}`;
-  const { data, error } = await admin.storage.from("courses").createSignedUploadUrl(path);
+  const { data, error } = await courseFiles(admin).createSignedUploadUrl(path);
   if (error || !data) {
     console.error("[admin/courses] upload ticket:", error?.message);
     return { ok: false, error: "generic" };

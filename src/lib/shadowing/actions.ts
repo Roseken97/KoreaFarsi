@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { ShadowStep } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 /** Saves one sentence's three steps for the signed-in learner. */
 export async function saveShadowProgress(sentenceId: string, step: ShadowStep): Promise<boolean> {
@@ -25,6 +26,6 @@ export async function getShadowVideoUrl(lessonId: string): Promise<string | null
   const preview = await isCreator();
   const { data: l } = await admin.from("shadow_lessons").select("video_path, is_available").eq("id", lessonId).maybeSingle();
   if (!l?.video_path || !(l.is_available || preview)) return null;
-  const { data } = await admin.storage.from("courses").createSignedUrl(l.video_path as string, 60 * 60 * 6);
+  const { data } = await courseFiles(admin).createSignedUrl(l.video_path as string, 60 * 60 * 6);
   return data?.signedUrl ?? null;
 }

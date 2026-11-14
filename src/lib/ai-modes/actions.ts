@@ -4,6 +4,7 @@ import { isCreator } from "@/lib/preview";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { courseFiles } from "@/lib/media/store";
 
 type Kind = "listen" | "speak" | "grammar";
 
@@ -26,6 +27,6 @@ export async function getListenVideoUrl(lessonId: string): Promise<string | null
   const preview = await isCreator();
   const { data: l } = await admin.from("listen_lessons").select("video_path, is_available").eq("id", lessonId).maybeSingle();
   if (!l?.video_path || !(l.is_available || preview)) return null;
-  const { data } = await admin.storage.from("courses").createSignedUrl(l.video_path as string, 60 * 60 * 6);
+  const { data } = await courseFiles(admin).createSignedUrl(l.video_path as string, 60 * 60 * 6);
   return data?.signedUrl ?? null;
 }

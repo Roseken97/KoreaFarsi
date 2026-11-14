@@ -6,6 +6,7 @@ import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { parseLyrics } from "./lyrics";
 import type { MusicPlaylist, MusicTrack } from "./types";
+import { courseFiles } from "@/lib/media/store";
 
 export type MusicAdminResult = { ok: true } | { ok: false; error: "forbidden" | "title" | "migration" | "video" | "generic" };
 
@@ -40,7 +41,7 @@ export async function createAudioUploadTicket(fileName: string): Promise<{ ok: t
   const store = await guard();
   if (!store) return { ok: false };
   const safeName = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
-  const { data, error } = await store.storage.from("courses").createSignedUploadUrl(`music/${Date.now()}-${safeName}`);
+  const { data, error } = await courseFiles(store).createSignedUploadUrl(`music/${Date.now()}-${safeName}`);
   if (error || !data) {
     console.error("[admin/music] upload ticket:", error?.message);
     return { ok: false };
@@ -52,7 +53,7 @@ export async function createAudioUploadTicket(fileName: string): Promise<{ ok: t
 export async function getAdminAudioUrl(path: string): Promise<string | null> {
   const store = await guard();
   if (!store || !path.startsWith("music/")) return null;
-  const { data } = await store.storage.from("courses").createSignedUrl(path, 60 * 60);
+  const { data } = await courseFiles(store).createSignedUrl(path, 60 * 60);
   return data?.signedUrl ?? null;
 }
 
@@ -111,7 +112,7 @@ export async function deleteTrack(id: string): Promise<MusicAdminResult> {
   const { data: track } = await store.from("music_tracks").select("audio_path").eq("id", id).maybeSingle();
   const { error } = await store.from("music_tracks").delete().eq("id", id);
   if (error) return { ok: false, error: "generic" };
-  if (track?.audio_path) await store.storage.from("courses").remove([track.audio_path]);
+  if (track?.audio_path) await courseFiles(store).remove([track.audio_path]);
   refresh();
   return { ok: true };
 }

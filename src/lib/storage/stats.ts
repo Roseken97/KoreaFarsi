@@ -58,7 +58,7 @@ export async function getDatabaseStats(): Promise<DatabaseStats> {
 }
 
 /** Every file under a bucket, folders included: Supabase lists one folder level per call, so this walks them all. */
-async function listBucketFiles(supabase: SupabaseClient, bucket: string, prefix = "", out: { path: string; size: number }[] = []) {
+export async function listBucketFiles(supabase: SupabaseClient, bucket: string, prefix = "", out: { path: string; size: number }[] = []) {
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase.storage.from(bucket).list(prefix, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
     if (error) throw new Error(error.message);

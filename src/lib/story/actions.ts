@@ -4,6 +4,7 @@ import { isCreator } from "@/lib/preview";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { courseFiles } from "@/lib/media/store";
 
 async function me() {
   const supabase = await createClient();
@@ -22,7 +23,7 @@ export async function getStoryAudioUrl(chapterId: string): Promise<string | null
   const book = (Array.isArray(c?.book) ? c?.book[0] : c?.book) as { is_available: boolean; is_preview: boolean } | null | undefined;
   // Learners: available chapter of an available book. Admins: anything they can preview.
   if (!c?.audio_path || !book || !((c.is_available && book.is_available) || (preview && (book.is_available || book.is_preview)))) return null;
-  const { data } = await admin.storage.from("courses").createSignedUrl(c.audio_path, 60 * 60 * 6);
+  const { data } = await courseFiles(admin).createSignedUrl(c.audio_path, 60 * 60 * 6);
   return data?.signedUrl ?? null;
 }
 
@@ -88,7 +89,7 @@ export async function getStoryEpisodePages(episodeId: string): Promise<{ ok: tru
   const paths = filled.map((r) => r.audio_path as string | null).filter((p): p is string => !!p);
   const urls = new Map<string, string>();
   if (paths.length) {
-    const { data: signed } = await admin.storage.from("courses").createSignedUrls(paths, 60 * 60 * 6);
+    const { data: signed } = await courseFiles(admin).createSignedUrls(paths, 60 * 60 * 6);
     for (const s of signed ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
   }
   return {

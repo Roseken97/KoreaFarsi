@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isCreator } from "@/lib/preview";
+import { courseFiles } from "@/lib/media/store";
 
 const AUDIO_URL_TTL_SECONDS = 60 * 60 * 6;
 
@@ -22,7 +23,7 @@ export async function getPodcastAudioUrl(episodeId: string): Promise<string | nu
     const { data: owned } = await supabase.from("user_library").select("id").eq("user_id", auth.user.id).eq("product_id", ep.product_id).maybeSingle();
     if (!owned) return null;
   }
-  const { data, error } = await admin.storage.from("courses").createSignedUrl(ep.audio_path, AUDIO_URL_TTL_SECONDS);
+  const { data, error } = await courseFiles(admin).createSignedUrl(ep.audio_path, AUDIO_URL_TTL_SECONDS);
   if (error || !data) {
     console.error("[podcast] sign:", error?.message);
     return null;
@@ -68,7 +69,7 @@ export async function getPodcastDownloadUrl(episodeId: string): Promise<string |
     if (show?.is_premium) return null;
   }
   const ext = (ep.audio_path.split(".").pop() ?? "mp3").slice(0, 5);
-  const { data } = await admin.storage.from("courses").createSignedUrl(ep.audio_path, 60 * 10, { download: `${String(ep.title).slice(0, 60)}.${ext}` });
+  const { data } = await courseFiles(admin).createSignedUrl(ep.audio_path, 60 * 10, { download: `${String(ep.title).slice(0, 60)}.${ext}` });
   return data?.signedUrl ?? null;
 }
 

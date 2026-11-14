@@ -5,10 +5,13 @@ import { getStorageStats, getStorageWarnings, getDatabaseStats, getFileStats, st
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StorageIndicator } from "@/components/admin/StorageIndicator";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import { MediaStorageCard } from "@/components/admin/MediaStorageCard";
 import { serverLogger } from "@/lib/logger/server";
 
 /** Always read fresh numbers (never a cached render). */
 export const dynamic = "force-dynamic";
+/** Copying files to the media storage runs as server actions on this page, a few minutes per batch. */
+export const maxDuration = 300;
 
 export const metadata: Metadata = {
   title: "Storage Management",
@@ -58,6 +61,9 @@ export default async function StoragePage() {
           <AutoRefresh seconds={60} renderedAt={new Date().toISOString()} />
         </div>
       </div>
+
+      {/* The media object storage (Liara): connection, copying the private files over, switching to it */}
+      <MediaStorageCard limitGb={Number(process.env.MEDIA_S3_LIMIT_GB) || 40} />
 
       {/* Traffic light: one clear message for the files space (and the database), green → yellow → red */}
       <div className="grid gap-3 sm:grid-cols-2">

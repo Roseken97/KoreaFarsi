@@ -5,6 +5,7 @@ import { isCreator } from "@/lib/preview";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { courseFiles } from "@/lib/media/store";
 
 async function me() {
   const supabase = await createClient();
@@ -22,7 +23,7 @@ export async function getLifeVideoUrl(videoId: string, download = false): Promis
   const { data: v } = await admin.from("life_videos").select("video_path, is_available, is_preview, title").eq("id", videoId).maybeSingle();
   if (!v?.video_path || !(v.is_available || (preview && v.is_preview))) return null;
   const ext = (v.video_path.split(".").pop() ?? "mp4").slice(0, 5);
-  const { data } = await admin.storage.from("courses").createSignedUrl(v.video_path, download ? 600 : 60 * 60 * 6, download ? { download: `${String(v.title).slice(0, 60)}.${ext}` } : undefined);
+  const { data } = await courseFiles(admin).createSignedUrl(v.video_path, download ? 600 : 60 * 60 * 6, download ? { download: `${String(v.title).slice(0, 60)}.${ext}` } : undefined);
   return data?.signedUrl ?? null;
 }
 

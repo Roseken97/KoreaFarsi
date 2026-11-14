@@ -2,10 +2,22 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+/** The media object storage (Liara, S3-compatible) that serves lesson videos, audio and PDFs by signed URL. */
+const mediaHost = (() => {
+  const raw = (process.env.MEDIA_S3_ENDPOINT ?? "").trim();
+  if (!raw) return "";
+  try {
+    return ` https://${new URL(/^https?:\/\//.test(raw) ? raw : `https://${raw}`).host}`;
+  } catch {
+    return "";
+  }
+})();
+
 /**
  * Content-Security-Policy: which origins the browser may load code and data from.
  * - accounts.google.com: "Sign in with Google" button (script, iframe, styles).
  * - *.supabase.co: auth, database, storage uploads/downloads and realtime.
+ * - MEDIA_S3_ENDPOINT's host: the media object storage (signed video/audio/PDF URLs, admin uploads).
  * - vercel.live: Vercel's preview-deployment toolbar.
  * - www.openstreetmap.org: the map tab on travel videos (embedded map, no key).
  * Next.js inlines small bootstrap scripts and styles, hence 'unsafe-inline';
@@ -16,9 +28,9 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com https://vercel.live`,
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
   "img-src 'self' data: blob: https:",
-  "media-src 'self' blob: https://*.supabase.co",
+  `media-src 'self' blob: https://*.supabase.co${mediaHost}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://vercel.live${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaHost} https://accounts.google.com https://vercel.live${isDev ? " ws:" : ""}`,
   "frame-src https://accounts.google.com https://vercel.live https://www.openstreetmap.org",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

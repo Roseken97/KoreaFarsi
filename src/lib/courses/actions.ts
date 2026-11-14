@@ -6,6 +6,7 @@ import { partKind, type LessonPart, type PartKind } from "@/lib/courses/types";
 import { isCreator } from "@/lib/preview";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { courseFiles } from "@/lib/media/store";
 
 export type VideoUrlResult = { ok: true; url: string } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
 
@@ -33,7 +34,7 @@ export async function getCourseVideoUrl(lessonId: string): Promise<VideoUrlResul
     if (!entry) return { ok: false, error: "forbidden" };
   }
 
-  const { data: signed, error: signError } = await admin.storage.from("courses").createSignedUrl(lesson.video_path, VIDEO_URL_TTL_SECONDS);
+  const { data: signed, error: signError } = await courseFiles(admin).createSignedUrl(lesson.video_path, VIDEO_URL_TTL_SECONDS);
   if (signError || !signed) {
     console.error("[courses] failed to sign video URL:", signError?.message);
     return { ok: false, error: "generic" };
@@ -66,7 +67,7 @@ export async function getLessonPartUrl(lessonId: string, partId: string): Promis
 
   const kind = partKind(part.file_path);
   const ttl = kind === "video" || kind === "audio" ? VIDEO_URL_TTL_SECONDS : RESOURCE_URL_TTL_SECONDS;
-  const { data: signed, error: signError } = await admin.storage.from("courses").createSignedUrl(part.file_path, ttl);
+  const { data: signed, error: signError } = await courseFiles(admin).createSignedUrl(part.file_path, ttl);
   if (signError || !signed) {
     console.error("[courses] failed to sign part URL:", signError?.message);
     return { ok: false, error: "generic" };
@@ -91,7 +92,7 @@ export async function getCourseResourceUrl(resourceId: string): Promise<VideoUrl
     if (!entry) return { ok: false, error: "forbidden" };
   }
 
-  const { data: signed, error: signError } = await admin.storage.from("courses").createSignedUrl(resource.file_path, RESOURCE_URL_TTL_SECONDS);
+  const { data: signed, error: signError } = await courseFiles(admin).createSignedUrl(resource.file_path, RESOURCE_URL_TTL_SECONDS);
   if (signError || !signed) {
     console.error("[courses] failed to sign resource URL:", signError?.message);
     return { ok: false, error: "generic" };
@@ -118,7 +119,7 @@ export async function getLessonMaterialUrl(lessonId: string, filePath: string): 
     if (!entry) return { ok: false, error: "forbidden" };
   }
 
-  const { data: signed, error: signError } = await admin.storage.from("courses").createSignedUrl(filePath, RESOURCE_URL_TTL_SECONDS);
+  const { data: signed, error: signError } = await courseFiles(admin).createSignedUrl(filePath, RESOURCE_URL_TTL_SECONDS);
   if (signError || !signed) {
     console.error("[courses] failed to sign material URL:", signError?.message);
     return { ok: false, error: "generic" };
