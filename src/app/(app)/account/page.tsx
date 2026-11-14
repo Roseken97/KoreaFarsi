@@ -123,11 +123,6 @@ export default async function AccountPage() {
 
           {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={locale !== "en"} />}
 
-          {/* Motivational banner */}
-          <section className="flex items-center gap-3 rounded-card bg-blush-soft/70 p-4">
-            <SparkleIcon width={22} height={22} className="shrink-0 text-blush" />
-            <p className="text-sm font-medium text-ink">{t.banner}</p>
-          </section>
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
