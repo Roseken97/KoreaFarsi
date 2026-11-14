@@ -12,6 +12,8 @@ import { LockIcon, MailIcon, UserIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { BirthDateField } from "@/components/profile/BirthDateField";
+import { normalizePhone, validBirthDate } from "@/lib/profile/contact";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { validateEmail, validatePassword } from "@/lib/auth/validation";
 import { useI18n } from "@/lib/i18n/client";
@@ -19,16 +21,19 @@ import { fmt } from "@/lib/i18n/config";
 import { createClient, setRememberMe } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-type Errors = { name?: string; email?: string; password?: string };
+type Errors = { name?: string; email?: string; password?: string; phone?: string; birth?: string };
 
 // Sketch 03 step 2: Full Name / Email / Password (no confirm field; the eye toggle covers typos).
 export function SignupForm({ next, image, levelCourses }: { next: string; image?: string; levelCourses: LevelCourse[] }) {
   const router = useRouter();
   const { m, locale } = useI18n();
   const t = m.auth.signup;
+  const fa = locale !== "en";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [birth, setBirth] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,6 +53,8 @@ export function SignupForm({ next, image, levelCourses }: { next: string; image?
       name: name.trim() ? undefined : m.errors.validation.nameRequired,
       email: validateEmail(m, email) || undefined,
       password: validatePassword(m, locale, password) || undefined,
+      phone: phone.trim() && !normalizePhone(phone) ? (fa ? "شماره تماس معتبر نیست؛ مثلاً ۰۹۱۲۳۴۵۶۷۸۹" : "Enter a valid phone number, e.g. +44 7700 900123") : undefined,
+      birth: birth && !validBirthDate(birth) ? (fa ? "تاریخ تولد معتبر نیست." : "Enter a valid birth date.") : undefined,
     };
     setFieldErrors(errors);
     setFormError("");
@@ -60,7 +67,7 @@ export function SignupForm({ next, image, levelCourses }: { next: string; image?
       email: email.trim(),
       password,
       options: {
-        data: { name: name.trim() },
+        data: { name: name.trim(), ...(normalizePhone(phone) ? { phone: normalizePhone(phone) } : {}), ...(birth ? { birth_date: birth } : {}) },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(successPath)}`,
       },
     });
@@ -169,6 +176,19 @@ export function SignupForm({ next, image, levelCourses }: { next: string; image?
           error={fieldErrors.email}
         />
         <Field
+          label={fa ? "شماره تماس (اختیاری)" : "Phone number (optional)"}
+          icon={<PhoneGlyph />}
+          iconTint="bg-coral-soft text-coral"
+          type="tel"
+          ltr
+          autoComplete="tel"
+          inputMode="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={fieldErrors.phone}
+        />
+        <BirthDateField tone="pill" fa={fa} label={fa ? "تاریخ تولد" : "Birth date"} optionalLabel={fa ? "اختیاری" : "optional"} value={birth} onChange={setBirth} error={fieldErrors.birth} />
+        <Field
           label={m.auth.fields.password}
           icon={<LockIcon width={18} height={18} />}
           iconTint="bg-indigo-soft text-indigo-deep"
@@ -195,5 +215,14 @@ export function SignupForm({ next, image, levelCourses }: { next: string; image?
         </Link>
       </p>
     </>
+  );
+}
+
+function PhoneGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
+    </svg>
   );
 }

@@ -10,8 +10,8 @@ export async function GET() {
 
   const users = await listUsersForAdmin(store);
   const csv = toCsv([
-    ["licence_id", "licence_status", "email", "name", "status", "email_confirmed", "signed_up", "last_sign_in", "last_activity", "lessons_done", "pending_requests", "open_tickets", "user_id"],
-    ...users.map((u) => [u.licence?.code ?? "", u.licence?.status ?? "", u.email, u.name, u.status, u.confirmed ? "yes" : "no", u.createdAt, u.lastSignInAt, u.lastActivityAt, u.lessonsDone, u.pendingRequests, u.openTickets, u.id]),
+    ["licence_id", "licence_status", "email", "name", "status", "email_confirmed", "signed_up", "last_sign_in", "last_activity", "lessons_done", "pending_requests", "open_tickets", "phone", "birth_date", "user_id"],
+    ...users.map((u) => [u.licence?.code ?? "", u.licence?.status ?? "", u.email, u.name, u.status, u.confirmed ? "yes" : "no", u.createdAt, u.lastSignInAt, u.lastActivityAt, u.lessonsDone, u.pendingRequests, u.openTickets, u.phone, u.birthDate, u.id]),
   ]);
   return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="users.csv"', "cache-control": "no-store" } });
 }

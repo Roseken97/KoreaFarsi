@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { BirthDateField } from "@/components/profile/BirthDateField";
+import { normalizePhone, validBirthDate } from "@/lib/profile/contact";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { validateEmail, validatePassword } from "@/lib/auth/validation";
@@ -13,7 +15,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SiteField, SiteNotice, SiteSubmit } from "./SiteField";
 import { askLevelAfterSignup } from "./SiteLevelPrompt";
 
-type Errors = { name?: string; email?: string; password?: string };
+type Errors = { name?: string; email?: string; password?: string; phone?: string; birth?: string };
 
 /**
  * Website signup: name, email, password (+ the 6-digit code when email
@@ -27,6 +29,8 @@ export function SiteSignupForm({ next }: { next: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [birth, setBirth] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,6 +53,8 @@ export function SiteSignupForm({ next }: { next: string }) {
       name: name.trim() ? undefined : m.errors.validation.nameRequired,
       email: validateEmail(m, email) || undefined,
       password: validatePassword(m, locale, password) || undefined,
+      phone: phone.trim() && !normalizePhone(phone) ? (locale !== "en" ? "شماره تماس معتبر نیست؛ مثلاً ۰۹۱۲۳۴۵۶۷۸۹" : "Enter a valid phone number, e.g. +44 7700 900123") : undefined,
+      birth: birth && !validBirthDate(birth) ? (locale !== "en" ? "تاریخ تولد معتبر نیست." : "Enter a valid birth date.") : undefined,
     };
     setErrors(nextErrors);
     setFormError("");
@@ -61,7 +67,7 @@ export function SiteSignupForm({ next }: { next: string }) {
       email: email.trim(),
       password,
       options: {
-        data: { name: name.trim() },
+        data: { name: name.trim(), ...(normalizePhone(phone) ? { phone: normalizePhone(phone) } : {}), ...(birth ? { birth_date: birth } : {}) },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
@@ -118,6 +124,8 @@ export function SiteSignupForm({ next }: { next: string }) {
         {formError && <SiteNotice>{formError}</SiteNotice>}
         <SiteField label={m.auth.fields.fullName} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <SiteField label={m.auth.fields.email} type="email" ltr autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+        <SiteField label={locale !== "en" ? "شماره تماس (اختیاری)" : "Phone number (optional)"} type="tel" ltr autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} />
+        <BirthDateField tone="site" fa={locale !== "en"} label={locale !== "en" ? "تاریخ تولد" : "Birth date"} optionalLabel={locale !== "en" ? "اختیاری" : "optional"} value={birth} onChange={setBirth} error={errors.birth} />
         <SiteField label={m.auth.fields.password} type="password" ltr autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
         <SiteSubmit loading={loading}>{t.submit}</SiteSubmit>
       </form>

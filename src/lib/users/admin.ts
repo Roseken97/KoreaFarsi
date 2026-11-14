@@ -28,6 +28,9 @@ export type AdminUserRow = {
   lessonsDone: number;
   openTickets: number;
   status: UserStatus;
+  /** Profile details (migration 0061); null when not given. */
+  phone: string | null;
+  birthDate: string | null;
 };
 
 type AuthUser = { id: string; email?: string; created_at: string; email_confirmed_at?: string | null; last_sign_in_at?: string | null; banned_until?: string | null };
@@ -58,14 +61,19 @@ function latest(a: string | null, b: string | null | undefined) {
 export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUserRow[]> {
   const [users, profiles, licences, requests, progress, tickets] = await Promise.all([
     allAuthUsers(admin),
-    admin.from("profiles").select("id, name").limit(ROW_CAP),
+    // phone / birth_date come from migration 0061; without it the plain select still lists everyone.
+    admin
+      .from("profiles")
+      .select("id, name, phone, birth_date")
+      .limit(ROW_CAP)
+      .then((r) => (r.error ? admin.from("profiles").select("id, name").limit(ROW_CAP) : r)),
     admin.from("licences").select("user_id, code, status, activated_at").neq("status", "replaced").limit(ROW_CAP),
     admin.from("purchase_requests").select("user_id, status").in("status", ["new", "contacted"]).not("user_id", "is", null).limit(ROW_CAP),
     admin.from("lesson_progress").select("user_id, completed_at").eq("is_done", true).limit(ROW_CAP),
     admin.from("support_tickets").select("user_id").eq("status", "open").limit(ROW_CAP),
   ]);
 
-  const names = new Map((profiles.data ?? []).map((p) => [p.id as string, p.name as string | null]));
+  const profileBy = new Map(((profiles.data ?? []) as { id: string; name: string | null; phone?: string | null; birth_date?: string | null }[]).map((p) => [p.id, p]));
   const licenceBy = new Map((licences.data ?? []).map((l) => [l.user_id as string, l as { code: string; status: "active" | "revoked"; activated_at: string | null }]));
   const count = (rows: { user_id: string | null }[] | null) => {
     const map = new Map<string, number>();
@@ -89,7 +97,7 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
       return {
         id: u.id,
         email: u.email ?? "",
-        name: names.get(u.id) ?? null,
+        name: profileBy.get(u.id)?.name ?? null,
         createdAt: u.created_at,
         isNew: isNewUser(u.created_at),
         lastSignInAt: u.last_sign_in_at ?? null,
@@ -100,6 +108,8 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
         lessonsDone: done.get(u.id) ?? 0,
         openTickets: open.get(u.id) ?? 0,
         status,
+        phone: profileBy.get(u.id)?.phone ?? null,
+        birthDate: profileBy.get(u.id)?.birth_date ?? null,
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -133,7 +143,12 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
   if (!user) return null;
 
   const [profile, licence, requests, library, progress, bookmarks, reviews, planner, devices, tickets, creator, seats, licenceHistory] = await Promise.all([
-    admin.from("profiles").select("name").eq("id", id).maybeSingle(),
+    admin
+      .from("profiles")
+      .select("name, phone, birth_date")
+      .eq("id", id)
+      .maybeSingle()
+      .then((r) => (r.error ? admin.from("profiles").select("name").eq("id", id).maybeSingle() : r)),
     admin.from("licences").select("code, status, holder_name, max_devices, platform_mode, issued_at, activated_at").eq("user_id", id).neq("status", "replaced").maybeSingle(),
     admin.from("purchase_requests").select("items, total, status, created_at").eq("user_id", id),
     admin.from("user_library").select("granted_at, product_id, product:products(title)").eq("user_id", id),
@@ -207,6 +222,8 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
       lessonsDone: (progress.data ?? []).length,
       openTickets: ticketRows.filter((t) => t.status === "open").length,
       status,
+      phone: (profile.data as { phone?: string | null } | null)?.phone ?? null,
+      birthDate: (profile.data as { birth_date?: string | null } | null)?.birth_date ?? null,
     },
     licence: lic ? { code: lic.code, status: lic.status, holderName: lic.holder_name, issuedAt: lic.issued_at, activatedAt: lic.activated_at, maxDevices: asMaxDevices(lic.max_devices), platformMode: asPlatformMode(lic.platform_mode) } : null,
     devices: ((seats.data ?? []) as { id: string; user_agent: string | null; platform: string | null; created_at: string; last_seen_at: string }[]).map((d) => ({ id: d.id, label: d.user_agent, platform: asDevicePlatform(d.platform), activatedAt: d.created_at, lastSeenAt: d.last_seen_at })),

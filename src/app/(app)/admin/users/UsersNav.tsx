@@ -11,8 +11,10 @@ export function UsersNav() {
   const pathname = usePathname();
   const inQueue = pathname.startsWith("/admin/users/queue");
   const inLicences = pathname.startsWith("/admin/users/licences");
+  const inProfiles = pathname.startsWith("/admin/users/profiles");
   const tabs = [
-    { href: "/admin/users", label: t.users, active: !inQueue && !inLicences },
+    { href: "/admin/users", label: t.users, active: !inQueue && !inLicences && !inProfiles },
+    { href: "/admin/users/profiles", label: t.profiles, active: inProfiles },
     { href: "/admin/users/licences", label: t.licences, active: inLicences },
     { href: "/admin/users/queue", label: t.queue, active: inQueue },
   ];

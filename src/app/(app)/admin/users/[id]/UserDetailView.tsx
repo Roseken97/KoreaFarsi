@@ -5,6 +5,7 @@ import { fmt, formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import type { UserDetail } from "@/lib/users/admin";
 import { StatusBadge, formatDate } from "../StatusBadge";
+import { formatBirthDate } from "@/lib/profile/contact";
 import { SendTicketForm } from "./SendTicketForm";
 import { UserControls } from "./UserControls";
 
@@ -43,6 +44,16 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           <StatusBadge status={row.status} label={t.status[row.status]} />
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
+          <div>
+            <dt className="text-ink-faint">{locale === "en" ? "Phone" : "شماره تماس"}</dt>
+            <dd dir="ltr" className="text-start text-ink">
+              {row.phone ? <a href={`tel:${row.phone}`} className="underline">{row.phone}</a> : <span className="text-ink-faint">—</span>}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-faint">{locale === "en" ? "Birth date" : "تاریخ تولد"}</dt>
+            <dd className="text-ink">{row.birthDate ? formatBirthDate(row.birthDate, locale !== "en") : <span className="text-ink-faint">—</span>}</dd>
+          </div>
           <div>
             <dt className="text-ink-faint">{t.joined}</dt>
             <dd className="text-ink">{formatDate(row.createdAt, locale)}</dd>

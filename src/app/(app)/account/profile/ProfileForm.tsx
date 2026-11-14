@@ -7,6 +7,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { BirthDateField } from "@/components/profile/BirthDateField";
+import { normalizePhone, validBirthDate } from "@/lib/profile/contact";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { AVATAR_KEYS, type AvatarKey } from "@/lib/avatars";
 import { useI18n } from "@/lib/i18n/client";
@@ -18,15 +20,24 @@ export function ProfileForm({
   initialName,
   email,
   initialAvatarKey,
+  initialPhone = "",
+  initialBirthDate = "",
 }: {
   userId: string;
   initialName: string;
   email: string;
   initialAvatarKey: AvatarKey | null;
+  initialPhone?: string;
+  initialBirthDate?: string;
 }) {
   const router = useRouter();
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const fa = locale !== "en";
   const t = m.account.profile;
+  const [phone, setPhone] = useState(initialPhone);
+  const [birth, setBirth] = useState(initialBirthDate);
+  const [phoneError, setPhoneError] = useState("");
+  const [birthError, setBirthError] = useState("");
   const [name, setName] = useState(initialName);
   const [avatarKey, setAvatarKey] = useState<AvatarKey | null>(initialAvatarKey);
   const [nameError, setNameError] = useState("");
@@ -38,8 +49,13 @@ async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const trimmed = name.trim();
     setNameError(trimmed ? "" : m.errors.validation.nameRequired);
+    const cleanPhone = phone.trim() ? normalizePhone(phone) : null;
+    const badPhone = !!phone.trim() && !cleanPhone;
+    const badBirth = !!birth && !validBirthDate(birth);
+    setPhoneError(badPhone ? (fa ? "شماره تماس معتبر نیست؛ مثلاً ۰۹۱۲۳۴۵۶۷۸۹" : "Enter a valid phone number.") : "");
+    setBirthError(badBirth ? (fa ? "تاریخ تولد معتبر نیست." : "Enter a valid birth date.") : "");
     setStatus(null);
-    if (!trimmed) return;
+    if (!trimmed || badPhone || badBirth) return;
 
     logger.profileDebug("Profile update started", { userId, nameLength: trimmed.length, avatarKey });
     setLoading(true);
@@ -49,7 +65,7 @@ async function onSubmit(e: FormEvent) {
       // profiles is the source of truth; metadata is kept in sync for places that read the session only.
       const { error } = await supabase
         .from("profiles")
-        .upsert({ id: userId, name: trimmed, avatar_key: avatarKey });
+        .upsert({ id: userId, name: trimmed, avatar_key: avatarKey, phone: cleanPhone, birth_date: birth || null });
 
       if (error) {
         logger.profileError("Failed to update profile in database", { error: error.message, code: error.code });
@@ -124,6 +140,18 @@ async function onSubmit(e: FormEvent) {
         onChange={(e) => setName(e.target.value)}
         error={nameError}
       />
+      <Field
+        label={fa ? "شماره تماس" : "Phone number"}
+        type="tel"
+        ltr
+        autoComplete="tel"
+        inputMode="tel"
+        placeholder={fa ? "۰۹۱۲۳۴۵۶۷۸۹" : "+44 7700 900123"}
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+        error={phoneError}
+      />
+      <BirthDateField fa={fa} label={fa ? "تاریخ تولد" : "Birth date"} value={birth} onChange={setBirth} error={birthError} />
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-ink">{m.auth.fields.email}</span>
         <p dir="ltr" className="rounded-field bg-cream px-4 py-3.5 text-start text-[15px] text-ink-soft">
