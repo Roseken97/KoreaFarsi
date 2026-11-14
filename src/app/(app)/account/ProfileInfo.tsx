@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, CopyIcon, MailIcon, UserIcon } from "@/components/icons";
 
 const faNum = (v: string | number) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
@@ -27,11 +27,11 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   return (
     <section className="grid grid-cols-2 overflow-hidden rounded-[28px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
       <Cell icon={<UserIcon width={19} height={19} />} label={fa ? "سن" : "Age"}>
-        {age !== null ? <span className="text-[19px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
+        {age !== null ? <span className="text-[16px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
       </Cell>
       <Cell icon={<PhoneGlyph />} label={fa ? "شماره تماس" : "Phone"}>
         {phone ? (
-          <span dir="ltr" className="text-[17px] font-bold">
+          <span dir="ltr" className="text-[15px] font-bold">
             {n(phone)}
           </span>
         ) : (
@@ -39,23 +39,10 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
         )}
       </Cell>
       <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
-        {/* Full address; if a phone is too narrow it breaks after the @, never mid-word */}
-        <span dir="ltr" className="block text-[13px] font-semibold rtl:text-right">
-          {email ? (
-            <>
-              {email.split("@")[0]}@<wbr />
-              {email.split("@").slice(1).join("@")}
-            </>
-          ) : (
-            "—"
-          )}
-        </span>
+        <FitLine text={email || "—"} max={13} className="font-semibold" />
       </Cell>
       <Cell icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
-        {/* The whole ID; on a narrow phone it continues on a second line, breaking only at a dash */}
-        <span dir="ltr" className="block text-[12.5px] leading-5 font-semibold text-ink rtl:text-right">
-          {userId}
-        </span>
+        <FitLine text={userId} max={12} className="font-semibold" />
       </Cell>
     </section>
   );
@@ -63,7 +50,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
 
 function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string; children: ReactNode; copy?: { done: boolean; run: () => void; label: string } }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 px-3 py-3.5">
+    <div className="flex min-w-0 flex-col gap-2 px-2.5 py-3.5 min-[400px]:px-3">
       <div className="flex items-center gap-1.5">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep">{icon}</span>
         <span className="min-w-0 flex-1 text-[13px] leading-5 whitespace-nowrap text-ink">{label}</span>
@@ -101,5 +88,44 @@ function KeyGlyph() {
       <circle cx="8" cy="15" r="3.8" />
       <path d="m10.8 12.3 8.2-8.2M16.5 6.6l2.5 2.5M14 9.1l2 2" />
     </svg>
+  );
+}
+
+/**
+ * One line of left-to-right text (email, ID) that always fits its cell: it starts at `max` px and shrinks, down to
+ * 7px, until it isn't wider than the space it has. Re-fits when the screen width changes.
+ */
+function FitLine({ text, max, className = "" }: { text: string; max: number; className?: string }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState(max);
+  useLayoutEffect(() => {
+    let current = max;
+    const fit = () => {
+      const b = box.current;
+      const l = line.current;
+      if (!b || !l) return;
+      // Width the text would have at `max`, from its width at the size it has now.
+      const natural = (l.scrollWidth / current) * max;
+      const next = natural > b.clientWidth ? Math.max(7, Math.floor((max * b.clientWidth * 10) / natural) / 10) : max;
+      if (Math.abs(next - current) >= 0.1) {
+        current = next;
+        setSize(next);
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (box.current) ro.observe(box.current);
+    if (line.current) ro.observe(line.current);
+    // The web font is wider than the fallback: fit again once it has loaded.
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [text, max]);
+  return (
+    <span ref={box} className="block min-w-0 overflow-hidden">
+      <span ref={line} dir="ltr" className={`inline-block whitespace-nowrap text-ink ${className}`} style={{ fontSize: size }}>
+        {text}
+      </span>
+    </span>
   );
 }
