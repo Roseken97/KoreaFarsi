@@ -12,7 +12,6 @@ import {
   HelpIcon,
   LevelIcon,
   LibraryIcon,
-  PencilIcon,
   PlannerIcon,
   SettingsIcon,
   PeopleIcon,
@@ -22,7 +21,6 @@ import {
   TrophyIcon,
 } from "@/components/icons";
 import { HeaderIconLink, PageHeader } from "@/components/shell/PageHeader";
-import { Avatar } from "@/components/ui/Avatar";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { getAdminCandidate } from "@/lib/admin";
@@ -34,6 +32,7 @@ import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SignOutRow } from "./SignOutButton";
 import { ProfileInfo } from "./ProfileInfo";
+import { ProfileCard } from "./ProfileCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -47,6 +46,7 @@ export default async function AccountPage() {
 
   const [streak, isAdmin, unreadCount] = await Promise.all([plan ? computeStreak(plan.id) : Promise.resolve(null), getAdminCandidate(), getUnreadNotificationCount()]);
   const t = m.account;
+  const fa = locale !== "en";
   const stats: { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; tone: string; value: string; soon: boolean }[] = [
     { label: t.stats.level, Icon: LevelIcon, tone: "text-teal", value: "—", soon: true },
     { label: t.stats.xp, Icon: StarIcon, tone: "text-blush", value: "—", soon: true },
@@ -80,48 +80,16 @@ export default async function AccountPage() {
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
         <div className="flex min-w-0 flex-col gap-4">
-          {/* Profile: picture at the start side (right in Persian, left in English), name and motto beside it */}
-          <section className="flex items-center gap-4">
-            <Link href="/account/profile" className="relative shrink-0 rounded-full p-1 ring-2 ring-violet/30" aria-label={t.editProfile}>
-              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={92} className="shadow-soft" />
-              <span className="absolute -end-0.5 bottom-0.5 grid size-8 place-items-center rounded-full bg-violet text-white ring-[3px] ring-white">
-                <PencilIcon width={15} height={15} />
-              </span>
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-[28px] leading-tight font-bold">{profile?.name || t.title}</h1>
-              <p className="mt-1 text-sm text-ink-soft">{t.motto}</p>
-            </div>
-          </section>
+          <ProfileCard name={profile?.name || t.title} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
 
-          {/* Progress tiles: label then value in Persian, value then label in English */}
-          <ul className="grid grid-cols-3 gap-2.5">
-            {stats.map(({ label, Icon, tone, value }) => (
-              <li key={label} className={`flex flex-col items-center gap-0.5 rounded-2xl bg-surface px-2 py-2.5 text-center shadow-soft`}>
-                <Icon width={20} height={20} className={tone} />
-                {locale === "en" ? (
-                  <>
-                    <span className={`mt-1 font-display text-lg leading-6 font-bold text-ink`}>{value}</span>
-                    <span className="text-[12px] text-ink-soft">{label}</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="mt-1 text-[12.5px] text-ink-soft">{label}</span>
-                    <span className="font-display text-lg leading-6 font-bold text-ink">{value}</span>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
+          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
 
           {/* Progress tracking starts with the courses */}
           <Link href="/courses" className="flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#8f6af5,#6a46d8)] px-5 py-3.5 text-white shadow-[0_14px_28px_-14px_rgba(106,70,216,0.8)] transition active:scale-[0.99]">
             <RocketGlyph />
-            <span className="flex-1 text-[14px] font-semibold">{locale === "en" ? "Progress tracking starts once the courses are live." : "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود."}</span>
+            <span className="flex-1 text-[14px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
             <ChevronIcon width={20} height={20} />
           </Link>
-
-          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={locale !== "en"} />}
 
         </div>
 

@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { CheckIcon, CopyIcon, MailIcon, PencilIcon, UserIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon, MailIcon, UserIcon } from "@/components/icons";
 
 const faNum = (v: string | number) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 
 /**
- * Account → "Account details": one row per detail — an icon tile and its label at the start, the value at the end
- * in a soft coloured pill. Mirrors itself for Persian (right to left) and English. Email and user ID copy on tap.
- * Missing details link to Edit profile.
+ * Account → details card, per the design: a 2×2 grid split by thin lines — age | phone, email | user ID. Each cell has
+ * an icon tile and its label on one line and the value under it. Email and user ID copy on tap. Mirrors per language.
  */
 export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: string | null; birthDate: string | null; email: string; userId: string; fa: boolean }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -26,74 +25,59 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   }
 
   return (
-    <section className="rounded-card bg-surface px-4 pt-4 pb-1.5 shadow-soft">
-      <div className="mb-1 flex items-center justify-between">
-        <h2 className="font-display text-[17px] font-bold text-violet-deep">{fa ? "اطلاعات حساب" : "Account details"}</h2>
-        <Link href="/account/profile" className="flex items-center gap-1.5 text-[14px] font-semibold text-violet-deep">
-          <PencilIcon width={17} height={17} />
-          {fa ? "ویرایش" : "Edit"}
-        </Link>
-      </div>
-      <ul className="divide-y divide-line/70">
-        <Row icon={<UserIcon width={20} height={20} />} label={fa ? "سن" : "Age"}>
-          {age !== null ? <span className="text-[17px] font-bold text-ink">{fa ? `${n(age)} سال` : `${age} years`}</span> : <AddLink text={fa ? "افزودن تاریخ تولد" : "Add birthday"} />}
-        </Row>
-        <Row icon={<PhoneGlyph />} label={fa ? "شماره تماس" : "Phone"}>
-          {phone ? (
-            <Pill tone="bg-teal-mist">
-              <span dir="ltr">{n(phone)}</span>
-            </Pill>
-          ) : (
-            <AddLink text={fa ? "افزودن شماره" : "Add phone"} />
-          )}
-        </Row>
-        {email && (
-          <Row icon={<MailIcon width={20} height={20} />} label={fa ? "ایمیل" : "Email"}>
-            <Pill tone="bg-indigo-soft" onCopy={() => copy("email", email)} copied={copied === "email"} copyLabel={fa ? "کپی ایمیل" : "Copy email"}>
-              <span dir="ltr">{email}</span>
-            </Pill>
-          </Row>
+    <section className="grid grid-cols-2 overflow-hidden rounded-[28px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
+      <Cell icon={<UserIcon width={19} height={19} />} label={fa ? "سن" : "Age"}>
+        {age !== null ? <span className="text-[17px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
+      </Cell>
+      <Cell icon={<PhoneGlyph />} label={fa ? "شماره تماس" : "Phone"}>
+        {phone ? (
+          <span dir="ltr" className="text-[16px] font-bold tracking-wide">
+            {n(phone)}
+          </span>
+        ) : (
+          <Add text={fa ? "افزودن" : "Add"} />
         )}
-        <Row icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"}>
-          <Pill tone="bg-gold-soft" small onCopy={() => copy("id", userId)} copied={copied === "id"} copyLabel={fa ? "کپی شناسه" : "Copy user ID"}>
-            <span dir="ltr">{userId}</span>
-          </Pill>
-        </Row>
-      </ul>
+      </Cell>
+      <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
+        {/* Breaks after the @ when it doesn't fit, never in the middle of a word */}
+        <span dir="ltr" className="block text-[13px] font-semibold [overflow-wrap:anywhere]">
+          {email ? (
+            <>
+              {email.split("@")[0]}@<wbr />
+              {email.split("@").slice(1).join("@")}
+            </>
+          ) : (
+            "—"
+          )}
+        </span>
+      </Cell>
+      <Cell icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
+        <span dir="ltr" className="block text-[11.5px] leading-5 font-medium break-all text-ink-soft">
+          {userId}
+        </span>
+      </Cell>
     </section>
   );
 }
 
-function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string; children: ReactNode; copy?: { done: boolean; run: () => void; label: string } }) {
   return (
-    <li className="flex items-center gap-3 py-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-indigo-soft/80 text-violet-deep">{icon}</span>
-      <span className="shrink-0 text-[15px] text-ink">{label}</span>
-      <span className="flex min-w-0 flex-1 justify-end">{children}</span>
-    </li>
+    <div className="flex min-w-0 flex-col gap-2 px-3 py-3.5">
+      <div className="flex items-center gap-2">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep">{icon}</span>
+        <span className="min-w-0 flex-1 text-[13px] leading-5 text-ink">{label}</span>
+        {copy && (
+          <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className={`grid size-7 shrink-0 place-items-center rounded-full transition active:scale-90 ${copy.done ? "bg-teal-mist text-teal-deep" : "text-ink-faint hover:text-ink"}`}>
+            {copy.done ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}
+          </button>
+        )}
+      </div>
+      <div className="min-w-0 text-start text-ink">{children}</div>
+    </div>
   );
 }
 
-/** The value in a soft pill; with onCopy the whole pill copies it and shows a copy / done icon. */
-function Pill({ children, tone, small = false, onCopy, copied, copyLabel }: { children: ReactNode; tone: string; small?: boolean; onCopy?: () => void; copied?: boolean; copyLabel?: string }) {
-  // Values are left-to-right (numbers, email, ID): the cut-off "…" belongs at their end.
-  const inner = (
-    <>
-      <span dir="ltr" className={`min-w-0 truncate font-semibold text-ink ${small ? "text-[11.5px] tracking-tight" : "text-[15.5px]"}`}>{children}</span>
-      {onCopy && <span className={`shrink-0 ${copied ? "text-teal-deep" : "text-ink-faint"}`}>{copied ? <CheckIcon width={15} height={15} /> : <CopyIcon width={15} height={15} />}</span>}
-    </>
-  );
-  const cls = `flex min-w-0 max-w-full items-center gap-1.5 rounded-full px-3 py-1 ${tone}`;
-  return onCopy ? (
-    <button type="button" onClick={onCopy} aria-label={copyLabel} title={copyLabel} className={`${cls} transition active:scale-[0.98]`}>
-      {inner}
-    </button>
-  ) : (
-    <span className={cls}>{inner}</span>
-  );
-}
-
-function AddLink({ text }: { text: string }) {
+function Add({ text }: { text: string }) {
   return (
     <Link href="/account/profile" className="text-[14px] font-semibold text-violet-deep">
       + {text}
@@ -101,7 +85,7 @@ function AddLink({ text }: { text: string }) {
   );
 }
 
-const svg = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+const svg = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 function PhoneGlyph() {
   return (
     <svg {...svg}>
