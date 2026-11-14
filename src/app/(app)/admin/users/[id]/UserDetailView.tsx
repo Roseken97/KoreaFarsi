@@ -6,6 +6,7 @@ import { getMessages } from "@/lib/i18n/server";
 import type { UserDetail } from "@/lib/users/admin";
 import { StatusBadge, formatDate } from "../StatusBadge";
 import { formatBirthDate } from "@/lib/profile/contact";
+import { OnlineDot } from "@/components/admin/OnlineDot";
 import { SendTicketForm } from "./SendTicketForm";
 import { UserControls } from "./UserControls";
 
@@ -31,6 +32,19 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           {row.licence ? t.tags.licensed : t.tags.regular}
         </span>
         {row.isNew && <span className="rounded-full bg-clay-soft px-2.5 py-1 text-[11px] font-semibold text-clay-deep">{t.tags.new}</span>}
+        {row.online ? (
+          <span className="flex items-center gap-1.5 rounded-full bg-[#dcfce7] px-2.5 py-1 text-[11px] font-semibold text-[#15803d]">
+            <OnlineDot online size={8} label={locale === "en" ? "Online" : "آنلاین"} />
+            {locale === "en" ? "Online now" : "آنلاین"}
+          </span>
+        ) : (
+          row.lastSeenAt && (
+            <span className="rounded-full bg-cream-deep px-2.5 py-1 text-[11px] font-semibold text-ink-soft">
+              {locale === "en" ? "Last seen " : "آخرین حضور: "}
+              {formatDate(row.lastSeenAt, locale)}
+            </span>
+          )
+        )}
       </div>
 
       <section className="rounded-card bg-surface p-5 shadow-soft">

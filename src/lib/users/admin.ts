@@ -5,6 +5,9 @@ import { getLicenceHistory } from "@/lib/licences/server";
 
 /** A signup this recent is tagged "New" in the user panel. */
 export const NEW_USER_DAYS = 7;
+/** Online = a heartbeat (PresencePing, about once a minute) within this window. */
+export const ONLINE_WINDOW_MS = 150_000;
+const isOnline = (seen: string | null | undefined, now = Date.now()) => !!seen && now - new Date(seen).getTime() < ONLINE_WINDOW_MS;
 
 export function isNewUser(createdAt: string, now: number = Date.now()) {
   return now - new Date(createdAt).getTime() < NEW_USER_DAYS * 24 * 60 * 60 * 1000;
@@ -28,6 +31,9 @@ export type AdminUserRow = {
   lessonsDone: number;
   openTickets: number;
   status: UserStatus;
+  /** Seen in the app within ONLINE_WINDOW_MS (migration 0062), and when last seen. */
+  online: boolean;
+  lastSeenAt: string | null;
   /** Profile details (migration 0061); null when not given. */
   phone: string | null;
   birthDate: string | null;
@@ -59,7 +65,7 @@ function latest(a: string | null, b: string | null | undefined) {
 
 /** Every user with their status. The status filter and the text search are applied by the caller. */
 export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUserRow[]> {
-  const [users, profiles, licences, requests, progress, tickets] = await Promise.all([
+  const [users, profiles, licences, requests, progress, tickets, presence] = await Promise.all([
     allAuthUsers(admin),
     // phone / birth_date come from migration 0061; without it the plain select still lists everyone.
     admin
@@ -71,8 +77,10 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
     admin.from("purchase_requests").select("user_id, status").in("status", ["new", "contacted"]).not("user_id", "is", null).limit(ROW_CAP),
     admin.from("lesson_progress").select("user_id, completed_at").eq("is_done", true).limit(ROW_CAP),
     admin.from("support_tickets").select("user_id").eq("status", "open").limit(ROW_CAP),
+    admin.from("user_presence").select("user_id, last_seen_at").limit(ROW_CAP),
   ]);
 
+  const seenBy = new Map(((presence.data ?? []) as { user_id: string; last_seen_at: string }[]).map((p) => [p.user_id, p.last_seen_at]));
   const profileBy = new Map(((profiles.data ?? []) as { id: string; name: string | null; phone?: string | null; birth_date?: string | null }[]).map((p) => [p.id, p]));
   const licenceBy = new Map((licences.data ?? []).map((l) => [l.user_id as string, l as { code: string; status: "active" | "revoked"; activated_at: string | null }]));
   const count = (rows: { user_id: string | null }[] | null) => {
@@ -101,13 +109,15 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
         createdAt: u.created_at,
         isNew: isNewUser(u.created_at),
         lastSignInAt: u.last_sign_in_at ?? null,
-        lastActivityAt: latest(latest(null, u.last_sign_in_at), lastDone.get(u.id)),
+        lastActivityAt: latest(latest(latest(null, u.last_sign_in_at), lastDone.get(u.id)), seenBy.get(u.id)),
         confirmed,
         licence: licence ? { code: licence.code, status: licence.status, activatedAt: licence.activated_at } : null,
         pendingRequests,
         lessonsDone: done.get(u.id) ?? 0,
         openTickets: open.get(u.id) ?? 0,
         status,
+        online: isOnline(seenBy.get(u.id)),
+        lastSeenAt: seenBy.get(u.id) ?? null,
         phone: profileBy.get(u.id)?.phone ?? null,
         birthDate: profileBy.get(u.id)?.birth_date ?? null,
       };
@@ -142,7 +152,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
   const user = auth?.user as AuthUser | undefined;
   if (!user) return null;
 
-  const [profile, licence, requests, library, progress, bookmarks, reviews, planner, devices, tickets, creator, seats, licenceHistory] = await Promise.all([
+  const [profile, licence, requests, library, progress, bookmarks, reviews, planner, devices, tickets, creator, presenceRow, seats, licenceHistory] = await Promise.all([
     admin
       .from("profiles")
       .select("name, phone, birth_date")
@@ -159,6 +169,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
     admin.from("device_events").select("kind, user_agent, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(200),
     admin.from("support_tickets").select("id, subject, status, created_at, updated_at").eq("user_id", id).order("updated_at", { ascending: false }),
     admin.from("creators").select("user_id").eq("user_id", id).maybeSingle(),
+    admin.from("user_presence").select("last_seen_at").eq("user_id", id).maybeSingle(),
     admin.from("account_devices").select("id, user_agent, platform, created_at, last_seen_at").eq("user_id", id).is("removed_at", null).order("created_at", { ascending: true }),
     getLicenceHistory(admin, id),
   ]);
@@ -222,6 +233,8 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
       lessonsDone: (progress.data ?? []).length,
       openTickets: ticketRows.filter((t) => t.status === "open").length,
       status,
+      online: isOnline((presenceRow.data as { last_seen_at?: string } | null)?.last_seen_at),
+      lastSeenAt: (presenceRow.data as { last_seen_at?: string } | null)?.last_seen_at ?? null,
       phone: (profile.data as { phone?: string | null } | null)?.phone ?? null,
       birthDate: (profile.data as { birth_date?: string | null } | null)?.birth_date ?? null,
     },
@@ -297,4 +310,13 @@ export async function getApprovalQueue(admin: SupabaseClient): Promise<ApprovalQ
     awaiting: users.filter((u) => byUser.has(u.id) && u.status !== "suspended").map((user) => ({ user, requests: byUser.get(user.id)! })),
     unconfirmed: users.filter((u) => u.status === "unconfirmed"),
   };
+}
+
+/** How many signed-in users are in the app right now. */
+export async function countOnlineUsers(admin: SupabaseClient): Promise<number> {
+  const { count } = await admin
+    .from("user_presence")
+    .select("user_id", { count: "exact", head: true })
+    .gte("last_seen_at", new Date(Date.now() - ONLINE_WINDOW_MS).toISOString());
+  return count ?? 0;
 }

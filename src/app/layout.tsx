@@ -4,6 +4,7 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { InstallPrompt } from "@/components/shell/InstallPrompt";
 import { EARLY_INSTALL_SCRIPT } from "@/lib/install-client";
 import { UiSounds } from "@/components/shell/UiSounds";
+import { PresencePing } from "@/components/shell/PresencePing";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dirOf } from "@/lib/i18n/config";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </I18nProvider>
         <ServiceWorkerRegister />
         <UiSounds />
+        <PresencePing />
       </body>
     </html>
   );

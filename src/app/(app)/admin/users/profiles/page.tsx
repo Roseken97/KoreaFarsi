@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OnlineDot } from "@/components/admin/OnlineDot";
 import { Notice } from "@/components/ui/Notice";
 import { getMessages } from "@/lib/i18n/server";
 import { formatBirthDate } from "@/lib/profile/contact";
@@ -87,7 +88,10 @@ export default async function ProfileDetailsPage(props: PageProps<"/admin/users/
             <Link href={`/admin/users/${u.id}`} className="block rounded-card bg-surface p-4 shadow-soft transition hover:shadow-lift">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{u.name || <span className="text-ink-faint">—</span>}</p>
+                  <p className="flex items-center gap-2 font-semibold text-ink">
+                    <OnlineDot online={u.online} label={fa ? "آنلاین" : "Online"} />
+                    <span className="truncate">{u.name || <span className="text-ink-faint">—</span>}</span>
+                  </p>
                   <p dir="ltr" className="truncate text-start text-[13px] text-ink-soft">
                     {u.email}
                   </p>

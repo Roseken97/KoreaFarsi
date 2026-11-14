@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
+import { OnlineDot } from "@/components/admin/OnlineDot";
 import { USER_STATUSES, type AdminUserRow, type UserStatus } from "@/lib/users/admin";
 
 function matches(u: AdminUserRow, q: string) {
@@ -9,10 +10,15 @@ function matches(u: AdminUserRow, q: string) {
 }
 
 /** The user panel list: each user is one card with name, email and a tag (licensed or regular), plus "New" for recent signups. Everything else lives on the user's own page. */
-export async function UsersView({ all, status, newOnly, query }: { all: AdminUserRow[]; status: UserStatus | null; newOnly: boolean; query: string }) {
+export async function UsersView({ all, status, newOnly, query, onlineOnly = false }: { all: AdminUserRow[]; status: UserStatus | null; newOnly: boolean; query: string; onlineOnly?: boolean }) {
   const { m, locale } = await getMessages();
   const t = m.usersAdmin;
-  const users = all.filter((u) => (!status || u.status === status) && (!newOnly || u.isNew) && matches(u, query.toLowerCase()));
+  const fa = locale !== "en";
+  const users = all
+    .filter((u) => (!status || u.status === status) && (!newOnly || u.isNew) && (!onlineOnly || u.online) && matches(u, query.toLowerCase()))
+    // Online users first, then newest.
+    .sort((a, b) => Number(b.online) - Number(a.online));
+  const onlineCount = all.filter((u) => u.online).length;
   const n = (v: number) => formatNumber(v, locale);
   const stats = [
     [t.stats.total, all.length],
@@ -42,7 +48,23 @@ export async function UsersView({ all, status, newOnly, query }: { all: AdminUse
         </a>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <Link
+        href={onlineOnly ? "/admin/users" : "/admin/users?online=1"}
+        aria-current={onlineOnly ? "page" : undefined}
+        className={`mt-5 flex items-center gap-3 rounded-card p-4 shadow-soft transition ${onlineOnly ? "bg-[#dcfce7] ring-2 ring-[#22c55e]/50" : "bg-surface hover:shadow-lift"}`}
+      >
+        <span className="grid size-11 place-items-center rounded-full bg-[#dcfce7]">
+          <OnlineDot online size={14} label={fa ? "آنلاین" : "Online"} />
+          {onlineCount === 0 && <span className="size-3.5 rounded-full bg-[#cbd5e1]" />}
+        </span>
+        <span className="flex-1">
+          <span className="block font-display text-2xl font-semibold">{n(onlineCount)}</span>
+          <span className="block text-[12px] text-ink-soft">{fa ? "کاربر آنلاین (همین حالا در اپ یا سایت)" : "online now (in the app or site)"}</span>
+        </span>
+        <span className="text-[12px] font-semibold text-teal-deep">{onlineOnly ? (fa ? "نمایش همه" : "Show all") : fa ? "فقط آنلاین‌ها" : "Online only"}</span>
+      </Link>
+
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, value]) => (
           <div key={label} className="rounded-card bg-surface p-3 text-center shadow-soft">
             <p className="font-display text-2xl font-semibold">{n(value)}</p>
@@ -84,8 +106,11 @@ export async function UsersView({ all, status, newOnly, query }: { all: AdminUse
             <li key={u.id}>
               <Link href={`/admin/users/${u.id}`} className="flex items-center justify-between gap-3 rounded-card bg-surface p-4 shadow-soft transition hover:shadow-lift">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink" dir="auto">
-                    {u.name || t.noName}
+                  <p className="flex items-center gap-2 font-semibold text-ink">
+                    <OnlineDot online={u.online} label={fa ? "آنلاین" : "Online"} />
+                    <span className="truncate" dir="auto">
+                      {u.name || t.noName}
+                    </span>
                   </p>
                   <p className="truncate text-[13px] text-ink-soft" dir="ltr">
                     {u.email}

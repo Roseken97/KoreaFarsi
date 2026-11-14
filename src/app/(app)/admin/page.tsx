@@ -4,6 +4,10 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { getMessages } from "@/lib/i18n/server";
+import Link from "next/link";
+import { OnlineDot } from "@/components/admin/OnlineDot";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { countOnlineUsers } from "@/lib/users/admin";
 import { appAdminAccess } from "./guard";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,12 +17,27 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Admin home: three groups (App Admin, User control, Admin Panel), each opening its own sections. */
 export default async function AdminHubPage() {
-  const [{ m }, access] = await Promise.all([getMessages(), appAdminAccess("/admin")]);
+  const [{ m, locale }, access] = await Promise.all([getMessages(), appAdminAccess("/admin")]);
   const t = m.account.adminHub;
+  const fa = locale !== "en";
+  const store = access === "ok" ? supabaseAdmin() : null;
+  const online = store ? await countOnlineUsers(store).catch(() => 0) : 0;
 
   return (
     <div className="animate-fade-up max-w-lg">
       <SubPageHeader title={t.title} backHref="/account" backLabel={m.account.title} />
+      {access === "ok" && (
+        <Link href="/admin/users?online=1" className="mb-4 flex items-center gap-3 rounded-card bg-surface p-4 shadow-soft transition hover:shadow-lift">
+          <span className="grid size-11 place-items-center rounded-full bg-[#dcfce7]">
+            {online > 0 ? <OnlineDot online size={14} label={fa ? "آنلاین" : "Online"} /> : <span className="size-3.5 rounded-full bg-[#cbd5e1]" />}
+          </span>
+          <span className="flex-1">
+            <span className="block font-display text-2xl font-semibold">{new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(online)}</span>
+            <span className="block text-[12px] text-ink-soft">{fa ? "کاربر آنلاین همین حالا" : "users online right now"}</span>
+          </span>
+          <span className="text-[12px] font-semibold text-teal-deep">{fa ? "دیدن" : "View"}</span>
+        </Link>
+      )}
       {access === "ok" ? (
         <ListGroup>
           <ListRow href="/admin/app" Icon={PencilIcon} title={t.appAdmin.title} body={t.appAdmin.body} tone="bg-violet text-white" />
