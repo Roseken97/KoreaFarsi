@@ -4,6 +4,7 @@ import { getMessages } from "@/lib/i18n/server";
 import type { ApprovalQueue } from "@/lib/users/admin";
 import { StatusBadge, formatDate } from "../StatusBadge";
 import { ApproveRequest, ConfirmEmail } from "./QueueActions";
+import { formatPrice } from "@/lib/bookstore/format";
 
 export async function QueueView({ queue }: { queue: ApprovalQueue }) {
   const { m, locale } = await getMessages();
@@ -42,7 +43,7 @@ export async function QueueView({ queue }: { queue: ApprovalQueue }) {
                       {r.items}
                     </p>
                     <p className="mt-0.5 text-xs text-ink-faint">
-                      {q.total}: {formatNumber(r.total, locale)} {m.bookstore.currency} · {formatDate(r.createdAt, locale)} · {t.requestStatus[r.status as keyof typeof t.requestStatus] ?? r.status}
+                      {q.total}: {formatPrice(r.total, locale, m)} · {formatDate(r.createdAt, locale)} · {t.requestStatus[r.status as keyof typeof t.requestStatus] ?? r.status}
                     </p>
                     <div className="mt-3">
                       <ApproveRequest requestId={r.id} />

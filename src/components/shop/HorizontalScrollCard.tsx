@@ -4,6 +4,7 @@ import { CoverMedia } from "@/components/media/CoverMedia";
 import { ButtonLink } from "@/components/ui/Button";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
+import { formatPrice, formatAmount } from "@/lib/bookstore/format";
 
 interface HorizontalScrollCardProps {
   title: string;
@@ -81,9 +82,9 @@ export function HorizontalScrollCard({
           {hasPrice && (
             <div className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-[13px] font-bold text-ink">
-                {formatNumber(price, locale)} {m.bookstore.currency}
+                {formatPrice(price, locale, m)}
               </span>
-              {discount > 0 && <span className="text-[11px] text-ink-soft line-through">{formatNumber(compareAt!, locale)}</span>}
+              {discount > 0 && <span className="text-[11px] text-ink-soft line-through">{formatAmount(compareAt!, locale)}</span>}
             </div>
           )}
           {actionHref ? (

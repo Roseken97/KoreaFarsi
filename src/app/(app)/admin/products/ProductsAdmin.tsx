@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
 import { createUploadTicket, deleteProduct, saveProduct, type AdminResult, type ProductInput } from "@/lib/products/admin-actions";
+import { formatPrice } from "@/lib/bookstore/format";
 
 const CATEGORIES: Category[] = ["course", "book", "planner", "bundle", "merch", "podcast"];
 const COLLECTIONS: Collection[] = ["alphabet", "four_skills", "workbook", "planner", "merch"];
@@ -158,7 +159,10 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
               ))}
             </select>
           </Labeled>
-          <Field label="Price (Toman)" type="number" value={form.price} onChange={(e) => set("price", Number(e.target.value))} ltr />
+          <div>
+            <Field label="Price (Toman)" type="number" value={form.price} onChange={(e) => set("price", Number(e.target.value))} ltr />
+            {form.price > 0 && <p className="mt-1 text-xs font-semibold text-ink-soft">= {formatPrice(form.price, "fa")}</p>}
+          </div>
         </div>
 
         <Labeled label="Available formats">
@@ -292,7 +296,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
                     {p.title} <span className="font-normal text-ink-faint">({p.slug})</span>
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">
-                    {p.category} · {p.price.toLocaleString()} {p.currency}
+                    {p.category} · {formatPrice(p.price, "fa")}
                     {!p.is_available && (p.is_preview ? " · preview" : " · hidden")}
                     {p.is_coming_soon && " · coming soon"}
                   </p>

@@ -26,6 +26,7 @@ import {
 } from "@/lib/podcast/admin-actions";
 import { PODCAST_LEVELS, SHOW_CATEGORIES, type MediaType, type PodcastEpisodeRow, type PodcastLevel, type PodcastPlaylist, type PodcastShowRow, type ShowCategory } from "@/lib/podcast/types";
 import { Check, Labeled, LyricsSync, textareaClass } from "../music/MusicAdmin";
+import { formatPrice } from "@/lib/bookstore/format";
 
 type Status = { tone: "error" | "success"; text: string } | null;
 
@@ -271,7 +272,7 @@ function EpisodeForm({ initial, products, shows, onDone }: { initial: EpisodeInp
               <option value="">— choose —</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} ({p.slug}) · {p.price.toLocaleString()}
+                  {p.title} ({p.slug}) · {formatPrice(p.price, "fa")}
                 </option>
               ))}
             </select>
@@ -418,7 +419,7 @@ function ShowForm({ initial, products, onDone }: { initial: ShowInput; products:
               <option value="">— choose —</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} ({p.slug}) · {p.price.toLocaleString()}
+                  {p.title} ({p.slug}) · {formatPrice(p.price, "fa")}
                 </option>
               ))}
             </select>

@@ -7,6 +7,7 @@ import { CoverMedia } from "@/components/media/CoverMedia";
 import { SHOP_LANES, matchesQuery, type ShopItem } from "@/lib/bookstore/shop-items";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
+import { formatPrice, formatAmount } from "@/lib/bookstore/format";
 
 /**
  * The website shop's catalogue: the same search and three lanes as the app's shop (four-skills courses, specialized
@@ -91,9 +92,9 @@ function SiteShopCard({ item, locale }: { item: ShopItem; locale: Locale }) {
           {hasPrice ? (
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-[15px] font-extrabold text-[#6FF3EE]">
-                {formatNumber(item.price!, locale)} {m.bookstore.currency}
+                {formatPrice(item.price!, locale, m)}
               </span>
-              {discount > 0 && <span className="text-xs text-[#A99FC4] line-through">{formatNumber(item.compareAt!, locale)}</span>}
+              {discount > 0 && <span className="text-xs text-[#A99FC4] line-through">{formatAmount(item.compareAt!, locale)}</span>}
             </span>
           ) : (
             <span />

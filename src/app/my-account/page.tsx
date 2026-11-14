@@ -17,6 +17,7 @@ import { getMyLibrary } from "@/lib/library/queries";
 import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getMyTickets } from "@/lib/tickets/queries";
+import { formatPrice } from "@/lib/bookstore/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -157,7 +158,7 @@ export default async function MyAccountPage() {
                       {order.items.map((i) => `${i.title ?? ""}${i.quantity && i.quantity > 1 ? ` ×${formatNumber(i.quantity, locale)}` : ""}`).join("، ")}
                     </span>
                     <span className="text-xs text-[#A99FC4]">
-                      {new Date(order.createdAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")} · {t.orderTotal}: {formatNumber(order.total, locale)} {m.bookstore.currency}
+                      {new Date(order.createdAt).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")} · {t.orderTotal}: {formatPrice(order.total, locale, m)}
                     </span>
                   </span>
                   <span className="shrink-0 rounded-full px-3 py-1 text-xs font-extrabold" style={{ color: ORDER_COLOR[order.status], background: `${ORDER_COLOR[order.status]}1F` }}>
