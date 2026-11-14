@@ -60,8 +60,8 @@ function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string;
           </button>
         )}
       </div>
-      {/* Short values line up under the label (past the icon); long ones (email, ID) use the whole cell */}
-      <div className={`min-w-0 text-start text-ink ${copy ? "" : "ps-[34px]"}`}>{children}</div>
+      {/* Age and phone sit at the end of the cell (left in Persian); email and ID use the whole cell */}
+      <div className={`min-w-0 text-ink ${copy ? "text-start" : "text-end"}`}>{children}</div>
     </div>
   );
 }
