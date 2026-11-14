@@ -27,11 +27,11 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   return (
     <section className="grid grid-cols-2 overflow-hidden rounded-[28px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
       <Cell icon={<UserIcon width={19} height={19} />} label={fa ? "سن" : "Age"}>
-        {age !== null ? <span className="text-[15px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
+        {age !== null ? <span className="text-[19px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
       </Cell>
       <Cell icon={<PhoneGlyph />} label={fa ? "شماره تماس" : "Phone"}>
         {phone ? (
-          <span dir="ltr" className="text-[15px] font-bold">
+          <span dir="ltr" className="text-[17px] font-bold">
             {n(phone)}
           </span>
         ) : (
@@ -39,15 +39,22 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
         )}
       </Cell>
       <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
-        {/* One line: smaller, and cut with "…" when it doesn't fit (copy still copies all of it) */}
-        <span dir="ltr" title={email} className="block truncate text-[12px] font-semibold rtl:text-right">
-          {email || "—"}
+        {/* Full address; if a phone is too narrow it breaks after the @, never mid-word */}
+        <span dir="ltr" className="block text-[13px] font-semibold rtl:text-right">
+          {email ? (
+            <>
+              {email.split("@")[0]}@<wbr />
+              {email.split("@").slice(1).join("@")}
+            </>
+          ) : (
+            "—"
+          )}
         </span>
       </Cell>
       <Cell icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
-        {/* Start and end of the ID are enough to recognise it; copy gives the whole thing */}
-        <span dir="ltr" title={userId} className="block truncate text-[12px] font-semibold text-ink-soft rtl:text-right">
-          {userId.length > 16 ? `${userId.slice(0, 8)}…${userId.slice(-6)}` : userId}
+        {/* The whole ID; on a narrow phone it continues on a second line, breaking only at a dash */}
+        <span dir="ltr" className="block text-[12.5px] leading-5 font-semibold text-ink rtl:text-right">
+          {userId}
         </span>
       </Cell>
     </section>
@@ -57,9 +64,9 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
 function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string; children: ReactNode; copy?: { done: boolean; run: () => void; label: string } }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 px-3 py-3.5">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep">{icon}</span>
-        <span className="min-w-0 flex-1 text-[13px] leading-5 text-ink">{label}</span>
+        <span className="min-w-0 flex-1 text-[13px] leading-5 whitespace-nowrap text-ink">{label}</span>
         {copy && (
           <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className={`grid size-7 shrink-0 place-items-center rounded-full transition active:scale-90 ${copy.done ? "bg-teal-mist text-teal-deep" : "text-ink-faint hover:text-ink"}`}>
             {copy.done ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}

@@ -3,16 +3,17 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 
 /**
- * Screen header from the sketches: logo at the start, actions at the end.
+ * Screen header: action icons at the start, logo at the end (logo alone at the start when there are no actions).
  * The app is phone-width on every device, so the logo always shows.
  */
 export function PageHeader({ actions }: { actions?: ReactNode }) {
   return (
+    // With actions: the icons sit at the start (right in Persian) and the logo at the end; without, the logo leads.
     <header className="mb-6 flex items-center justify-between gap-4">
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
       <Link href="/home" aria-label="KoreaFarsi">
         <Logo size={34} />
       </Link>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
     </header>
   );
 }
