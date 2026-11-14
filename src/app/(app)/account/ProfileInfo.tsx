@@ -25,7 +25,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   }
 
   return (
-    <section className="grid grid-cols-2 overflow-hidden rounded-[28px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
+    <section className="grid grid-cols-2 overflow-hidden rounded-[24px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
       <Cell icon={<UserIcon width={19} height={19} />} label={fa ? "سن" : "Age"}>
         {age !== null ? <span className="text-[16px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
       </Cell>
@@ -50,18 +50,18 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
 
 function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string; children: ReactNode; copy?: { done: boolean; run: () => void; label: string } }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 px-2.5 py-3.5 min-[400px]:px-3">
+    <div className="flex min-w-0 flex-col gap-1 px-2.5 py-2.5 min-[400px]:px-3">
       <div className="flex items-center gap-1.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep">{icon}</span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep [&>svg]:size-[15px]">{icon}</span>
         <span className="min-w-0 flex-1 text-[13px] leading-5 whitespace-nowrap text-ink">{label}</span>
         {copy && (
-          <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className={`grid size-7 shrink-0 place-items-center rounded-full transition active:scale-90 ${copy.done ? "bg-teal-mist text-teal-deep" : "text-ink-faint hover:text-ink"}`}>
-            {copy.done ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}
+          <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className={`grid size-6 shrink-0 place-items-center rounded-full transition active:scale-90 ${copy.done ? "bg-teal-mist text-teal-deep" : "text-ink-faint hover:text-ink"}`}>
+            {copy.done ? <CheckIcon width={13} height={13} /> : <CopyIcon width={13} height={13} />}
           </button>
         )}
       </div>
       {/* Short values line up under the label (past the icon); long ones (email, ID) use the whole cell */}
-      <div className={`min-w-0 text-start text-ink ${copy ? "" : "ps-11"}`}>{children}</div>
+      <div className={`min-w-0 text-start text-ink ${copy ? "" : "ps-[34px]"}`}>{children}</div>
     </div>
   );
 }
