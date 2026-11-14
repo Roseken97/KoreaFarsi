@@ -78,32 +78,35 @@ export default async function AccountPage() {
 
       <div className="grid gap-6">
         <div className="flex flex-col gap-4">
-          {/* Profile, Telegram style: big picture and name in the middle, then the details card */}
-          <section className="flex flex-col items-center pt-1 text-center">
-            <Link href="/account/profile" className="relative" aria-label={t.editProfile}>
-              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={104} className="shadow-lift" />
-              <span className="absolute end-1 bottom-1 grid size-8 place-items-center rounded-full bg-violet text-white ring-[3px] ring-white">
-                <PencilIcon width={15} height={15} />
+          {/* Profile: picture on the left, the name and motto right next to it */}
+          <section dir="ltr" className="flex items-center gap-4">
+            <Link href="/account/profile" className="relative shrink-0" aria-label={t.editProfile}>
+              <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={84} className="shadow-soft" />
+              <span className="absolute -right-0.5 -bottom-0.5 grid size-7 place-items-center rounded-full bg-violet text-white ring-2 ring-white">
+                <PencilIcon width={14} height={14} />
               </span>
             </Link>
-            <h1 className="mt-3 max-w-full truncate font-display text-2xl font-semibold">{profile?.name || t.title}</h1>
-            <p className="mt-0.5 text-sm text-ink-soft">{t.motto}</p>
+            <div dir={locale === "en" ? "ltr" : "rtl"} className="min-w-0 text-start">
+              <h1 className="truncate font-display text-2xl font-semibold">{profile?.name || t.title}</h1>
+              <p className="mt-0.5 text-sm text-ink-soft">{t.motto}</p>
+            </div>
           </section>
-          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={locale !== "en"} />}
 
-          {/* Progress summary — Phase 1 placeholder values */}
+          {/* Progress summary — smaller tiles */}
           <section>
-            <ul className="grid grid-cols-3 gap-3">
+            <ul className="grid grid-cols-3 gap-2.5">
               {stats.map(({ label, Icon, tone, value, soon }) => (
-                <li key={label} className="flex flex-col items-center rounded-card bg-surface px-2 py-4 text-center shadow-soft">
-                  <Icon width={22} height={22} className={tone} />
-                  <span className={`mt-2 font-display text-xl font-semibold ${soon ? "text-ink-faint" : "text-ink"}`}>{value}</span>
-                  <span className="mt-0.5 text-xs text-ink-soft">{label}</span>
+                <li key={label} className="flex flex-col items-center rounded-2xl bg-surface px-2 py-2.5 text-center shadow-soft">
+                  <Icon width={18} height={18} className={tone} />
+                  <span className={`mt-1 font-display text-lg leading-6 font-semibold ${soon ? "text-ink-faint" : "text-ink"}`}>{value}</span>
+                  <span className="text-[11px] text-ink-soft">{label}</span>
                 </li>
               ))}
             </ul>
-            {stats.some((s) => s.soon) && <p className="mt-2 text-center text-xs text-ink-faint">{t.stats.soon}</p>}
+            {stats.some((s) => s.soon) && <p className="mt-1.5 text-center text-[11px] text-ink-faint">{t.stats.soon}</p>}
           </section>
+
+          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={locale !== "en"} />}
 
           {/* Motivational banner */}
           <section className="flex items-center gap-3 rounded-card bg-gradient-to-br from-blush-soft to-cream-deep p-4">
