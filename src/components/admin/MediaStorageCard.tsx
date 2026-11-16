@@ -76,7 +76,7 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
         const timer = setTimeout(() => done("⏱ بی‌جواب"), 15000);
         el.onloadedmetadata = () => {
           clearTimeout(timer);
-          done(`✅ پخش شد${kind === "video" ? ` (${el.videoWidth}×${el.videoHeight})` : ""}`);
+          done(`✅ پخش شد${el instanceof HTMLVideoElement ? ` (${el.videoWidth}×${el.videoHeight})` : ""}`);
         };
         el.onerror = () => {
           clearTimeout(timer);
