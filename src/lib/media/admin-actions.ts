@@ -6,7 +6,7 @@ import { getAdminUser } from "@/lib/admin";
 import { listBucketFiles } from "@/lib/storage/stats";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { s3AllowBrowser, s3Bucket, s3Check, s3Client, s3Configured, s3Head, s3List, s3Remove, s3SignGet, s3SignPut } from "./s3";
-import { MIGRATED_MARKER, markMigrated, mediaOnS3 } from "./store";
+import { MIGRATED_MARKER, markMigrated, mediaOnS3, unmarkMigrated } from "./store";
 
 /**
  * Admin → Storage → media storage: connection check, browser access (CORS), copying the private "courses" files
@@ -140,4 +140,44 @@ export async function verifyMediaUpload(path: string, size: number): Promise<boo
   if (!/^[\w\-./]+$/.test(path) || path.includes("..")) return false;
   const head = await s3Head(path).catch(() => null);
   return !!head && head.size === size;
+}
+
+/**
+ * Playback check for one real video or audio file on the object storage: the server fetches the first bytes of a
+ * signed link (status, type, range support, error text from the storage), and returns the link so the admin's
+ * browser can try playing it too.
+ */
+export async function diagnoseMediaPlayback(): Promise<
+  | { ok: true; path: string; url: string; kind: "video" | "audio"; server: { status: number; type: string | null; ranges: string | null; length: string | null; error: string | null } }
+  | { ok: false; error: string }
+> {
+  if (!(await guard())) return { ok: false, error: "forbidden" };
+  const check = await s3Check();
+  if (!check.ok) return { ok: false, error: check.error };
+  const objects = await s3List();
+  const media = objects.find((o) => /\.(mp4|webm|mov|m4v)$/i.test(o.key)) ?? objects.find((o) => /\.(mp3|m4a|aac|wav|ogg|webm)$/i.test(o.key));
+  if (!media) return { ok: false, error: "no video or audio file on the storage" };
+  const url = await s3SignGet(media.key, 3600);
+  let server = { status: 0, type: null as string | null, ranges: null as string | null, length: null as string | null, error: null as string | null };
+  try {
+    const res = await fetch(url, { headers: { range: "bytes=0-1023" } });
+    server = { status: res.status, type: res.headers.get("content-type"), ranges: res.headers.get("accept-ranges") ?? res.headers.get("content-range"), length: res.headers.get("content-length"), error: res.ok ? null : (await res.text()).slice(0, 300) };
+  } catch (e) {
+    server.error = e instanceof Error ? e.message.slice(0, 200) : "fetch failed";
+  }
+  return { ok: true, path: media.key, url, kind: /\.(mp4|webm|mov|m4v)$/i.test(media.key) ? "video" : "audio", server };
+}
+
+/** Serve files from Supabase again (its copies were never deleted). Reports files that exist only on the object storage. */
+export async function deactivateMediaStorage(): Promise<{ ok: true; onlyOnObjectStorage: string[] } | { ok: false; error: string }> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const check = await s3Check();
+  if (!check.ok) return { ok: false, error: check.error };
+  const [source, target] = await Promise.all([listBucketFiles(store, "courses"), s3List()]);
+  const inSupabase = new Set(source.map((f) => f.path));
+  const onlyOnObjectStorage = target.map((o) => o.key).filter((k) => !k.startsWith(".kf/") && !inSupabase.has(k));
+  await unmarkMigrated();
+  revalidatePath("/admin/storage");
+  return { ok: true, onlyOnObjectStorage: onlyOnObjectStorage.slice(0, 20) };
 }

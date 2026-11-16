@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { activateMediaStorage, allowMediaBrowserAccess, browserTestUrls, copyMediaBatch, finishBrowserTest, getMediaStatus, type MediaStatus } from "@/lib/media/admin-actions";
+import { activateMediaStorage, allowMediaBrowserAccess, browserTestUrls, copyMediaBatch, deactivateMediaStorage, diagnoseMediaPlayback, finishBrowserTest, getMediaStatus, type MediaStatus } from "@/lib/media/admin-actions";
 
 const mb = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : `${(b / 1024 ** 2).toFixed(1)} MB`);
 
@@ -51,6 +51,54 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
     if (put && get) note("✅ تست مرورگر موفق: باکت پاسخ‌ها را به مرورگر می‌دهد (CORS درست است).");
     else if (written) note("✅ آپلود از مرورگر کار می‌کند. باکت پاسخ را به مرورگر نشان نمی‌دهد (CORS)، ولی اپ این را جبران می‌کند: آپلود روی سرور تأیید می‌شود و PDFها از طریق خود سایت باز می‌شوند.");
     else note("⚠️ مرورگر اجازه‌ی آپلود مستقیم ندارد (CORS). تنظیم CORS در پنل لیارا لازم است.");
+    setBusy(null);
+  }
+
+  // Tries one real video/audio file: what the storage tells the server, then whether this browser can play it.
+  async function playbackTest() {
+    setBusy("play");
+    note("⏳ تست پخش…");
+    const d = await diagnoseMediaPlayback().catch((e) => ({ ok: false as const, error: e instanceof Error ? e.message : "error" }));
+    if (!d.ok) {
+      note(`❌ ${d.error}`);
+      return setBusy(null);
+    }
+    note(`سرور: HTTP ${d.server.status} · نوع: ${d.server.type ?? "—"} · Range: ${d.server.ranges ?? "—"}${d.server.error ? ` · خطا: ${d.server.error}` : ""} · فایل: ${d.path}`);
+    const el = document.createElement(d.kind);
+    el.preload = "metadata";
+    el.muted = true;
+    const result = await new Promise<string>((resolve) => {
+      const done = (r: string) => {
+        el.removeAttribute("src");
+        el.load();
+        resolve(r);
+      };
+      const timer = setTimeout(() => done("⏱ مرورگر در ۱۵ ثانیه چیزی دریافت نکرد (احتمالاً مسدود شدن اتصال به لیارا در این شبکه/VPN)"), 15000);
+      el.onloadedmetadata = () => {
+        clearTimeout(timer);
+        done(`✅ مرورگر فایل را باز کرد (مدت: ${Math.round(el.duration)} ثانیه)`);
+      };
+      el.onerror = () => {
+        clearTimeout(timer);
+        const code = el.error?.code;
+        done(`❌ مرورگر نتوانست پخش کند — کد ${code ?? "?"} ${code === 4 ? "(فرمت/آدرس پشتیبانی نشد یا دسترسی رد شد)" : code === 2 ? "(خطای شبکه)" : ""}`);
+      };
+      el.src = d.url;
+    });
+    note(result);
+    setBusy(null);
+  }
+
+  async function backToSupabase() {
+    if (!confirm("پخش، آپلود و حذف فایل‌ها دوباره از Supabase انجام شود؟ (نسخه‌های Supabase پاک نشده‌اند)")) return;
+    setBusy("back");
+    const r = await deactivateMediaStorage().catch((e) => ({ ok: false as const, error: e instanceof Error ? e.message : "error" }));
+    if (!r.ok) note(`❌ ${r.error}`);
+    else {
+      note("✅ فایل‌ها دوباره از Supabase پخش می‌شوند (تا یک دقیقه طول می‌کشد همه‌جا اعمال شود).");
+      if (r.onlyOnObjectStorage.length) note(`⚠️ این فایل‌ها بعد از فعال‌سازی فقط روی لیارا آپلود شده‌اند و باید دوباره آپلود شوند: ${r.onlyOnObjectStorage.join("، ")}`);
+    }
+    await refresh();
     setBusy(null);
   }
 
@@ -142,6 +190,14 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
                 <button type="button" onClick={browserTest} disabled={!!busy} className={`${btn} bg-cream-deep text-ink`}>
                   {busy === "test" ? "…" : "تست آپلود از مرورگر"}
                 </button>
+                <button type="button" onClick={playbackTest} disabled={!!busy || s.objectStorage.count === 0} className={`${btn} bg-cream-deep text-ink`}>
+                  {busy === "play" ? "…" : "تست پخش ویدیو/صدا"}
+                </button>
+                {s.active && (
+                  <button type="button" onClick={backToSupabase} disabled={!!busy} className={`${btn} border border-red-300 text-red-700`}>
+                    {busy === "back" ? "…" : "بازگشت به Supabase"}
+                  </button>
+                )}
                 <button type="button" onClick={activate} disabled={!!busy || s.missing > 0 || s.active} className={`${btn} bg-teal-600 text-white`}>
                   {busy === "activate" ? "…" : "۳. فعال‌سازی لیارا"}
                 </button>

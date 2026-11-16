@@ -22,6 +22,12 @@ export async function mediaOnS3(): Promise<boolean> {
   return on;
 }
 
+/** Switch back to Supabase for every read, upload and delete (the marker is removed). */
+export async function unmarkMigrated() {
+  await s3Remove([MIGRATED_MARKER]);
+  cache = { on: false, at: Date.now() };
+}
+
 export async function markMigrated(details: Record<string, unknown>) {
   await s3Put(MIGRATED_MARKER, JSON.stringify({ at: new Date().toISOString(), ...details }), "application/json");
   cache = { on: true, at: Date.now() };
