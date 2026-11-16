@@ -6,6 +6,7 @@ import { getEnvelope } from "@/lib/music/envelope";
 import { nextPalette, paletteVars } from "@/lib/music/palettes";
 import { useRoutePalette } from "@/components/theme/SectionTheme";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
+import { retryThroughSite } from "@/components/media/mediaFallback";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -392,6 +393,7 @@ export function MusicProvider({
         onEnded={onEnded}
         onError={() => {
           if (!audioRef.current?.src) return;
+          if (retryThroughSite(audioRef.current)) return;
           if (current) urls.current.delete(current.id);
           setLoading(false);
           setPlaying(false);

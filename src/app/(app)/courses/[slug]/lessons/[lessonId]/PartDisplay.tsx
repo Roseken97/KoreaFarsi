@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import { getLessonPartUrl, type PartUrlResult } from "@/lib/courses/actions";
 import { partKind, type LessonPart } from "@/lib/courses/types";
 import { useI18n } from "@/lib/i18n/client";
+import { mediaFallback } from "@/components/media/mediaFallback";
 
 /** Shows the file of the active lesson part: a video or audio player, an image, or a button to open a PDF or other file. */
 export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }: { lessonId: string; part: LessonPart; isLastStep: boolean; finished: boolean; onFinished: () => void }) {
@@ -72,10 +73,10 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
   return (
     <div>
       {kind === "video" ? (
-        <video src={result.url} controls controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
+        <video src={result.url} onError={mediaFallback} controls controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
       ) : kind === "audio" ? (
         <div className="rounded-card bg-surface p-4 shadow-soft">
-          <audio src={result.url} controls controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="w-full" />
+          <audio src={result.url} onError={mediaFallback} controls controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="w-full" />
         </div>
       ) : kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL, not a build-time asset

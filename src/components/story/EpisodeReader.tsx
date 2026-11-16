@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n/client";
 import type { StoryEpisodePage, StoryPage } from "@/lib/story/types";
 import { PageFlip, episodeHref } from "./StoryViews";
 import { useStory } from "./StoryProvider";
+import { mediaFallback } from "@/components/media/mediaFallback";
 
 const COPY = {
   fa: { loading: "در حال بارگذاری…", failed: "این اپیزود باز نشد. وارد حساب شو یا بعداً دوباره امتحان کن.", empty: "این اپیزود هنوز صفحه‌ای ندارد.", page: "صفحه {n} از {total}", auto: "ورق‌زدن خودکار", prev: "قبلی", next: "بعدی", play: "پخش", pause: "توقف", nextEp: "اپیزود بعدی", done: "اپیزود تمام شد", back: "بازگشت به کتاب", episode: "اپیزود {n}", noVoice: "این صفحه صدا ندارد", again: "از اول" },
@@ -116,7 +117,7 @@ export function StoryEpisodeReader({ episodeId }: { episodeId: string }) {
             {!page.audio_url && <p className="text-[12px] text-ink-faint">{c.noVoice}</p>}
           </section>
 
-          <audio ref={audio} src={page.audio_url ?? undefined} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={onEnded} />
+          <audio ref={audio} src={page.audio_url ?? undefined} onError={mediaFallback} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={onEnded} />
 
           <div className="flex items-center justify-between gap-3">
             <RoundButton label={c.prev} onClick={() => go(at - 1)} className={at === 0 ? "opacity-35" : ""}>

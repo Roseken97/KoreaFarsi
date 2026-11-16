@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { PlayGlyph, PauseGlyph } from "@/components/music/icons";
 import { activeLine, formatTime } from "@/lib/music/lyrics";
 import type { LyricLine } from "@/lib/music/types";
+import { mediaFallback } from "@/components/media/mediaFallback";
 
 const RATES = [1, 1.25, 1.5, 0.75];
 
@@ -105,6 +106,7 @@ export function VideoPlayer({
         ref={video}
         src={src ?? undefined}
         poster={poster ?? undefined}
+        onError={mediaFallback}
         playsInline
         autoPlay={autoPlay}
         preload="metadata"

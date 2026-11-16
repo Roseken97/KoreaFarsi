@@ -11,6 +11,7 @@ import type {
   SpeakData,
   Speaker,
 } from "@/lib/ai-modes/types";
+import { mediaFallback } from "@/components/media/mediaFallback";
 
 type Tab = "dialogue" | "words" | "phrases" | "practice";
 const DEFAULT_FACES = ["/avatars/portrait-04.png", "/avatars/portrait-19.png"];
@@ -217,6 +218,7 @@ export function LessonConversation({ data }: { data: SpeakData }) {
           {topic.video_url ? (
             <video
               src={topic.video_url}
+              onError={mediaFallback}
               poster={topic.poster_url ?? topic.banner_url ?? undefined}
               controls
               playsInline
