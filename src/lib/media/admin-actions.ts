@@ -142,30 +142,50 @@ export async function verifyMediaUpload(path: string, size: number): Promise<boo
   return !!head && head.size === size;
 }
 
+type Probe = { status: number; type: string | null; ranges: string | null; error: string | null };
+async function probe(url: string, headers: Record<string, string> = {}): Promise<Probe> {
+  try {
+    const res = await fetch(url, { headers: { range: "bytes=0-1023", ...headers } });
+    return { status: res.status, type: res.headers.get("content-type"), ranges: res.headers.get("content-range") ?? res.headers.get("accept-ranges"), error: res.ok ? null : (await res.text()).slice(0, 300) };
+  } catch (e) {
+    return { status: 0, type: null, ranges: null, error: e instanceof Error ? e.message.slice(0, 200) : "fetch failed" };
+  }
+}
+
+export type PlaybackSample = { kind: "video" | "audio"; path: string; liara: string; viaSite: string; supabase: string | null; server: Probe; serverAsBrowser: Probe };
+
 /**
- * Playback check for one real video or audio file on the object storage: the server fetches the first bytes of a
- * signed link (status, type, range support, error text from the storage), and returns the link so the admin's
- * browser can try playing it too.
+ * Playback check: one real video and one real audio file. For each, the server asks the storage plainly and as a
+ * browser on our site would (Referer/Origin), and returns three links for the admin's browser to try: straight from
+ * the storage, through our own site, and the original on Supabase.
  */
-export async function diagnoseMediaPlayback(): Promise<
-  | { ok: true; path: string; url: string; kind: "video" | "audio"; server: { status: number; type: string | null; ranges: string | null; length: string | null; error: string | null } }
-  | { ok: false; error: string }
-> {
-  if (!(await guard())) return { ok: false, error: "forbidden" };
+export async function diagnoseMediaPlayback(): Promise<{ ok: true; samples: PlaybackSample[] } | { ok: false; error: string }> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
   const check = await s3Check();
   if (!check.ok) return { ok: false, error: check.error };
   const objects = await s3List();
-  const media = objects.find((o) => /\.(mp4|webm|mov|m4v)$/i.test(o.key)) ?? objects.find((o) => /\.(mp3|m4a|aac|wav|ogg|webm)$/i.test(o.key));
-  if (!media) return { ok: false, error: "no video or audio file on the storage" };
-  const url = await s3SignGet(media.key, 3600);
-  let server = { status: 0, type: null as string | null, ranges: null as string | null, length: null as string | null, error: null as string | null };
-  try {
-    const res = await fetch(url, { headers: { range: "bytes=0-1023" } });
-    server = { status: res.status, type: res.headers.get("content-type"), ranges: res.headers.get("accept-ranges") ?? res.headers.get("content-range"), length: res.headers.get("content-length"), error: res.ok ? null : (await res.text()).slice(0, 300) };
-  } catch (e) {
-    server.error = e instanceof Error ? e.message.slice(0, 200) : "fetch failed";
+  const picks: { kind: "video" | "audio"; key: string }[] = [];
+  const v = objects.find((o) => /\.(mp4|mov|m4v)$/i.test(o.key));
+  const a = objects.find((o) => /\.(mp3|m4a|aac|wav|ogg)$/i.test(o.key));
+  if (v) picks.push({ kind: "video", key: v.key });
+  if (a) picks.push({ kind: "audio", key: a.key });
+  if (!picks.length) return { ok: false, error: "no video or audio file on the storage" };
+  const samples: PlaybackSample[] = [];
+  for (const p of picks) {
+    const liara = await s3SignGet(p.key, 3600);
+    const sb = await store.storage.from("courses").createSignedUrl(p.key, 3600);
+    samples.push({
+      kind: p.kind,
+      path: p.key,
+      liara,
+      viaSite: `/api/media/file?u=${encodeURIComponent(liara)}`,
+      supabase: sb.data?.signedUrl ?? null,
+      server: await probe(liara),
+      serverAsBrowser: await probe(liara, { referer: "https://app.koreafarsi.ir/", origin: "https://app.koreafarsi.ir", "user-agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36" }),
+    });
   }
-  return { ok: true, path: media.key, url, kind: /\.(mp4|webm|mov|m4v)$/i.test(media.key) ? "video" : "audio", server };
+  return { ok: true, samples };
 }
 
 /** Serve files from Supabase again (its copies were never deleted). Reports files that exist only on the object storage. */

@@ -54,7 +54,7 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
     setBusy(null);
   }
 
-  // Tries one real video/audio file: what the storage tells the server, then whether this browser can play it.
+  // Plays one real video and one real audio file three ways, and shows what the storage answers the server.
   async function playbackTest() {
     setBusy("play");
     note("⏳ تست پخش…");
@@ -63,29 +63,33 @@ export function MediaStorageCard({ limitGb }: { limitGb: number }) {
       note(`❌ ${d.error}`);
       return setBusy(null);
     }
-    note(`سرور: HTTP ${d.server.status} · نوع: ${d.server.type ?? "—"} · Range: ${d.server.ranges ?? "—"}${d.server.error ? ` · خطا: ${d.server.error}` : ""} · فایل: ${d.path}`);
-    const el = document.createElement(d.kind);
-    el.preload = "metadata";
-    el.muted = true;
-    const result = await new Promise<string>((resolve) => {
-      const done = (r: string) => {
-        el.removeAttribute("src");
-        el.load();
-        resolve(r);
-      };
-      const timer = setTimeout(() => done("⏱ مرورگر در ۱۵ ثانیه چیزی دریافت نکرد (احتمالاً مسدود شدن اتصال به لیارا در این شبکه/VPN)"), 15000);
-      el.onloadedmetadata = () => {
-        clearTimeout(timer);
-        done(`✅ مرورگر فایل را باز کرد (مدت: ${Math.round(el.duration)} ثانیه)`);
-      };
-      el.onerror = () => {
-        clearTimeout(timer);
-        const code = el.error?.code;
-        done(`❌ مرورگر نتوانست پخش کند — کد ${code ?? "?"} ${code === 4 ? "(فرمت/آدرس پشتیبانی نشد یا دسترسی رد شد)" : code === 2 ? "(خطای شبکه)" : ""}`);
-      };
-      el.src = d.url;
-    });
-    note(result);
+    const tryPlay = (kind: "video" | "audio", url: string) =>
+      new Promise<string>((resolve) => {
+        const el = document.createElement(kind);
+        el.preload = "metadata";
+        el.muted = true;
+        const done = (r: string) => {
+          el.removeAttribute("src");
+          el.load();
+          resolve(r);
+        };
+        const timer = setTimeout(() => done("⏱ بی‌جواب"), 15000);
+        el.onloadedmetadata = () => {
+          clearTimeout(timer);
+          done(`✅ پخش شد${kind === "video" ? ` (${el.videoWidth}×${el.videoHeight})` : ""}`);
+        };
+        el.onerror = () => {
+          clearTimeout(timer);
+          done(`❌ کد ${el.error?.code ?? "?"}`);
+        };
+        el.src = url;
+      });
+    for (const x of d.samples) {
+      const label = x.kind === "video" ? "🎬 ویدیو" : "🎧 صدا";
+      const [direct, site, supa] = await Promise.all([tryPlay(x.kind, x.liara), tryPlay(x.kind, x.viaSite), x.supabase ? tryPlay(x.kind, x.supabase) : Promise.resolve("—")]);
+      note(`${label} — مستقیم از لیارا: ${direct} | از طریق سایت: ${site} | از Supabase: ${supa}`);
+      note(`${label} — سرور: HTTP ${x.server.status} · سرور مثل مرورگر: HTTP ${x.serverAsBrowser.status}${x.serverAsBrowser.error ? ` (${x.serverAsBrowser.error})` : ""} · ${x.path}`);
+    }
     setBusy(null);
   }
 
