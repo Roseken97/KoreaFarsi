@@ -6,6 +6,7 @@ import { getAiUsageReport, type Totals } from "@/lib/ai-usage/report";
 import { getMessages } from "@/lib/i18n/server";
 import { appAdminAccess } from "../guard";
 import { BudgetForm } from "./BudgetForm";
+import { ModelsForm } from "./ModelsForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "AI usage", robots: { index: false } };
@@ -186,9 +187,6 @@ export default async function AiUsagePage() {
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-[12px] text-ink-soft" dir="ltr">
-          model: {r.model}
-        </p>
       </section>
 
       {/* Top users */}
@@ -211,6 +209,8 @@ export default async function AiUsagePage() {
           <p className="mt-2 text-sm text-ink-soft">{L("هنوز مصرفی ثبت نشده.", "No usage logged yet.")}</p>
         )}
       </section>
+
+      <ModelsForm fa={fa} models={r.models} />
 
       <BudgetForm fa={fa} tokens={r.budget?.tokens ?? 0} note={r.budget?.note ?? ""} />
     </div>

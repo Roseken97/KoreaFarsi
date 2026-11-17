@@ -5,6 +5,7 @@ import { chatConfig, isChatConfigured } from "./config";
 import { loadKnowledge } from "./knowledge-loader";
 import { countQuestionInMemory, getUsage, type ChatMode, type Usage } from "./rate-limiter";
 import { recordAiUsage } from "./usage";
+import { modelFor } from "./models";
 import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
 import { buildSystemPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
@@ -83,6 +84,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const after: Usage = { ...usage, used: usage.used + 1, remaining: usage.remaining - 1 };
 
   const messages: Anthropic.MessageParam[] = [...history, { role: "user", content: question }];
+  const model = await modelFor(mode);
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -91,7 +93,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       let recorded = false;
       try {
         const response = anthropic().messages.stream({
-          model: chatConfig.model,
+          model,
           max_tokens: mode === "talk" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
           // Quick replies: little thinking for a conversation turn, a bit more for answering a question.
           output_config: { effort: mode === "talk" ? "low" : "medium" },
@@ -106,7 +108,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         }
         const final = await response.finalMessage();
         recorded = true;
-        await recordAiUsage({ mode, model: chatConfig.model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
+        await recordAiUsage({ mode, model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
         if (final.stop_reason === "refusal" && !answer) throw new Error("refusal");
         if (process.env.NODE_ENV !== "production") {
           const u = final.usage;
@@ -115,7 +117,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       } catch (error) {
         noteAiFailure(error);
         // Failed calls are counted too (no tokens known), so the usage page shows when the provider starts refusing.
-        if (!recorded) await recordAiUsage({ mode, model: chatConfig.model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
+        if (!recorded) await recordAiUsage({ mode, model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
         if (error instanceof Anthropic.RateLimitError) console.error("[chat-agent] Anthropic rate limit");
         else if (error instanceof Anthropic.AuthenticationError) console.error("[chat-agent] invalid ANTHROPIC_API_KEY");
         else if (error instanceof Anthropic.APIConnectionError) console.error("[chat-agent] could not reach the Anthropic API");

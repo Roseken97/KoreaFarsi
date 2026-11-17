@@ -4,10 +4,9 @@ import { noteAiFailure } from "@/lib/chat-agent/ai-state";
 import { anthropic } from "@/lib/chat-agent/anthropic-client";
 import { isChatConfigured } from "@/lib/chat-agent/config";
 import { recordAiUsage } from "@/lib/chat-agent/usage";
+import { modelFor } from "@/lib/chat-agent/models";
 import { toContent, type VocabContent } from "./types";
 
-/** Drafting review content needs the most careful Korean, so it uses the strongest model (override with VOCAB_MODEL). */
-const MODEL = process.env.VOCAB_MODEL || "claude-opus-5-5";
 
 const str = { type: "string" } as const;
 const bool = { type: "boolean" } as const;
@@ -53,6 +52,8 @@ export async function draftVocabulary(source: string, lessonTitle: string): Prom
   if (!isChatConfigured()) return { ok: false, error: "not_configured" };
   const text = source.trim();
   if (!text) return { ok: false, error: "empty" };
+  // Drafting review content needs careful Korean: the admin picks the model on Admin → AI usage (default: the strongest).
+  const MODEL = await modelFor("vocab");
   try {
     const stream = anthropic().messages.stream({
       model: MODEL,
