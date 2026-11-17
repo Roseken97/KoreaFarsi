@@ -39,18 +39,38 @@ const COPY = {
   },
 } as const;
 
-/** Each card's colour theme, from the app's palette: soft tinted surface, deep title, solid arrow button, faint wave. */
-const THEME: Record<ModeKey, { bg: string; title: string; btn: string; tile: string; wave: string }> = {
-  chat: { bg: "bg-gradient-to-l from-blush-soft via-[#fdeef4] to-surface", title: "text-blush", btn: "bg-blush", tile: "bg-white/80", wave: "#c84b60" },
-  grammar: { bg: "bg-gradient-to-b from-sky-soft to-surface", title: "text-sky-deep", btn: "bg-sky-deep", tile: "bg-white/80", wave: "#7690ea" },
-  shadow: { bg: "bg-gradient-to-b from-teal-mist to-surface", title: "text-teal-deep", btn: "bg-teal", tile: "bg-white/80", wave: "#2a9c82" },
-  speak: { bg: "bg-gradient-to-b from-indigo-soft to-surface", title: "text-indigo-deep", btn: "bg-indigo-deep", tile: "bg-white/80", wave: "#ae8ad2" },
-  listen: { bg: "bg-gradient-to-b from-coral-soft to-surface", title: "text-coral-deep", btn: "bg-coral", tile: "bg-white/80", wave: "#f46a45" },
+/** Each card's tint for the dark glass look: gradient fill, border + glow, and the wave/illustration colour. */
+const THEME: Record<ModeKey, { bg: string; ring: string; wave: string }> = {
+  chat: {
+    bg: "bg-[linear-gradient(100deg,rgba(236,72,153,.45),rgba(150,45,140,.38)_55%,rgba(60,24,90,.6))]",
+    ring: "border-[#ff8ad8]/45 shadow-[0_0_24px_-6px_rgba(236,72,153,.55),inset_0_1px_0_rgba(255,255,255,.18)]",
+    wave: "#ff6fc4",
+  },
+  grammar: {
+    bg: "bg-[linear-gradient(160deg,rgba(60,110,240,.5),rgba(30,60,160,.4)_55%,rgba(14,26,80,.65))]",
+    ring: "border-[#6f9bff]/45 shadow-[0_0_22px_-8px_rgba(80,130,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
+    wave: "#5b8cff",
+  },
+  shadow: {
+    bg: "bg-[linear-gradient(160deg,rgba(30,170,150,.48),rgba(16,100,100,.4)_55%,rgba(8,44,60,.65))]",
+    ring: "border-[#4fd8c2]/45 shadow-[0_0_22px_-8px_rgba(40,210,190,.55),inset_0_1px_0_rgba(255,255,255,.16)]",
+    wave: "#3fd8c4",
+  },
+  speak: {
+    bg: "bg-[linear-gradient(160deg,rgba(140,80,230,.5),rgba(84,44,160,.42)_55%,rgba(34,18,80,.65))]",
+    ring: "border-[#b48cff]/45 shadow-[0_0_22px_-8px_rgba(150,95,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
+    wave: "#a67bff",
+  },
+  listen: {
+    bg: "bg-[linear-gradient(160deg,rgba(225,120,55,.5),rgba(140,64,34,.42)_55%,rgba(56,26,30,.65))]",
+    ring: "border-[#ffa66b]/45 shadow-[0_0_22px_-8px_rgba(255,140,60,.55),inset_0_1px_0_rgba(255,255,255,.16)]",
+    wave: "#ff9d55",
+  },
 };
 
 /**
  * AI Hub: the robot stands on the water of a night-Seoul scene (Namsan tower left, the palace right) under the brand
- * header and title. Below it, on the dark navy page, the practice modes as the app's usual soft cards, each in its own
+ * header and title. Below it, on the dark navy page, the practice modes as tinted dark-glass cards, each in its own
  * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). No tab bar here. Each mode's page lives under /ai-hub/<key>.
  */
 export function AiPracticeView({ unread = false }: { unread?: boolean }) {
@@ -98,6 +118,12 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
             <GlassButton href="/account" label={c.nav.profile}>
               <AccountIcon width={19} height={19} />
             </GlassButton>
+            {/* No tab bar in the AI section: this is the way back to the app's home. */}
+            <GlassButton href="/home" label={en ? "Back" : "بازگشت"}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={en ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} />
+              </svg>
+            </GlassButton>
           </div>
         </header>
 
@@ -123,20 +149,20 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}
           onFocus={() => point("chat")}
-          className={`relative flex h-[100px] items-center gap-3 overflow-hidden rounded-card px-4 shadow-[0_10px_26px_rgba(0,0,0,.4)] transition active:scale-[.98] ${THEME.chat.bg}`}
+          className={`relative flex h-[108px] items-center gap-3 overflow-hidden rounded-[26px] border px-4 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
         >
-          <span className={`grid size-[72px] shrink-0 place-items-center rounded-[20px] ${THEME.chat.tile}`}>
-            <ChatArt className="h-[58px] w-[66px]" />
-          </span>
+          <Arrow className="size-11" />
           <div className="min-w-0 flex-1">
-            <p className={`text-[18px] font-extrabold ${THEME.chat.title}`}>{c.chat[0]}</p>
-            <p className="mt-1 text-[13px] text-ink-soft">{c.chat[1]}</p>
+            <p className="text-[20px] font-extrabold text-white">{c.chat[0]}</p>
+            <p className="mt-1 text-[13px] text-white/80">{c.chat[1]}</p>
           </div>
-          <Arrow en={en} className={`size-10 ${THEME.chat.btn}`} />
+          <span aria-hidden="true" className="h-14 w-px shrink-0 bg-white/25" />
+          <ChatArt className="h-[84px] w-[104px] shrink-0" />
         </Link>
 
+        {/* As in the design: shadowing | grammar on top, listening | conversation below (right to left in Persian). */}
         <div className="grid grid-cols-2 gap-3">
-          {(["grammar", "shadow", "speak", "listen"] as const).map((key) => {
+          {(["shadow", "grammar", "listen", "speak"] as const).map((key) => {
             const th = THEME[key];
             return (
               <Link
@@ -144,14 +170,17 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                 href={`/ai-hub/${key}`}
                 onPointerEnter={() => point(key)}
                 onFocus={() => point(key)}
-                className={`relative flex h-[184px] flex-col overflow-hidden rounded-card p-3.5 shadow-[0_10px_26px_rgba(0,0,0,.4)] transition active:scale-[.97] ${th.bg}`}
+                className={`relative flex h-[178px] flex-col overflow-hidden rounded-[24px] border p-3.5 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
               >
-                <span className={`grid h-[76px] place-items-center rounded-[18px] ${th.tile}`}>
-                  <ModeArt mode={key} className="h-[62px] w-[92px]" />
-                </span>
-                <p className={`mt-2 text-[16px] font-extrabold ${th.title}`}>{c[key][0]}</p>
-                <p className="mt-0.5 text-[11.5px] leading-5 text-ink-soft">{c[key][1]}</p>
-                <Arrow en={en} className={`relative z-10 mt-auto size-8 ${th.btn}`} />
+                {/* Physical layout like the design: title on the left, the object on the right. */}
+                <div dir="ltr" className="flex items-start justify-between gap-1">
+                  <p className="pt-2 text-[18px] font-extrabold text-white">{c[key][0]}</p>
+                  <ModeArt mode={key} className="-me-1 -mt-1 h-[64px] w-[84px] shrink-0" />
+                </div>
+                <p dir="auto" className="mt-1 text-left text-[12px] leading-5 text-white/80">{c[key][1]}</p>
+                <div dir="ltr" className="relative z-10 mt-auto">
+                  <Arrow className="size-9" />
+                </div>
                 <Wave color={th.wave} />
               </Link>
             );
@@ -163,7 +192,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   );
 }
 
-function GlassButton({ href, label, children }: { href: "/account/help/guide" | "/notifications" | "/account"; label: string; children: ReactNode }) {
+function GlassButton({ href, label, children }: { href: "/account/help/guide" | "/notifications" | "/account" | "/home"; label: string; children: ReactNode }) {
   return (
     <Link
       href={href}
@@ -175,106 +204,117 @@ function GlassButton({ href, label, children }: { href: "/account/help/guide" | 
   );
 }
 
-/** Round glass button with a chevron pointing the reading direction's "forward". */
-function Arrow({ en, className = "" }: { en: boolean; className?: string }) {
+/** Round frosted button with a ">" chevron, as in the design. */
+function Arrow({ className = "" }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full text-white shadow-[0_4px_10px_rgb(30_35_64/0.18)] ${className}`}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d={en ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
+    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full border border-white/20 bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.2)] ${className}`}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m9 5 7 7-7 7" />
       </svg>
     </span>
   );
 }
 
+/** Soft layered waves along the bottom of a tile. */
 function Wave({ color }: { color: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full">
-      <path d="M0 26 C 40 10, 80 38, 120 22 S 180 12, 200 20 L200 40 L0 40Z" fill={color} opacity=".12" />
-      <path d="M0 32 C 50 18, 90 42, 140 28 S 190 24, 200 28" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1.2" />
+    <svg aria-hidden="true" viewBox="0 0 200 70" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[70px] w-full">
+      <path d="M0 50 C 50 30, 90 62, 140 38 S 190 20, 200 26 L200 70 L0 70Z" fill={color} opacity=".14" />
+      <path d="M0 58 C 60 40, 110 70, 160 46 S 195 40, 200 42 L200 70 L0 70Z" fill={color} opacity=".12" />
+      <path d="M0 44 C 50 26, 100 58, 150 32 S 192 18, 200 22" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1" />
+      <path d="M0 52 C 55 36, 105 64, 155 40 S 194 30, 200 32" fill="none" stroke={color} strokeOpacity=".22" strokeWidth="1" />
     </svg>
   );
 }
 
-/** Two glossy speech bubbles, the front one with typing dots. */
+const glow = (c: string) => ({ filter: `drop-shadow(0 6px 10px ${c}66)` });
+
+/** Two glossy pink speech bubbles with typing dots. */
 function ChatArt({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 120 100" className={className}>
+    <svg aria-hidden="true" viewBox="0 0 120 100" className={className} style={glow("#ff4fb0")}>
       <defs>
         <linearGradient id="cb1" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffd6f2" />
-          <stop offset="1" stopColor="#ff6fc4" />
+          <stop offset="0" stopColor="#ffb3e3" />
+          <stop offset="1" stopColor="#e0479f" />
         </linearGradient>
         <linearGradient id="cb2" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#d9c4ff" />
-          <stop offset="1" stopColor="#8b5cf6" />
+          <stop offset="0" stopColor="#ff9ad8" />
+          <stop offset="1" stopColor="#c0358e" />
         </linearGradient>
       </defs>
-      <path d="M58 14h44a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-6l2 12-14-12H58a12 12 0 0 1-12-12V26a12 12 0 0 1 12-12z" fill="url(#cb2)" opacity=".9" />
-      <path d="M18 34h48a13 13 0 0 1 13 13v22a13 13 0 0 1-13 13H34l-16 12 3-12h-3A13 13 0 0 1 5 69V47a13 13 0 0 1 13-13z" fill="url(#cb1)" />
-      <path d="M14 40c6-3 20-3 34-2" stroke="#fff" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <circle cx="28" cy="58" r="4.5" fill="#fff" />
-      <circle cx="42" cy="58" r="4.5" fill="#fff" />
-      <circle cx="56" cy="58" r="4.5" fill="#fff" />
+      <path d="M54 8h46a13 13 0 0 1 13 13v22a13 13 0 0 1-13 13h-8l2 13-15-13H54a13 13 0 0 1-13-13V21A13 13 0 0 1 54 8z" fill="url(#cb2)" />
+      <path d="M50 14c8-3 24-3 40-2" stroke="#fff" strokeOpacity=".45" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <circle cx="66" cy="32" r="4" fill="#fff" />
+      <circle cx="78" cy="32" r="4" fill="#fff" />
+      <circle cx="90" cy="32" r="4" fill="#fff" />
+      <path d="M18 40h40a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13H34l-14 12 2-12h-4A13 13 0 0 1 5 71V53a13 13 0 0 1 13-13z" fill="url(#cb1)" />
+      <path d="M12 47c6-3 18-3 30-2" stroke="#fff" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <circle cx="24" cy="62" r="4" fill="#fff" />
+      <circle cx="37" cy="62" r="4" fill="#fff" />
+      <circle cx="50" cy="62" r="4" fill="#fff" />
     </svg>
   );
 }
 
-/** Each mode's glossy object: book with 가, headphones, microphone, play button — each with a small waveform. */
+/** Each mode's glossy object, as in the design: a book with 가, headphones around a waveform, a microphone between waveforms, a play button over a waveform. */
 function ModeArt({ mode, className = "" }: { mode: Exclude<ModeKey, "chat">; className?: string }) {
   const id = `ma-${mode}`;
   const [a, b] = {
-    grammar: ["#b9c8ff", "#4f6dff"],
-    shadow: ["#a8fff1", "#18b7a6"],
-    speak: ["#e2ccff", "#8f55ff"],
-    listen: ["#ffd8b0", "#ff8a3d"],
+    grammar: ["#8fb0ff", "#3f5ee8"],
+    shadow: ["#b5f3e8", "#4aa89a"],
+    speak: ["#e3cfff", "#9a66f0"],
+    listen: ["#ffc08a", "#f0782e"],
   }[mode];
-  const wave = (x: number) => (
-    <g stroke={b} strokeWidth="2.4" strokeLinecap="round" opacity=".95">
-      {[6, 12, 18, 10, 14, 6].map((h, i) => (
-        <line key={i} x1={x + i * 5} x2={x + i * 5} y1={40 - h / 2} y2={40 + h / 2} />
+  const bars = (x: number, y: number, hs: number[], color: string, gap = 4.5) => (
+    <g stroke={color} strokeWidth="2.4" strokeLinecap="round">
+      {hs.map((h, i) => (
+        <line key={i} x1={x + i * gap} x2={x + i * gap} y1={y - h / 2} y2={y + h / 2} />
       ))}
     </g>
   );
   return (
-    <svg aria-hidden="true" viewBox="0 0 120 80" className={className}>
+    <svg aria-hidden="true" viewBox="0 0 120 90" className={className} style={glow(b)}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={a} />
           <stop offset="1" stopColor={b} />
         </linearGradient>
       </defs>
-      <ellipse cx="60" cy="74" rx="34" ry="4" fill={b} opacity=".35" />
       {mode === "grammar" && (
-        <>
-          <path d="M22 18c12-4 24-3 37 4v48c-13-7-25-8-37-4z" fill={`url(#${id})`} />
-          <path d="M98 18c-12-4-24-3-37 4v48c13-7 25-8 37-4z" fill={`url(#${id})`} opacity=".85" />
-          <path d="M59 22v48" stroke="#fff" strokeOpacity=".35" strokeWidth="1.5" />
-          <text x="40" y="52" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff">가</text>
-          <path d="M70 34h18M70 42h18M70 50h12" stroke="#fff" strokeOpacity=".7" strokeWidth="2.4" strokeLinecap="round" />
-        </>
+        <g transform="rotate(-14 60 45)">
+          <rect x="26" y="26" width="72" height="50" rx="8" fill="#dfe6ff" />
+          <path d="M30 70h64" stroke="#aab8e8" strokeWidth="2" />
+          <path d="M30 65h64" stroke="#aab8e8" strokeWidth="1.5" />
+          <rect x="20" y="14" width="74" height="52" rx="9" fill={`url(#${id})`} />
+          <rect x="20" y="14" width="10" height="52" rx="5" fill="#2c44c0" opacity=".55" />
+          <path d="M34 20h50" stroke="#fff" strokeOpacity=".4" strokeWidth="2.5" strokeLinecap="round" />
+          <text x="62" y="50" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">가</text>
+        </g>
       )}
       {mode === "shadow" && (
         <>
-          <path d="M26 48v-6a24 24 0 0 1 48 0v6" fill="none" stroke={`url(#${id})`} strokeWidth="7" strokeLinecap="round" />
-          <rect x="18" y="44" width="16" height="24" rx="7" fill={`url(#${id})`} />
-          <rect x="66" y="44" width="16" height="24" rx="7" fill={`url(#${id})`} />
-          {wave(88)}
+          <path d="M24 56v-10a36 36 0 0 1 72 0v10" fill="none" stroke={`url(#${id})`} strokeWidth="7" strokeLinecap="round" />
+          <rect x="14" y="48" width="18" height="30" rx="8" fill={`url(#${id})`} />
+          <rect x="88" y="48" width="18" height="30" rx="8" fill={`url(#${id})`} />
+          {bars(40, 62, [8, 16, 26, 14, 30, 18, 24, 10, 6], "#5ff5dc")}
         </>
       )}
       {mode === "speak" && (
         <>
-          <rect x="37" y="8" width="26" height="42" rx="13" fill={`url(#${id})`} />
-          <path d="M43 18h14M43 26h14M43 34h14" stroke="#fff" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
-          <path d="M30 40a20 20 0 0 0 40 0M50 60v10M40 70h20" fill="none" stroke={b} strokeWidth="4" strokeLinecap="round" />
-          {wave(80)}
+          <rect x="47" y="6" width="26" height="46" rx="13" fill={`url(#${id})`} />
+          <path d="M51 14c4-2 10-2 14 0" stroke="#fff" strokeOpacity=".5" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <path d="M38 42a22 22 0 0 0 44 0M60 64v12M48 78h24" fill="none" stroke={b} strokeWidth="4" strokeLinecap="round" />
+          {bars(8, 36, [6, 14, 22, 12, 18, 8], "#c39bff")}
+          {bars(89, 36, [8, 18, 12, 22, 14, 6], "#c39bff")}
         </>
       )}
       {mode === "listen" && (
         <>
-          <circle cx="44" cy="40" r="26" fill={`url(#${id})`} />
-          <path d="M38 28v24l20-12z" fill="#fff" />
-          <path d="M28 22a24 24 0 0 1 20-6" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" fill="none" />
-          {wave(78)}
+          <rect x="38" y="4" width="48" height="40" rx="11" fill={`url(#${id})`} />
+          <path d="M42 10c6-3 24-3 38-1" stroke="#fff" strokeOpacity=".45" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <path d="M55 15v18l15-9z" fill="#fff" />
+          {bars(24, 68, [6, 12, 20, 10, 26, 16, 30, 12, 22, 8, 16, 6, 10, 18, 8], "#ff9a52", 5)}
         </>
       )}
     </svg>
