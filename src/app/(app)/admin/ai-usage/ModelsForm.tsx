@@ -9,8 +9,8 @@ type Mode = "ask" | "talk" | "coach" | "vocab";
 /** Models offered in the picker; "other" lets the admin type any id the provider serves. */
 const PRESETS: { id: string; label: string }[] = [
   { id: "claude-opus-5-5", label: "Claude Opus 5.5" },
-  { id: "claude-fable-5-2", label: "Claude Fable 5.2" },
   { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+  { id: "claude-fable-5-2", label: "Claude Fable 5.2" },
   { id: "claude-haiku-5-5", label: "Claude Haiku 5.5" },
 ];
 
@@ -29,8 +29,8 @@ export function ModelsForm({ fa, models }: { fa: boolean; models: Record<Mode, {
         <h2 className="font-semibold text-ink">{L("مدل هوش مصنوعی هر بخش", "AI model per section")}</h2>
         <p className="mt-1 text-[12px] leading-6 text-ink-soft">
           {L(
-            "سرویس‌دهنده‌ی فعلی (tooken.club) طبق یادداشت تنظیمات فقط Opus 5.5 و Fable 5.2 را دارد. قبل از ذخیره‌ی مدل دیگر، با «تست» مطمئن شوید جواب می‌دهد. تغییر حداکثر ۳۰ ثانیه بعد اعمال می‌شود.",
-            "Per the settings note, the current provider (tooken.club) serves only Opus 5.5 and Fable 5.2. Use “Test” before saving another model. Changes apply within 30 seconds.",
+            "پلن فعلی سرویس‌دهنده (tooken.club) مدل‌های Opus و Sonnet را ارائه می‌کند. قبل از ذخیره، با «تست» مطمئن شوید مدل جواب می‌دهد. تغییر حداکثر ۳۰ ثانیه بعد اعمال می‌شود.",
+            "The current provider plan (tooken.club) serves Opus and Sonnet. Use “Test” before saving a model. Changes apply within 30 seconds.",
           )}
         </p>
       </div>
