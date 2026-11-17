@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import type { BotReaction } from "@/components/ai-hub/bot/engine";
 import { LogoMark } from "@/components/brand/Logo";
@@ -39,46 +39,20 @@ const COPY = {
   },
 } as const;
 
-/** Glass tint per card: background gradient, border glow, the round arrow button and the wave at the bottom. */
-const TINT: Record<Exclude<ModeKey, "chat">, { bg: string; ring: string; btn: string; wave: string }> = {
-  grammar: {
-    bg: "bg-[linear-gradient(160deg,rgba(76,110,245,.38),rgba(35,52,140,.30)_55%,rgba(18,26,74,.55))]",
-    ring: "border-[#7d9bff]/35 shadow-[0_10px_30px_-10px_rgba(80,120,255,.55),inset_0_1px_0_rgba(255,255,255,.18)]",
-    btn: "bg-[#5b7cff]/30 border-[#9fb4ff]/50",
-    wave: "#6f8cff",
-  },
-  shadow: {
-    bg: "bg-[linear-gradient(160deg,rgba(32,190,175,.36),rgba(16,110,118,.30)_55%,rgba(10,46,66,.55))]",
-    ring: "border-[#5fe0cf]/35 shadow-[0_10px_30px_-10px_rgba(40,210,190,.5),inset_0_1px_0_rgba(255,255,255,.18)]",
-    btn: "bg-[#2cc7b5]/30 border-[#7ff0e1]/50",
-    wave: "#3fd8c4",
-  },
-  speak: {
-    bg: "bg-[linear-gradient(160deg,rgba(150,90,245,.38),rgba(88,48,170,.30)_55%,rgba(36,20,84,.55))]",
-    ring: "border-[#bb94ff]/35 shadow-[0_10px_30px_-10px_rgba(150,95,255,.55),inset_0_1px_0_rgba(255,255,255,.18)]",
-    btn: "bg-[#9a63ff]/30 border-[#caa8ff]/50",
-    wave: "#a67bff",
-  },
-  listen: {
-    bg: "bg-[linear-gradient(160deg,rgba(250,150,70,.38),rgba(170,80,40,.30)_55%,rgba(70,30,30,.55))]",
-    ring: "border-[#ffb27a]/35 shadow-[0_10px_30px_-10px_rgba(255,140,60,.5),inset_0_1px_0_rgba(255,255,255,.18)]",
-    btn: "bg-[#ff9a4d]/30 border-[#ffc59a]/50",
-    wave: "#ff9d55",
-  },
+/** Each card's colour theme, from the app's palette: soft tinted surface, deep title, solid arrow button, faint wave. */
+const THEME: Record<ModeKey, { bg: string; title: string; btn: string; tile: string; wave: string }> = {
+  chat: { bg: "bg-gradient-to-l from-blush-soft via-[#fdeef4] to-surface", title: "text-blush", btn: "bg-blush", tile: "bg-white/80", wave: "#c84b60" },
+  grammar: { bg: "bg-gradient-to-b from-sky-soft to-surface", title: "text-sky-deep", btn: "bg-sky-deep", tile: "bg-white/80", wave: "#7690ea" },
+  shadow: { bg: "bg-gradient-to-b from-teal-mist to-surface", title: "text-teal-deep", btn: "bg-teal", tile: "bg-white/80", wave: "#2a9c82" },
+  speak: { bg: "bg-gradient-to-b from-indigo-soft to-surface", title: "text-indigo-deep", btn: "bg-indigo-deep", tile: "bg-white/80", wave: "#ae8ad2" },
+  listen: { bg: "bg-gradient-to-b from-coral-soft to-surface", title: "text-coral-deep", btn: "bg-coral", tile: "bg-white/80", wave: "#f46a45" },
 };
 
-// Soft edges so the cut-out pieces of the scene melt into the page's sky.
-const fade = (mask: string): CSSProperties => ({
-  maskImage: mask,
-  WebkitMaskImage: mask,
-  maskComposite: "intersect",
-  WebkitMaskComposite: "source-in",
-});
-
 /**
- * AI Hub, per the night-Seoul design: brand header with square glass buttons, title, the robot on its glowing stage
- * between the tower and the palace, a wide "smart chat" card, the four practice modes as tinted glass tiles (2×2),
- * and a dark tab bar of its own with AI Hub raised in the middle. Each mode's page lives under /ai-hub/<key>.
+ * AI Hub: the robot stands on the water of a night-Seoul scene (Namsan tower left, the palace right) under the brand
+ * header and title. Below it, on the app's cream page, the practice modes as the app's usual soft cards, each in its own
+ * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). The page has its own tab
+ * bar with AI Hub raised in the middle. Each mode's page lives under /ai-hub/<key>.
  */
 export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   const { m, locale } = useI18n();
@@ -90,70 +64,52 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
 
   return (
     <div className="relative mx-auto w-full max-w-2xl pb-28">
-      {/* Scene pieces in physical positions, as in the design: tower left, palace right, over the water. */}
-      <Image
-        src="/ai-hub/city.webp"
-        width={196}
-        height={360}
-        unoptimized
-        loading="eager"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[190px] left-0 w-[26%] max-w-[160px] opacity-90 select-none"
-        style={fade("linear-gradient(to right, #000 55%, transparent), linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent)")}
-      />
-      <Image
-        src="/ai-hub/palace.webp"
-        width={209}
-        height={300}
-        unoptimized
-        loading="eager"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[250px] right-0 w-[28%] max-w-[170px] opacity-90 select-none"
-        style={fade("linear-gradient(to left, #000 55%, transparent), linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent)")}
-      />
-      {/* Stars */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(1px_1px_at_12%_18%,#fff9,transparent),radial-gradient(1px_1px_at_28%_34%,#fff7,transparent),radial-gradient(1.5px_1.5px_at_66%_14%,#fffa,transparent),radial-gradient(1px_1px_at_82%_30%,#fff8,transparent),radial-gradient(1px_1px_at_48%_8%,#fff6,transparent),radial-gradient(1px_1px_at_90%_10%,#fff7,transparent)]" />
-
-      <header className="relative z-10 flex items-center justify-between px-4 pt-5" dir="ltr">
-        <span className="flex items-center gap-2">
-          <LogoMark size={36} />
-          <span className="flex flex-col leading-tight text-white">
-            <span className="text-[15px] font-bold">
-              KoreaFarsi<sup className="text-[8px]">®</sup>
-            </span>
-            <span className="text-[11px] text-white/70">{t.hub.brand}</span>
-          </span>
-        </span>
-        <div className="flex items-center gap-2">
-          <GlassButton href="/account/help/guide" label={m.guide.helpRow.title}>
-            <GuideIcon width={19} height={19} />
-          </GlassButton>
-          <GlassButton href="/notifications" label={t.hub.notifications}>
-            <BellIcon width={19} height={19} />
-            {unread && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#ff5fb8] shadow-[0_0_6px_#ff5fb8]" />}
-          </GlassButton>
-          <GlassButton href="/account" label={c.nav.profile}>
-            <AccountIcon width={19} height={19} />
-          </GlassButton>
-        </div>
-      </header>
-
-      <div className="relative z-10 mt-3 text-center">
-        <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-white" dir="ltr">
-          {t.hub.title}
-          <SparkleIcon width={16} height={16} className="absolute -top-1.5 -right-5 text-[#ffd2f0]" aria-hidden="true" />
-        </h1>
-        <p className="mt-0.5 text-[14px] text-white/75">{t.hub.subtitle}</p>
-      </div>
-
-      {/* The stage: a glowing halo behind the robot; HubBot draws the floor rings and the speech bubble. */}
-      <div className="relative">
-        <div
+      {/* Night scene: the sky colour of the picture fills above it; the picture sits behind the robot's feet. */}
+      <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,#000731,#000638_45%,#0a0c5c)] pb-10">
+        <Image
+          src="/ai-hub/seoul-night.webp"
+          width={1400}
+          height={700}
+          unoptimized
+          loading="eager"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute top-[80px] left-1/2 aspect-square w-[min(66%,280px)] -translate-x-1/2 rounded-full border border-[#9fb6ff]/40 bg-[radial-gradient(circle,rgba(110,140,255,.22)_0%,rgba(80,90,200,.10)_55%,transparent_72%)] shadow-[0_0_40px_rgba(140,160,255,.35),inset_0_0_40px_rgba(140,160,255,.2)]"
+          className="pointer-events-none absolute top-[150px] left-1/2 w-[160%] max-w-none -translate-x-1/2 select-none sm:top-[120px] sm:w-[120%]"
         />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-cream" />
+
+        <header className="relative z-10 flex items-center justify-between px-4 pt-5" dir="ltr">
+          <span className="flex items-center gap-2">
+            <LogoMark size={36} />
+            <span className="flex flex-col leading-tight text-white">
+              <span className="text-[15px] font-bold">
+                KoreaFarsi<sup className="text-[8px]">®</sup>
+              </span>
+              <span className="text-[11px] text-white/70">{t.hub.brand}</span>
+            </span>
+          </span>
+          <div className="flex items-center gap-2">
+            <GlassButton href="/account/help/guide" label={m.guide.helpRow.title}>
+              <GuideIcon width={19} height={19} />
+            </GlassButton>
+            <GlassButton href="/notifications" label={t.hub.notifications}>
+              <BellIcon width={19} height={19} />
+              {unread && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#ff5fb8] shadow-[0_0_6px_#ff5fb8]" />}
+            </GlassButton>
+            <GlassButton href="/account" label={c.nav.profile}>
+              <AccountIcon width={19} height={19} />
+            </GlassButton>
+          </div>
+        </header>
+
+        <div className="relative z-10 mt-3 text-center">
+          <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-white" dir="ltr">
+            {t.hub.title}
+            <SparkleIcon width={16} height={16} className="absolute -top-1.5 -right-5 text-[#ffd2f0]" aria-hidden="true" />
+          </h1>
+          <p className="mt-0.5 text-[14px] text-white/80">{t.hub.subtitle}</p>
+        </div>
+
         <HubBot
           labels={t.bot}
           layout="top"
@@ -161,42 +117,43 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           reaction={cue ? { move: MODE_MOVES[cue.key], id: cue.id } : null}
           className="relative mx-auto h-[clamp(300px,42dvh,390px)] w-full max-w-[440px]"
         />
-      </div>
+      </section>
 
-      <div className="relative z-10 space-y-3 px-4">
-        {/* Wide card: smart chat */}
+      <div className="relative z-10 -mt-4 space-y-3 px-4">
         <Link
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}
           onFocus={() => point("chat")}
-          className="relative flex h-[104px] items-center gap-3 overflow-hidden rounded-[22px] border border-[#ff8ad8]/40 bg-[linear-gradient(110deg,rgba(236,72,153,.42),rgba(168,50,170,.34)_50%,rgba(70,30,110,.55))] px-4 shadow-[0_12px_34px_-10px_rgba(236,72,153,.6),inset_0_1px_0_rgba(255,255,255,.22)] backdrop-blur-md transition active:scale-[.98]"
+          className={`relative flex h-[100px] items-center gap-3 overflow-hidden rounded-card px-4 shadow-soft transition active:scale-[.98] ${THEME.chat.bg}`}
         >
+          <span className={`grid size-[72px] shrink-0 place-items-center rounded-[20px] ${THEME.chat.tile}`}>
+            <ChatArt className="h-[58px] w-[66px]" />
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[19px] font-extrabold text-white">{c.chat[0]}</p>
-            <p className="mt-1 text-[13px] text-white/80">{c.chat[1]}</p>
+            <p className={`text-[18px] font-extrabold ${THEME.chat.title}`}>{c.chat[0]}</p>
+            <p className="mt-1 text-[13px] text-ink-soft">{c.chat[1]}</p>
           </div>
-          <ChatArt className="h-[86px] w-[104px] shrink-0" />
-          <span aria-hidden="true" className="h-14 w-px shrink-0 bg-white/25" />
-          <Arrow en={en} className="size-10 border-[#ffb3e6]/60 bg-[#ff5fb8]/30" />
+          <Arrow en={en} className={`size-10 ${THEME.chat.btn}`} />
         </Link>
 
-        {/* 2×2 practice modes */}
         <div className="grid grid-cols-2 gap-3">
           {(["grammar", "shadow", "speak", "listen"] as const).map((key) => {
-            const tint = TINT[key];
+            const th = THEME[key];
             return (
               <Link
                 key={key}
                 href={`/ai-hub/${key}`}
                 onPointerEnter={() => point(key)}
                 onFocus={() => point(key)}
-                className={`relative flex h-[178px] flex-col overflow-hidden rounded-[22px] border p-3.5 backdrop-blur-md transition active:scale-[.97] ${tint.bg} ${tint.ring}`}
+                className={`relative flex h-[184px] flex-col overflow-hidden rounded-card p-3.5 shadow-soft transition active:scale-[.97] ${th.bg}`}
               >
-                <ModeArt mode={key} className="mx-auto h-[66px] w-[96px]" />
-                <p className="mt-1.5 text-[16px] font-extrabold text-white">{c[key][0]}</p>
-                <p className="mt-0.5 text-[11.5px] leading-5 text-white/75">{c[key][1]}</p>
-                <Arrow en={en} className={`relative z-10 mt-auto size-8 ${tint.btn}`} />
-                <Wave color={tint.wave} />
+                <span className={`grid h-[76px] place-items-center rounded-[18px] ${th.tile}`}>
+                  <ModeArt mode={key} className="h-[62px] w-[92px]" />
+                </span>
+                <p className={`mt-2 text-[16px] font-extrabold ${th.title}`}>{c[key][0]}</p>
+                <p className="mt-0.5 text-[11.5px] leading-5 text-ink-soft">{c[key][1]}</p>
+                <Arrow en={en} className={`relative z-10 mt-auto size-8 ${th.btn}`} />
+                <Wave color={th.wave} />
               </Link>
             );
           })}
@@ -223,7 +180,7 @@ function GlassButton({ href, label, children }: { href: "/account/help/guide" | 
 /** Round glass button with a chevron pointing the reading direction's "forward". */
 function Arrow({ en, className = "" }: { en: boolean; className?: string }) {
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full border text-white backdrop-blur ${className}`}>
+    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full text-white shadow-[0_4px_10px_rgb(30_35_64/0.18)] ${className}`}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         <path d={en ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
       </svg>
@@ -234,8 +191,8 @@ function Arrow({ en, className = "" }: { en: boolean; className?: string }) {
 function Wave({ color }: { color: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full">
-      <path d="M0 26 C 40 10, 80 38, 120 22 S 180 12, 200 20 L200 40 L0 40Z" fill={color} opacity=".22" />
-      <path d="M0 32 C 50 18, 90 42, 140 28 S 190 24, 200 28" fill="none" stroke={color} strokeOpacity=".6" strokeWidth="1.2" />
+      <path d="M0 26 C 40 10, 80 38, 120 22 S 180 12, 200 20 L200 40 L0 40Z" fill={color} opacity=".12" />
+      <path d="M0 32 C 50 18, 90 42, 140 28 S 190 24, 200 28" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1.2" />
     </svg>
   );
 }
@@ -293,7 +250,7 @@ function ModeArt({ mode, className = "" }: { mode: Exclude<ModeKey, "chat">; cla
         <>
           <path d="M22 18c12-4 24-3 37 4v48c-13-7-25-8-37-4z" fill={`url(#${id})`} />
           <path d="M98 18c-12-4-24-3-37 4v48c13-7 25-8 37-4z" fill={`url(#${id})`} opacity=".85" />
-          <path d="M59 22v48" stroke="#fff" strokeOpacity=".6" strokeWidth="1.5" />
+          <path d="M59 22v48" stroke="#fff" strokeOpacity=".35" strokeWidth="1.5" />
           <text x="40" y="52" textAnchor="middle" fontSize="20" fontWeight="800" fill="#fff">가</text>
           <path d="M70 34h18M70 42h18M70 50h12" stroke="#fff" strokeOpacity=".7" strokeWidth="2.4" strokeLinecap="round" />
         </>
@@ -318,7 +275,7 @@ function ModeArt({ mode, className = "" }: { mode: Exclude<ModeKey, "chat">; cla
         <>
           <circle cx="44" cy="40" r="26" fill={`url(#${id})`} />
           <path d="M38 28v24l20-12z" fill="#fff" />
-          <path d="M28 22a24 24 0 0 1 20-6" stroke="#fff" strokeOpacity=".6" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M28 22a24 24 0 0 1 20-6" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" fill="none" />
           {wave(78)}
         </>
       )}
@@ -326,12 +283,12 @@ function ModeArt({ mode, className = "" }: { mode: Exclude<ModeKey, "chat">; cla
   );
 }
 
-/** This page's own tab bar (the app's bar is hidden in the AI section), with AI Hub raised and lit in the middle. */
+/** This page's own tab bar (the app's bar is hidden in the AI section), in the app's style, with AI Hub raised in the middle. */
 function HubNav({ labels }: { labels: { home: string; courses: string; library: string; me: string } }) {
-  const item = "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] text-white/65 transition hover:text-white";
+  const item = "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-ink-faint transition hover:text-ink";
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl px-3 pb-[max(10px,env(safe-area-inset-bottom))]">
-      <div className="relative flex h-[66px] items-end rounded-[24px] border border-white/10 bg-[#0b1029]/90 px-2 pb-1 shadow-[0_-8px_30px_rgba(0,0,0,.45)] backdrop-blur-xl">
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-app px-3 pb-3">
+      <div className="relative flex h-[68px] items-end rounded-hero border border-line/60 bg-surface/95 px-2 pb-1 shadow-lift backdrop-blur-xl">
         <Link href="/home" className={item}>
           <HomeIcon width={22} height={22} />
           {labels.home}
@@ -343,11 +300,11 @@ function HubNav({ labels }: { labels: { home: string; courses: string; library: 
         <span className="flex flex-1 flex-col items-center">
           <span
             aria-current="page"
-            className="-mt-7 grid size-[58px] place-items-center rounded-full border-2 border-[#ffb3e6]/70 bg-[radial-gradient(circle_at_35%_30%,#ff8fd2,#d946a8_55%,#7c2fb8)] text-white shadow-[0_0_24px_rgba(255,95,184,.75)]"
+            className="-mt-8 grid size-[58px] place-items-center rounded-full border-4 border-cream bg-[radial-gradient(circle_at_35%_30%,#c9a8ff,#8f63d8_55%,#5a3aa8)] text-white shadow-[0_8px_18px_rgba(117,80,170,.45)]"
           >
             <SparkleIcon width={24} height={24} />
           </span>
-          <span className="mt-1 pb-1 text-[11px] font-bold text-[#ff8fd2]" dir="ltr">
+          <span className="mt-1 pb-1 text-[11px] font-bold text-indigo-deep" dir="ltr">
             AI Hub
           </span>
         </span>
