@@ -201,12 +201,6 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
             );
           })}
         </div>
-
-        <div className="flex justify-center gap-1.5 pt-1" aria-hidden="true">
-          <span className="size-1.5 rounded-full bg-white/30" />
-          <span className="h-1.5 w-4 rounded-full bg-[#ff5fb8] shadow-[0_0_6px_#ff5fb8]" />
-          <span className="size-1.5 rounded-full bg-white/30" />
-        </div>
       </div>
 
       <HubNav labels={c.nav} />
