@@ -14,7 +14,7 @@ export const chatConfig = {
   // Corrections and conversation turns are short. Opus/Fable always think first and thinking counts toward
   // max_tokens, so the budget leaves room for it; effort "low" keeps that thinking brief.
   maxShortOutputTokens: 3000,
-  dailyLimit: Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 10),
+  dailyLimit: Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 3),
   // Topic conversations and the voice coach take many short turns, so they get their own, larger daily budgets.
   talkDailyLimit: Math.max(1, Number(process.env.CHAT_TALK_DAILY_LIMIT) || 60),
   coachDailyLimit: Math.max(1, Number(process.env.CHAT_COACH_DAILY_LIMIT) || 40),
