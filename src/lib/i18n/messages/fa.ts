@@ -1188,7 +1188,7 @@ export const fa: Messages = {
     },
     quote: "یک زبان جدید. یک تو با اعتمادبه‌نفس بیشتر.",
     card: { start: "شروع کن", live: "فعال", soon: "به‌زودی", of: "از" },
-    hub: { title: "AI Hub", subtitle: "دستیار هوشمند یادگیری کره‌ای", notifications: "اعلان‌ها", brand: "کوریافارسی" },
+    hub: { title: "AI Hub", subtitle: "دستیار هوشمند یادگیری زبان کره‌ای", notifications: "اعلان‌ها", brand: "کوریافارسی" },
     bot: {
       name: "ربات هوش مصنوعی کوریافارسی",
       hello: "<ko>안녕하세요!</ko> برای یادگیری امروز چه کمکی از من می‌خوای؟",
