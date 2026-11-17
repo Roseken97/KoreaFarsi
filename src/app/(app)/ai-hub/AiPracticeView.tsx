@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import type { BotReaction } from "@/components/ai-hub/bot/engine";
 import { LogoMark } from "@/components/brand/Logo";
-import { AccountIcon, BellIcon, GuideIcon, HomeIcon, LibraryIcon, SparkleIcon, VideoIcon } from "@/components/icons";
+import { AccountIcon, BellIcon, GuideIcon, SparkleIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
 type ModeKey = "chat" | "grammar" | "shadow" | "speak" | "listen";
@@ -27,7 +27,7 @@ const COPY = {
     shadow: ["شدوینگ", "تکرار و تقلید از گفتار طبیعی"],
     speak: ["مکالمه", "تمرین مکالمه در موقعیت‌های واقعی"],
     listen: ["شنیداری", "تقویت مهارت شنیداری"],
-    nav: { home: "خانه", courses: "دروس", library: "کتابخانه", me: "من", profile: "حساب من" },
+    nav: { profile: "حساب من" },
   },
   en: {
     chat: ["Smart chat", "Open conversation and questions"],
@@ -35,7 +35,7 @@ const COPY = {
     shadow: ["Shadowing", "Repeat and mimic natural speech"],
     speak: ["Conversation", "Practise real-life conversations"],
     listen: ["Listening", "Build your listening skills"],
-    nav: { home: "Home", courses: "Lessons", library: "Library", me: "Me", profile: "My account" },
+    nav: { profile: "My account" },
   },
 } as const;
 
@@ -50,9 +50,8 @@ const THEME: Record<ModeKey, { bg: string; title: string; btn: string; tile: str
 
 /**
  * AI Hub: the robot stands on the water of a night-Seoul scene (Namsan tower left, the palace right) under the brand
- * header and title. Below it, on the app's cream page, the practice modes as the app's usual soft cards, each in its own
- * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). The page has its own tab
- * bar with AI Hub raised in the middle. Each mode's page lives under /ai-hub/<key>.
+ * header and title. Below it, on the dark navy page, the practice modes as the app's usual soft cards, each in its own
+ * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). No tab bar here. Each mode's page lives under /ai-hub/<key>.
  */
 export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   const { m, locale } = useI18n();
@@ -63,7 +62,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   const point = (key: ModeKey) => setCue((prev) => (prev?.key === key ? prev : { key, id: (prev?.id ?? 0) + 1 }));
 
   return (
-    <div className="relative mx-auto w-full max-w-2xl pb-28">
+    <div className="relative mx-auto w-full max-w-2xl pb-10">
       {/* Night scene: the sky colour of the picture fills above it; the picture sits behind the robot's feet. */}
       <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,#000731,#000638_45%,#0a0c5c)] pb-10">
         <Image
@@ -76,7 +75,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           aria-hidden="true"
           className="pointer-events-none absolute top-[150px] left-1/2 w-[160%] max-w-none -translate-x-1/2 select-none sm:top-[120px] sm:w-[120%]"
         />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-cream" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#060a2c]" />
 
         <header className="relative z-10 flex items-center justify-between px-4 pt-5" dir="ltr">
           <span className="flex items-center gap-2">
@@ -124,7 +123,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}
           onFocus={() => point("chat")}
-          className={`relative flex h-[100px] items-center gap-3 overflow-hidden rounded-card px-4 shadow-soft transition active:scale-[.98] ${THEME.chat.bg}`}
+          className={`relative flex h-[100px] items-center gap-3 overflow-hidden rounded-card px-4 shadow-[0_10px_26px_rgba(0,0,0,.4)] transition active:scale-[.98] ${THEME.chat.bg}`}
         >
           <span className={`grid size-[72px] shrink-0 place-items-center rounded-[20px] ${THEME.chat.tile}`}>
             <ChatArt className="h-[58px] w-[66px]" />
@@ -145,7 +144,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                 href={`/ai-hub/${key}`}
                 onPointerEnter={() => point(key)}
                 onFocus={() => point(key)}
-                className={`relative flex h-[184px] flex-col overflow-hidden rounded-card p-3.5 shadow-soft transition active:scale-[.97] ${th.bg}`}
+                className={`relative flex h-[184px] flex-col overflow-hidden rounded-card p-3.5 shadow-[0_10px_26px_rgba(0,0,0,.4)] transition active:scale-[.97] ${th.bg}`}
               >
                 <span className={`grid h-[76px] place-items-center rounded-[18px] ${th.tile}`}>
                   <ModeArt mode={key} className="h-[62px] w-[92px]" />
@@ -160,7 +159,6 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         </div>
       </div>
 
-      <HubNav labels={c.nav} />
     </div>
   );
 }
@@ -280,43 +278,5 @@ function ModeArt({ mode, className = "" }: { mode: Exclude<ModeKey, "chat">; cla
         </>
       )}
     </svg>
-  );
-}
-
-/** This page's own tab bar (the app's bar is hidden in the AI section), in the app's style, with AI Hub raised in the middle. */
-function HubNav({ labels }: { labels: { home: string; courses: string; library: string; me: string } }) {
-  const item = "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-ink-faint transition hover:text-ink";
-  return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto max-w-app px-3 pb-3">
-      <div className="relative flex h-[68px] items-end rounded-hero border border-line/60 bg-surface/95 px-2 pb-1 shadow-lift backdrop-blur-xl">
-        <Link href="/home" className={item}>
-          <HomeIcon width={22} height={22} />
-          {labels.home}
-        </Link>
-        <Link href="/courses" className={item}>
-          <VideoIcon width={22} height={22} />
-          {labels.courses}
-        </Link>
-        <span className="flex flex-1 flex-col items-center">
-          <span
-            aria-current="page"
-            className="-mt-8 grid size-[58px] place-items-center rounded-full border-4 border-cream bg-[radial-gradient(circle_at_35%_30%,#c9a8ff,#8f63d8_55%,#5a3aa8)] text-white shadow-[0_8px_18px_rgba(117,80,170,.45)]"
-          >
-            <SparkleIcon width={24} height={24} />
-          </span>
-          <span className="mt-1 pb-1 text-[11px] font-bold text-indigo-deep" dir="ltr">
-            AI Hub
-          </span>
-        </span>
-        <Link href="/library" className={item}>
-          <LibraryIcon width={22} height={22} />
-          {labels.library}
-        </Link>
-        <Link href="/account" className={item}>
-          <AccountIcon width={22} height={22} />
-          {labels.me}
-        </Link>
-      </div>
-    </nav>
   );
 }

@@ -14,7 +14,7 @@ export default async function AiHubPage() {
   const unread = await getUnreadNotificationCount();
   return (
     // Full-bleed: undo the shell's page padding so the night scene reaches every edge, under the bottom nav too.
-    <div className="-mx-4 -mt-6 -mb-32 min-h-dvh overflow-hidden bg-cream pb-32">
+    <div className="-mx-4 -mt-6 -mb-32 min-h-dvh overflow-hidden bg-[linear-gradient(to_bottom,#000731,#060a2c_60%,#04071f)] pb-32">
       <AiPracticeView unread={unread > 0} />
     </div>
   );
