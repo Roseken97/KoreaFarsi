@@ -58,3 +58,43 @@ export async function testAiModel(model: string): Promise<{ ok: boolean; ms?: nu
     return { ok: false, error: `${status ? `HTTP ${status}: ` : ""}${e instanceof Error ? e.message.slice(0, 200) : "failed"}` };
   }
 }
+
+export type ProbeRow = { path: string; status: number; body: string };
+
+/**
+ * Asks the API provider (ANTHROPIC_BASE_URL) on the paths resellers commonly use for balance and usage, so the admin
+ * can see which one it answers. The key goes only to the provider; it is cut out of anything shown back.
+ */
+export async function probeProviderBalance(): Promise<{ ok: true; host: string; rows: ProbeRow[] } | { ok: false; error: string }> {
+  if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
+  const base = process.env.ANTHROPIC_BASE_URL?.replace(/\/+$/, "");
+  const key = (process.env.ANTHROPIC_API_KEY ?? "").trim();
+  if (!base) return { ok: false, error: "ANTHROPIC_BASE_URL is not set (direct Anthropic key)" };
+  if (!key) return { ok: false, error: "no API key" };
+  const origin = new URL(base).origin;
+  const paths = [
+    "/api/usage/token",
+    "/v1/dashboard/billing/subscription",
+    "/dashboard/billing/subscription",
+    "/v1/dashboard/billing/credit_grants",
+    "/api/user/self",
+    "/v1/credits",
+    "/api/v1/key",
+    "/v1/usage",
+    "/api/token/usage",
+    "/api/status",
+  ];
+  const rows: ProbeRow[] = [];
+  for (const path of paths) {
+    for (const root of new Set([base, origin])) {
+      try {
+        const res = await fetch(`${root}${path}`, { headers: { authorization: `Bearer ${key}`, "x-api-key": key }, signal: AbortSignal.timeout(6000), cache: "no-store" });
+        const text = (await res.text()).split(key).join("[key]").replace(/sk-[\w-]{8,}/g, "[key]").slice(0, 400);
+        rows.push({ path: `${root === origin ? "" : base.slice(origin.length)}${path}`, status: res.status, body: text });
+      } catch (e) {
+        rows.push({ path: `${root === origin ? "" : base.slice(origin.length)}${path}`, status: 0, body: e instanceof Error ? e.message.slice(0, 120) : "failed" });
+      }
+    }
+  }
+  return { ok: true, host: new URL(base).host, rows };
+}

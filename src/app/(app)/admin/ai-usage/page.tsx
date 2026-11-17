@@ -7,6 +7,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { appAdminAccess } from "../guard";
 import { BudgetForm } from "./BudgetForm";
 import { ModelsForm } from "./ModelsForm";
+import { ProviderProbe } from "./ProviderProbe";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "AI usage", robots: { index: false } };
@@ -115,6 +116,7 @@ export default async function AiUsagePage() {
               : L("سرویس‌دهنده‌ی API موجودی را از طریق API گزارش نمی‌کند. موجودی دلاری را در پنل سرویس‌دهنده ببینید؛ این صفحه مصرف را از روی درخواست‌های خود اپ می‌شمارد.", "The provider doesn't report the balance through its API. Check it in the provider's dashboard; this page counts usage from the app's own calls.")}
           </p>
         )}
+        <ProviderProbe fa={fa} />
       </section>
 
       {/* Totals */}
