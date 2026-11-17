@@ -84,7 +84,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   return (
     <div className="relative mx-auto w-full max-w-2xl pb-10">
       {/* Night scene: the sky colour of the picture fills above it; the picture sits behind the robot's feet. */}
-      <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,#000731,#000638_45%,#0a0c5c)] pb-10">
+      <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,#000731,#000638_45%,#060a2c)] pb-10">
         <Image
           src="/ai-hub/seoul-night.webp"
           width={1400}
@@ -94,6 +94,13 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute top-[150px] left-1/2 w-[160%] max-w-none -translate-x-1/2 select-none sm:top-[120px] sm:w-[120%]"
+          // Soft edges all round so the picture melts into the page instead of ending on a line.
+          style={{
+            maskImage: "linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent 96%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent 96%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)",
+            maskComposite: "intersect",
+            WebkitMaskComposite: "source-in",
+          }}
         />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#060a2c]" />
 
