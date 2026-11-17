@@ -32,6 +32,7 @@ const ICONS: Record<AdminKey, ComponentType<SVGProps<SVGSVGElement>>> = {
   story: BookmarkIcon,
   aipractice: MicIcon,
   knowledge: LayersIcon,
+  aiusage: SparkleIcon,
   tickets: TicketIcon,
   devices: ShieldIcon,
   storage: WatchIcon,

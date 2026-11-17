@@ -4,6 +4,7 @@ import { anthropic } from "./anthropic-client";
 import { chatConfig, isChatConfigured } from "./config";
 import { loadKnowledge } from "./knowledge-loader";
 import { countQuestionInMemory, getUsage, type ChatMode, type Usage } from "./rate-limiter";
+import { recordAiUsage } from "./usage";
 import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
 import { buildSystemPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
@@ -87,6 +88,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let answer = "";
+      let recorded = false;
       try {
         const response = anthropic().messages.stream({
           model: chatConfig.model,
@@ -103,6 +105,8 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
           }
         }
         const final = await response.finalMessage();
+        recorded = true;
+        await recordAiUsage({ mode, model: chatConfig.model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
         if (final.stop_reason === "refusal" && !answer) throw new Error("refusal");
         if (process.env.NODE_ENV !== "production") {
           const u = final.usage;
@@ -110,6 +114,8 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         }
       } catch (error) {
         noteAiFailure(error);
+        // Failed calls are counted too (no tokens known), so the usage page shows when the provider starts refusing.
+        if (!recorded) await recordAiUsage({ mode, model: chatConfig.model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
         if (error instanceof Anthropic.RateLimitError) console.error("[chat-agent] Anthropic rate limit");
         else if (error instanceof Anthropic.AuthenticationError) console.error("[chat-agent] invalid ANTHROPIC_API_KEY");
         else if (error instanceof Anthropic.APIConnectionError) console.error("[chat-agent] could not reach the Anthropic API");

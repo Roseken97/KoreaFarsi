@@ -3,6 +3,7 @@ import { noteAiFailure } from "./ai-state";
 import { anthropic } from "./anthropic-client";
 import { chatConfig, isChatConfigured } from "./config";
 import { countQuestionInMemory, getUsage, type Usage } from "./rate-limiter";
+import { recordAiUsage } from "./usage";
 import { chatStore } from "./store";
 import { coachPrompt, type CoachInput } from "./system-prompt";
 
@@ -82,12 +83,14 @@ export async function handleCoach(req: CoachRequest & { input: CoachInput }): Pr
       messages: [{ role: "user", content: i.kind === "voice" ? i.heard : i.kind === "write" ? i.text : i.question }],
     });
     const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
+    await recordAiUsage({ mode: "coach", model: chatConfig.model, usage: res.usage, userId: req.userId, sessionId: req.sessionId, ok: !!text });
     if (!text) return { type: "failed" };
     if (i.kind === "question") return { type: "answer", text, usage: after };
     const feedback = parseFeedback(text);
     return feedback ? { type: "voice", feedback, usage: after } : { type: "failed" };
   } catch (error) {
     noteAiFailure(error);
+    await recordAiUsage({ mode: "coach", model: chatConfig.model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
     if (error instanceof Anthropic.APIError) console.error(`[coach] API error ${error.status}: ${error.message}`);
     else console.error("[coach] failed:", error);
     return { type: "failed" };

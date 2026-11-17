@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { noteAiFailure } from "@/lib/chat-agent/ai-state";
 import { anthropic } from "@/lib/chat-agent/anthropic-client";
 import { isChatConfigured } from "@/lib/chat-agent/config";
+import { recordAiUsage } from "@/lib/chat-agent/usage";
 import { toContent, type VocabContent } from "./types";
 
 /** Drafting review content needs the most careful Korean, so it uses the strongest model (override with VOCAB_MODEL). */
@@ -61,6 +62,7 @@ export async function draftVocabulary(source: string, lessonTitle: string): Prom
       messages: [{ role: "user", content: `Lesson: ${lessonTitle}\n\nSource entries:\n${text}` }],
     });
     const res = await stream.finalMessage();
+    await recordAiUsage({ mode: "vocab", model: MODEL, usage: res.usage, ok: res.stop_reason !== "refusal" });
     if (res.stop_reason === "refusal") return { ok: false, error: "refused" };
     const out = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
     const parsed = JSON.parse(out) as { items?: unknown[] };

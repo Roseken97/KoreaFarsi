@@ -6,7 +6,7 @@ export type AdminKey =
   | "products" | "courses" | "vocabulary" | "orders"
   | "announcements" | "onboarding" | "cardImages" | "updates"
   | "korealife" | "music" | "podcasts" | "food" | "travel" | "culture" | "life" | "story"
-  | "aipractice" | "knowledge"
+  | "aipractice" | "knowledge" | "aiusage"
   | "tickets" | "devices" | "storage";
 
 export type AdminPage = { key: AdminKey; href: string; label: string; fa: string };
@@ -57,6 +57,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
     pages: [
       { key: "aipractice", href: "/admin/ai-practice", label: "AI practice", fa: "تمرین‌های هوش مصنوعی" },
       { key: "knowledge", href: "/admin/knowledge", label: "Knowledge base (chat)", fa: "دانش‌نامه‌ی چت" },
+      { key: "aiusage", href: "/admin/ai-usage", label: "AI usage & tokens", fa: "مصرف توکن هوش مصنوعی" },
     ],
   },
   {
