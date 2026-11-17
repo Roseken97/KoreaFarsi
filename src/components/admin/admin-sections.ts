@@ -7,7 +7,7 @@ export type AdminKey =
   | "announcements" | "onboarding" | "cardImages" | "updates"
   | "korealife" | "music" | "podcasts" | "food" | "travel" | "culture" | "life" | "story"
   | "aipractice" | "knowledge" | "aiusage"
-  | "tickets" | "devices" | "storage";
+  | "tickets" | "devices" | "storage" | "locks";
 
 export type AdminPage = { key: AdminKey; href: string; label: string; fa: string };
 export type AdminGroup = { key: string; label: string; fa: string; pages: AdminPage[] };
@@ -68,6 +68,7 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { key: "tickets", href: "/admin/tickets", label: "Tickets", fa: "تیکت‌ها" },
       { key: "devices", href: "/admin/devices", label: "Licences", fa: "لایسنس‌ها" },
       { key: "storage", href: "/admin/storage", label: "Storage", fa: "فضای ذخیره‌سازی" },
+      { key: "locks", href: "/admin/locks", label: "Section locks", fa: "قفل بخش‌ها" },
     ],
   },
 ];

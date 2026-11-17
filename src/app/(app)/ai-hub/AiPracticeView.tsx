@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import type { BotReaction } from "@/components/ai-hub/bot/engine";
 import { LogoMark } from "@/components/brand/Logo";
-import { AccountIcon, BellIcon, GuideIcon, SparkleIcon } from "@/components/icons";
+import { AccountIcon, BellIcon, GuideIcon, LockIcon, SparkleIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
 type ModeKey = "chat" | "grammar" | "shadow" | "speak" | "listen";
@@ -73,7 +73,7 @@ const THEME: Record<ModeKey, { bg: string; ring: string; wave: string }> = {
  * header and title. Below it, on the dark navy page, the practice modes as tinted dark-glass cards, each in its own
  * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). No tab bar here. Each mode's page lives under /ai-hub/<key>.
  */
-export function AiPracticeView({ unread = false }: { unread?: boolean }) {
+export function AiPracticeView({ unread = false, locked = [] }: { unread?: boolean; locked?: string[] }) {
   const { m, locale } = useI18n();
   const en = locale === "en";
   const c = en ? COPY.en : COPY.fa;
@@ -158,6 +158,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           onFocus={() => point("chat")}
           className={`relative flex h-[108px] items-center gap-3 overflow-hidden rounded-[26px] border px-4 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
         >
+          {locked.includes("chat") && <LockBadge />}
           <Arrow className="size-11" />
           <div className="min-w-0 flex-1">
             <p className="text-[20px] font-extrabold text-white">{c.chat[0]}</p>
@@ -189,6 +190,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                   <Arrow className="size-9" />
                 </div>
                 <Wave color={th.wave} />
+                {locked.includes(key) && <LockBadge />}
               </Link>
             );
           })}
@@ -196,6 +198,15 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
       </div>
 
     </div>
+  );
+}
+
+/** Small pill on a card the admin has locked; the card still opens and shows the "closed for now" screen. */
+function LockBadge() {
+  return (
+    <span className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur">
+      <LockIcon width={11} height={11} />
+    </span>
   );
 }
 

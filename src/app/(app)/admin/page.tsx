@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PencilIcon, PeopleIcon, ShieldIcon } from "@/components/icons";
+import { LockIcon, PencilIcon, PeopleIcon, ShieldIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -43,6 +43,7 @@ export default async function AdminHubPage() {
           <ListRow href="/admin/app" Icon={PencilIcon} title={t.appAdmin.title} body={t.appAdmin.body} tone="bg-violet text-white" />
           <ListRow href="/admin/users" Icon={PeopleIcon} title={t.users.title} body={t.users.body} tone="bg-violet text-white" />
           <ListRow href="/admin/panel" Icon={ShieldIcon} title={t.panel.title} body={t.panel.body} tone="bg-violet text-white" />
+          <ListRow href="/admin/locks" Icon={LockIcon} title={fa ? "قفل بخش‌ها" : "Section locks"} body={fa ? "باز و بسته کردن بخش‌های اپ برای کاربران" : "Open or close parts of the app for learners"} tone="bg-violet text-white" />
         </ListGroup>
       ) : (
         <Notice tone={access === "forbidden" ? "error" : undefined}>{t[access]}</Notice>

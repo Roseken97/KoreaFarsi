@@ -1,3 +1,4 @@
+import { sectionBlock } from "@/lib/locks/server";
 import { cookies, headers } from "next/headers";
 import { CONTACT } from "@/config/contact";
 import { aiReady } from "@/lib/ai/status";
@@ -59,6 +60,8 @@ export async function POST(request: Request) {
   }
 
   if (!(await aiReady())) return json({ error: "not_configured" }, 503);
+  // Locked from Admin → Section locks: learners get "locked"; admins can still try it.
+  if ((await sectionBlock(body.mode === "talk" ? "ai-speak" : "ai-chat"))?.admin === false) return json({ error: "locked" }, 423);
   const [{ sessionId, ipHash }, user, locale] = await Promise.all([visitor(), getCurrentUser(), getLocale()]);
 
   try {

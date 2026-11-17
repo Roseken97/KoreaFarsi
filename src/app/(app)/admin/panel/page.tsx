@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ComponentType, SVGProps } from "react";
-import { DictionaryIcon, BowlIcon, BooksStackIcon, GlobeIcon, HomeIcon, BookmarkIcon, ImageIcon, LanternIcon, MusicIcon, PodcastMicIcon, LayersIcon, MicIcon, PlayIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon, WatchIcon } from "@/components/icons";
+import { DictionaryIcon, BowlIcon, BooksStackIcon, GlobeIcon, HomeIcon, BookmarkIcon, ImageIcon, LanternIcon, MusicIcon, PodcastMicIcon, LayersIcon, LockIcon, MicIcon, PlayIcon, ShieldIcon, ShoppingBagIcon, SparkleIcon, TicketIcon, WatchIcon } from "@/components/icons";
 import { ADMIN_GROUPS, type AdminKey } from "@/components/admin/admin-sections";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -36,6 +36,7 @@ const ICONS: Record<AdminKey, ComponentType<SVGProps<SVGSVGElement>>> = {
   tickets: TicketIcon,
   devices: ShieldIcon,
   storage: WatchIcon,
+  locks: LockIcon,
 };
 
 /** Admin Panel group: links to the existing internal admin pages. */

@@ -1,3 +1,4 @@
+import { sectionBlock } from "@/lib/locks/server";
 import { cookies, headers } from "next/headers";
 import { aiReady } from "@/lib/ai/status";
 import { handleCoach, hashIp, readCoachInput } from "@/lib/chat-agent";
@@ -14,6 +15,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!(await aiReady())) return json({ error: "not_configured" }, 503);
+  if ((await sectionBlock("ai-hub"))?.admin === false) return json({ error: "locked" }, 423);
   let body: Record<string, unknown>;
   try {
     body = await request.json();
