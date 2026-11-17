@@ -1198,12 +1198,12 @@ function CompanionAvatar({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/companion/tutor.webp"
+      src="/companion/ai-chat.webp"
       alt=""
       aria-hidden="true"
       width={size}
       height={size}
-      className={`shrink-0 rounded-full bg-white object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.6)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}
+      className={`shrink-0 rounded-full bg-[#1a0a3a] object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.6)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}
       style={{ width: size, height: size }}
     />
   );
