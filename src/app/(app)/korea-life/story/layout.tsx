@@ -1,3 +1,4 @@
+import { SectionGate } from "@/components/locks/SectionGate";
 import { MusicProvider } from "@/components/music/MusicProvider";
 import { MiniPlayer } from "@/components/music/Player";
 import { StoryProvider } from "@/components/story/StoryProvider";
@@ -8,7 +9,7 @@ import { getStoryAudioUrl, setStoryChapterFavorite } from "@/lib/story/actions";
 import { getStoryData } from "@/lib/story/queries";
 
 /** Korea Story shares one narration player (reader, mini bar, audio-only player) across its pages. */
-export default async function StoryLayout({ children }: LayoutProps<"/korea-life/story">) {
+async function StoryLayout({ children }: LayoutProps<"/korea-life/story">) {
   const [{ m }, data] = await Promise.all([getMessages(), getStoryData()]);
   const books = new Map(data.books.map((b) => [b.id, b]));
   const tracks: MusicTrack[] = data.chapters.map((c) => {
@@ -50,5 +51,14 @@ export default async function StoryLayout({ children }: LayoutProps<"/korea-life
         <MiniPlayer showBar={false} />
       </StoryProvider>
     </MusicProvider>
+  );
+}
+
+/** Lockable from Admin → Section locks (on its own, or with the whole of HaruKorea). */
+export default function GatedLayout(props: LayoutProps<"/korea-life/story">) {
+  return (
+    <SectionGate section="hk-story">
+      <StoryLayout {...props} />
+    </SectionGate>
   );
 }

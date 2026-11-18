@@ -1,3 +1,4 @@
+import { SectionGate } from "@/components/locks/SectionGate";
 import { MusicProvider } from "@/components/music/MusicProvider";
 import { MiniPlayer } from "@/components/music/Player";
 import { AddToPlaylistSheet, PodMiniBar } from "@/components/podcast/parts";
@@ -9,7 +10,7 @@ import { episodeTrack } from "@/lib/podcast/track";
 import { getProfile } from "@/lib/profile";
 
 /** The podcast section shares one audio player (episode pages, the purple mini player, playlists). */
-export default async function PodcastLayout({ children }: LayoutProps<"/korea-life/podcast">) {
+async function PodcastLayout({ children }: LayoutProps<"/korea-life/podcast">) {
   const [{ m }, data, profile] = await Promise.all([getMessages(), getPodcastData(), getProfile()]);
   return (
     <MusicProvider
@@ -31,5 +32,14 @@ export default async function PodcastLayout({ children }: LayoutProps<"/korea-li
         <AddToPlaylistSheet />
       </PodcastProvider>
     </MusicProvider>
+  );
+}
+
+/** Lockable from Admin → Section locks (on its own, or with the whole of HaruKorea). */
+export default function GatedLayout(props: LayoutProps<"/korea-life/podcast">) {
+  return (
+    <SectionGate section="hk-podcast">
+      <PodcastLayout {...props} />
+    </SectionGate>
   );
 }

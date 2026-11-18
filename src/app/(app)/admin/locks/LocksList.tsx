@@ -12,7 +12,6 @@ export function LocksList({ fa, rows: initial }: { fa: boolean; rows: Row[] }) {
   const [rows, setRows] = useState(initial);
   const [busy, setBusy] = useState<LockKey | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const hubLocked = rows.find((r) => r.key === "ai-hub")?.locked;
 
   async function save(key: LockKey, locked: boolean, message: string) {
     setBusy(key);
@@ -28,7 +27,8 @@ export function LocksList({ fa, rows: initial }: { fa: boolean; rows: Row[] }) {
       {error && <p className="rounded-field bg-danger-soft px-4 py-2 text-sm text-danger">{error}</p>}
       <ul className="divide-y divide-line/70 overflow-hidden rounded-card bg-surface shadow-soft">
         {rows.map((r) => {
-          const inherited = !!r.parent && hubLocked && !r.locked;
+          const parent = r.parent ? rows.find((x) => x.key === r.parent) : undefined;
+          const inherited = !!parent?.locked && !r.locked;
           return (
             <li key={r.key} className={`space-y-2 px-4 py-3 ${r.parent ? "ps-8" : ""}`}>
               <div className="flex items-center gap-3">
@@ -43,7 +43,7 @@ export function LocksList({ fa, rows: initial }: { fa: boolean; rows: Row[] }) {
                   {fa ? "پیش‌نمایش" : "Preview"}
                 </Link>
                 <span className={`text-[12px] font-semibold ${r.locked ? "text-danger" : inherited ? "text-orange-600" : "text-teal-deep"}`}>
-                  {r.locked ? (fa ? "قفل" : "Locked") : inherited ? (fa ? "قفل (با AI Hub)" : "Locked via AI Hub") : fa ? "باز" : "Open"}
+                  {r.locked ? (fa ? "قفل" : "Locked") : inherited ? (fa ? `قفل (با ${parent!.key === "ai-hub" ? "AI Hub" : "HaruKorea"})` : `Locked via ${parent!.key === "ai-hub" ? "AI Hub" : "HaruKorea"}`) : fa ? "باز" : "Open"}
                 </span>
                 <button
                   type="button"
