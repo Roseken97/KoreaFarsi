@@ -62,7 +62,15 @@ function ModelRow({ fa, mode, label, chosen, fallback }: { fa: boolean; mode: Mo
   async function test() {
     setBusy("test");
     const r = await testAiModel(value);
-    setMsg(r.ok ? { ok: true, text: L(`کار می‌کند (${r.ms} میلی‌ثانیه)`, `Works (${r.ms} ms)`) } : { ok: false, text: r.error ?? "error" });
+    const sec = ((r.ms ?? 0) / 1000).toFixed(1);
+    const other = r.served && r.served !== value;
+    setMsg(
+      r.ok
+        ? other
+          ? { ok: false, text: L(`جواب داد، ولی با مدل دیگری: ${r.served} (${sec} ثانیه)`, `Answered, but by another model: ${r.served} (${sec} s)`) }
+          : { ok: true, text: L(`کار می‌کند — مدل پاسخ‌دهنده: ${r.served ?? value} (${sec} ثانیه)`, `Works — answered by ${r.served ?? value} (${sec} s)`) }
+        : { ok: false, text: r.error ?? "error" },
+    );
     setBusy(null);
   }
 

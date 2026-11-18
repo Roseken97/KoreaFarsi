@@ -44,15 +44,16 @@ export async function saveAiModel(mode: Mode, model: string): Promise<{ ok: bool
 }
 
 /** Sends a one-word request to check the provider serves this model with the app's key (costs a few tokens). */
-export async function testAiModel(model: string): Promise<{ ok: boolean; ms?: number; error?: string }> {
+export async function testAiModel(model: string): Promise<{ ok: boolean; ms?: number; served?: string; error?: string }> {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
   const id = model.trim();
   if (!/^[\w.:/@-]{3,100}$/.test(id)) return { ok: false, error: "invalid model id" };
   const { anthropic } = await import("@/lib/chat-agent/anthropic-client");
   const started = Date.now();
   try {
-    await anthropic().messages.create({ model: id, max_tokens: 16, messages: [{ role: "user", content: "Reply with: ok" }] });
-    return { ok: true, ms: Date.now() - started };
+    // The provider says which model actually answered; a reseller may quietly serve another one.
+    const res = await anthropic().messages.create({ model: id, max_tokens: 16, messages: [{ role: "user", content: "Reply with: ok" }] });
+    return { ok: true, ms: Date.now() - started, served: res.model };
   } catch (e) {
     const status = (e as { status?: number }).status;
     return { ok: false, error: `${status ? `HTTP ${status}: ` : ""}${e instanceof Error ? e.message.slice(0, 200) : "failed"}` };
