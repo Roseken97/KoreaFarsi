@@ -6,10 +6,17 @@ import { PageTransition } from "@/components/motion/PageTransition";
 import { SiteAppFrame } from "@/components/site/SiteAppFrame";
 import { CartProvider } from "@/lib/bookstore/cart";
 import { hostShell } from "@/lib/host";
+import { LockedLinksServer } from "@/components/locks/LockedLinksServer";
 
 export default async function AppShellLayout({ children }: LayoutProps<"/">) {
   // On the website host these pages get the website's frame instead of the phone shell (lib/host.ts).
-  if (hostShell((await headers()).get("host")) === "site") return <SiteAppFrame>{children}</SiteAppFrame>;
+  if (hostShell((await headers()).get("host")) === "site")
+    return (
+      <SiteAppFrame>
+        {children}
+        <LockedLinksServer />
+      </SiteAppFrame>
+    );
   return (
     <CartProvider>
       <AppFrame>
@@ -18,6 +25,7 @@ export default async function AppShellLayout({ children }: LayoutProps<"/">) {
         </main>
         <BottomNav />
         <UpdatePrompt />
+        <LockedLinksServer />
       </AppFrame>
     </CartProvider>
   );

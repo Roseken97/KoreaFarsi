@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { setSectionLock } from "@/lib/locks/actions";
 import type { LockKey } from "@/lib/locks/sections";
@@ -37,6 +38,10 @@ export function LocksList({ fa, rows: initial }: { fa: boolean; rows: Row[] }) {
                     {r.path}
                   </p>
                 </div>
+                {/* Admins get past the lock, so this opens the section as it is, to check and edit it while learners can't. */}
+                <Link href={r.path as "/home"} target="_blank" className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-ink-soft hover:text-ink">
+                  {fa ? "پیش‌نمایش" : "Preview"}
+                </Link>
                 <span className={`text-[12px] font-semibold ${r.locked ? "text-danger" : inherited ? "text-orange-600" : "text-teal-deep"}`}>
                   {r.locked ? (fa ? "قفل" : "Locked") : inherited ? (fa ? "قفل (با AI Hub)" : "Locked via AI Hub") : fa ? "باز" : "Open"}
                 </span>
