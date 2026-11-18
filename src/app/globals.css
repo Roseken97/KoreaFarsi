@@ -393,14 +393,14 @@ body {
 }
 
 /* Links into a section the admin has locked (components/locks/LockedLinks): grey, with a black lock. */
-a[data-kf-locked] {
+[data-kf-locked] {
   filter: grayscale(1) brightness(0.93);
   cursor: not-allowed;
 }
-a[data-kf-rel] {
+[data-kf-rel] {
   position: relative;
 }
-a[data-kf-locked]::after {
+[data-kf-locked]::after {
   content: "";
   position: absolute;
   z-index: 30;
@@ -413,7 +413,15 @@ a[data-kf-locked]::after {
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
   filter: none;
 }
-a[data-kf-locked="sm"]::after {
+/* Cards whose bottom corner holds their title put the lock at the top centre instead. */
+[data-kf-locked][data-kf-lock-at="top"]::after {
+  bottom: auto;
+  top: 12px;
+  inset-inline-start: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+[data-kf-locked="sm"]::after {
   bottom: auto;
   top: -2px;
   inset-inline-start: auto;

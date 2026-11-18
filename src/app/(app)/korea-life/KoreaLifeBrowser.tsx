@@ -47,6 +47,7 @@ export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCou
             <MotionSurface
               key={c}
               onClick={() => (c === "music" || c === "podcast" || c === "food" || c === "travel" || c === "culture" || c === "life" || c === "story" ? router.push(`/korea-life/${c}`) : setActive(selected ? null : c))}
+              href={c === "music" || c === "podcast" || c === "food" || c === "travel" || c === "culture" || c === "life" || c === "story" ? `/korea-life/${c}` : undefined}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
               className={`card-grain group @container relative flex min-h-52 cursor-pointer flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 transition ${MESH_SHADOW[mesh]} ${wide ? "col-span-2 min-h-44" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}

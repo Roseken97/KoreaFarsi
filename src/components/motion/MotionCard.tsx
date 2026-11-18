@@ -71,12 +71,15 @@ export function MotionSurface({
   style,
   hover = true,
   onClick,
+  href,
   children,
 }: {
   className?: string;
   style?: CSSProperties;
   hover?: boolean;
   onClick?: () => void;
+  /** Where the click leads, when it navigates: lets a locked section grey this card out (components/locks). */
+  href?: string;
   children: ReactNode;
 }) {
   return (
@@ -84,6 +87,8 @@ export function MotionSurface({
       className={className}
       style={style}
       onClick={onClick}
+      data-kf-href={href}
+      data-kf-lock-at={href ? "top" : undefined}
       initial={{ opacity: 0, y: 18, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.3 }}

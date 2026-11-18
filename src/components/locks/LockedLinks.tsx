@@ -23,8 +23,9 @@ export function LockedLinks({ paths, admin, fa }: { paths: string[]; admin: bool
       return paths.some((p) => url.pathname === p || url.pathname.startsWith(`${p}/`));
     };
     const mark = () => {
-      document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
-        const locked = matches(a.getAttribute("href") ?? "");
+      // Links, and cards that navigate in code but say where (data-kf-href, e.g. MotionSurface's href).
+      document.querySelectorAll<HTMLElement>("a[href], [data-kf-href]").forEach((a) => {
+        const locked = matches(a.getAttribute("href") ?? a.dataset.kfHref ?? "");
         if (locked && !a.dataset.kfLocked) {
           const small = a.offsetHeight < 64 || a.offsetWidth < 90;
           a.dataset.kfLocked = small ? "sm" : "lg";
@@ -43,11 +44,11 @@ export function LockedLinks({ paths, admin, fa }: { paths: string[]; admin: bool
     };
     mark();
     const mo = new MutationObserver(() => mark());
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "data-kf-href"] });
     // Learners: the click never reaches the link (capture phase, before Next's router sees it).
     const block = (e: Event) => {
       if (admin) return;
-      const a = (e.target as Element | null)?.closest?.("a[data-kf-locked]");
+      const a = (e.target as Element | null)?.closest?.("[data-kf-locked]");
       if (!a) return;
       e.preventDefault();
       e.stopPropagation();
@@ -57,7 +58,7 @@ export function LockedLinks({ paths, admin, fa }: { paths: string[]; admin: bool
     return () => {
       mo.disconnect();
       document.removeEventListener("click", block, true);
-      document.querySelectorAll<HTMLAnchorElement>("a[data-kf-locked]").forEach((a) => {
+      document.querySelectorAll<HTMLElement>("[data-kf-locked]").forEach((a) => {
         delete a.dataset.kfLocked;
         delete a.dataset.kfRel;
       });
