@@ -3,6 +3,7 @@ import { chatConfig } from "@/lib/chat-agent/config";
 import { chosenModels, defaultModel } from "@/lib/chat-agent/models";
 import { startOfTehranDay } from "@/lib/chat-agent/rate-limiter";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getProviderUsage, type ProviderUsage } from "./provider-usage";
 
 /**
  * Admin → AI usage: token totals from ai_usage (written on every AI call), the admin's own token budget and what is
@@ -28,6 +29,7 @@ export type AiUsageReport = {
   limits: { ask: number; talk: number; coach: number };
   models: Record<"ask" | "talk" | "coach" | "vocab", { chosen: string | null; fallback: string }>;
   provider: ProviderBalance;
+  providerUsage: ProviderUsage;
 };
 
 const n = (v: unknown) => Number(v ?? 0) || 0;
@@ -52,7 +54,7 @@ export async function getAiUsageReport(): Promise<AiUsageReport | null> {
   const budgetRes = await store.from("ai_budget").select("token_budget, counted_since, note").eq("id", 1).maybeSingle();
   const budget = budgetRes.data ? { tokens: n(budgetRes.data.token_budget), since: budgetRes.data.counted_since as string, note: (budgetRes.data.note as string | null) ?? null } : null;
 
-  const [today, week, month, sinceBudget, dailyRes, topRes, provider, chosen] = await Promise.all([
+  const [today, week, month, sinceBudget, dailyRes, topRes, provider, chosen, providerUsage] = await Promise.all([
     total(daysAgo(0)),
     total(daysAgo(6)),
     total(daysAgo(29)),
@@ -61,6 +63,7 @@ export async function getAiUsageReport(): Promise<AiUsageReport | null> {
     store.rpc("ai_usage_top_users", { p_since: daysAgo(29).toISOString(), p_limit: 10 }),
     providerBalance(),
     chosenModels(),
+    getProviderUsage(),
   ]);
 
   const byDay = new Map<string, DayRow>();
@@ -107,6 +110,7 @@ export async function getAiUsageReport(): Promise<AiUsageReport | null> {
     limits: { ask: chatConfig.dailyLimit, talk: chatConfig.talkDailyLimit, coach: chatConfig.coachDailyLimit },
     models: Object.fromEntries((["ask", "talk", "coach", "vocab"] as const).map((k) => [k, { chosen: chosen[k] ?? null, fallback: defaultModel(k) }])) as AiUsageReport["models"],
     provider,
+    providerUsage,
   };
 }
 

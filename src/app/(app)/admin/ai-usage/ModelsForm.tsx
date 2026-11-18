@@ -29,8 +29,8 @@ export function ModelsForm({ fa, models }: { fa: boolean; models: Record<Mode, {
         <h2 className="font-semibold text-ink">{L("مدل هوش مصنوعی هر بخش", "AI model per section")}</h2>
         <p className="mt-1 text-[12px] leading-6 text-ink-soft">
           {L(
-            "پلن فعلی سرویس‌دهنده (tooken.club) مدل‌های Opus و Sonnet را ارائه می‌کند. قبل از ذخیره، با «تست» مطمئن شوید مدل جواب می‌دهد. تغییر حداکثر ۳۰ ثانیه بعد اعمال می‌شود.",
-            "The current provider plan (tooken.club) serves Opus and Sonnet. Use “Test” before saving a model. Changes apply within 30 seconds.",
+            "پلن فعلی سرویس‌دهنده (token.club) مدل‌های Opus و Sonnet را ارائه می‌کند. قبل از ذخیره، با «تست» مطمئن شوید مدل جواب می‌دهد. تغییر حداکثر ۳۰ ثانیه بعد اعمال می‌شود.",
+            "The current provider plan (token.club) serves Opus and Sonnet. Use “Test” before saving a model. Changes apply within 30 seconds.",
           )}
         </p>
       </div>

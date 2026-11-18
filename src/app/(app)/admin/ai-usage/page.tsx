@@ -88,6 +88,94 @@ export default async function AiUsagePage() {
         )}
       </section>
 
+      {/* What the provider itself logged for the key: every request, its tokens and its cost. */}
+      <section className="rounded-card bg-surface p-5 shadow-soft">
+        <h2 className="font-semibold text-ink">{L("مصرف واقعی طبق سرویس‌دهنده (token.club)", "Actual usage per the provider (token.club)")}</h2>
+        {r.providerUsage.ok ? (
+          <>
+            <p className="mt-1 text-[12px] leading-6 text-ink-soft">
+              {L(
+                "این اعداد مستقیم از گزارش مصرف token.club خوانده می‌شوند و همه‌ی درخواست‌های این کلید را شامل می‌شوند (از جمله تست مدل‌ها).",
+                "Read straight from token.club's usage log; includes every request made with this key (model tests too).",
+              )}
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {(
+                [
+                  [L("امروز", "Today"), r.providerUsage.today],
+                  [L("۷ روز اخیر", "Last 7 days"), r.providerUsage.week],
+                  [L("۳۰ روز اخیر", "Last 30 days"), r.providerUsage.month],
+                ] as const
+              ).map(([label, t]) => (
+                <div key={label} className="rounded-field bg-surface-muted p-3">
+                  <p className="text-[12px] text-ink-soft">{label}</p>
+                  <p className="mt-1 font-display text-xl font-bold text-ink">{short(t.total)}</p>
+                  <p className="text-[12px] text-ink-soft">{L("توکن", "tokens")}</p>
+                  <ul className="mt-1.5 space-y-0.5 text-[12px] text-ink">
+                    <li>
+                      {L("هزینه", "Cost")}: <b dir="ltr">{nf.format(Math.round(t.cost * 100) / 100)} {r.providerUsage.ok ? r.providerUsage.currency : ""}</b>
+                    </li>
+                    <li>
+                      {L("درخواست", "Requests")}: {num(t.requests)}
+                      {t.failed ? ` (${num(t.failed)} ${L("ناموفق", "failed")})` : ""}
+                    </li>
+                    <li>
+                      {L("ورودی", "In")}: {short(t.prompt)} · {L("خروجی", "Out")}: {short(t.completion)}
+                    </li>
+                    {t.cached + t.reasoning > 0 && (
+                      <li>
+                        {L("کش", "Cached")}: {short(t.cached)} · {L("فکر کردن", "Reasoning")}: {short(t.reasoning)}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {r.providerUsage.byModel.length > 0 && (
+              <table className="mt-3 w-full text-sm">
+                <thead className="text-[12px] text-ink-soft">
+                  <tr>
+                    <th className="pb-1 text-start font-medium">{L("مدل (۳۰ روز)", "Model (30 days)")}</th>
+                    <th className="pb-1 text-end font-medium">{L("درخواست", "Requests")}</th>
+                    <th className="pb-1 text-end font-medium">{L("توکن", "Tokens")}</th>
+                    <th className="pb-1 text-end font-medium">{L("هزینه", "Cost")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.providerUsage.byModel.map((m) => (
+                    <tr key={m.model} className="border-t border-line/70">
+                      <td className="py-1.5" dir="ltr">
+                        {m.model}
+                      </td>
+                      <td className="py-1.5 text-end">{num(m.requests)}</td>
+                      <td className="py-1.5 text-end">{short(m.total)}</td>
+                      <td className="py-1.5 text-end" dir="ltr">
+                        {nf.format(Math.round(m.cost * 100) / 100)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <p className="mt-2 text-[11px] leading-5 text-ink-faint">
+              {L(`${num(r.providerUsage.fetched)} درخواست خوانده شد`, `${num(r.providerUsage.fetched)} requests read`)}
+              {r.providerUsage.oldest && ` · ${L("قدیمی‌ترین", "oldest")}: ${date(r.providerUsage.oldest)}`}
+              {!r.providerUsage.complete && ` · ${L("ممکن است درخواست‌های قدیمی‌تر از این شمرده نشده باشند", "older requests may not be counted")}`}
+              {` · ${L("واحد هزینه همان است که token.club گزارش می‌دهد؛ یک بار با پنل خودشان مقایسه کنید.", "cost is in the provider's own unit; compare once with their dashboard.")}`}
+            </p>
+            {r.providerUsage.meta && r.providerUsage.meta !== "{}" && (
+              <p className="mt-1 text-[10px] break-all text-ink-faint" dir="ltr">
+                {r.providerUsage.meta}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-ink-soft">
+            {L("گزارش مصرف از سرویس‌دهنده خوانده نشد", "Couldn't read the provider's usage log")}: <span dir="ltr">{r.providerUsage.reason}</span>
+          </p>
+        )}
+      </section>
+
       {/* Provider */}
       <section className="rounded-card bg-surface p-5 shadow-soft">
         <h2 className="font-semibold text-ink">{L("موجودی در سرویس‌دهنده‌ی API", "Balance at the API provider")}</h2>
