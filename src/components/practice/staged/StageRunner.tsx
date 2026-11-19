@@ -51,7 +51,7 @@ function KindIcon({ icon }: { icon: (typeof KIND)[keyof typeof KIND]["icon"] }) 
  * "Check"; writing and speaking check themselves. The score is the share answered right the first time; at the end
  * the result is saved (best score per stage, mistakes per letter) and the next stage opens at the pass mark.
  */
-export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, signedIn }: { drills: Drill[]; stage: Stage; pass: number; base: string; courseSlug: string; lessonId: string; signedIn: boolean }) {
+export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, signedIn, nextHref = null }: { drills: Drill[]; stage: Stage; pass: number; base: string; courseSlug: string; lessonId: string; signedIn: boolean; nextHref?: string | null }) {
   const { locale } = useI18n();
   const fa = locale !== "en";
   const L: L = (a, b) => (fa ? a : b);
@@ -101,7 +101,7 @@ export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, s
         <Stepper stage={stage} L={L} nf={nf} />
 
         {done ? (
-          <Finish score={done.score} items={done.items} pass={pass} stage={stage} base={base} saved={saved} signedIn={signedIn} L={L} nf={nf} onRetry={() => location.reload()} />
+          <Finish nextHref={nextHref} score={done.score} items={done.items} pass={pass} stage={stage} base={base} saved={saved} signedIn={signedIn} L={L} nf={nf} onRetry={() => location.reload()} />
         ) : (
           <section className="mt-4 rounded-[30px] border border-white/90 bg-white/60 p-4 shadow-[0_20px_50px_-30px_rgba(47,107,255,.55)] backdrop-blur">
             <div className="flex items-center justify-between gap-2">
@@ -773,7 +773,7 @@ function StageReport({ stage, score, pass, items, L }: { stage: Stage; score: nu
   );
 }
 
-function Finish({ score, items, pass, stage, base, saved, signedIn, L, nf, onRetry }: { score: number; items: { item: string; wrong: boolean }[]; pass: number; stage: Stage; base: string; saved: boolean | null; signedIn: boolean; L: L; nf: (n: number) => string; onRetry: () => void }) {
+function Finish({ nextHref, score, items, pass, stage, base, saved, signedIn, L, nf, onRetry }: { nextHref: string | null; score: number; items: { item: string; wrong: boolean }[]; pass: number; stage: Stage; base: string; saved: boolean | null; signedIn: boolean; L: L; nf: (n: number) => string; onRetry: () => void }) {
   const ok = score >= pass;
   const info = STAGE_INFO[stage - 1];
   return (
@@ -800,6 +800,11 @@ function Finish({ score, items, pass, stage, base, saved, signedIn, L, nf, onRet
       {signedIn && saved === false && <p className="mt-2 text-[12px] text-[#b45309]">{L("نتیجه ذخیره نشد.", "The result wasn't saved.")}</p>}
       {!signedIn && <p className="mt-2 text-[12px] text-ink-soft">{L("برای ذخیره‌ی پیشرفت وارد حساب شو.", "Sign in to save your progress.")}</p>}
       <div className="mt-6 grid w-full gap-3">
+        {ok && stage === 3 && nextHref && (
+          <Link href={nextHref} className={blueBtn}>
+            {L("رفتن به درس بعد", "Go to the next lesson")}
+          </Link>
+        )}
         {ok && stage < 3 && (
           <Link href={`${base}?stage=${stage + 1}`} className={blueBtn}>
             {L(`رفتن به مرحله‌ی ${nf(stage + 1)}`, `Go to stage ${stage + 1}`)}

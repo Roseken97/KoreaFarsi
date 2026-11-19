@@ -24,7 +24,6 @@ const STAGE_FA = ["مرحله ۱ · آماده‌سازی (همه‌ی حروف�
 export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: string; courseId: string; initial: unknown }) {
   const router = useRouter();
   const start = sanitizeSet(initial);
-  const [enabled, setEnabled] = useState(!!start);
   const [set, setSet] = useState<PracticeSet>(start ?? DEFAULT_SET);
   const [seed, setSeed] = useState("admin-preview");
   const [saving, setSaving] = useState(false);
@@ -51,10 +50,10 @@ export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: s
     });
   const clean = sanitizeSet(set);
 
-  async function save(on: boolean) {
+  async function save() {
     setSaving(true);
     setStatus(null);
-    const r = await saveLessonPracticeSet(lessonId, courseId, on ? set : null);
+    const r = await saveLessonPracticeSet(lessonId, courseId, set);
     setSaving(false);
     if (!r.ok)
       return setStatus({
@@ -70,22 +69,15 @@ export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: s
                   ? "فقط ادمین."
                   : "ذخیره نشد. دوباره امتحان کنید.",
       });
-    setEnabled(on);
-    setStatus({ tone: "success", text: on ? "ذخیره شد. زبان‌آموزان حالا تمرین سه‌مرحله‌ای تصادفی می‌بینند." : "تمرین هوشمند خاموش شد؛ تمرین‌های دستی پایین نمایش داده می‌شوند." });
+    setStatus({ tone: "success", text: "ذخیره شد." });
     router.refresh();
   }
 
   return (
-    <div dir="rtl" className="mt-4 rounded-card border border-[#2f6bff]/30 bg-[#eef3ff] p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h4 className="font-display text-base font-semibold">تمرین هوشمند (ساخت خودکار و تصادفی)</h4>
-          <p className="mt-1 text-xs leading-5 text-ink-soft">
-            حروف این درس را انتخاب کنید (و در صورت تمایل حروف درس‌های قبل برای مرور). هر بار که زبان‌آموز وارد می‌شود، تمرین‌های سه مرحله تازه و تصادفی ساخته می‌شوند و حروفی که او بیشتر اشتباه کرده بیشتر می‌آیند. وقتی روشن باشد، جای تمرین‌های دستی را می‌گیرد.
-          </p>
-        </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${enabled ? "bg-[#2f6bff] text-white" : "bg-white text-ink-soft"}`}>{enabled ? "روشن" : "خاموش"}</span>
-      </div>
+    <div dir="rtl">
+      <p className="text-xs leading-5 text-ink-soft">
+        حروف این درس را انتخاب کنید (و در صورت تمایل حروف درس‌های قبل برای مرور). هر بار که زبان‌آموز وارد می‌شود، تمرین‌های سه مرحله تازه و تصادفی ساخته می‌شوند و حروفی که او بیشتر اشتباه کرده بیشتر می‌آیند.
+      </p>
 
       {status && (
         <div className="mt-3">
@@ -197,14 +189,9 @@ export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: s
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" disabled={saving || !clean} onClick={() => save(true)} className="rounded-full bg-[#2f6bff] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
-          {saving ? "…" : enabled ? "ذخیره‌ی تغییرات" : "روشن کردن تمرین هوشمند"}
+        <button type="button" disabled={saving || !clean} onClick={save} className="rounded-full bg-[#2f6bff] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          {saving ? "…" : "ذخیره‌ی تمرین هوشمند"}
         </button>
-        {enabled && (
-          <button type="button" disabled={saving} onClick={() => save(false)} className="rounded-full border border-line px-5 py-2 text-sm font-semibold text-ink-soft">
-            خاموش کردن
-          </button>
-        )}
       </div>
     </div>
   );

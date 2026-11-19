@@ -155,7 +155,7 @@ function withoutContent(l: LessonStructure): CourseLesson {
   return { ...l, video_path: null, slides: [], script: null, script_en: null, vocabulary: [], notes: null, materials: [], parts: [], exercises: [] };
 }
 
-type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts" | "exercises" | "practiceSet">;
+type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts" | "exercises" | "practiceSet" | "practiceSmart" | "practiceManual">;
 
 /**
  * The teaching material of one lesson. Read with the service role because the public API no longer
@@ -181,10 +181,19 @@ const getLessonContent = cache(async (lessonId: string): Promise<LessonContent |
   const { data: ex } = await store.from("course_lessons").select("exercises").eq("id", lessonId).maybeSingle();
   // And the generated-practice set on its own too (migration 0066).
   const { data: ps } = await store.from("course_lessons").select("practice_set").eq("id", lessonId).maybeSingle();
+  const { data: pm } = await store.from("course_lessons").select("practice_modes").eq("id", lessonId).maybeSingle();
+  const exercises = sanitizeExercises((ex as { exercises?: unknown } | null)?.exercises);
+  const practiceSet = sanitizeSet((ps as { practice_set?: unknown } | null)?.practice_set);
+  const modes = ((pm as { practice_modes?: unknown } | null)?.practice_modes ?? null) as { smart?: unknown; manual?: unknown } | null;
+  // Without a choice saved yet: smart practice when it's set up, otherwise the hand-written exercises (as before).
+  const smartOn = typeof modes?.smart === "boolean" ? modes.smart : !!practiceSet;
+  const manualOn = typeof modes?.manual === "boolean" ? modes.manual : !practiceSet;
   return {
-    ...(data as Omit<LessonContent, "exercises" | "practiceSet">),
-    exercises: sanitizeExercises((ex as { exercises?: unknown } | null)?.exercises),
-    practiceSet: sanitizeSet((ps as { practice_set?: unknown } | null)?.practice_set),
+    ...(data as Omit<LessonContent, "exercises" | "practiceSet" | "practiceSmart" | "practiceManual">),
+    exercises,
+    practiceSet,
+    practiceSmart: smartOn && !!practiceSet,
+    practiceManual: manualOn && exercises.length > 0,
   };
 });
 
@@ -196,7 +205,7 @@ export async function getLessonWithCourse(courseSlug: string, lessonId: string) 
   // Content only for someone who may open the course; everyone else gets the empty shell and the locked screen.
   const content = outline.hasAccess ? await getLessonContent(lessonId) : null;
   const lesson: CourseLesson = content
-    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [], exercises: content.exercises ?? [], practiceSet: content.practiceSet ?? null }
+    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [], exercises: content.exercises ?? [], practiceSet: content.practiceSet ?? null, practiceSmart: !!content.practiceSmart, practiceManual: !!content.practiceManual }
     : listed;
   return { outline, lesson };
 }

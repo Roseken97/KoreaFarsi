@@ -95,6 +95,9 @@ export type CourseLesson = {
   exercises: Exercise[];
   /** Generated three-stage practice (null: the card uses its hand-written exercises, or none). */
   practiceSet?: PracticeSet | null;
+  /** Which practice the card offers to learners (switched on Admin → Practice); each also needs its content. */
+  practiceSmart?: boolean;
+  practiceManual?: boolean;
 };
 
 export type UnitWithLessons = CourseUnit & { lessons: CourseLesson[] };
@@ -179,4 +182,9 @@ export function isLessonUnlocked(units: UnitWithLessons[], progress: Record<stri
   const idx = flat.findIndex((l) => l.id === lessonId);
   if (idx <= 0) return true;
   return flat.slice(0, idx).every((l) => progress[l.id]);
+}
+
+/** A practice card with nothing but its exercises: learners go straight into the practice instead of the lesson page. */
+export function isPracticeOnly(l: CourseLesson): boolean {
+  return l.kind === "practice" && !l.video_path && l.slides.length === 0 && !l.script && l.vocabulary.length === 0 && !l.notes && (l.parts?.length ?? 0) === 0;
 }

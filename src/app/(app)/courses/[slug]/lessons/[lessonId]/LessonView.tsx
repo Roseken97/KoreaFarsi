@@ -88,7 +88,7 @@ export function LessonView({
 
   // Exercises only count on practice cards. A practice card with exercises is finished by finishing them (the player marks it done). A card that is only exercises
   // shows no video/slides area at all.
-  const hasExercises = lesson.kind === "practice" && (lesson.exercises.length > 0 || !!lesson.practiceSet);
+  const hasExercises = lesson.kind === "practice" && (!!lesson.practiceManual || !!lesson.practiceSmart);
   const exercisesOnly =
     hasExercises && !partsMode && !lesson.video_path && lesson.slides.length === 0 && !script && lesson.vocabulary.length === 0 && !lesson.notes;
   const exerciseTypes = EXERCISE_TYPES.filter((type) => lesson.exercises.some((e) => e.type === type));
@@ -276,7 +276,7 @@ export function LessonView({
             <div>
               <h2 className="font-display text-lg font-bold">{m.practice.sectionTitle}</h2>
               <p className="mt-0.5 text-[13px] text-white/70">
-                {lesson.practiceSet
+                {lesson.practiceSmart && lesson.practiceSet
                   ? locale === "en"
                     ? `3 stages · letters ${lesson.practiceSet.letters.join(" ")}`
                     : `۳ مرحله: آماده‌سازی، ترکیبی، چالش · حروف ${lesson.practiceSet.letters.join(" ")}`

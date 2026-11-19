@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Player } from "@/components/practice/Player";
 import { SectionTheme } from "@/components/theme/SectionTheme";
 import { getLessonWithCourse } from "@/lib/courses/queries";
-import { flattenLessons, isLessonUnlocked, lessonNumbers } from "@/lib/courses/types";
+import { flattenLessons, isLessonUnlocked, isPracticeOnly, lessonNumbers } from "@/lib/courses/types";
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getPracticeStep } from "@/lib/practice/actions";
@@ -23,18 +23,28 @@ export async function generateMetadata(): Promise<Metadata> {
 /** A practice card's interactive exercises, full screen. Only for someone who may open the lesson; otherwise back to it. */
 export default async function LessonPracticePage({ params, searchParams }: PageProps<"/courses/[slug]/lessons/[lessonId]/practice">) {
   const { slug, lessonId } = await params;
-  const { stage: stageParam } = await searchParams;
+  const { stage: stageParam, mode } = await searchParams;
   const [{ m, locale }, result] = await Promise.all([getMessages(), getLessonWithCourse(slug, lessonId)]);
   if (!result) notFound();
   const { outline, lesson } = result;
   const lessonHref = `/courses/${slug}/lessons/${lessonId}`;
   const open = outline.hasAccess && (outline.preview || isLessonUnlocked(outline.units, outline.progress, lessonId));
-  if (!open || lesson.kind !== "practice" || (lesson.exercises.length === 0 && !lesson.practiceSet)) redirect(lessonHref);
+  const smart = !!lesson.practiceSmart && !!lesson.practiceSet;
+  const manual = !!lesson.practiceManual;
+  if (!open || lesson.kind !== "practice" || (!smart && !manual)) redirect(isPracticeOnly(lesson) ? `/courses/${slug}/lessons` : lessonHref);
 
-  // Generated three-stage practice: the stage path, or one stage built fresh (random) for this run.
-  if (lesson.practiceSet) {
-    const set = lesson.practiceSet;
-    const base = `/courses/${slug}/lessons/${lessonId}/practice`;
+  // A card that is only practice has no lesson page (it redirects here), so "back" goes to the lesson list.
+  const outHref = isPracticeOnly(lesson) ? `/courses/${slug}/lessons` : lessonHref;
+  const base = `/courses/${slug}/lessons/${lessonId}/practice`;
+  const flat = flattenLessons(outline.units);
+  const idx = flat.findIndex((l) => l.id === lessonId);
+  const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
+  const nextHref = next ? `/courses/${slug}/lessons/${next.id}` : null;
+  const wantsManual = (Array.isArray(mode) ? mode[0] : mode) === "manual";
+
+  // Smart (generated) practice: the stage path, or one stage built fresh (random) for this run.
+  if (smart && !wantsManual) {
+    const set = lesson.practiceSet!;
     const [scores, user] = await Promise.all([getStageScores(lessonId), getCurrentUser()]);
     const n = Number(Array.isArray(stageParam) ? stageParam[0] : stageParam);
     if (n === 1 || n === 2 || n === 3) {
@@ -43,14 +53,12 @@ export default async function LessonPracticePage({ params, searchParams }: PageP
       if (user && stage > 1 && (scores.best[stage - 2] ?? -1) < set.pass) redirect(base);
       const weak = user ? await getWeakItems() : {};
       const drills = buildStage(set, stage, `${lessonId}:${randomUUID()}`, weak);
-      return <StageRunner drills={drills} stage={stage} pass={set.pass} base={base} courseSlug={slug} lessonId={lessonId} signedIn={!!user} />;
+      return <StageRunner drills={drills} stage={stage} pass={set.pass} base={base} courseSlug={slug} lessonId={lessonId} signedIn={!!user} nextHref={nextHref} />;
     }
-    return <StagedHub base={base} backHref={lessonHref} best={scores.best} pass={set.pass} signedIn={!!user} letters={set.letters} />;
+    return <StagedHub base={base} backHref={outHref} best={scores.best} pass={set.pass} signedIn={!!user} letters={set.letters} manualHref={manual ? `${base}?mode=manual` : null} manualCount={lesson.exercises.length} nextHref={(scores.best[2] ?? -1) >= set.pass ? nextHref : null} />;
   }
+  if (!manual) redirect(base);
 
-  const flat = flattenLessons(outline.units);
-  const idx = flat.findIndex((l) => l.id === lessonId);
-  const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
   const number = lessonNumbers(flat).get(lessonId) ?? null;
   const title = locale === "en" ? lesson.title_en || lesson.title : lesson.title;
   const { stored, step } = await getPracticeStep(lessonId);
@@ -64,8 +72,8 @@ export default async function LessonPracticePage({ params, searchParams }: PageP
       label={number !== null ? fmt(m.practice.lessonLabel, { n: formatNumber(number, locale) }) : title}
       startStep={step}
       stored={stored}
-      backHref={lessonHref}
-      nextHref={next ? `/courses/${slug}/lessons/${next.id}` : null}
+      backHref={smart ? base : outHref}
+      nextHref={nextHref}
     />
     </SectionTheme>
   );

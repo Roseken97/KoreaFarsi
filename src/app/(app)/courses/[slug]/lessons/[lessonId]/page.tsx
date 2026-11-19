@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { getCourseVideoUrl } from "@/lib/courses/actions";
 import { getLessonWithCourse, isLessonBookmarked } from "@/lib/courses/queries";
-import { flattenLessons, isLessonUnlocked, lessonNumbers } from "@/lib/courses/types";
+import { flattenLessons, isLessonUnlocked, isPracticeOnly, lessonNumbers } from "@/lib/courses/types";
 import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -51,6 +51,9 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       </div>
     );
   }
+
+  // A practice card that is only exercises has no lesson page of its own: straight into the practice.
+  if (isPracticeOnly(lesson) && (lesson.practiceSmart || lesson.practiceManual)) redirect(`/courses/${slug}/lessons/${lessonId}/practice`);
 
   const flat = flattenLessons(outline.units);
   const idx = flat.findIndex((l) => l.id === lessonId);

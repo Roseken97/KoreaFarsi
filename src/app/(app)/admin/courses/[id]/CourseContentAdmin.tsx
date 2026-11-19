@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { formatLength, isTimedPath, lessonMinutesFromMedia } from "@/lib/courses/duration";
 import { readMediaSeconds } from "@/lib/media/duration";
 import { useRouter } from "next/navigation";
@@ -445,17 +446,10 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
               </button>
               {/* Interactive exercises belong to practice cards only (set the card's type to Practice to get them). */}
               {l.kind === "practice" && (
-                <button
-                  onClick={() => {
-                    setAddingLesson(false);
-                    setEditing(null);
-                    setContentFor(null);
-                    setExercisesFor(l.id);
-                  }}
-                  className="text-xs font-medium text-violet"
-                >
-                  Exercises
-                </button>
+                // Practice has its own admin page now (smart + hand-written, each switchable).
+                <Link href={`/admin/practice/${l.id}`} className="text-xs font-medium text-violet">
+                  Practice ↗
+                </Link>
               )}
               <button
                 onClick={() => {

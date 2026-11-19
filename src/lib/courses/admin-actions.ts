@@ -349,3 +349,17 @@ export async function saveLessonPracticeSet(lessonId: string, courseId: string, 
   revalidatePath("/courses", "layout");
   return { ok: true };
 }
+
+/** Switches a practice card's smart and hand-written practice on or off for learners (Admin → Practice). */
+export async function savePracticeModes(lessonId: string, modes: { smart: boolean; manual: boolean }): Promise<{ ok: boolean; error?: string }> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const { data: card } = await store.from("course_lessons").select("kind, course_id").eq("id", lessonId).maybeSingle();
+  if (!card || (card as { kind?: string | null }).kind !== "practice") return { ok: false, error: "not-practice" };
+  const { error } = await store.from("course_lessons").update({ practice_modes: { smart: !!modes.smart, manual: !!modes.manual } }).eq("id", lessonId);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin/practice", "layout");
+  revalidatePath(`/admin/courses/${(card as { course_id: string }).course_id}`);
+  revalidatePath("/courses", "layout");
+  return { ok: true };
+}
