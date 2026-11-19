@@ -1,5 +1,4 @@
 "use server";
-
 import { getProducts } from "@/lib/bookstore/catalog";
 import { isPurchasable, priceFor, type Format } from "@/lib/bookstore/types";
 import { getLocale } from "@/lib/i18n/server";
@@ -64,7 +63,16 @@ export async function submitPurchaseRequest(input: PurchaseRequestInput): Promis
   if (hasCourse && !auth.user) return { ok: false, error: "login" };
   const total = items.reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
 
-  const { error } = await supabase.from("purchase_requests").insert({
+  // Written by the server only (the public API can't insert requests; migration 0070), after the checks above.
+  // A simple limit against flooding: at most 5 requests an hour from one account or one contact.
+  const store = supabaseAdmin();
+  if (!store) return { ok: false, error: "not_configured" };
+  const since = new Date(Date.now() - 3_600_000).toISOString();
+  const recent = auth.user
+    ? await store.from("purchase_requests").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).gte("created_at", since)
+    : await store.from("purchase_requests").select("id", { count: "exact", head: true }).eq("contact", contact).gte("created_at", since);
+  if ((recent.count ?? 0) >= 5) return { ok: false, error: "generic" };
+  const { error } = await store.from("purchase_requests").insert({
     user_id: auth.user?.id ?? null,
     name,
     contact,
