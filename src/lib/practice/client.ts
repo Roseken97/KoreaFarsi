@@ -60,15 +60,19 @@ export function speakKorean(text: string): boolean {
 }
 
 type RecognitionResult = { transcripts: string[]; confidence: number | null };
+type Alt = { transcript: string; confidence: number };
+type SRResult = ArrayLike<Alt> & { isFinal: boolean };
 type SR = {
   lang: string;
+  continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>> }) => void) | null;
+  onresult: ((e: { resultIndex: number; results: ArrayLike<SRResult> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort: () => void;
 };
 
 export function canRecognize() {
@@ -80,30 +84,85 @@ export function canRecognize() {
 /**
  * Listens once for Korean speech. Resolves with what was heard (several guesses) and the engine's confidence,
  * or rejects with the engine's error code ("not-allowed", "no-speech", …). `stop` ends listening early.
+ *
+ * Made forgiving for one-syllable answers, which phones often handle badly:
+ * - interim results are kept, so a short word the engine never "finalises" still counts when listening ends;
+ * - a session that ends almost at once without hearing anything (the mic warming up — often the first try on
+ *   Android) is restarted once on its own, instead of making the learner say it again.
  */
 export function recognizeKorean(): { done: Promise<RecognitionResult>; stop: () => void } {
   const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
   if (!Ctor) return { done: Promise.reject(new Error("unsupported")), stop: () => {} };
-  const rec = new Ctor();
-  rec.lang = "ko-KR";
-  rec.interimResults = false;
-  rec.maxAlternatives = 5;
+  let current: SR | null = null;
+  let stopped = false;
+
   const done = new Promise<RecognitionResult>((resolve, reject) => {
     let settled = false;
-    rec.onresult = (e) => {
-      const alts = Array.from(e.results[0] ?? []);
+    let interim: RecognitionResult | null = null;
+    let retried = false;
+    const finish = (r: RecognitionResult) => {
+      if (settled) return;
       settled = true;
-      resolve({ transcripts: alts.map((a) => a.transcript.trim()), confidence: alts[0]?.confidence || null });
+      resolve(r);
+      try {
+        current?.stop();
+      } catch {}
     };
-    rec.onerror = (e) => {
+    const fail = (code: string) => {
+      if (settled) return;
       settled = true;
-      reject(new Error(e.error));
+      reject(new Error(code));
     };
-    rec.onend = () => {
-      if (!settled) reject(new Error("no-speech"));
+
+    const run = () => {
+      const rec = new Ctor();
+      current = rec;
+      rec.lang = "ko-KR";
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 5;
+      const startedAt = Date.now();
+      rec.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          const alts = Array.from(res);
+          const r = { transcripts: alts.map((a) => a.transcript.trim()).filter(Boolean), confidence: alts[0]?.confidence || null };
+          if (!r.transcripts.length) continue;
+          if (res.isFinal) return finish(r);
+          interim = r;
+        }
+      };
+      rec.onerror = (e) => {
+        // A missed final result: what was heard so far counts.
+        if (interim && (e.error === "no-speech" || e.error === "aborted" || e.error === "network")) return finish(interim);
+        if (e.error === "no-speech" && !retried && !stopped && Date.now() - startedAt < 1500) return; // onend restarts
+        fail(e.error);
+      };
+      rec.onend = () => {
+        if (settled) return;
+        if (interim) return finish(interim);
+        // Ended at once with nothing heard: restart one time, quietly.
+        if (!retried && !stopped && Date.now() - startedAt < 1500) {
+          retried = true;
+          try {
+            return run();
+          } catch {}
+        }
+        fail("no-speech");
+      };
+      rec.start();
     };
+    run();
   });
-  rec.start();
-  return { done, stop: () => rec.stop() };
+
+  return {
+    done,
+    stop: () => {
+      stopped = true;
+      try {
+        current?.stop();
+      } catch {}
+    },
+  };
 }
