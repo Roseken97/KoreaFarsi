@@ -1,4 +1,5 @@
 import type { Exercise } from "@/lib/practice/exercises";
+import type { PracticeSet } from "@/lib/practice/staged";
 
 export type VocabularyEntry = { ko: string; fa: string; en?: string };
 export type SlideContent = { title: string; title_en?: string; body: string; body_en?: string; ko?: string; chart?: "consonants" | "vowels" };
@@ -92,6 +93,8 @@ export type CourseLesson = {
   parts: LessonPart[];
   /** Interactive exercises run by the practice player (empty until migration 0040 or when the card has none). */
   exercises: Exercise[];
+  /** Generated three-stage practice (null: the card uses its hand-written exercises, or none). */
+  practiceSet?: PracticeSet | null;
 };
 
 export type UnitWithLessons = CourseUnit & { lessons: CourseLesson[] };

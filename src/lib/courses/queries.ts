@@ -9,6 +9,7 @@ import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import type { Course, CourseOutline, CourseUnit, CourseLesson, CourseResource, CourseReview, UnitWithLessons } from "./types";
 import { flattenLessons } from "./types";
 import { sanitizeExercises } from "@/lib/practice/exercises";
+import { sanitizeSet } from "@/lib/practice/staged";
 
 /** Courses with "Available" off are left out; an admin preview (`includeHidden`) also gets the ones marked "Preview". */
 export async function getCourses(includeHidden = false): Promise<Course[]> {
@@ -154,7 +155,7 @@ function withoutContent(l: LessonStructure): CourseLesson {
   return { ...l, video_path: null, slides: [], script: null, script_en: null, vocabulary: [], notes: null, materials: [], parts: [], exercises: [] };
 }
 
-type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts" | "exercises">;
+type LessonContent = Pick<CourseLesson, "video_path" | "slides" | "script" | "script_en" | "vocabulary" | "notes" | "materials" | "parts" | "exercises" | "practiceSet">;
 
 /**
  * The teaching material of one lesson. Read with the service role because the public API no longer
@@ -178,7 +179,13 @@ const getLessonContent = cache(async (lessonId: string): Promise<LessonContent |
   if (!data) return null;
   // Read on its own so lessons keep working before migration 0040 adds the column.
   const { data: ex } = await store.from("course_lessons").select("exercises").eq("id", lessonId).maybeSingle();
-  return { ...(data as Omit<LessonContent, "exercises">), exercises: sanitizeExercises((ex as { exercises?: unknown } | null)?.exercises) };
+  // And the generated-practice set on its own too (migration 0066).
+  const { data: ps } = await store.from("course_lessons").select("practice_set").eq("id", lessonId).maybeSingle();
+  return {
+    ...(data as Omit<LessonContent, "exercises" | "practiceSet">),
+    exercises: sanitizeExercises((ex as { exercises?: unknown } | null)?.exercises),
+    practiceSet: sanitizeSet((ps as { practice_set?: unknown } | null)?.practice_set),
+  };
 });
 
 export async function getLessonWithCourse(courseSlug: string, lessonId: string) {
@@ -189,7 +196,7 @@ export async function getLessonWithCourse(courseSlug: string, lessonId: string) 
   // Content only for someone who may open the course; everyone else gets the empty shell and the locked screen.
   const content = outline.hasAccess ? await getLessonContent(lessonId) : null;
   const lesson: CourseLesson = content
-    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [], exercises: content.exercises ?? [] }
+    ? { ...listed, ...content, slides: content.slides ?? [], vocabulary: content.vocabulary ?? [], materials: content.materials ?? [], parts: content.parts ?? [], exercises: content.exercises ?? [], practiceSet: content.practiceSet ?? null }
     : listed;
   return { outline, lesson };
 }

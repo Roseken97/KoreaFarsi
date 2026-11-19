@@ -42,7 +42,7 @@ function arrow(stroke: Stroke) {
  * drawn along it (in order and direction) turns it solid. `onDone` fires after the last stroke; `onMiss` on a
  * wrong line. Below, the writing guide shows the letter growing one stroke at a time.
  */
-export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { strokes: Stroke[]; letter: string; guideLabel: string; onDone: () => void; onMiss: () => void }) {
+export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss, guide = true }: { strokes: Stroke[]; letter: string; guideLabel: string; onDone: () => void; onMiss: () => void; /** false: from memory — no faint letter, no next-stroke hint, no step guide (order and direction still count). */ guide?: boolean }) {
   const box = useRef<SVGSVGElement>(null);
   const [done, setDone] = useState(0);
   const [drawing, setDrawing] = useState<Pt[] | null>(null);
@@ -80,9 +80,9 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
     <div>
       <div className="relative mx-auto aspect-square w-full max-w-[300px] rounded-[28px] bg-gradient-to-br from-white to-(--mu-d) p-5 shadow-[0_20px_40px_-18px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]">
         {/* The finished letter, top corner, like a flash card. */}
-        <span lang="ko" className="absolute -top-4 -start-4 grid size-16 place-items-center rounded-2xl border border-(--mu-d) bg-gradient-to-b from-white to-[#e5d6ff] text-[34px] font-black text-[#5b2db5] shadow-lg">
+        {guide && <span lang="ko" className="absolute -top-4 -start-4 grid size-16 place-items-center rounded-2xl border border-(--mu-d) bg-gradient-to-b from-white to-[#e5d6ff] text-[34px] font-black text-[#5b2db5] shadow-lg">
           {letter}
-        </span>
+        </span>}
         <svg
           ref={box}
           viewBox="0 0 100 100"
@@ -96,13 +96,13 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
         >
           <rect x="1" y="1" width="98" height="98" rx="6" fill="none" stroke="var(--mu-c)" strokeDasharray="2 3" strokeWidth="0.6" />
           <path d="M50 1V99M1 50H99" stroke="var(--mu-d)" strokeDasharray="2 3" strokeWidth="0.5" />
-          {strokes.map((s, i) => (
+          {guide && strokes.map((s, i) => (
             <path key={`g${i}`} d={pathOf(s)} fill="none" stroke="var(--mu-d)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
           ))}
           {strokes.slice(0, done).map((s, i) => (
             <path key={`d${i}`} d={pathOf(s)} fill="none" stroke="var(--mu-t)" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
           ))}
-          {current && (
+          {current && guide && (
             <g>
               <path d={pathOf(current)} fill="none" stroke={miss ? "#f87171" : "var(--mu-b)"} strokeWidth="2.2" strokeDasharray="4 3" strokeLinecap="round" />
               <path d={arrow(current)} fill="none" stroke={miss ? "#f87171" : "var(--mu-t)"} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -113,7 +113,7 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
         </svg>
       </div>
 
-      <div className="mt-5 rounded-3xl border border-(--mu-d) bg-(--mu-e) px-3 py-3">
+      {guide && <div className="mt-5 rounded-3xl border border-(--mu-d) bg-(--mu-e) px-3 py-3">
         <p className="text-center text-[13px] font-bold text-ink-soft">{guideLabel}</p>
         <ol className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5" dir="ltr">
           {strokes.map((_, n) => (
@@ -127,7 +127,7 @@ export function StrokeWriter({ strokes, letter, guideLabel, onDone, onMiss }: { 
             </li>
           ))}
         </ol>
-      </div>
+      </div>}
     </div>
   );
 }

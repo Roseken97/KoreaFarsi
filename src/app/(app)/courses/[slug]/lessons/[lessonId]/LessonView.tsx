@@ -88,7 +88,7 @@ export function LessonView({
 
   // Exercises only count on practice cards. A practice card with exercises is finished by finishing them (the player marks it done). A card that is only exercises
   // shows no video/slides area at all.
-  const hasExercises = lesson.kind === "practice" && lesson.exercises.length > 0;
+  const hasExercises = lesson.kind === "practice" && (lesson.exercises.length > 0 || !!lesson.practiceSet);
   const exercisesOnly =
     hasExercises && !partsMode && !lesson.video_path && lesson.slides.length === 0 && !script && lesson.vocabulary.length === 0 && !lesson.notes;
   const exerciseTypes = EXERCISE_TYPES.filter((type) => lesson.exercises.some((e) => e.type === type));
@@ -275,7 +275,13 @@ export function LessonView({
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold">{m.practice.sectionTitle}</h2>
-              <p className="mt-0.5 text-[13px] text-white/70">{fmt(m.practice.sectionCount, { n: formatNumber(lesson.exercises.length, locale) })}</p>
+              <p className="mt-0.5 text-[13px] text-white/70">
+                {lesson.practiceSet
+                  ? locale === "en"
+                    ? `3 stages · letters ${lesson.practiceSet.letters.join(" ")}`
+                    : `۳ مرحله: آماده‌سازی، ترکیبی، چالش · حروف ${lesson.practiceSet.letters.join(" ")}`
+                  : fmt(m.practice.sectionCount, { n: formatNumber(lesson.exercises.length, locale) })}
+              </p>
             </div>
             {done && (
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#4ade80] to-[#16a34a]">

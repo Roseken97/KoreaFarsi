@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import { Player } from "@/components/practice/Player";
 import { SectionTheme } from "@/components/theme/SectionTheme";
@@ -8,6 +10,10 @@ import { fmt, formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getPracticeStep } from "@/lib/practice/actions";
 import { NOINDEX } from "@/lib/seo";
+import { StagedHub } from "@/components/practice/staged/StagedHub";
+import { StageRunner } from "@/components/practice/staged/StageRunner";
+import { buildStage, type Stage } from "@/lib/practice/staged";
+import { getStageScores, getWeakItems } from "@/lib/practice/staged-actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -15,14 +21,32 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A practice card's interactive exercises, full screen. Only for someone who may open the lesson; otherwise back to it. */
-export default async function LessonPracticePage({ params }: PageProps<"/courses/[slug]/lessons/[lessonId]/practice">) {
+export default async function LessonPracticePage({ params, searchParams }: PageProps<"/courses/[slug]/lessons/[lessonId]/practice">) {
   const { slug, lessonId } = await params;
+  const { stage: stageParam } = await searchParams;
   const [{ m, locale }, result] = await Promise.all([getMessages(), getLessonWithCourse(slug, lessonId)]);
   if (!result) notFound();
   const { outline, lesson } = result;
   const lessonHref = `/courses/${slug}/lessons/${lessonId}`;
   const open = outline.hasAccess && (outline.preview || isLessonUnlocked(outline.units, outline.progress, lessonId));
-  if (!open || lesson.kind !== "practice" || lesson.exercises.length === 0) redirect(lessonHref);
+  if (!open || lesson.kind !== "practice" || (lesson.exercises.length === 0 && !lesson.practiceSet)) redirect(lessonHref);
+
+  // Generated three-stage practice: the stage path, or one stage built fresh (random) for this run.
+  if (lesson.practiceSet) {
+    const set = lesson.practiceSet;
+    const base = `/courses/${slug}/lessons/${lessonId}/practice`;
+    const [scores, user] = await Promise.all([getStageScores(lessonId), getCurrentUser()]);
+    const n = Number(Array.isArray(stageParam) ? stageParam[0] : stageParam);
+    if (n === 1 || n === 2 || n === 3) {
+      const stage = n as Stage;
+      // A stage opens once the one before it is passed (signed-in learners; guests can try every stage).
+      if (user && stage > 1 && (scores.best[stage - 2] ?? -1) < set.pass) redirect(base);
+      const weak = user ? await getWeakItems() : {};
+      const drills = buildStage(set, stage, `${lessonId}:${randomUUID()}`, weak);
+      return <StageRunner drills={drills} stage={stage} pass={set.pass} base={base} courseSlug={slug} lessonId={lessonId} signedIn={!!user} />;
+    }
+    return <StagedHub base={base} backHref={lessonHref} best={scores.best} pass={set.pass} signedIn={!!user} letters={set.letters} />;
+  }
 
   const flat = flattenLessons(outline.units);
   const idx = flat.findIndex((l) => l.id === lessonId);

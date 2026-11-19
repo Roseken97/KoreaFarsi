@@ -7,6 +7,7 @@ import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isMissingColumn, writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import { isLessonKind } from "./lessonKinds";
 import { sanitizeExercises } from "@/lib/practice/exercises";
+import { sanitizeSet } from "@/lib/practice/staged";
 import type { LessonKind } from "./types";
 import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, LessonMaterial, LessonPart, SlideContent, UnitIconKey, VocabularyEntry } from "./types";
 import { courseFiles } from "@/lib/media/store";
@@ -326,4 +327,25 @@ export async function saveLessonExercises(lessonId: string, courseId: string, ex
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath("/courses", "layout");
   return { ok: true, count: clean.length };
+}
+
+/**
+ * Saves (or clears, with null) a practice card's generated-practice set: the letters of the lesson, letters to
+ * review, exercises per stage and the pass mark. The app builds random three-stage exercises from it on every run.
+ */
+export async function saveLessonPracticeSet(lessonId: string, courseId: string, set: unknown): Promise<{ ok: true } | { ok: false; error: "forbidden" | "not-practice" | "empty" | "migration" | "generic" }> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const { data: card } = await store.from("course_lessons").select("kind").eq("id", lessonId).eq("course_id", courseId).maybeSingle();
+  if (!card || (card as { kind?: string | null }).kind !== "practice") return { ok: false, error: "not-practice" };
+  const clean = set === null ? null : sanitizeSet(set);
+  if (set !== null && !clean) return { ok: false, error: "empty" };
+  const { error } = await store.from("course_lessons").update({ practice_set: clean }).eq("id", lessonId).eq("course_id", courseId);
+  if (error) {
+    console.error("[admin/lessons] practice set:", error.message);
+    return { ok: false, error: /practice_set/.test(error.message) ? "migration" : "generic" };
+  }
+  revalidatePath(`/admin/courses/${courseId}`);
+  revalidatePath("/courses", "layout");
+  return { ok: true };
 }

@@ -6,6 +6,7 @@ import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { saveLessonExercises } from "@/lib/courses/admin-actions";
+import { PracticeSetEditor } from "./PracticeSetEditor";
 import type { CourseLesson } from "@/lib/courses/types";
 import { speakKorean } from "@/lib/practice/client";
 import { EXERCISE_TYPES, MAX_EXERCISES, answerOf, sanitizeExercises, type Exercise, type ExerciseType } from "@/lib/practice/exercises";
@@ -187,6 +188,9 @@ export function ExercisesEditor({ lesson, courseId, onClose }: { lesson: CourseL
           Close
         </button>
       </div>
+
+      <PracticeSetEditor lessonId={lesson.id} courseId={courseId} initial={(lesson as unknown as { practice_set?: unknown }).practice_set} />
+      <p className="mt-4 text-xs font-semibold text-ink-soft">Hand-written exercises (used when smart practice is off)</p>
 
       {status && (
         <div className="mt-3">

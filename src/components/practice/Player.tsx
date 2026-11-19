@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+
+const noSubscribe = () => () => {};
 import { CheckIcon, MicIcon } from "@/components/icons";
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -230,7 +232,7 @@ function ExerciseView({ ex, seed, answered, onResult, onNext }: { ex: Exercise; 
   );
 }
 
-function Feedback({ ok, text }: { ok: boolean; text: string }) {
+export function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <div role="status" className={`flex items-center justify-between rounded-full border px-5 py-3.5 ${ok ? "border-[#4ade80] bg-[#dcfce7]" : "border-[#f87171]/40 bg-[#7f1d1d]/35"}`}>
       <span className={`text-[16px] font-bold ${ok ? "text-[#15803d]" : "text-[#dc2626]"}`}>{text}</span>
@@ -241,7 +243,7 @@ function Feedback({ ok, text }: { ok: boolean; text: string }) {
   );
 }
 
-function Tile({ children, highlight = false }: { children: ReactNode; highlight?: boolean }) {
+export function Tile({ children, highlight = false }: { children: ReactNode; highlight?: boolean }) {
   return <span className={`grid size-[64px] place-items-center text-[32px] font-black ${highlight ? glassActive : glass} rounded-2xl ${children === "?" ? "text-[var(--mu-c)]" : ""}`}>{children}</span>;
 }
 
@@ -286,7 +288,7 @@ function ChoiceList({ options, answer, picked, wrong, answered, onPick }: { opti
 }
 
 /** Plays Korean text through the device's voice; tells the learner when the device has none. */
-function SoundButton({ text, autoPlay = false, big = false, small = false }: { text: string; autoPlay?: boolean; big?: boolean; small?: boolean }) {
+export function SoundButton({ text, autoPlay = false, big = false, small = false }: { text: string; autoPlay?: boolean; big?: boolean; small?: boolean }) {
   const { m } = useI18n();
   const [playing, setPlaying] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
@@ -338,10 +340,11 @@ const normalize = (s: string) => s.replace(/[\s.,!?~'"-]/g, "");
  * result screen (what was heard, a score when the engine gives one, a tip). Without speech recognition in the
  * browser, the learner listens, repeats and moves on.
  */
-function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman: string; onResult: (ok: boolean) => void; onNext: () => void }) {
+export function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman: string; onResult: (ok: boolean) => void; onNext: () => void }) {
   const { m, locale } = useI18n();
   const t = m.practice;
-  const [supported] = useState(canRecognize);
+  // Browser-only, read after hydration (the server can't know), so the first render matches.
+  const supported = useSyncExternalStore(noSubscribe, canRecognize, () => false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [heard, setHeard] = useState<Heard | null>(null);
