@@ -28,22 +28,12 @@ export function StagedHub({ base, backHref, best, pass, signedIn, letters, manua
           </Link>
         </header>
 
-        {/* Title art: 연습 in a glass capsule with an orbit ring, headphones on one side and a letter tile on the other. */}
-        <div className="relative mx-auto mt-1 flex h-36 max-w-sm items-center justify-center" dir="ltr" aria-hidden="true">
-          <span className="absolute left-0 top-6 size-24 opacity-95">
-            {(() => {
-              const Art = STAGE_ART[0];
-              return <Art className="size-full" />;
-            })()}
-          </span>
+        {/* Title: 연습 in a glass capsule. */}
+        <div className="relative mx-auto mt-1 flex h-28 max-w-sm items-center justify-center" dir="ltr" aria-hidden="true">
           <span className="relative grid h-24 w-48 place-items-center rounded-[48px] border border-white/80 bg-gradient-to-b from-white/90 to-[#e6edff]/80 shadow-[0_18px_40px_-18px_rgba(47,107,255,.55),inset_0_2px_0_#fff]">
             <span lang="ko" className="text-[52px] leading-none font-black tracking-tight text-[#0f1640]">
               연습
             </span>
-            <span className="absolute -inset-x-5 top-1/2 h-14 -translate-y-1/2 -rotate-6 rounded-[50%] border-[3px] border-[#3b6dff]/70" />
-          </span>
-          <span lang="ko" className="absolute right-1 top-8 grid size-14 rotate-12 place-items-center rounded-2xl border border-white bg-gradient-to-b from-white to-[#e4ecff] text-[28px] font-black text-[#2f6bff] shadow-[0_12px_24px_-12px_rgba(47,107,255,.6)]">
-            {letters[0] ?? "ㄱ"}
           </span>
         </div>
         <h1 className="sr-only">{fa ? "تمرین" : "Practice"}</h1>
