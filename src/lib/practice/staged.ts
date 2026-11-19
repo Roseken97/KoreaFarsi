@@ -1,7 +1,8 @@
 /**
  * Generated practice: the admin picks the letters of a lesson (and earlier letters to review); every run builds a
  * fresh, random set of exercises in three stages, easy to hard:
- *   1. Warm-up & review — guided: hear and pick (with the sound's spelling as a hint), say it, trace it on a guide.
+ *   1. Warm-up & review — every letter of the lesson in turn: hear it and pick it, write it (the letter is shown to
+ *                        copy, no tracing guide), say it. The only guidance is how the app works, the first time.
  *   2. Mixed practice  — no guide: build syllables, match sounds to letters, tell look/sound-alikes apart, write
  *                        without the guide.
  *   3. Challenge       — a scored test: timed listening, writing from the sound alone, building syllables, a speed run.
@@ -25,14 +26,14 @@ export type PracticeSet = {
 };
 
 export type Drill =
-  /** Hear `say`, pick it. `hint` (romanization) is shown in the guided stage. Optional time limit in seconds. */
-  | { type: "listen"; say: string; answer: string; options: string[]; hint?: string; seconds?: number }
+  /** Hear `say`, pick it. Optional time limit in seconds. */
+  | { type: "listen"; say: string; answer: string; options: string[]; seconds?: number }
   /** Same, but the choices are look- and sound-alikes (가 / 카 / 까 / 갸). */
   | { type: "similar"; say: string; answer: string; options: string[] }
   /** Say `text` aloud (speech recognition checks it). */
   | { type: "speak"; text: string; roman: string }
-  /** Write a jamo. `guide`: trace over the strokes; otherwise from memory (only the sound and its name are given). */
-  | { type: "write"; letter: string; guide: boolean }
+  /** Write a jamo, without a tracing guide. `copy`: the letter is shown (stage 1); otherwise only its sound is given. */
+  | { type: "write"; letter: string; copy: boolean }
   /** Consonant + vowel = ? */
   | { type: "combine"; initial: string; vowel: string; options: string[] }
   /** Connect each sound to its syllable. */
@@ -171,10 +172,10 @@ export function buildStage(set: PracticeSet, stage: Stage, seed: string, weak: R
   const cons = [...set.letters, ...set.review].filter(isConsonant);
   const n = set.counts[stage - 1];
 
-  const listen = (opts: { hint?: boolean; seconds?: number } = {}): Drill => {
-    const answer = weighted(sylls, weak, r);
-    const options = shuffle([answer, ...distractors(answer, sylls, 3, r, opts.hint ? "pool" : "mixed")], r);
-    return { type: "listen", say: answer, answer, options, hint: opts.hint ? romanOf(answer) : undefined, seconds: opts.seconds };
+  const listen = (opts: { easy?: boolean; seconds?: number; answer?: string } = {}): Drill => {
+    const answer = opts.answer ?? weighted(sylls, weak, r);
+    const options = shuffle([answer, ...distractors(answer, sylls, 3, r, opts.easy ? "pool" : "mixed")], r);
+    return { type: "listen", say: answer, answer, options, seconds: opts.seconds };
   };
   const similar = (): Drill | null => {
     const withAlikes = sylls.filter((s) => distractors(s, sylls, 3, r, "alike").length >= 2);
@@ -186,7 +187,19 @@ export function buildStage(set: PracticeSet, stage: Stage, seed: string, weak: R
     const text = weighted(sylls, weak, r);
     return { type: "speak", text, roman: romanOf(text) };
   };
-  const write = (guide: boolean): Drill | null => (writable.length ? { type: "write", letter: weighted(writable, weak, r), guide } : null);
+  const write = (copy: boolean): Drill | null => (writable.length ? { type: "write", letter: weighted(writable, weak, r), copy } : null);
+
+  // Stage 1 goes through every letter of the lesson, one by one: hear and pick it, write it, then say it.
+  // The admin's count is a minimum here; every letter is always covered.
+  if (stage === 1) {
+    const sylOf = (l: string) => sylls.find((x) => decompose(x).includes(l)) ?? (isVowel(l) ? syllable("ㅇ", l) : syllable(l, "ㅏ"));
+    const perLetter: Drill[][] = set.letters.map((l) => [listen({ easy: true, answer: sylOf(l) }), ...(LETTERS[l] ? [{ type: "write", letter: l, copy: true } as Drill] : [])]);
+    const out = perLetter.flat();
+    const speaks = set.letters.map((l) => ({ type: "speak", text: sylOf(l), roman: romanOf(sylOf(l)) }) as Drill);
+    // Saying each letter comes after writing them all; at least two, more to reach the admin's count.
+    const room = Math.max(Math.min(2, speaks.length), n - out.length);
+    return [...out, ...shuffle(speaks, r).slice(0, Math.min(room, speaks.length))];
+  }
   const combine = (): Drill | null => {
     const made = sylls.filter((s) => decompose(s)[1] && (cons.includes(decompose(s)[0]) || decompose(s)[0] === "ㅇ"));
     if (!made.length) return null;
@@ -203,9 +216,7 @@ export function buildStage(set: PracticeSet, stage: Stage, seed: string, weak: R
 
   // Each stage cycles through its kinds of exercise so every skill comes up; the order inside is shuffled.
   const plan: (() => Drill | null)[] =
-    stage === 1
-      ? [() => listen({ hint: true }), speak, () => write(true)]
-      : stage === 2
+    stage === 2
         ? [combine, match, similar, () => write(false)]
         : [() => listen({ seconds: 10 }), () => write(false), combine, similar];
   const out: Drill[] = [];
@@ -225,7 +236,7 @@ export function buildStage(set: PracticeSet, stage: Stage, seed: string, weak: R
     if (d && d.type !== "match") out.push(d);
   }
   // Stage 1 opens with listening; the rest is shuffled. Stage 3 ends with the speed run.
-  const ordered = spread(stage === 1 ? [out[0], ...shuffle(out.slice(1), r)] : shuffle(out, r), stage === 1 ? 1 : 0);
+  const ordered = spread(shuffle(out, r), 0);
   if (stage === 3) {
     const s = speed();
     if (s) ordered.splice(ordered.length - 1, 1, s);

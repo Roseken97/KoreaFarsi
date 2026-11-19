@@ -14,7 +14,7 @@ const GROUPS: { label: string; fa: string; chars: string[] }[] = [
   { label: "Double consonants", fa: "صامت‌های مشدد", chars: ["ㄲ", "ㄸ", "ㅃ", "ㅆ", "ㅉ"] },
 ];
 const TYPE_FA: Record<string, string> = { listen: "شنیداری", similar: "حروف مشابه", speak: "گفتاری", write: "نوشتن", combine: "ساخت هجا", match: "اتصال صدا", speed: "سرعت" };
-const STAGE_FA = ["مرحله ۱ · آماده‌سازی (با راهنما)", "مرحله ۲ · ترکیبی (بدون راهنما)", "مرحله ۳ · چالش و ارزیابی"];
+const STAGE_FA = ["مرحله ۱ · آماده‌سازی (همه‌ی حروف، یکی‌یکی)", "مرحله ۲ · ترکیبی", "مرحله ۳ · چالش و ارزیابی"];
 
 /**
  * Smart (generated) practice for a practice card: tap the letters this lesson teaches and the earlier ones to mix
@@ -143,7 +143,7 @@ export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: s
                 {buildStage(clean, st, seed).map((d, i) => (
                   <li key={i} className="rounded-full bg-[#f3f6ff] px-2 py-0.5 text-[11px] text-ink">
                     {TYPE_FA[d.type]}
-                    {d.type === "write" && !d.guide ? " (بدون راهنما)" : ""}: <span lang="ko">{itemsOf(d).join(" ")}</span>
+                    {d.type === "write" ? (d.copy ? " (از روی حرف)" : " (از روی صدا)") : ""}: <span lang="ko">{itemsOf(d).join(" ")}</span>
                   </li>
                 ))}
               </ol>

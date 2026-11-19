@@ -11,7 +11,7 @@ export type StageInfo = { n: 1 | 2 | 3; fa: [string, string]; en: [string, strin
 
 /** The three stages: title + subtitle in both languages, and each one's colours (from the design). */
 export const STAGE_INFO: StageInfo[] = [
-  { n: 1, fa: ["آماده‌سازی و مرور", "با راهنمایی و بازخورد"], en: ["Warm-up & review", "With guidance and feedback"], badge: "bg-[#14b8b0]", card: "from-[#e3f7fb] via-[#eef6ff] to-white", ring: "#14b8b0" },
+  { n: 1, fa: ["آماده‌سازی و مرور", "همه‌ی حروف، یکی‌یکی با بازخورد"], en: ["Warm-up & review", "Every letter, one by one, with feedback"], badge: "bg-[#14b8b0]", card: "from-[#e3f7fb] via-[#eef6ff] to-white", ring: "#14b8b0" },
   { n: 2, fa: ["تمرین ترکیبی", "بدون راهنما"], en: ["Mixed practice", "No guide"], badge: "bg-[#7c5cf0]", card: "from-[#ece6ff] via-[#f3efff] to-white", ring: "#7c5cf0" },
   { n: 3, fa: ["چالش و ارزیابی", "آزمون نهایی و سنجش تسلط"], en: ["Challenge & assessment", "Final test of mastery"], badge: "bg-[#f0607e]", card: "from-[#ffe6ee] via-[#fff1f5] to-white", ring: "#f0607e" },
 ];

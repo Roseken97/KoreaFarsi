@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CheckIcon, HeadphonesIcon, MicIcon, PencilIcon } from "@/components/icons";
 import { formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -148,31 +148,92 @@ function Stepper({ stage, L, nf }: { stage: Stage; L: L; nf: (n: number) => stri
 
 /* ---------- one exercise ---------- */
 
-function DrillView({ d, stage, L, onResult, onNext }: { d: Drill; stage: Stage; L: L; onResult: (ok: boolean) => void; onNext: () => void }) {
-  switch (d.type) {
-    case "listen":
-    case "similar":
-      return <ChoiceDrill d={d} L={L} onResult={onResult} onNext={onNext} />;
-    case "combine":
-      return <ChoiceDrill d={d} L={L} onResult={onResult} onNext={onNext} />;
-    case "speak":
-      return (
-        <div className="mt-4">
-          <SpeakExercise
-            text={d.text}
-            roman={d.roman}
-            onResult={onResult}
-            onNext={onNext}
-          />
-        </div>
-      );
-    case "write":
-      return <WriteDrill letter={d.letter} guide={d.guide} stage={stage} L={L} onResult={onResult} onNext={onNext} />;
-    case "match":
-      return <MatchDrill items={d.items} L={L} onResult={onResult} onNext={onNext} />;
-    case "speed":
-      return <SpeedDrill sequence={d.sequence} pool={d.pool} seconds={d.seconds} L={L} onResult={onResult} onNext={onNext} />;
+function DrillView({ d, L, onResult, onNext }: { d: Drill; stage: Stage; L: L; onResult: (ok: boolean) => void; onNext: () => void }) {
+  const seen = useSeen();
+  const writeTutorial = !seen("write-tutorial");
+  const body = (() => {
+    switch (d.type) {
+      case "listen":
+      case "similar":
+      case "combine":
+        return <ChoiceDrill d={d} L={L} onResult={onResult} onNext={onNext} />;
+      case "speak":
+        return (
+          <div className="mt-4">
+            <SpeakExercise text={d.text} roman={d.roman} onResult={onResult} onNext={onNext} />
+          </div>
+        );
+      case "write":
+        return <WriteDrill letter={d.letter} copy={d.copy} tutorial={writeTutorial} L={L} onResult={onResult} onNext={onNext} />;
+      case "match":
+        return <MatchDrill items={d.items} L={L} onResult={onResult} onNext={onNext} />;
+      case "speed":
+        return <SpeedDrill sequence={d.sequence} pool={d.pool} seconds={d.seconds} L={L} onResult={onResult} onNext={onNext} />;
+    }
+  })();
+  return (
+    <>
+      {!seen(d.type) && <HowTo type={d.type} L={L} />}
+      {body}
+    </>
+  );
+}
+
+/* ---------- first-time tips: how each kind of exercise works (once per device) ---------- */
+
+const SEEN_KEY = "kf_staged_seen";
+const seenListeners = new Set<() => void>();
+function readSeen(): string {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) ?? "";
+  } catch {
+    return "*";
   }
+}
+function markSeen(kind: string) {
+  try {
+    const cur = readSeen();
+    if (cur !== "*" && !cur.split(",").includes(kind)) window.localStorage.setItem(SEEN_KEY, cur ? `${cur},${kind}` : kind);
+  } catch {}
+  seenListeners.forEach((l) => l());
+}
+/** Which tips this device has already shown. On the server everything counts as seen, so nothing flashes in. */
+function useSeen() {
+  const raw = useSyncExternalStore(
+    (l) => {
+      seenListeners.add(l);
+      return () => seenListeners.delete(l);
+    },
+    readSeen,
+    () => "*",
+  );
+  return (kind: string) => raw === "*" || raw.split(",").includes(kind);
+}
+
+const HOW_TO: Record<Drill["type"], [string, string]> = {
+  listen: ["دکمه‌ی پخش را بزن و گوش کن، گزینه‌ای را که شنیدی انتخاب کن، بعد «بررسی پاسخ».", "Tap play and listen, pick what you heard, then Check."],
+  similar: ["گزینه‌ها شبیه هم‌اند؛ با دقت گوش کن (می‌توانی دوباره پخش کنی) و بعد «بررسی پاسخ».", "The choices sound alike: listen closely (replay if you like), then Check."],
+  speak: ["دکمه‌ی میکروفون را بزن و حرف را بلند و واضح بگو. اولین بار مرورگر اجازه‌ی میکروفون می‌خواهد.", "Tap the mic and say it clearly. The first time, the browser asks for the microphone."],
+  write: ["با انگشت روی کادر بنویس: هر خط را به ترتیب و در جهت درست بکش. اپ ترتیب و جهت خط‌ها را بررسی می‌کند.", "Write in the box with your finger, stroke by stroke in the right order and direction — the app checks both."],
+  combine: ["صامت و مصوت را با هم ترکیب کن و هجایی را که می‌سازند انتخاب کن.", "Put the consonant and the vowel together and pick the syllable they make."],
+  match: ["اول روی یک دکمه‌ی صدا بزن تا پخش شود، بعد حرفِ همان صدا را بزن. همه را جفت کن.", "Tap a sound to hear it, then tap its letter. Pair them all."],
+  speed: ["حروف را به همان ترتیبی که بالا نوشته شده، هرچه سریع‌تر بزن. زمان محدود است.", "Tap the letters in the order shown, as fast as you can. Time is limited."],
+};
+
+function HowTo({ type, L }: { type: Drill["type"]; L: L }) {
+  return (
+    <div role="note" className="mt-3 flex items-start gap-3 rounded-2xl border border-[#c9d8ff] bg-[#f3f6ff] px-3.5 py-3">
+      <span className="text-[18px]" aria-hidden="true">
+        💡
+      </span>
+      <p className="flex-1 text-[13px] leading-6 text-[#1f2b66]">
+        <b>{L("این تمرین چطور کار می‌کند؟", "How this works")}</b> {L(HOW_TO[type][0], HOW_TO[type][1])}
+      </p>
+      <button type="button" onClick={() => markSeen(type)} className="shrink-0 rounded-full bg-[#2f6bff] px-3 py-1 text-[12px] font-bold text-white">
+        {L("فهمیدم", "Got it")}
+      </button>
+    </div>
+  );
 }
 
 /** The bottom row of every exercise: a small round button, the main button, and Skip. */
@@ -291,7 +352,6 @@ function ChoiceDrill({ d, L, onResult, onNext }: { d: Extract<Drill, { type: "li
       ) : (
         <PlayBig text={d.say} />
       )}
-      {d.type === "listen" && d.hint && <p className="mt-2 text-center text-[13px] text-ink-soft" dir="ltr">[{d.hint}]</p>}
 
       <div className="mt-6 grid grid-cols-2 gap-3" dir="ltr">
         {d.options.map((o) => {
@@ -358,41 +418,61 @@ function BigTile({ children, hl = false }: { children: ReactNode; hl?: boolean }
   return <span className={`grid size-[68px] place-items-center rounded-2xl border text-[34px] font-black shadow-[0_10px_20px_-14px_rgba(30,40,100,.6)] ${hl ? "border-[#4ade80] bg-[#ecfdf3] text-[#15803d]" : "border-white bg-white text-[#0f1640]"}`}>{children}</span>;
 }
 
-/** Writing: on the guide (stage 1) or from the sound alone (stages 2–3). Three wrong strokes show the answer. */
-function WriteDrill({ letter, guide, stage, L, onResult, onNext }: { letter: string; guide: boolean; stage: Stage; L: L; onResult: (ok: boolean) => void; onNext: () => void }) {
+/**
+ * Writing, never on a tracing guide: in stage 1 the letter is shown to copy, later only its sound is given. The very
+ * first writing exercise a learner meets is the one exception — a walk-through on the guide, to learn how drawing
+ * works in the app. Three wrong strokes offer the guide (and then it doesn't count as right).
+ */
+function WriteDrill({ letter, copy, tutorial, L, onResult, onNext }: { letter: string; copy: boolean; tutorial: boolean; L: L; onResult: (ok: boolean) => void; onNext: () => void }) {
   const info = LETTERS[letter];
   const [misses, setMisses] = useState(0);
   const [done, setDone] = useState(false);
-  const [showGuide, setShowGuide] = useState(guide);
+  const [asked, setShowGuide] = useState(false);
+  const showGuide = tutorial || asked;
   const [round, setRound] = useState(0);
   if (!info) return null;
+  const good = tutorial || (!showGuide && misses <= 1);
   const finish = () => {
     setDone(true);
-    // From memory, it only counts if it needed no help and at most one slip.
-    onResult(guide ? true : !showGuide && misses <= 1);
+    onResult(good);
+  };
+  // The walk-through is used up once the learner moves on.
+  const proceed = () => {
+    if (tutorial) markSeen("write-tutorial");
+    onNext();
   };
   return (
     <div>
       <p className="mt-4 text-center text-[17px] font-bold text-[#121a3f]">
-        {guide ? L(`حرف «${letter}» را با دنبال کردن راهنما بنویسید.`, `Trace «${letter}» following the guide.`) : L("حرفی را که می‌شنوید بدون راهنما بنویسید.", "Write the letter you hear, without the guide.")}
+        {tutorial
+          ? L("آشنایی با نوشتن: این بار خط‌ها را روی راهنما بکش.", "Getting started: trace the strokes on the guide this once.")
+          : copy
+            ? L("این حرف را بدون راهنما بنویسید.", "Write this letter, without a guide.")
+            : L("حرفی را که می‌شنوید بدون راهنما بنویسید.", "Write the letter you hear, without a guide.")}
       </p>
-      {!guide && (
-        <div className="mt-3 flex items-center justify-center gap-3">
-          <button type="button" onClick={() => speakKorean(info.say)} className="grid size-12 place-items-center rounded-full bg-gradient-to-b from-[#4c86ff] to-[#1f4fd6] text-white">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7 4.5v15l12-7.5z" />
-            </svg>
-          </button>
+      <div className="mt-3 flex items-center justify-center gap-3">
+        {copy && !tutorial && (
+          <span lang="ko" className="grid size-14 place-items-center rounded-2xl border border-white bg-white text-[32px] font-black text-[#0f1640] shadow-sm">
+            {letter}
+          </span>
+        )}
+        <button type="button" onClick={() => speakKorean(info.say)} aria-label={L("پخش صدا", "Play")} className="grid size-12 place-items-center rounded-full bg-gradient-to-b from-[#4c86ff] to-[#1f4fd6] text-white">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 4.5v15l12-7.5z" />
+          </svg>
+        </button>
+        {!copy && (
           <span className="text-[14px] text-ink-soft">
             {L("صدای", "Sound")}: <b dir="ltr">[{info.roman}]</b> · {info.fa}
           </span>
-        </div>
-      )}
+        )}
+      </div>
       <div className="mt-4">
         <StrokeWriter key={`${round}-${showGuide}`} strokes={info.strokes} letter={letter} guide={showGuide} guideLabel={L("راهنمای نوشتن", "Writing guide")} onDone={finish} onMiss={() => setMisses((m) => m + 1)} />
       </div>
+      {tutorial && !done && <p className="mt-3 text-center text-[13px] leading-6 text-ink-soft">{L("نقطه‌ی سبز شروع خط است و فلش جهتش را نشان می‌دهد. از تمرین بعد، بدون راهنما و از حافظه می‌نویسی.", "The green dot is where a stroke starts and the arrow its direction. From the next one on, you write from memory.")}</p>}
       {!done && misses > 0 && !showGuide && <p className="mt-3 text-center text-[13px] text-[#b45309]">{L(`ترتیب یا جهت این خط درست نبود (${misses} بار). دوباره بکش.`, `That stroke's order or direction was off (${misses}). Try again.`)}</p>}
-      {done && <Verdict ok={guide || (!showGuide && misses <= 1)} text={guide || (!showGuide && misses <= 1) ? L("عالی نوشتی!", "Well written!") : L("درست شد، ولی با کمک. دفعه‌ی بعد بدون راهنما!", "Done, with help. Next time without!")} />}
+      {done && <Verdict ok={good} text={tutorial ? L("آفرین! حالا طرز نوشتن در اپ را بلدی.", "Nice — now you know how writing works.") : good ? L("عالی نوشتی!", "Well written!") : L("درست شد، ولی با کمک راهنما.", "Done, with the guide's help.")} />}
       <Actions
         L={L}
         left={
@@ -404,17 +484,15 @@ function WriteDrill({ letter, guide, stage, L, onResult, onNext }: { letter: str
         }
         main={
           done ? (
-            <button type="button" onClick={onNext} className={blueBtn}>
+            <button type="button" onClick={proceed} className={blueBtn}>
               {L("ادامه", "Continue")}
             </button>
-          ) : !guide && !showGuide && misses >= 3 ? (
+          ) : !showGuide && misses >= 3 ? (
             <button type="button" onClick={() => setShowGuide(true)} className={`${mainBtn} border border-[#c9d8ff] bg-white text-[#1f4fd6]`}>
               {L("نمایش راهنما", "Show the guide")}
             </button>
           ) : (
-            <span className={`${mainBtn} bg-[#e4ecff] text-[#5a6aa8]`}>
-              {stage === 1 ? L("خط‌ها را به ترتیب بکش", "Draw the strokes in order") : L("از حافظه بنویس", "Write from memory")}
-            </span>
+            <span className={`${mainBtn} bg-[#e4ecff] text-[#5a6aa8]`}>{showGuide ? L("خط‌ها را به ترتیب بکش", "Draw the strokes in order") : L("از حافظه بنویس", "Write from memory")}</span>
           )
         }
         onSkip={
