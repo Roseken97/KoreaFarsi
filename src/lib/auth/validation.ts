@@ -18,6 +18,9 @@ export function validatePassword(m: Messages, locale: Locale, password: string) 
 
 /** Only allow same-origin relative paths as post-auth redirect targets. */
 export function safeNext(next: string | null | undefined, fallback = "/home") {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return fallback;
+  // Only a path on this site. Browsers read "/\\evil.com" (and "/\t/evil.com") like "//evil.com", so backslashes and
+  // control characters are refused too, not just a leading "//".
+  if (!next || !next.startsWith("/") || next.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(next)) return fallback;
+  if (next.length > 512) return fallback;
   return next;
 }

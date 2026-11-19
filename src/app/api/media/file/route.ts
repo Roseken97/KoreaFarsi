@@ -20,10 +20,12 @@ export async function GET(req: Request) {
   }
   const range = req.headers.get("range");
   const upstream = await fetch(target, { headers: range ? { range } : {} });
-  const headers = new Headers({ "cache-control": "private, no-store", "x-content-type-options": "nosniff" });
+  // Served from our own origin, so it must never run as a page: no scripts, and markup types are sent as plain bytes.
+  const headers = new Headers({ "cache-control": "private, no-store", "x-content-type-options": "nosniff", "content-security-policy": "sandbox; default-src 'none'" });
   for (const h of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
     const v = upstream.headers.get(h);
     if (v) headers.set(h, v);
   }
+  if (/html|xml|svg|javascript/i.test(headers.get("content-type") ?? "")) headers.set("content-type", "application/octet-stream");
   return new Response(upstream.body, { status: upstream.status, headers });
 }
