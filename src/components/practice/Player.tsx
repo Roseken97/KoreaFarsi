@@ -340,7 +340,7 @@ const normalize = (s: string) => s.replace(/[\s.,!?~'"-]/g, "");
  * result screen (what was heard, a score when the engine gives one, a tip). Without speech recognition in the
  * browser, the learner listens, repeats and moves on.
  */
-export function SpeakExercise({ text, roman, onResult, onNext }: { text: string; roman: string; onResult: (ok: boolean) => void; onNext: () => void }) {
+export function SpeakExercise({ text, roman, onResult, onNext, extra }: { text: string; roman: string; onResult: (ok: boolean) => void; onNext: () => void; /** Shown under the result (the smart practice's AI feedback on a miss). */ extra?: (heard: { ok: boolean; text: string | null }) => ReactNode }) {
   const { m, locale } = useI18n();
   const t = m.practice;
   // Browser-only, read after hydration (the server can't know), so the first render matches.
@@ -405,6 +405,7 @@ export function SpeakExercise({ text, roman, onResult, onNext }: { text: string;
               <span className="block text-[13px] leading-6 text-ink-soft">{heard.ok ? t.tipGood : t.tipBad}</span>
             </span>
           </div>
+          {extra?.(heard)}
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <PillButton ghost onClick={() => setHeard(null)}>

@@ -27,7 +27,7 @@ export type AiUsageReport = {
   top: TopUser[];
   avgPerDay7: number;
   limits: { ask: number; talk: number; coach: number };
-  models: Record<"ask" | "talk" | "coach" | "vocab", { chosen: string | null; fallback: string }>;
+  models: Record<"ask" | "talk" | "coach" | "vocab" | "practice", { chosen: string | null; fallback: string }>;
   provider: ProviderBalance;
   providerUsage: ProviderUsage;
 };
@@ -108,7 +108,7 @@ export async function getAiUsageReport(): Promise<AiUsageReport | null> {
     top,
     avgPerDay7: Math.round(week.tokens / 7),
     limits: { ask: chatConfig.dailyLimit, talk: chatConfig.talkDailyLimit, coach: chatConfig.coachDailyLimit },
-    models: Object.fromEntries((["ask", "talk", "coach", "vocab"] as const).map((k) => [k, { chosen: chosen[k] ?? null, fallback: defaultModel(k) }])) as AiUsageReport["models"],
+    models: Object.fromEntries((["ask", "talk", "coach", "vocab", "practice"] as const).map((k) => [k, { chosen: chosen[k] ?? null, fallback: defaultModel(k) }])) as AiUsageReport["models"],
     provider,
     providerUsage,
   };

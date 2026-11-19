@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveAiModel, testAiModel } from "@/lib/ai-usage/actions";
 
-type Mode = "ask" | "talk" | "coach" | "vocab";
+type Mode = "ask" | "talk" | "coach" | "vocab" | "practice";
 
 /** Models offered in the picker; "other" lets the admin type any id the provider serves. */
 const PRESETS: { id: string; label: string }[] = [
@@ -18,6 +18,7 @@ const LABEL: Record<Mode, [string, string, string, string]> = {
   ask: ["چت هوشمند", "Smart chat", "پاسخ به سؤال‌ها؛ کیفیت پاسخ مهم است.", "Answers questions; quality matters."],
   talk: ["مکالمه", "Conversation", "نوبت‌های کوتاه و زیاد؛ سرعت و هزینه مهم است.", "Many short turns; speed and cost matter."],
   coach: ["تصحیح صدا و سؤال جمله", "Voice coach", "پاسخ کوتاه و دقیق.", "Short, precise answers."],
+  practice: ["تمرین‌ها (توضیح اشتباه و گزارش)", "Practice (mistake help & reports)", "پاسخ‌های کوتاه فارسی؛ Sonnet یا Haiku کافی است.", "Short answers; Sonnet or Haiku is enough."],
   vocab: ["ساخت واژگان (ادمین)", "Vocabulary drafts (admin)", "متن‌های طولانی و دقیق؛ قوی‌ترین مدل بهتر است.", "Long, careful output; the strongest model is best."],
 };
 

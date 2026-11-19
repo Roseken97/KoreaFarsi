@@ -9,6 +9,7 @@ import { speakKorean } from "@/lib/practice/client";
 import { LETTERS, syllable } from "@/lib/practice/hangul";
 import { itemsOf, type Drill, type Stage } from "@/lib/practice/staged";
 import { saveStageResult } from "@/lib/practice/staged-actions";
+import { explainMistake, stageReport } from "@/lib/practice/ai";
 import { SpeakExercise } from "../Player";
 import { StrokeWriter } from "../StrokeWriter";
 import { BackArrow, PracticeScreen, Ring, roundButton } from "../ui";
@@ -58,7 +59,7 @@ export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, s
   const total = drills.length;
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Record<number, boolean>>({});
-  const [done, setDone] = useState<null | { score: number }>(null);
+  const [done, setDone] = useState<null | { score: number; items: { item: string; wrong: boolean }[] }>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
   const d = drills[index];
 
@@ -69,9 +70,9 @@ export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, s
     const final = { ...results };
     const right = drills.filter((_, i) => final[i]).length;
     const score = Math.round((right / total) * 100);
-    setDone({ score });
+    const items = drills.flatMap((dr, i) => itemsOf(dr).map((item) => ({ item, wrong: !final[i] })));
+    setDone({ score, items });
     if (signedIn) {
-      const items = drills.flatMap((dr, i) => itemsOf(dr).map((item) => ({ item, wrong: !final[i] })));
       saveStageResult({ courseSlug, lessonId, stage, score, items }).then((r) => setSaved(r.ok)).catch(() => setSaved(false));
     }
   }
@@ -100,7 +101,7 @@ export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, s
         <Stepper stage={stage} L={L} nf={nf} />
 
         {done ? (
-          <Finish score={done.score} pass={pass} stage={stage} base={base} saved={saved} signedIn={signedIn} L={L} nf={nf} onRetry={() => location.reload()} />
+          <Finish score={done.score} items={done.items} pass={pass} stage={stage} base={base} saved={saved} signedIn={signedIn} L={L} nf={nf} onRetry={() => location.reload()} />
         ) : (
           <section className="mt-4 rounded-[30px] border border-white/90 bg-white/60 p-4 shadow-[0_20px_50px_-30px_rgba(47,107,255,.55)] backdrop-blur">
             <div className="flex items-center justify-between gap-2">
@@ -114,7 +115,7 @@ export function StageRunner({ drills, stage, pass, base, courseSlug, lessonId, s
                 {nf(index + 1)} / {nf(total)}
               </span>
             </div>
-            <DrillView key={index} d={d} stage={stage} L={L} onResult={result} onNext={next} />
+            <DrillView key={index} d={d} stage={stage} L={L} signedIn={signedIn} onResult={result} onNext={next} />
           </section>
         )}
       </PracticeScreen>
@@ -148,7 +149,7 @@ function Stepper({ stage, L, nf }: { stage: Stage; L: L; nf: (n: number) => stri
 
 /* ---------- one exercise ---------- */
 
-function DrillView({ d, L, onResult, onNext }: { d: Drill; stage: Stage; L: L; onResult: (ok: boolean) => void; onNext: () => void }) {
+function DrillView({ d, L, signedIn, onResult, onNext }: { d: Drill; stage: Stage; L: L; signedIn: boolean; onResult: (ok: boolean) => void; onNext: () => void }) {
   const seen = useSeen();
   const writeTutorial = !seen("write-tutorial");
   const body = (() => {
@@ -156,11 +157,17 @@ function DrillView({ d, L, onResult, onNext }: { d: Drill; stage: Stage; L: L; o
       case "listen":
       case "similar":
       case "combine":
-        return <ChoiceDrill d={d} L={L} onResult={onResult} onNext={onNext} />;
+        return <ChoiceDrill d={d} L={L} signedIn={signedIn} onResult={onResult} onNext={onNext} />;
       case "speak":
         return (
           <div className="mt-4">
-            <SpeakExercise text={d.text} roman={d.roman} onResult={onResult} onNext={onNext} />
+            <SpeakExercise
+              text={d.text}
+              roman={d.roman}
+              onResult={onResult}
+              onNext={onNext}
+              extra={(heard) => (!heard.ok && signedIn ? <WhyBox key={heard.text ?? "-"} kind="speak" answer={d.text} picked={heard.text} signedIn L={L} auto /> : null)}
+            />
           </div>
         );
       case "write":
@@ -301,7 +308,7 @@ function PlayBig({ text, auto = true }: { text: string; auto?: boolean }) {
 }
 
 /** Hear-and-pick, sound-alikes and build-a-syllable: pick, then Check. A time limit (stage 3) answers "wrong" at zero. */
-function ChoiceDrill({ d, L, onResult, onNext }: { d: Extract<Drill, { type: "listen" | "similar" | "combine" }>; L: L; onResult: (ok: boolean) => void; onNext: () => void }) {
+function ChoiceDrill({ d, L, signedIn, onResult, onNext }: { d: Extract<Drill, { type: "listen" | "similar" | "combine" }>; L: L; signedIn: boolean; onResult: (ok: boolean) => void; onNext: () => void }) {
   const answer = d.type === "combine" ? syllable(d.initial, d.vowel) : d.answer;
   const [picked, setPicked] = useState<string | null>(null);
   const [picks, setChecked] = useState<null | boolean>(null);
@@ -378,6 +385,21 @@ function ChoiceDrill({ d, L, onResult, onNext }: { d: Extract<Drill, { type: "li
       </div>
 
       {checked !== null && <Verdict ok={checked} text={checked ? L("آفرین! درست است.", "Correct!") : L(`پاسخ درست: ${answer}`, `Answer: ${answer}`)} />}
+      {checked !== null && d.type === "listen" && d.example && (
+        <div className="mt-3 rounded-2xl border border-white bg-white/80 px-4 py-3 text-start shadow-sm">
+          {d.example.word && (
+            <p className="flex items-center gap-2 text-[14px] text-[#1f2b66]">
+              <span className="text-ink-soft">{L("مثال:", "Example:")}</span>
+              <button type="button" onClick={() => speakKorean(d.example!.word)} lang="ko" className="rounded-lg bg-[#eaf1ff] px-2 py-0.5 text-[20px] font-black text-[#1f4fd6]">
+                🔊 {d.example.word}
+              </button>
+              {d.example.fa && <span>= {d.example.fa}</span>}
+            </p>
+          )}
+          {d.example.tip && <p className="mt-1.5 text-[13px] leading-6 text-ink-soft">💡 {d.example.tip}</p>}
+        </div>
+      )}
+      {checked === false && picked && <WhyBox kind={d.type} answer={answer} picked={picked} signedIn={signedIn} L={L} />}
 
       <Actions
         L={L}
@@ -670,9 +692,88 @@ function SpeedDrill({ sequence, pool, seconds, L, onResult, onNext }: { sequence
   );
 }
 
+/**
+ * "Why?" after a mistake: the AI teacher explains the difference (written once per mistake pair and shared, so most
+ * learners get it instantly). `auto` loads it straight away (speaking); otherwise a button asks for it.
+ */
+function WhyBox({ kind, answer, picked, signedIn, L, auto = false }: { kind: "listen" | "similar" | "combine" | "speak"; answer: string; picked: string | null; signedIn: boolean; L: L; auto?: boolean }) {
+  const { locale } = useI18n();
+  const [state, setState] = useState<{ busy: boolean; text: string | null; error: string | null }>({ busy: false, text: null, error: null });
+  const started = useRef(false);
+  const load = useCallback(async () => {
+    if (started.current) return;
+    started.current = true;
+    setState({ busy: true, text: null, error: null });
+    const r = await explainMistake({ kind, answer, picked, locale }).catch(() => ({ ok: false as const, error: "unavailable" as const }));
+    setState(
+      r.ok
+        ? { busy: false, text: r.text, error: null }
+        : { busy: false, text: null, error: r.error === "limit" ? L("سهمیه‌ی توضیح هوش مصنوعی امروز تمام شده؛ فردا دوباره.", "Today's AI help is used up; back tomorrow.") : r.error === "auth" ? L("برای توضیح هوش مصنوعی وارد حساب شو.", "Sign in for AI help.") : L("الان توضیح در دسترس نیست.", "Help isn't available right now.") },
+    );
+  }, [kind, answer, picked, locale, L]);
+  useEffect(() => {
+    if (auto && signedIn) void load();
+  }, [auto, signedIn, load]);
+  if (!signedIn && !auto) return null;
+  if (!state.busy && !state.text && !state.error)
+    return (
+      <button type="button" onClick={load} className="mx-auto mt-3 flex items-center gap-2 rounded-full border border-[#c9d8ff] bg-white px-4 py-2 text-[14px] font-bold text-[#1f4fd6] shadow-sm">
+        <span aria-hidden="true">✨</span> {L("چرا؟ توضیح بده", "Why? Explain")}
+      </button>
+    );
+  return (
+    <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-[#d9ccff] bg-gradient-to-br from-[#f4efff] to-[#eef3ff] px-3.5 py-3 text-start">
+      <span className="text-[18px]" aria-hidden="true">
+        ✨
+      </span>
+      <p className="flex-1 text-[13.5px] leading-7 text-[#1f2b66]">{state.busy ? L("معلم هوش مصنوعی دارد توضیح می‌نویسد…", "The AI teacher is writing…") : (state.text ?? state.error)}</p>
+    </div>
+  );
+}
+
 /* ---------- the end of a stage ---------- */
 
-function Finish({ score, pass, stage, base, saved, signedIn, L, nf, onRetry }: { score: number; pass: number; stage: Stage; base: string; saved: boolean | null; signedIn: boolean; L: L; nf: (n: number) => string; onRetry: () => void }) {
+/** The AI teacher's note at the end of a stage (and tomorrow's review in the planner, when there's a plan). */
+function StageReport({ stage, score, pass, items, L }: { stage: Stage; score: number; pass: number; items: { item: string; wrong: boolean }[]; L: L }) {
+  const { locale } = useI18n();
+  const [r, setR] = useState<{ text: string; weak: string[]; planner: boolean } | "busy" | "none">("busy");
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    stageReport({ stage, score, pass, items, locale })
+      .then((x) => setR(x.ok ? { text: x.text, weak: x.weak, planner: x.planner } : "none"))
+      .catch(() => setR("none"));
+  }, [stage, score, pass, items, locale]);
+  if (r === "none") return null;
+  return (
+    <div className="mt-5 w-full rounded-2xl border border-[#d9ccff] bg-gradient-to-br from-[#f4efff] to-[#eef3ff] px-4 py-3.5 text-start">
+      <p className="flex items-center gap-2 text-[14px] font-black text-[#1f2b66]">
+        <span aria-hidden="true">✨</span> {L("یادداشت معلم هوش مصنوعی", "Your AI teacher's note")}
+      </p>
+      {r === "busy" ? (
+        <p className="mt-2 text-[13px] text-ink-soft">{L("در حال بررسی نتیجه‌ات…", "Looking at your results…")}</p>
+      ) : (
+        <>
+          <p className="mt-2 text-[13.5px] leading-7 text-[#1f2b66]">{r.text}</p>
+          {r.weak.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="text-[12px] text-ink-soft">{L("برای مرور:", "To review:")}</span>
+              {r.weak.map((w) => (
+                <span key={w} lang="ko" className="rounded-lg bg-white px-2 py-0.5 text-[16px] font-black text-[#f0607e] shadow-sm">
+                  {w}
+                </span>
+              ))}
+            </div>
+          )}
+          {r.planner && <p className="mt-2 text-[12px] font-semibold text-[#16876e]">📅 {L("یک مرور ۱۰ دقیقه‌ای برای فردا به برنامه‌ریزت اضافه شد.", "A 10-minute review was added to tomorrow in your planner.")}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Finish({ score, items, pass, stage, base, saved, signedIn, L, nf, onRetry }: { score: number; items: { item: string; wrong: boolean }[]; pass: number; stage: Stage; base: string; saved: boolean | null; signedIn: boolean; L: L; nf: (n: number) => string; onRetry: () => void }) {
   const ok = score >= pass;
   const info = STAGE_INFO[stage - 1];
   return (
@@ -695,6 +796,7 @@ function Finish({ score, pass, stage, base, saved, signedIn, L, nf, onRetry }: {
             : L("درس بعدی باز شد.", "The next lesson is open.")
           : L(`برای باز شدن مرحله‌ی بعد نمره‌ی ${nf(pass)}٪ لازم است. سؤال‌ها هر بار تازه ساخته می‌شوند و حروفی که اشتباه کردی بیشتر می‌آیند.`, `${pass}% opens the next stage. Each run is new, and the letters you missed come up more.`)}
       </p>
+      {signedIn && <StageReport stage={stage} score={score} pass={pass} items={items} L={L} />}
       {signedIn && saved === false && <p className="mt-2 text-[12px] text-[#b45309]">{L("نتیجه ذخیره نشد.", "The result wasn't saved.")}</p>}
       {!signedIn && <p className="mt-2 text-[12px] text-ink-soft">{L("برای ذخیره‌ی پیشرفت وارد حساب شو.", "Sign in to save your progress.")}</p>}
       <div className="mt-6 grid w-full gap-3">

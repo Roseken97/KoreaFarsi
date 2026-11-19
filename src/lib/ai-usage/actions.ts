@@ -21,7 +21,7 @@ export async function saveAiBudget(input: { tokens: number; note: string; resetC
   return { ok: true };
 }
 
-const MODES = ["ask", "talk", "coach", "vocab"] as const;
+const MODES = ["ask", "talk", "coach", "vocab", "practice"] as const;
 type Mode = (typeof MODES)[number];
 
 /** Sets the model one part of the app uses. An empty model goes back to the default. */

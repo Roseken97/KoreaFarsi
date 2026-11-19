@@ -23,11 +23,15 @@ export type PracticeSet = {
   counts: [number, number, number];
   /** Score (0–100) a stage needs to open the next one. */
   pass: number;
+  /** Per lesson letter: an example word (Hangul + Persian meaning) and a pronunciation tip; AI-drafted, admin-checked. */
+  extras?: Record<string, LetterExtra>;
 };
 
+export type LetterExtra = { word: string; fa: string; tip: string };
+
 export type Drill =
-  /** Hear `say`, pick it. Optional time limit in seconds. */
-  | { type: "listen"; say: string; answer: string; options: string[]; seconds?: number }
+  /** Hear `say`, pick it. Optional time limit in seconds; `example` (stage 1) is shown after the answer. */
+  | { type: "listen"; say: string; answer: string; options: string[]; seconds?: number; example?: LetterExtra & { letter: string } }
   /** Same, but the choices are look- and sound-alikes (가 / 카 / 까 / 갸). */
   | { type: "similar"; say: string; answer: string; options: string[] }
   /** Say `text` aloud (speech recognition checks it). */
@@ -77,8 +81,18 @@ export function sanitizeSet(raw: unknown): PracticeSet | null {
   const review = jamo(r.review).filter((x) => !letters.includes(x));
   const c = Array.isArray(r.counts) ? r.counts : [];
   const count = (i: number) => Math.max(3, Math.min(20, Math.round(Number(c[i]) || DEFAULT_SET.counts[i])));
-  const pass = Math.max(0, Math.min(100, Math.round(Number(r.pass) || DEFAULT_SET.pass)));
-  return { letters, review, counts: [count(0), count(1), count(2)], pass };
+  const rawPass = r.pass === undefined || r.pass === null || r.pass === "" ? NaN : Number(r.pass);
+  const pass = Math.max(0, Math.min(100, Math.round(rawPass)));
+  const extras: Record<string, LetterExtra> = {};
+  const rawExtras = r.extras && typeof r.extras === "object" ? (r.extras as Record<string, unknown>) : {};
+  for (const l of letters) {
+    const e = rawExtras[l] as Record<string, unknown> | undefined;
+    if (!e) continue;
+    const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    const word = text(e.word, 12), fa = text(e.fa, 60), tip = text(e.tip, 220);
+    if (word || tip) extras[l] = { word: /^[\uac00-\ud7a3\s]*$/.test(word) ? word : "", fa, tip };
+  }
+  return { letters, review, counts: [count(0), count(1), count(2)], pass: Number.isFinite(pass) ? pass : DEFAULT_SET.pass, ...(Object.keys(extras).length ? { extras } : {}) };
 }
 
 /* ---------- seeded randomness ---------- */
@@ -193,7 +207,12 @@ export function buildStage(set: PracticeSet, stage: Stage, seed: string, weak: R
   // The admin's count is a minimum here; every letter is always covered.
   if (stage === 1) {
     const sylOf = (l: string) => sylls.find((x) => decompose(x).includes(l)) ?? (isVowel(l) ? syllable("ㅇ", l) : syllable(l, "ㅏ"));
-    const perLetter: Drill[][] = set.letters.map((l) => [listen({ easy: true, answer: sylOf(l) }), ...(LETTERS[l] ? [{ type: "write", letter: l, copy: true } as Drill] : [])]);
+    const withExample = (l: string): Drill => {
+      const d = listen({ easy: true, answer: sylOf(l) });
+      const ex = set.extras?.[l];
+      return ex && d.type === "listen" ? { ...d, example: { ...ex, letter: l } } : d;
+    };
+    const perLetter: Drill[][] = set.letters.map((l) => [withExample(l), ...(LETTERS[l] ? [{ type: "write", letter: l, copy: true } as Drill] : [])]);
     const out = perLetter.flat();
     const speaks = set.letters.map((l) => ({ type: "speak", text: sylOf(l), roman: romanOf(sylOf(l)) }) as Drill);
     // Saying each letter comes after writing them all; at least two, more to reach the admin's count.

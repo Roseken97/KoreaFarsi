@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Notice } from "@/components/ui/Notice";
 import { saveLessonPracticeSet } from "@/lib/courses/admin-actions";
+import { draftLetterExtras } from "@/lib/practice/ai-admin";
 import { LETTERS } from "@/lib/practice/hangul";
 import { DEFAULT_SET, STAGES, buildStage, itemsOf, sanitizeSet, syllablesOf, type PracticeSet } from "@/lib/practice/staged";
 
@@ -28,6 +29,19 @@ export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: s
   const [seed, setSeed] = useState("admin-preview");
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [drafting, setDrafting] = useState(false);
+
+  async function draft() {
+    setDrafting(true);
+    setStatus(null);
+    const r = await draftLetterExtras(set.letters);
+    setDrafting(false);
+    if (!r.ok) return setStatus({ tone: "error", text: `ساخت با هوش مصنوعی انجام نشد: ${r.error}` });
+    setSet((s) => ({ ...s, extras: { ...(s.extras ?? {}), ...r.extras } }));
+    setStatus({ tone: "success", text: "پیش‌نویس ساخته شد. بررسی و در صورت نیاز اصلاح کنید، بعد «ذخیره‌ی تغییرات»." });
+  }
+  const setExtra = (l: string, field: "word" | "fa" | "tip", v: string) =>
+    setSet((s) => ({ ...s, extras: { ...(s.extras ?? {}), [l]: { word: "", fa: "", tip: "", ...(s.extras?.[l] ?? {}), [field]: v } } }));
 
   const toggle = (field: "letters" | "review", ch: string) =>
     setSet((s) => {
@@ -105,6 +119,36 @@ export function PracticeSetEditor({ lessonId, courseId, initial }: { lessonId: s
       <p className="mt-2 text-[11px] text-ink-soft">
         <span className="me-1 inline-block size-2.5 rounded-sm bg-[#2f6bff]" /> حرف این درس · <span className="mx-1 inline-block size-2.5 rounded-sm bg-[#efe9ff] ring-1 ring-[#7c5cf0]" /> مرور (از درس‌های قبل) — هر حرف را بزنید: یک بار «این درس»، دوباره «مرور»، دوباره خالی.
       </p>
+
+      {set.letters.length > 0 && (
+        <div className="mt-4 rounded-field bg-white p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[12px] font-semibold text-ink">کلمه‌ی نمونه و نکته‌ی تلفظ هر حرف (اختیاری)</p>
+              <p className="text-[11px] text-ink-soft">در مرحله‌ی ۱، بعد از جواب هر حرف به زبان‌آموز نشان داده می‌شود.</p>
+            </div>
+            <button type="button" onClick={draft} disabled={drafting} className="shrink-0 rounded-full bg-gradient-to-b from-[#8b5cf6] to-[#6d28d9] px-3.5 py-1.5 text-[12px] font-semibold text-white disabled:opacity-50">
+              {drafting ? "در حال ساخت…" : "✨ ساخت با هوش مصنوعی"}
+            </button>
+          </div>
+          <div className="mt-2 space-y-2">
+            {set.letters.map((l) => {
+              const e = set.extras?.[l];
+              return (
+                <div key={l} className="grid grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-1.5">
+                  <span lang="ko" className="grid h-9 place-items-center rounded-lg bg-[#2f6bff] text-[18px] font-black text-white">
+                    {l}
+                  </span>
+                  <input lang="ko" dir="ltr" value={e?.word ?? ""} onChange={(ev) => setExtra(l, "word", ev.target.value)} placeholder="가방" className="w-full min-w-0 rounded-lg border border-line px-2 py-1.5 text-sm" />
+                  <input value={e?.fa ?? ""} onChange={(ev) => setExtra(l, "fa", ev.target.value)} placeholder="معنی (کیف)" className="w-full min-w-0 rounded-lg border border-line px-2 py-1.5 text-sm" />
+                  <span />
+                  <textarea value={e?.tip ?? ""} onChange={(ev) => setExtra(l, "tip", ev.target.value)} rows={2} placeholder="نکته‌ی تلفظ برای فارسی‌زبان‌ها" className="col-span-2 w-full min-w-0 rounded-lg border border-line px-2 py-1.5 text-[13px]" />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {STAGES.map((st, i) => (

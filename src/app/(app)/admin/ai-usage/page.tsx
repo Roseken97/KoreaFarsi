@@ -7,6 +7,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { appAdminAccess } from "../guard";
 import { BudgetForm } from "./BudgetForm";
 import { ModelsForm } from "./ModelsForm";
+import { PRACTICE_AI_DAILY } from "@/lib/practice/ai-limits";
 import { ProviderProbe } from "./ProviderProbe";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,10 @@ const MODE_LABEL: Record<string, [string, string]> = {
   ask: ["چت هوشمند", "Smart chat"],
   talk: ["مکالمه", "Conversation"],
   coach: ["تصحیح صدا و سؤال جمله", "Voice coach"],
+  practice: ["تمرین‌ها (توضیح و گزارش)", "Practice (help & reports)"],
   vocab: ["ساخت واژگان (ادمین)", "Vocabulary drafts (admin)"],
 };
-const MODE_COLOR: Record<string, string> = { ask: "bg-blush", talk: "bg-indigo-deep", coach: "bg-teal", vocab: "bg-gold-deep" };
+const MODE_COLOR: Record<string, string> = { ask: "bg-blush", talk: "bg-indigo-deep", coach: "bg-teal", practice: "bg-sky", vocab: "bg-gold-deep" };
 
 /** Admin → AI usage: tokens used, what's left of the budget, who used the AI, and the provider's own balance if it reports one. */
 export default async function AiUsagePage() {
@@ -272,7 +274,7 @@ export default async function AiUsagePage() {
                 <td className="py-2">{MODE_LABEL[k][fa ? 0 : 1]}</td>
                 <td className="py-2 text-end">{num(r.modes30[k]?.calls ?? 0)}</td>
                 <td className="py-2 text-end">{short(r.modes30[k]?.tokens ?? 0)}</td>
-                <td className="py-2 text-end text-ink-soft">{k === "vocab" ? "—" : num(r.limits[k as "ask" | "talk" | "coach"])}</td>
+                <td className="py-2 text-end text-ink-soft">{k === "vocab" ? "—" : k === "practice" ? num(PRACTICE_AI_DAILY) : num(r.limits[k as "ask" | "talk" | "coach"])}</td>
               </tr>
             ))}
           </tbody>
