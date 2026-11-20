@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BellIcon, GlobeIcon, PaletteIcon, ShieldIcon } from "@/components/icons";
+import { BellIcon, GlobeIcon, PaletteIcon, ShieldIcon, TrashIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow, RowContent } from "@/components/ui/ListRow";
 import { getMessages } from "@/lib/i18n/server";
@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** App Settings. Language and Sounds work; the rest state their status honestly. */
 export default async function SettingsPage() {
-  const { m } = await getMessages();
+  const { m, locale } = await getMessages();
+  const fa = locale !== "en";
   const t = m.account.settingsPage;
   const rows = [
     { Icon: BellIcon, ...t.notifications },
@@ -39,6 +40,15 @@ export default async function SettingsPage() {
               <RowContent Icon={Icon} title={title} body={body} badge={m.account.soonBadge} wrap />
             </li>
           ))}
+        </ListGroup>
+        <ListGroup>
+          <ListRow
+            href="/account/delete"
+            Icon={TrashIcon}
+            title={fa ? "حذف حساب کاربری" : "Delete account"}
+            body={fa ? "پاک کردن همیشگی حساب و همه‌ی اطلاعات آن" : "Permanently remove your account and its data"}
+            tone="bg-danger-soft text-danger"
+          />
         </ListGroup>
       </div>
     </div>
