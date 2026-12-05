@@ -10,7 +10,7 @@ import { ProfileSetupPanel } from "@/components/planner/ProfileSetupPanel";
 import { WeeklyPanel } from "@/components/planner/WeeklyPanel";
 import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { getCourseMinutes, getCourses } from "@/lib/courses/queries";
+import { getPlannerSetupData } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
 import { getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
@@ -43,15 +43,12 @@ export default async function PlannerPage(props: PageProps<"/planner">) {
     // Caught here (instead of letting it reach app/error.tsx), production doesn't
     // redact the message — this is the only way to see what's actually failing
     // before the shared data fetch even gets to a tab-specific Suspense boundary.
-    const message = err instanceof Error ? err.message : String(err);
-    const stack = err instanceof Error ? err.stack : undefined;
     console.error("[planner] page-level failure:", err);
     return (
       <div className="max-w-3xl p-4">
-        <div className="rounded-card border border-dashed border-danger/40 bg-danger-soft p-5 text-sm text-danger" dir="ltr">
+        <div className="rounded-card border border-dashed border-danger/40 bg-danger-soft p-5 text-sm text-danger">
           <p className="font-semibold">Planner failed to load.</p>
-          <p className="mt-1 break-words">{message}</p>
-          {stack && <pre className="mt-3 overflow-x-auto whitespace-pre-wrap text-[10px] opacity-70">{stack}</pre>}
+          <p className="mt-1">Please refresh and try again.</p>
         </div>
       </div>
     );
@@ -126,8 +123,7 @@ async function PlannerPanel({
 }
 
 async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
-  const courses = await getCourses();
-  const courseMinutes = await getCourseMinutes(courses.map((c) => c.id));
+  const { courses, courseMinutes } = await getPlannerSetupData();
   return <ProfileSetupPanel profile={profile} courses={courses} courseMinutes={courseMinutes} />;
 }
 
