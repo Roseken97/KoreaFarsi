@@ -182,8 +182,8 @@ export function ProfileSetupPanel({
         </fieldset>
 
         <div className="sticky bottom-24 z-10 mt-1 flex items-center gap-2 rounded-hero border border-line/70 bg-white/85 p-2 shadow-soft backdrop-blur-md">
-          {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-10 w-[30%] shrink-0 whitespace-nowrap rounded-full! border border-line/70 bg-white/60 px-3 text-sm text-ink-soft shadow-soft hover:bg-white">بازگشت</Button>}
-          <Button type="submit" loading={loading} className="h-11 min-w-0 flex-1 whitespace-nowrap rounded-full! bg-violet px-4 text-sm shadow-[0_12px_24px_-14px_rgb(76_95_181/0.9)]">
+          {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-11 min-w-0 flex-1 whitespace-nowrap rounded-full! border border-line/70 bg-white/60 px-3 text-sm text-ink-soft shadow-soft hover:bg-white">بازگشت</Button>}
+          <Button type="submit" loading={loading} className="h-11 min-w-0 flex-1 whitespace-nowrap rounded-full! bg-violet px-3 text-sm shadow-[0_12px_24px_-14px_rgb(76_95_181/0.9)]">
             {step < 5 ? "بعدی" : "ساخت برنامه"}
             {!loading && <ChevronIcon width={18} height={18} className="rotate-180" />}
           </Button>
