@@ -33,6 +33,10 @@ function PanelSkeleton() {
   return <div className="h-48 animate-pulse rounded-card bg-surface shadow-soft" />;
 }
 
+function VocabSkeleton() {
+  return <div className="h-36 animate-pulse rounded-hero bg-violet-soft shadow-soft" aria-hidden="true" />;
+}
+
 /** Planner: a 4-page carousel (Profile setup, Daily, Weekly, Monthly), themed by the season/holiday on the system date. */
 export default async function PlannerPage(props: PageProps<"/planner">) {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/planner");
@@ -80,7 +84,9 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
       </div>
 
       <div className="mb-5">
-        <VocabReviewCard locale={locale} />
+        <Suspense fallback={<VocabSkeleton />}>
+          <VocabReviewCard locale={locale} />
+        </Suspense>
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>
