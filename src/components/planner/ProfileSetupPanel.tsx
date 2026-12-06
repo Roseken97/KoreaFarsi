@@ -56,7 +56,7 @@ export function ProfileSetupPanel({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (step < 4) {
+    if (step < 5) {
       setStep((current) => current + 1);
       return;
     }
@@ -87,10 +87,10 @@ export function ProfileSetupPanel({
         </div>
         <div className="relative mt-5 flex items-center justify-between text-xs font-semibold text-ink-soft">
           <span>{locale === "en" ? "Personalize your plan" : "برنامه‌ات را شخصی‌سازی کن"}</span>
-          <span>{step + 1}/5</span>
+          <span>{step + 1}/6</span>
         </div>
         <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${((step + 1) / 5) * 100}%` }} />
+          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${((step + 1) / 6) * 100}%` }} />
         </div>
       </div>
 
@@ -194,7 +194,11 @@ export function ProfileSetupPanel({
           <div className="mb-3 grid gap-2">
             {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
           </div>
-          <div className="mt-5 rounded-hero border border-line/60 bg-white/35 p-4"><p className="mb-4 text-[16px] font-bold leading-8 text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
+        </fieldset>
+
+        <fieldset className={`${step === 5 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
+          <div className="mb-4 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-8 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={16} height={16} /></span>کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</div>
+          <div className="rounded-hero border border-line/60 bg-white/35 p-4"><p className="mb-4 text-[16px] font-bold leading-8 text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
           <div className="grid grid-cols-2 gap-2">
             {TASK_CATEGORIES.map((c) => {
               const Icon = CATEGORY_ICON[c];
@@ -217,6 +221,7 @@ export function ProfileSetupPanel({
               );
             })}
           </div></div>
+
         </fieldset>
 
         <div className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
