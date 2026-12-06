@@ -22,7 +22,9 @@ export function isAdminEmail(email: string | null | undefined) {
  * ADMIN_MFA=off switches this off, as a break-glass if the authenticator is lost.
  */
 export function adminMfaRequired() {
-  return process.env.ADMIN_MFA !== "off";
+  // A break-glass bypass is allowed only during local development. Production
+  // admin access must always reach aal2.
+  return process.env.NODE_ENV === "production" ? true : process.env.ADMIN_MFA !== "off";
 }
 
 /** The environment allowlist is a bootstrap path for the first superadmin only. */
