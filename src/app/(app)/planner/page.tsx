@@ -69,15 +69,12 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
   return (
     <div className="animate-fade-up max-w-3xl">
       <PageHeader />
-      <div
-        className="mb-5 flex items-center justify-between rounded-card p-4"
-        style={{ backgroundImage: theme.gradient }}
-      >
+      <div className="mb-4 flex items-center justify-between rounded-hero bg-gradient-to-l from-clay-soft via-violet-soft to-gold-soft p-5 shadow-soft">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-ink">{m.planner.title}</h1>
-          <p className="mt-0.5 text-sm text-ink-soft">{m.planner.subtitle}</p>
+          <h1 className="font-display text-3xl font-black text-ink">برنامه‌ریز</h1>
+          <p className="mt-1 text-sm text-ink-soft">برنامه‌ی مطالعه‌ای متناسب با زمان و هدف واقعی تو</p>
         </div>
-        <span className="rounded-full bg-surface/80 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">{theme.label}</span>
+        <span className="rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-soft">{theme.label}</span>
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>
