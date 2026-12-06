@@ -36,7 +36,7 @@ export function PlannerCarousel({
   return (
     <div>
       <div className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="grid grid-cols-5 gap-0.5 rounded-full bg-cream-deep p-1">
+        <div className="grid grid-cols-4 gap-0.5 rounded-full bg-cream-deep p-1 shadow-soft">
           {PLANNER_TABS.map((tab, i) => (
             <button
               key={tab}
@@ -44,7 +44,7 @@ export function PlannerCarousel({
               onClick={() => go(i)}
               aria-current={tab === active ? "page" : undefined}
               className={`min-w-0 truncate rounded-full px-1.5 py-1.5 text-[11px] font-medium transition ${
-                tab === active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"
+                tab === active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:bg-surface/60 hover:text-ink"
               }`}
             >
               {labels[tab]}
