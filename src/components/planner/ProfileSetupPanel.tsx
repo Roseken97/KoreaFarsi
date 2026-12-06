@@ -75,7 +75,7 @@ export function ProfileSetupPanel({
     <div className="flex flex-col gap-5">
       <div className="relative overflow-hidden rounded-card bg-gradient-to-br from-violet-soft via-surface to-gold-soft p-5 shadow-soft">
         <div className="absolute -end-8 -top-10 size-32 rounded-full bg-white/45 blur-2xl" aria-hidden="true" />
-        <div className="relative flex items-center gap-3">
+        <div className="relative flex items-center gap-3"><div className="absolute -end-1 -top-8 size-28 overflow-hidden rounded-full bg-white/50 p-2 shadow-soft"><img src="/vocab/robot.webp" alt="" className="size-full object-contain" /></div>
           <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={56} className="shadow-soft" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-lg font-semibold">{profile?.name ?? profile?.user.email ?? "—"}</p>
