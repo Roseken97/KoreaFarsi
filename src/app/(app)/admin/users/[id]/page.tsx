@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Notice } from "@/components/ui/Notice";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
-import { isAdminEmail } from "@/lib/admin";
+import { getAdminUser, isAdminEmail, type AdminRole } from "@/lib/admin";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -28,7 +28,13 @@ export default async function UserDetailPage(props: PageProps<"/admin/users/[id]
   }
 
   const store = supabaseAdmin()!;
-  const [detail, callerIsCreator, { data: products }] = await Promise.all([getUserDetail(store, id), isCreator(), store.from("products").select("id, title").eq("is_available", true).order("sort_order", { ascending: true })]);
+  const [detail, callerIsCreator, { data: products }, caller, { data: roleRow }] = await Promise.all([
+    getUserDetail(store, id),
+    isCreator(),
+    store.from("products").select("id, title").eq("is_available", true).order("sort_order", { ascending: true }),
+    getAdminUser(),
+    store.from("admin_roles").select("role").eq("user_id", id).maybeSingle(),
+  ]);
   if (!detail) notFound();
-  return <UserDetailView detail={detail} id={id} products={(products ?? []) as { id: string; title: string }[]} protectedAccount={isAdminEmail(detail.row.email)} callerIsCreator={callerIsCreator} />;
+  return <UserDetailView detail={detail} id={id} products={(products ?? []) as { id: string; title: string }[]} protectedAccount={isAdminEmail(detail.row.email)} callerIsCreator={callerIsCreator} callerRole={caller?.adminRole ?? null} targetRole={(roleRow?.role as AdminRole | undefined) ?? null} />;
 }

@@ -14,16 +14,16 @@ export type ControlResult = { ok: true } | { ok: false; error: "forbidden" | "se
 const CATEGORIES: TicketCategory[] = ["technical", "billing", "courses", "account", "other"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function guard() {
+async function guard(roles: AdminRole[] = ["superadmin", "admin"]) {
   const [admin, store] = [await getAdminUser(), supabaseAdmin()];
-  return admin && store ? { admin, store } : null;
+  return admin && store && hasAdminRole(admin, roles) ? { admin, store } : null;
 }
 
 const MANAGED_ROLES: AdminRole[] = ["superadmin", "admin", "editor", "support", "creator"];
 
 /** Only a superadmin can grant or revoke an administrative role. */
 export async function setAdminRole(userId: string, role: AdminRole | null, reason = ""): Promise<ControlResult> {
-  const ctx = await guard();
+  const ctx = await guard(["superadmin", "admin", "support"]);
   if (!ctx || !hasAdminRole(ctx.admin, ["superadmin"])) return { ok: false, error: "forbidden" };
   if (!UUID.test(userId) || (role !== null && !MANAGED_ROLES.includes(role))) return { ok: false, error: "invalid" };
   if (userId === ctx.admin.id) return { ok: false, error: "self" };
@@ -181,7 +181,7 @@ export async function rejectPurchaseRequest(requestId: string): Promise<ControlR
  * and the last creator can't be removed, so the preview never gets locked out.
  */
 export async function setCreatorAccess(userId: string, enabled: boolean): Promise<ControlResult> {
-  const ctx = await guard();
+  const ctx = await guard(["superadmin", "admin", "creator"]);
   if (!ctx) return { ok: false, error: "forbidden" };
   if (!UUID.test(userId)) return { ok: false, error: "invalid" };
   if (!(await isCreator())) return { ok: false, error: "notCreator" };
