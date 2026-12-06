@@ -1,5 +1,9 @@
 import "server-only";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+export type AdminRole = "superadmin" | "admin" | "editor" | "support" | "creator";
+export type AdminPrincipal = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>> & { adminRole: AdminRole };
 
 /** Emails allowed into /admin (ADMIN_EMAILS, comma-separated). */
 function adminEmails() {
@@ -21,10 +25,17 @@ export function adminMfaRequired() {
   return process.env.ADMIN_MFA !== "off";
 }
 
-/** The signed-in user if their email is on the admin list, whether or not they passed 2FA yet. */
+/** The environment allowlist is a bootstrap path for the first superadmin only. */
 export async function getAdminCandidate() {
   const user = await getCurrentUser();
-  return user && isAdminEmail(user.email) ? user : null;
+  if (!user) return null;
+  if (isAdminEmail(user.email)) return { ...user, adminRole: "superadmin" as const };
+
+  const store = supabaseAdmin();
+  if (!store) return null;
+  const { data, error } = await store.from("admin_roles").select("role").eq("user_id", user.id).maybeSingle();
+  if (error || !data || !["superadmin", "admin", "editor", "support", "creator"].includes(data.role)) return null;
+  return { ...user, adminRole: data.role as AdminRole };
 }
 
 /** True once this session has passed the second factor (Supabase "aal2"). */
@@ -40,4 +51,8 @@ export async function getAdminUser() {
   if (!user) return null;
   if (adminMfaRequired() && !(await hasSecondFactor())) return null;
   return user;
+}
+
+export function hasAdminRole(user: AdminPrincipal | null, roles: AdminRole[]) {
+  return Boolean(user && roles.includes(user.adminRole));
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAdminUser, isAdminEmail } from "@/lib/admin";
+import { getAdminUser, hasAdminRole, isAdminEmail, type AdminRole } from "@/lib/admin";
 import { isCreator } from "@/lib/preview";
 import { SITE_URL } from "@/lib/seo";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -17,6 +17,41 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function guard() {
   const [admin, store] = [await getAdminUser(), supabaseAdmin()];
   return admin && store ? { admin, store } : null;
+}
+
+const MANAGED_ROLES: AdminRole[] = ["superadmin", "admin", "editor", "support", "creator"];
+
+/** Only a superadmin can grant or revoke an administrative role. */
+export async function setAdminRole(userId: string, role: AdminRole | null, reason = ""): Promise<ControlResult> {
+  const ctx = await guard();
+  if (!ctx || !hasAdminRole(ctx.admin, ["superadmin"])) return { ok: false, error: "forbidden" };
+  if (!UUID.test(userId) || (role !== null && !MANAGED_ROLES.includes(role))) return { ok: false, error: "invalid" };
+  if (userId === ctx.admin.id) return { ok: false, error: "self" };
+
+  const { data: target } = await ctx.store.auth.admin.getUserById(userId);
+  if (!target.user) return { ok: false, error: "invalid" };
+  const { data: old } = await ctx.store.from("admin_roles").select("role").eq("user_id", userId).maybeSingle();
+  if (role === null) {
+    const { error } = await ctx.store.from("admin_roles").delete().eq("user_id", userId);
+    if (error) return { ok: false, error: "generic" };
+  } else {
+    const { error } = await ctx.store.from("admin_roles").upsert(
+      { user_id: userId, role, granted_by: ctx.admin.id, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" },
+    );
+    if (error) return { ok: false, error: "generic" };
+  }
+  await ctx.store.from("admin_audit_log").insert({
+    actor_id: ctx.admin.id,
+    target_user_id: userId,
+    action: role === null ? "revoke" : old?.role ? "change" : "grant",
+    old_role: old?.role ?? null,
+    new_role: role,
+    reason: reason.trim().slice(0, 500) || null,
+  });
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/admin/users");
+  return { ok: true };
 }
 
 /** An admin starts a ticket with a user; it shows up in the user's Support list and notifies them. */
