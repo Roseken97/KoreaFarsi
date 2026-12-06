@@ -7,6 +7,7 @@ import { PanelErrorBoundary } from "@/components/planner/PanelErrorBoundary";
 import { PlannerCarousel } from "@/components/planner/PlannerCarousel";
 import { ProfileSetupPanel } from "@/components/planner/ProfileSetupPanel";
 import { WeeklyPanel } from "@/components/planner/WeeklyPanel";
+import { ProgressPanel } from "@/components/planner/ProgressPanel";
 import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { getPlannerSetupData } from "@/lib/courses/queries";
@@ -115,7 +116,7 @@ async function PlannerPanel({
   if (tab === "profile" || !plan) return renderProfile(profile);
   if (tab === "daily") return renderDaily(plan.id, sp.day, m, locale, accent);
   if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent);
-  return renderMonthly(plan.id, sp.month, m, accent);
+  return renderProgress(plan.id, m, accent);
 }
 
 async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
@@ -169,4 +170,10 @@ async function renderMonthly(planId: string, monthParam: string | string[] | und
   }));
 
   return <MonthlyPanel year={year} month={month} tasks={tasks} stripItems={stripItems} m={m} accent={accent} />;
+}
+
+async function renderProgress(planId: string, _m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string) {
+  const now = new Date();
+  const tasks = await getMonthTasks(planId, now.getFullYear(), now.getMonth());
+  return <ProgressPanel tasks={tasks} accent={accent} />;
 }
