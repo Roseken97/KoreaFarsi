@@ -169,8 +169,8 @@ export function ProfileSetupPanel({
           <div className="mb-3 grid grid-cols-3 gap-2">
             {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-violet bg-violet-soft text-violet-deep shadow-[0_8px_18px_-12px_rgb(76_95_181/0.75)]" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
           </div>
-          <p className="mb-4 mt-5 border-t border-line/60 pt-4 text-[16px] font-bold leading-8 text-ink">کدام روزها را مطالعه می‌کنی؟</p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="mt-5 rounded-hero border border-line/60 bg-white/35 p-4"><p className="mb-4 text-[16px] font-bold leading-8 text-ink">کدام روزها را مطالعه می‌کنی؟</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {dayOrder(locale).map((d) => (
               <motion.button
                 key={d}
@@ -185,7 +185,7 @@ export function ProfileSetupPanel({
                 {m.planner.day[d]}
               </motion.button>
             ))}
-          </div>
+          </div></div>
         </fieldset>
 
         {/* Q5 */}
