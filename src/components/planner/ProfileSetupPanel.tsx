@@ -198,7 +198,6 @@ export function ProfileSetupPanel({
 
         <fieldset className={`${step === 5 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
           <div className="mb-4 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-8 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={16} height={16} /></span>کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</div>
-          <div className="rounded-hero border border-line/60 bg-white/35 p-4"><p className="mb-4 text-[16px] font-bold leading-8 text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
           <div className="grid grid-cols-2 gap-2">
             {TASK_CATEGORIES.map((c) => {
               const Icon = CATEGORY_ICON[c];
@@ -220,7 +219,7 @@ export function ProfileSetupPanel({
                 </motion.button>
               );
             })}
-          </div></div>
+          </div>
 
         </fieldset>
 
