@@ -181,9 +181,9 @@ export function ProfileSetupPanel({
           <div className="grid grid-cols-2 gap-2">{TASK_CATEGORIES.map((c) => { const Icon = CATEGORY_ICON[c]; const active = categories.includes(c); return <motion.button key={c} type="button" whileTap={{ scale: 0.92 }} onClick={() => toggle(categories, setCategories, c)} aria-pressed={active} className={`flex min-h-14 items-center justify-center gap-2 rounded-field border px-3 py-2 text-sm transition ${active ? "border-violet bg-violet-soft text-violet-deep shadow-soft" : "border-line/70 bg-white/40 text-ink-faint hover:bg-white/70"}`}><Icon width={17} height={17} /><span className="font-medium">{m.planner.categoryLabel[c]}</span>{active && <CheckCircleIcon width={13} height={13} />}</motion.button>; })}</div>
         </fieldset>
 
-        <div className="sticky bottom-24 z-10 mt-1 flex items-center gap-2 rounded-hero border border-line/70 bg-white/80 p-2 shadow-soft backdrop-blur-md">
+        <div className="sticky bottom-24 z-10 mt-1 flex items-center gap-2 rounded-hero border border-line/70 bg-white/85 p-2 shadow-soft backdrop-blur-md">
           {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-12 rounded-full! border border-line/70 bg-white/60 px-5 text-ink-soft shadow-soft hover:bg-white">بازگشت</Button>}
-          <Button type="submit" loading={loading} className="h-11 flex-1 rounded-full! bg-violet px-5 text-sm shadow-[0_12px_24px_-14px_rgb(76_95_181/0.9)]">
+          <Button type="submit" loading={loading} className="h-11 min-w-0 flex-1 whitespace-nowrap rounded-full! bg-violet px-3 text-sm shadow-[0_12px_24px_-14px_rgb(76_95_181/0.9)]">
             {step < 4 ? "بعدی" : t.submit}
             {!loading && <ChevronIcon width={18} height={18} className="rotate-180" />}
           </Button>
