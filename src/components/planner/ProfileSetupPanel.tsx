@@ -42,6 +42,7 @@ export function ProfileSetupPanel({
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [categories, setCategories] = useState<TaskCategory[]>([...TASK_CATEGORIES]);
   const [goal, setGoal] = useState("balanced");
+  const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -55,6 +56,10 @@ export function ProfileSetupPanel({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (step < 4) {
+      setStep((current) => current + 1);
+      return;
+    }
     if (courseIds.length === 0) return setError(t.errors.noCourses);
     if (days.length === 0 || categories.length === 0) return setError(t.errors.invalid);
     setError("");
@@ -65,8 +70,6 @@ export function ProfileSetupPanel({
     router.push("/planner?tab=daily");
     router.refresh();
   }
-
-  const completed = [level !== "all", courseIds.length > 0, minutesPerDay > 0, studyTime, goal, categories.length > 0].filter(Boolean).length;
 
   return (
     <div className="flex flex-col gap-5">
@@ -84,10 +87,10 @@ export function ProfileSetupPanel({
         </div>
         <div className="relative mt-5 flex items-center justify-between text-xs font-semibold text-ink-soft">
           <span>{locale === "en" ? "Personalize your plan" : "برنامه‌ات را شخصی‌سازی کن"}</span>
-          <span>{Math.min(completed, 5)}/5</span>
+          <span>{step + 1}/5</span>
         </div>
         <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${(Math.min(completed, 5) / 5) * 100}%` }} />
+          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${((step + 1) / 5) * 100}%` }} />
         </div>
       </div>
 
@@ -95,7 +98,7 @@ export function ProfileSetupPanel({
         {error && <Notice tone="error">{error}</Notice>}
 
         {/* Q1 */}
-        <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
+        <fieldset className={`${step === 0 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-violet-soft text-xs text-violet-deep">۱</span>{t.levelLabel}</legend>
           <div className="grid grid-cols-2 gap-2">
             {PLAN_LEVELS.map((l) => (
@@ -116,7 +119,7 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q2 */}
-        <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
+        <fieldset className={`${step === 1 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-gold-soft text-xs text-gold-deep">۲</span>{t.coursesLabel}</legend>
           {courses.length === 0 ? (
             <p className="text-sm text-ink-faint">{t.coursesEmpty}</p>
@@ -147,7 +150,7 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q3: realistic daily capacity */}
-        <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
+        <fieldset className={`${step === 2 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>روزانه چقدر زمان داری؟</legend>
           <div className="grid grid-cols-4 gap-2">
             {DAILY_MINUTES.map((minutes) => (
@@ -169,7 +172,7 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q4: preferred time */}
-        <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
+        <fieldset className={`${step === 3 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-sage-soft text-xs text-teal-deep">۴</span>چه زمانی راحت‌تری؟</legend>
           <div className="mb-3 grid grid-cols-3 gap-2">
             {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-teal bg-sage-soft text-teal-deep" : "border-line bg-cream text-ink-soft"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
@@ -194,7 +197,7 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q5 */}
-        <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
+        <fieldset className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-clay-soft text-xs text-clay-deep">۵</span>هدف اصلی‌ات چیست؟</legend>
           <div className="mb-3 grid grid-cols-2 gap-2">
             {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
@@ -224,14 +227,17 @@ export function ProfileSetupPanel({
           </div>
         </fieldset>
 
-        <div className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
+        <div className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
           <Field label={t.goalLabel} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t.goalPlaceholder} />
         </div>
 
-        <Button type="submit" loading={loading} className="mt-1 h-14 rounded-full! bg-ink shadow-lift">
-          {t.submit}
-          {!loading && <ChevronIcon width={18} height={18} className="rotate-180" />}
-        </Button>
+        <div className="mt-1 flex items-center gap-2">
+          {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-14 rounded-full! px-5">بازگشت</Button>}
+          <Button type="submit" loading={loading} className="h-14 flex-1 rounded-full! bg-ink shadow-lift">
+            {step < 4 ? "بعدی" : t.submit}
+            {!loading && <ChevronIcon width={18} height={18} className="rotate-180" />}
+          </Button>
+        </div>
       </form>
     </div>
   );
