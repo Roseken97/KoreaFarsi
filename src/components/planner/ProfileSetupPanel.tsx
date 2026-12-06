@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { savePlan } from "@/lib/planner/actions";
-import { PLAN_LEVELS, TASK_CATEGORIES, type PlanLevel, type TaskCategory } from "@/lib/planner/types";
+import { TASK_CATEGORIES, type PlanLevel, type TaskCategory } from "@/lib/planner/types";
 import type { Course } from "@/lib/courses/types";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -35,7 +35,7 @@ export function ProfileSetupPanel({
   const t = m.planner.setup;
   const router = useRouter();
 
-  const [level, setLevel] = useState<PlanLevel>("all");
+  const level: PlanLevel = "all";
   const [courseIds, setCourseIds] = useState<string[]>([]);
   const [minutesPerDay, setMinutesPerDay] = useState(30);
   const [studyTime, setStudyTime] = useState<(typeof STUDY_TIMES)[number]>("flexible");
@@ -76,7 +76,6 @@ export function ProfileSetupPanel({
       <div className="relative min-h-52 overflow-hidden rounded-hero bg-gradient-to-br from-violet-soft via-surface to-indigo-soft p-5 shadow-soft">
         <div className="absolute -end-8 -top-10 size-32 rounded-full bg-white/45 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-center gap-3">
-          <div className="absolute -end-2 -top-6 size-28 overflow-hidden rounded-full bg-white/55 p-2 shadow-soft"><img src="/vocab/robot.webp" alt="" className="size-full object-contain" /></div>
           <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={56} className="shadow-soft" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-lg font-semibold">{profile?.name ?? profile?.user.email ?? "—"}</p>
@@ -100,22 +99,14 @@ export function ProfileSetupPanel({
 
         {/* Q1 */}
         <fieldset className={`${step === 0 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-violet-soft text-xs text-violet-deep">۱</span>{t.levelLabel}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {PLAN_LEVELS.map((l) => (
-              <motion.button
-                key={l}
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() => setLevel(l)}
-                aria-pressed={level === l}
-                className={`rounded-field border px-3 py-3 text-sm font-semibold transition ${
-                  level === l ? "border-violet bg-violet text-white shadow-[0_8px_18px_-10px_rgb(76_95_181/0.8)]" : "border-line bg-cream text-ink-soft hover:border-violet/40 hover:text-ink"
-                }`}
-              >
-                {m.bookstore.levels[l]}
-              </motion.button>
-            ))}
+          <legend className="mb-4 flex items-center gap-2 text-[17px] font-bold text-ink"><span className="grid size-9 place-items-center rounded-full bg-violet-soft text-lg text-violet-deep">◎</span>هدف اصلی‌ات از یادگیری چیست؟</legend>
+          <div className="grid gap-2">
+            {([
+              ["conversation", "مکالمه روزمره"], ["topik", "آزمون TOPIK (I / II)"], ["travel", "سفر به کره"], ["study-work", "تحصیل و کار"], ["balanced", "تسلط کلی زبان"],
+            ] as const).map(([value, label]) => {
+              const active = goal === value;
+              return <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={active} className={`flex min-h-14 items-center gap-3 rounded-field border px-4 text-start text-[15px] font-semibold transition ${active ? "border-violet bg-violet-soft text-ink shadow-[0_8px_18px_-12px_rgb(76_95_181/0.8)]" : "border-line/70 bg-cream/60 text-ink-soft hover:bg-surface"}`}><span className={`grid size-7 place-items-center rounded-full border-2 ${active ? "border-violet bg-violet text-white" : "border-line bg-surface text-transparent"}`}>✓</span><span>{label}</span></button>;
+            })}
           </div>
         </fieldset>
 
