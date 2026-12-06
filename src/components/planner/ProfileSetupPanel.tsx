@@ -17,7 +17,9 @@ import type { Profile } from "@/lib/profile";
 import { CATEGORY_ICON } from "./categoryIcons";
 import { dayOrder } from "./dayOrder";
 
-const HOUR_OPTIONS = [2, 3, 5, 7, 10, 14, 20];
+const DAILY_MINUTES = [5, 10, 15, 30, 45, 60];
+const GOALS = ["base", "conversation", "media", "topik", "study-work", "balanced"] as const;
+const STUDY_TIMES = ["morning", "noon", "evening", "night", "flexible"] as const;
 
 /** Planner carousel page 1: profile header + the 5 questions that compute the plan's pace (sketch request). */
 export function ProfileSetupPanel({
@@ -35,10 +37,11 @@ export function ProfileSetupPanel({
 
   const [level, setLevel] = useState<PlanLevel>("all");
   const [courseIds, setCourseIds] = useState<string[]>([]);
-  const [hours, setHours] = useState(5);
+  const [minutesPerDay, setMinutesPerDay] = useState(30);
+  const [studyTime, setStudyTime] = useState<(typeof STUDY_TIMES)[number]>("flexible");
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [categories, setCategories] = useState<TaskCategory[]>([...TASK_CATEGORIES]);
-  const [goal, setGoal] = useState("");
+  const [goal, setGoal] = useState("balanced");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -47,7 +50,8 @@ export function ProfileSetupPanel({
   }
 
   const totalMinutes = useMemo(() => courseIds.reduce((sum, id) => sum + (courseMinutes[id] ?? 0), 0), [courseIds, courseMinutes]);
-  const estimateWeeks = totalMinutes > 0 ? Math.max(1, Math.ceil(totalMinutes / (hours * 60))) : null;
+  const weeklyHours = (minutesPerDay * days.length) / 60;
+  const estimateWeeks = totalMinutes > 0 && weeklyHours > 0 ? Math.max(1, Math.ceil(totalMinutes / (weeklyHours * 60))) : null;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -55,14 +59,14 @@ export function ProfileSetupPanel({
     if (days.length === 0 || categories.length === 0) return setError(t.errors.invalid);
     setError("");
     setLoading(true);
-    const result = await savePlan({ level, courseIds, hoursPerWeek: hours, daysOfWeek: days, categories, goal });
+    const result = await savePlan({ level, courseIds, hoursPerWeek: weeklyHours, daysOfWeek: days, categories, goal: `${goal}|${studyTime}` });
     setLoading(false);
     if (!result.ok) return setError(t.errors.generic);
     router.push("/planner?tab=daily");
     router.refresh();
   }
 
-  const completed = [level !== "all", courseIds.length > 0, hours > 0, days.length > 0, categories.length > 0].filter(Boolean).length;
+  const completed = [level !== "all", courseIds.length > 0, minutesPerDay > 0, studyTime, goal, categories.length > 0].filter(Boolean).length;
 
   return (
     <div className="flex flex-col gap-5">
@@ -80,10 +84,10 @@ export function ProfileSetupPanel({
         </div>
         <div className="relative mt-5 flex items-center justify-between text-xs font-semibold text-ink-soft">
           <span>{locale === "en" ? "Personalize your plan" : "برنامه‌ات را شخصی‌سازی کن"}</span>
-          <span>{completed}/5</span>
+          <span>{Math.min(completed, 5)}/5</span>
         </div>
         <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${(completed / 5) * 100}%` }} />
+          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${(Math.min(completed, 5) / 5) * 100}%` }} />
         </div>
       </div>
 
@@ -142,31 +146,35 @@ export function ProfileSetupPanel({
           )}
         </fieldset>
 
-        {/* Q3 */}
+        {/* Q3: realistic daily capacity */}
         <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>{t.hoursLabel}</legend>
+          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>روزانه چقدر زمان داری؟</legend>
           <div className="grid grid-cols-4 gap-2">
-            {HOUR_OPTIONS.map((h) => (
+            {DAILY_MINUTES.map((minutes) => (
               <motion.button
-                key={h}
+                key={minutes}
                 type="button"
                 whileTap={{ scale: 0.92 }}
-                onClick={() => setHours(h)}
-                aria-pressed={hours === h}
+                onClick={() => setMinutesPerDay(minutes)}
+                aria-pressed={minutesPerDay === minutes}
                 className={`rounded-field border px-2 py-3 text-sm font-semibold transition ${
                   hours === h ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft hover:border-violet/40 hover:text-ink"
                 }`}
               >
-                {h}h
+                {minutes} دقیقه
               </motion.button>
             ))}
           </div>
-          {estimateWeeks && <p className="mt-2 text-xs text-ink-soft">{fmt(t.estimate, { weeks: estimateWeeks })}</p>}
+          <p className="mt-2 text-xs text-ink-soft">حدود {Math.round(weeklyHours * 10) / 10} ساعت در هفته{estimateWeeks ? ` · ${fmt(t.estimate, { weeks: estimateWeeks })}` : ""}</p>
         </fieldset>
 
-        {/* Q4 */}
+        {/* Q4: preferred time */}
         <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-sage-soft text-xs text-teal-deep">۴</span>{t.daysLabel}</legend>
+          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-sage-soft text-xs text-teal-deep">۴</span>چه زمانی راحت‌تری؟</legend>
+          <div className="mb-3 grid grid-cols-3 gap-2">
+            {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-teal bg-sage-soft text-teal-deep" : "border-line bg-cream text-ink-soft"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
+          </div>
+          <p className="mb-3 text-[15px] font-bold text-ink">کدام روزها را مطالعه می‌کنی؟</p>
           <div className="grid grid-cols-4 gap-2">
             {dayOrder(locale).map((d) => (
               <motion.button
@@ -187,7 +195,11 @@ export function ProfileSetupPanel({
 
         {/* Q5 */}
         <fieldset className="rounded-card border border-line/70 bg-surface p-4 shadow-soft">
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-clay-soft text-xs text-clay-deep">۵</span>{t.categoriesLabel}</legend>
+          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-clay-soft text-xs text-clay-deep">۵</span>هدف اصلی‌ات چیست؟</legend>
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
+          </div>
+          <p className="mb-3 text-[15px] font-bold text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
           <div className="grid grid-cols-2 gap-2">
             {TASK_CATEGORIES.map((c) => {
               const Icon = CATEGORY_ICON[c];
