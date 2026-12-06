@@ -1731,7 +1731,7 @@ export const en = {
     categoryLabel: { watch: "Watch", review: "Review", practice: "Practice", speak: "Speak" },
     editPlan: "Edit plan",
     setupCta: "Set up my plan",
-    tabs: { profile: "Profile", daily: "Daily", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" },
+    tabs: { profile: "Setup", daily: "Home", weekly: "Weekly Plan", progress: "Your Progress", monthly: "Monthly", yearly: "Yearly" },
     progressComplete: "{pct}% complete",
     today: {
       title: "Today's Tasks",
