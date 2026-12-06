@@ -99,7 +99,7 @@ export function ProfileSetupPanel({
 
         {/* Q1 */}
         <fieldset className={`${step === 0 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <legend className="mb-4 flex items-center gap-2 text-[17px] font-bold text-ink"><span className="grid size-9 place-items-center rounded-full bg-violet-soft text-lg text-violet-deep">◎</span>هدف اصلی‌ات از یادگیری چیست؟</legend>
+          <div className="mb-4 flex items-center gap-2 text-[17px] font-bold leading-8 text-ink"><span className="grid size-9 place-items-center rounded-full bg-violet-soft text-lg text-violet-deep">◎</span>هدف اصلی‌ات از یادگیری چیست؟</div>
           <div className="grid gap-2">
             {([
               ["conversation", "مکالمه روزمره"], ["topik", "آزمون TOPIK (I / II)"], ["travel", "سفر به کره"], ["study-work", "تحصیل و کار"], ["balanced", "تسلط کلی زبان"],
@@ -112,7 +112,7 @@ export function ProfileSetupPanel({
 
         {/* Q2 */}
         <fieldset className={`${step === 1 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-gold-soft text-xs text-gold-deep">۲</span>{t.coursesLabel}</legend>
+          <div className="mb-4 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-7 place-items-center rounded-full bg-gold-soft text-xs text-gold-deep">۲</span>{t.coursesLabel}</div>
           {courses.length === 0 ? (
             <p className="text-sm text-ink-faint">{t.coursesEmpty}</p>
           ) : (
@@ -143,8 +143,8 @@ export function ProfileSetupPanel({
 
         {/* Q3: realistic daily capacity */}
         <fieldset className={`${step === 2 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>روزانه چقدر زمان داری؟</legend>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>روزانه چقدر زمان داری؟</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {DAILY_MINUTES.map((minutes) => (
               <motion.button
                 key={minutes}
@@ -165,11 +165,11 @@ export function ProfileSetupPanel({
 
         {/* Q4: preferred time */}
         <fieldset className={`${step === 3 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-sage-soft text-xs text-teal-deep">۴</span>چه زمانی راحت‌تری؟</legend>
+          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-sage-soft text-xs text-teal-deep">۴</span>چه زمانی راحت‌تری؟</div>
           <div className="mb-3 grid grid-cols-3 gap-2">
             {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-violet bg-violet-soft text-violet-deep shadow-[0_8px_18px_-12px_rgb(76_95_181/0.75)]" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
           </div>
-          <p className="mb-3 text-[15px] font-bold text-ink">کدام روزها را مطالعه می‌کنی؟</p>
+          <p className="mb-4 mt-5 border-t border-line/60 pt-4 text-[16px] font-bold leading-8 text-ink">کدام روزها را مطالعه می‌کنی؟</p>
           <div className="grid grid-cols-4 gap-2">
             {dayOrder(locale).map((d) => (
               <motion.button
@@ -190,12 +190,12 @@ export function ProfileSetupPanel({
 
         {/* Q5 */}
         <fieldset className={`${step === 4 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-clay-soft text-xs text-clay-deep">۵</span>هدف اصلی‌ات چیست؟</legend>
-          <div className="mb-3 grid grid-cols-2 gap-2">
+          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-clay-soft text-xs text-clay-deep">۵</span>هدف اصلی‌ات چیست؟</div>
+          <div className="mb-3 grid gap-2">
             {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
           </div>
           <p className="mb-3 text-[15px] font-bold text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2">
             {TASK_CATEGORIES.map((c) => {
               const Icon = CATEGORY_ICON[c];
               const active = categories.includes(c);
