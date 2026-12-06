@@ -158,7 +158,7 @@ export function ProfileSetupPanel({
                 onClick={() => setMinutesPerDay(minutes)}
                 aria-pressed={minutesPerDay === minutes}
                 className={`rounded-field border px-2 py-3 text-sm font-semibold transition ${
-                  hours === h ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft hover:border-violet/40 hover:text-ink"
+                  minutesPerDay === minutes ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft hover:border-violet/40 hover:text-ink"
                 }`}
               >
                 {minutes} دقیقه
