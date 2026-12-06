@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DailyPanel } from "@/components/planner/DailyPanel";
@@ -31,10 +30,6 @@ function isPlannerTab(v: unknown): v is PlannerTab {
 
 function PanelSkeleton() {
   return <div className="h-48 animate-pulse rounded-card bg-surface shadow-soft" />;
-}
-
-function VocabSkeleton() {
-  return <div className="h-36 animate-pulse rounded-hero bg-violet-soft shadow-soft" aria-hidden="true" />;
 }
 
 /** Planner: a 4-page carousel (Profile setup, Daily, Weekly, Monthly), themed by the season/holiday on the system date. */
@@ -81,12 +76,6 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
           <p className="mt-0.5 text-sm text-ink-soft">{m.planner.subtitle}</p>
         </div>
         <span className="rounded-full bg-surface/80 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">{theme.label}</span>
-      </div>
-
-      <div className="mb-5">
-        <Suspense fallback={<VocabSkeleton />}>
-          <VocabReviewCard locale={locale} />
-        </Suspense>
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>
