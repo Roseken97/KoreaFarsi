@@ -16,6 +16,7 @@ import { validateEmail } from "@/lib/auth/validation";
 import { useI18n } from "@/lib/i18n/client";
 import { createClient, setRememberMe } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { Turnstile, hasTurnstile } from "@/components/auth/Turnstile";
 
 export function LoginForm({
   next,
@@ -44,6 +45,7 @@ export function LoginForm({
     callbackFailed ? m.errors.callback : otherDevice ? m.errors.otherDevice : "",
   );
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -55,12 +57,14 @@ export function LoginForm({
     setFormError("");
     if (errors.email || errors.password) return;
     if (!isSupabaseConfigured) return setFormError(m.errors.notConfigured);
+    if (hasTurnstile && !captchaToken) return setFormError("لطفاً کپچا را تکمیل کن.");
 
     setLoading(true);
     setRememberMe(remember);
     const { error } = await createClient().auth.signInWithPassword({
       email: email.trim(),
       password,
+      options: { captchaToken },
     });
     if (error) {
       setLoading(false);
@@ -94,6 +98,7 @@ export function LoginForm({
         <AuthHeader title={t.title} />
 
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
           {formError && <Notice tone="error">{formError}</Notice>}
           <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-2 shadow-[0_18px_40px_-22px_rgb(30_35_64/0.35)]">
             <Field

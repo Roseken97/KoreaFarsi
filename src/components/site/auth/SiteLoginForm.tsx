@@ -9,6 +9,7 @@ import { validateEmail } from "@/lib/auth/validation";
 import { useI18n } from "@/lib/i18n/client";
 import { createClient, setRememberMe } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { Turnstile, hasTurnstile } from "@/components/auth/Turnstile";
 import { SiteField, SiteNotice, SiteSubmit } from "./SiteField";
 
 /** Website login: the same Supabase email/password and Google sign-in as the app, in the site's look. */
@@ -22,6 +23,7 @@ export function SiteLoginForm({ next, callbackFailed, otherDevice }: { next: str
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState(callbackFailed ? m.errors.callback : otherDevice ? m.errors.otherDevice : "");
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -33,10 +35,11 @@ export function SiteLoginForm({ next, callbackFailed, otherDevice }: { next: str
     setFormError("");
     if (next_errors.email || next_errors.password) return;
     if (!isSupabaseConfigured) return setFormError(m.errors.notConfigured);
+    if (hasTurnstile && !captchaToken) return setFormError("Please complete the CAPTCHA.");
 
     setLoading(true);
     setRememberMe(remember);
-    const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+    const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } });
     if (error) {
       setLoading(false);
       return setFormError(authErrorMessage(m, error));
@@ -51,6 +54,7 @@ export function SiteLoginForm({ next, callbackFailed, otherDevice }: { next: str
     <div className="flex flex-col gap-5">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <SiteNotice>{formError}</SiteNotice>}
+        <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
         <SiteField label={m.auth.fields.email} type="email" ltr autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <SiteField label={m.auth.fields.password} type="password" ltr autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">

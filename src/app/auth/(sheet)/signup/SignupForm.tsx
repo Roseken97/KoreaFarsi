@@ -19,6 +19,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/config";
 import { createClient, setRememberMe } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { Turnstile, hasTurnstile } from "@/components/auth/Turnstile";
 
 type Errors = { name?: string; email?: string; password?: string; phone?: string; birth?: string };
 
@@ -42,6 +43,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [resentNotice, setResentNotice] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
 
   // After signup the user lands on the "You're In!" screen, which then continues to `next`.
   const successPath = `/auth/success${next !== "/home" ? `?next=${encodeURIComponent(next)}` : ""}`;
@@ -59,6 +61,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
     setFormError("");
     if (Object.values(errors).some(Boolean)) return;
     if (!isSupabaseConfigured) return setFormError(m.errors.notConfigured);
+    if (hasTurnstile && !captchaToken) return setFormError("لطفاً کپچا را تکمیل کن.");
 
     setLoading(true);
     setRememberMe(true);
@@ -68,6 +71,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
       options: {
         data: { name: name.trim(), ...(normalizePhone(phone) ? { phone: normalizePhone(phone) } : {}), ...(birth ? { birth_date: birth } : {}) },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(successPath)}`,
+        captchaToken,
       },
     });
     setLoading(false);
@@ -151,6 +155,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
       <AuthHeader title={t.title} />
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
         {formError && <Notice tone="error">{formError}</Notice>}
         <Field
           label={m.auth.fields.fullName}

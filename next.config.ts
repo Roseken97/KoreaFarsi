@@ -25,13 +25,13 @@ const mediaHost = (() => {
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com https://vercel.live`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com https://challenges.cloudflare.com https://vercel.live`,
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
   "img-src 'self' data: blob: https:",
   `media-src 'self' blob: https://*.supabase.co${mediaHost}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaHost} https://accounts.google.com https://vercel.live${isDev ? " ws:" : ""}`,
-  "frame-src https://accounts.google.com https://vercel.live https://www.openstreetmap.org",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaHost} https://accounts.google.com https://challenges.cloudflare.com https://vercel.live${isDev ? " ws:" : ""}`,
+  "frame-src https://accounts.google.com https://challenges.cloudflare.com https://vercel.live https://www.openstreetmap.org",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

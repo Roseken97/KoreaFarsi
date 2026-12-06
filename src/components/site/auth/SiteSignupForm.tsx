@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/config";
 import { createClient, setRememberMe } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { Turnstile, hasTurnstile } from "@/components/auth/Turnstile";
 import { SiteField, SiteNotice, SiteSubmit } from "./SiteField";
 import { askLevelAfterSignup } from "./SiteLevelPrompt";
 
@@ -40,6 +41,7 @@ export function SiteSignupForm({ next }: { next: string }) {
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
 
   function done() {
     askLevelAfterSignup();
@@ -60,6 +62,7 @@ export function SiteSignupForm({ next }: { next: string }) {
     setFormError("");
     if (Object.values(nextErrors).some(Boolean)) return;
     if (!isSupabaseConfigured) return setFormError(m.errors.notConfigured);
+    if (hasTurnstile && !captchaToken) return setFormError("Please complete the CAPTCHA.");
 
     setLoading(true);
     setRememberMe(true);
@@ -69,6 +72,7 @@ export function SiteSignupForm({ next }: { next: string }) {
       options: {
         data: { name: name.trim(), ...(normalizePhone(phone) ? { phone: normalizePhone(phone) } : {}), ...(birth ? { birth_date: birth } : {}) },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        captchaToken,
       },
     });
     setLoading(false);
@@ -121,6 +125,7 @@ export function SiteSignupForm({ next }: { next: string }) {
   return (
     <div className="flex flex-col gap-5">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
         {formError && <SiteNotice>{formError}</SiteNotice>}
         <SiteField label={m.auth.fields.fullName} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <SiteField label={m.auth.fields.email} type="email" ltr autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
