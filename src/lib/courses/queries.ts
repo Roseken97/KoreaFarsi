@@ -258,3 +258,22 @@ export async function getPurchasedCourses(): Promise<Course[]> {
     .select("product_id")
     .eq("user_id", user.id);
 
+  if (error || !data || data.length === 0) return [];
+
+  const productIds = data.map((row) => row.product_id);
+
+  // Get courses linked to these products
+  const { data: courses, error: courseError } = await supabase
+    .from("courses")
+    .select("*")
+    .in("product_id", productIds)
+    .eq("is_available", true)
+    .order("sort_order", { ascending: true });
+
+  if (courseError) {
+    console.error("[purchased-courses]:", courseError.message);
+    return [];
+  }
+
+  return (courses ?? []) as Course[];
+}
