@@ -72,7 +72,7 @@ export function ProfileSetupPanel({
   }
 
   return (
-    <div className="flex flex-col gap-5 rounded-hero bg-cream/60 p-1">
+    <div className="flex flex-col gap-5 rounded-hero bg-cream/60 p-1 pb-28">
       <div className="relative min-h-52 overflow-hidden rounded-hero bg-gradient-to-br from-violet-soft via-surface to-indigo-soft p-5 shadow-soft">
         <div className="absolute -end-8 -top-10 size-32 rounded-full bg-white/45 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-center gap-3">
@@ -223,7 +223,7 @@ export function ProfileSetupPanel({
           <Field label={t.goalLabel} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t.goalPlaceholder} />
         </div>
 
-        <div className="mt-1 flex items-center gap-2">
+        <div className="sticky bottom-24 z-10 mt-1 flex items-center gap-2 rounded-full bg-cream/90 p-1 backdrop-blur-sm">
           {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-14 rounded-full! px-5">بازگشت</Button>}
           <Button type="submit" loading={loading} className="h-14 flex-1 rounded-full! bg-ink shadow-lift">
             {step < 4 ? "بعدی" : t.submit}
