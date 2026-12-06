@@ -20,7 +20,12 @@ export function PlannerCarousel({
 
   function go(i: number) {
     if (i < 0 || i >= PLANNER_TABS.length) return;
-    router.push(`/planner?tab=${PLANNER_TABS[i]}`);
+    const href = `/planner?tab=${PLANNER_TABS[i]}`;
+    // The panel is a server-rendered route keyed by searchParams. Refreshing
+    // after the client transition makes the first tap fetch the new panel even
+    // when the previous planner response is still cached by the app shell.
+    router.push(href);
+    router.refresh();
   }
 
   function onDragEnd(_: unknown, info: PanInfo) {
@@ -35,7 +40,9 @@ export function PlannerCarousel({
           {PLANNER_TABS.map((tab, i) => (
             <button
               key={tab}
+              type="button"
               onClick={() => go(i)}
+              aria-current={tab === active ? "page" : undefined}
               className={`min-w-0 truncate rounded-full px-1.5 py-1.5 text-[11px] font-medium transition ${
                 tab === active ? "bg-surface text-ink shadow-soft" : "text-ink-soft hover:text-ink"
               }`}
