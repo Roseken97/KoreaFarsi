@@ -112,7 +112,7 @@ export function ProfileSetupPanel({
 
         {/* Q2 */}
         <fieldset className={`${step === 1 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <div className="mb-4 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-7 place-items-center rounded-full bg-gold-soft text-xs text-gold-deep">۲</span>{t.coursesLabel}</div>
+          <div className="mb-4 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-7 place-items-center rounded-full bg-gold-soft text-xs text-gold-deep"><TargetIcon width={16} height={16} /></span>{t.coursesLabel}</div>
           {courses.length === 0 ? (
             <p className="text-sm text-ink-faint">{t.coursesEmpty}</p>
           ) : (
@@ -143,7 +143,7 @@ export function ProfileSetupPanel({
 
         {/* Q3: realistic daily capacity */}
         <fieldset className={`${step === 2 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>روزانه چقدر زمان داری؟</div>
+          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep"><TargetIcon width={16} height={16} /></span>روزانه چقدر زمان داری؟</div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {DAILY_MINUTES.map((minutes) => (
               <motion.button
@@ -163,69 +163,23 @@ export function ProfileSetupPanel({
           <p className="mt-2 text-xs text-ink-soft">حدود {Math.round(weeklyHours * 10) / 10} ساعت در هفته{estimateWeeks ? ` · ${fmt(t.estimate, { weeks: estimateWeeks })}` : ""}</p>
         </fieldset>
 
-        {/* Q4: preferred time */}
+        {/* Q4 */}
         <fieldset className={`${step === 3 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-8 place-items-center rounded-full bg-sage-soft text-teal-deep"><TargetIcon width={16} height={16} /></span>چه زمانی راحت‌تری؟</div>
-          <div className="mb-3 grid grid-cols-3 gap-2">
-            {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-violet bg-violet-soft text-violet-deep shadow-[0_8px_18px_-12px_rgb(76_95_181/0.75)]" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
-          </div>
-          <div className="mt-5 rounded-hero border border-line/60 bg-white/35 p-4"><p className="mb-4 mt-5 text-[16px] font-bold leading-8 text-ink">کدام روزها را مطالعه می‌کنی؟</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {dayOrder(locale).map((d) => (
-              <motion.button
-                key={d}
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() => toggle(days, setDays, d)}
-                aria-pressed={days.includes(d)}
-                className={`grid min-h-12 place-items-center rounded-field border px-2 text-center text-sm font-semibold leading-6 transition ${
-                  days.includes(d) ? "border-violet bg-violet-soft text-violet-deep shadow-[0_8px_18px_-12px_rgb(76_95_181/0.75)]" : "border-line/70 bg-white/40 text-ink-faint hover:bg-white/70 hover:border-teal/40"
-                }`}
-              >
-                {m.planner.day[d]}
-              </motion.button>
-            ))}
-          </div></div>
+          <div className="mb-5 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-8 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={16} height={16} /></span>چه زمانی راحت‌تری؟</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`min-h-12 rounded-field border px-3 text-sm font-semibold ${studyTime === time ? "border-violet bg-violet-soft text-violet-deep shadow-soft" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}</div>
         </fieldset>
 
         {/* Q5 */}
         <fieldset className={`${step === 4 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-8 place-items-center rounded-full bg-clay-soft text-clay-deep"><TargetIcon width={16} height={16} /></span>هدف اصلی‌ات چیست؟</div>
-          <div className="mb-3 grid gap-2">
-            {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
-          </div>
+          <div className="mb-5 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-8 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={16} height={16} /></span>کدام روزها را مطالعه می‌کنی؟</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{dayOrder(locale).map((d) => <motion.button key={d} type="button" whileTap={{ scale: 0.92 }} onClick={() => toggle(days, setDays, d)} aria-pressed={days.includes(d)} className={`grid min-h-12 place-items-center rounded-field border px-2 text-center text-sm font-semibold leading-6 ${days.includes(d) ? "border-violet bg-violet-soft text-violet-deep shadow-soft" : "border-line/70 bg-white/40 text-ink-faint hover:bg-white/70"}`}>{m.planner.day[d]}</motion.button>)}</div>
         </fieldset>
 
+        {/* Q6 */}
         <fieldset className={`${step === 5 ? "" : "hidden"} rounded-hero border border-line/70 bg-white/55 p-5 shadow-soft backdrop-blur-sm`}>
-          <div className="mb-4 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-8 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={16} height={16} /></span>کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</div>
-          <div className="grid grid-cols-2 gap-2">
-            {TASK_CATEGORIES.map((c) => {
-              const Icon = CATEGORY_ICON[c];
-              const active = categories.includes(c);
-              return (
-                <motion.button
-                  key={c}
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => toggle(categories, setCategories, c)}
-                  aria-pressed={active}
-                  className={`flex min-h-14 items-center justify-center gap-2 rounded-field border px-3 py-2 transition ${
-                    active ? "border-violet bg-violet-soft text-violet-deep shadow-[0_8px_18px_-12px_rgb(76_95_181/0.75)]" : "border-line/70 bg-white/40 text-ink-faint hover:bg-white/70 hover:border-teal/40"
-                  }`}
-                >
-                  <Icon width={17} height={17} />
-                  <span className="text-xs font-medium">{m.planner.categoryLabel[c]}</span>
-                  {active && <CheckCircleIcon width={13} height={13} />}
-                </motion.button>
-              );
-            })}
-          </div>
-
+          <div className="mb-5 flex items-center gap-2 text-[16px] font-bold leading-7 text-ink"><span className="grid size-8 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={16} height={16} /></span>کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</div>
+          <div className="grid grid-cols-2 gap-2">{TASK_CATEGORIES.map((c) => { const Icon = CATEGORY_ICON[c]; const active = categories.includes(c); return <motion.button key={c} type="button" whileTap={{ scale: 0.92 }} onClick={() => toggle(categories, setCategories, c)} aria-pressed={active} className={`flex min-h-14 items-center justify-center gap-2 rounded-field border px-3 py-2 text-sm transition ${active ? "border-violet bg-violet-soft text-violet-deep shadow-soft" : "border-line/70 bg-white/40 text-ink-faint hover:bg-white/70"}`}><Icon width={17} height={17} /><span className="font-medium">{m.planner.categoryLabel[c]}</span>{active && <CheckCircleIcon width={13} height={13} />}</motion.button>; })}</div>
         </fieldset>
-
-        <div className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
-          <Field label={t.goalLabel} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t.goalPlaceholder} />
-        </div>
 
         <div className="sticky bottom-24 z-10 mt-1 flex items-center gap-2 rounded-hero border border-line/70 bg-white/80 p-2 shadow-soft backdrop-blur-md">
           {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-12 rounded-full! border border-line/70 bg-white/60 px-5 text-ink-soft shadow-soft hover:bg-white">بازگشت</Button>}
