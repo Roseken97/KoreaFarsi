@@ -26,7 +26,7 @@ type GoogleButtonProps = {
  * needs Supabase's redirect list. Set NEXT_PUBLIC_GOOGLE_GSI=on once all origins are authorized to use Google's
  * in-page button again (it keeps an installed app in its own window).
  */
-const USE_GSI = process.env.NEXT_PUBLIC_GOOGLE_GSI === "on";
+// Use the redirect OAuth flow for all environments. It is reliable in PWAs and mobile browsers,\n// while the in-page GIS/FedCM button can be blocked by browser privacy and origin policies.\nconst USE_GSI = false;
 
 export function GoogleButton({ remember = true, round = false, glass = false, ...props }: GoogleButtonProps) {
   const redirect = <GoogleRedirectButton {...props} remember={remember} round={round} glass={glass} />;
