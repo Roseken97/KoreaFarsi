@@ -72,7 +72,7 @@ export function ProfileSetupPanel({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 rounded-hero bg-cream/60 p-1">
       <div className="relative overflow-hidden rounded-card bg-gradient-to-br from-violet-soft via-surface to-gold-soft p-5 shadow-soft">
         <div className="absolute -end-8 -top-10 size-32 rounded-full bg-white/45 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-center gap-3"><div className="absolute -end-1 -top-8 size-28 overflow-hidden rounded-full bg-white/50 p-2 shadow-soft"><img src="/vocab/robot.webp" alt="" className="size-full object-contain" /></div>
@@ -98,7 +98,7 @@ export function ProfileSetupPanel({
         {error && <Notice tone="error">{error}</Notice>}
 
         {/* Q1 */}
-        <fieldset className={`${step === 0 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
+        <fieldset className={`${step === 0 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-violet-soft text-xs text-violet-deep">۱</span>{t.levelLabel}</legend>
           <div className="grid grid-cols-2 gap-2">
             {PLAN_LEVELS.map((l) => (
@@ -109,7 +109,7 @@ export function ProfileSetupPanel({
                 onClick={() => setLevel(l)}
                 aria-pressed={level === l}
                 className={`rounded-field border px-3 py-3 text-sm font-semibold transition ${
-                  level === l ? "border-violet bg-violet text-white shadow-[0_8px_18px_-10px_rgb(76_95_181/0.8)]" : "border-line bg-cream text-ink-soft hover:border-violet/40 hover:text-ink"
+                  level === l ? "border-violet bg-violet text-white shadow-[0_10px_22px_-12px_rgb(76_95_181/0.9)] shadow-[0_8px_18px_-10px_rgb(76_95_181/0.8)]" : "border-line/80 bg-cream/70 text-ink-soft hover:border-violet/50 hover:bg-surface hover:text-ink"
                 }`}
               >
                 {m.bookstore.levels[l]}
@@ -119,7 +119,7 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q2 */}
-        <fieldset className={`${step === 1 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
+        <fieldset className={`${step === 1 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-gold-soft text-xs text-gold-deep">۲</span>{t.coursesLabel}</legend>
           {courses.length === 0 ? (
             <p className="text-sm text-ink-faint">{t.coursesEmpty}</p>
@@ -135,7 +135,7 @@ export function ProfileSetupPanel({
                     onClick={() => toggle(courseIds, setCourseIds, c.id)}
                     aria-pressed={active}
                     className={`flex items-center gap-3 rounded-field border px-3.5 py-3.5 text-start transition ${
-                      active ? "border-teal bg-sage-soft" : "border-line bg-cream hover:border-teal/50"
+                      active ? "border-violet bg-violet-soft" : "border-line/80 bg-cream/70 hover:border-teal/50 hover:bg-surface"
                     }`}
                   >
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink" dir="auto">
@@ -150,7 +150,7 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q3: realistic daily capacity */}
-        <fieldset className={`${step === 2 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
+        <fieldset className={`${step === 2 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-indigo-soft text-xs text-indigo-deep">۳</span>روزانه چقدر زمان داری؟</legend>
           <div className="grid grid-cols-4 gap-2">
             {DAILY_MINUTES.map((minutes) => (
@@ -161,7 +161,7 @@ export function ProfileSetupPanel({
                 onClick={() => setMinutesPerDay(minutes)}
                 aria-pressed={minutesPerDay === minutes}
                 className={`rounded-field border px-2 py-3 text-sm font-semibold transition ${
-                  minutesPerDay === minutes ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft hover:border-violet/40 hover:text-ink"
+                  minutesPerDay === minutes ? "border-violet bg-violet text-white shadow-[0_10px_22px_-12px_rgb(76_95_181/0.9)]" : "border-line/80 bg-cream/70 text-ink-soft hover:border-violet/50 hover:bg-surface hover:text-ink"
                 }`}
               >
                 {minutes} دقیقه
@@ -172,10 +172,10 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q4: preferred time */}
-        <fieldset className={`${step === 3 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
+        <fieldset className={`${step === 3 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-sage-soft text-xs text-teal-deep">۴</span>چه زمانی راحت‌تری؟</legend>
           <div className="mb-3 grid grid-cols-3 gap-2">
-            {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-teal bg-sage-soft text-teal-deep" : "border-line bg-cream text-ink-soft"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
+            {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-violet bg-violet-soft text-violet-deep" : "border-line/80 bg-cream/70 text-ink-soft"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
           </div>
           <p className="mb-3 text-[15px] font-bold text-ink">کدام روزها را مطالعه می‌کنی؟</p>
           <div className="grid grid-cols-4 gap-2">
@@ -187,7 +187,7 @@ export function ProfileSetupPanel({
                 onClick={() => toggle(days, setDays, d)}
                 aria-pressed={days.includes(d)}
                 className={`grid min-h-11 rounded-field border px-2 text-sm font-semibold transition ${
-                  days.includes(d) ? "border-teal bg-sage-soft text-teal-deep" : "border-line bg-cream text-ink-faint hover:border-teal/40"
+                  days.includes(d) ? "border-violet bg-violet-soft text-violet-deep" : "border-line/80 bg-cream/70 text-ink-faint hover:border-teal/50 hover:bg-surface"
                 }`}
               >
                 {m.planner.day[d]}
@@ -197,10 +197,10 @@ export function ProfileSetupPanel({
         </fieldset>
 
         {/* Q5 */}
-        <fieldset className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
+        <fieldset className={`${step === 4 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
           <legend className="mb-3 flex items-center gap-2 text-[15px] font-bold text-ink"><span className="grid size-7 place-items-center rounded-full bg-clay-soft text-xs text-clay-deep">۵</span>هدف اصلی‌ات چیست؟</legend>
           <div className="mb-3 grid grid-cols-2 gap-2">
-            {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line bg-cream text-ink-soft"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
+            {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white shadow-[0_10px_22px_-12px_rgb(76_95_181/0.9)]" : "border-line/80 bg-cream/70 text-ink-soft"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
           </div>
           <p className="mb-3 text-[15px] font-bold text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
           <div className="grid grid-cols-2 gap-2">
@@ -215,7 +215,7 @@ export function ProfileSetupPanel({
                   onClick={() => toggle(categories, setCategories, c)}
                   aria-pressed={active}
                   className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-field border px-3 py-3 transition ${
-                    active ? "border-teal bg-sage-soft text-teal-deep" : "border-line bg-cream text-ink-faint hover:border-teal/40"
+                    active ? "border-violet bg-violet-soft text-violet-deep" : "border-line/80 bg-cream/70 text-ink-faint hover:border-teal/50 hover:bg-surface"
                   }`}
                 >
                   <Icon width={20} height={20} />
@@ -227,7 +227,7 @@ export function ProfileSetupPanel({
           </div>
         </fieldset>
 
-        <div className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
+        <div className={`${step === 4 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
           <Field label={t.goalLabel} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t.goalPlaceholder} />
         </div>
 
