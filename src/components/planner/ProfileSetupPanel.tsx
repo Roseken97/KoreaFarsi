@@ -194,8 +194,8 @@ export function ProfileSetupPanel({
           <div className="mb-3 grid gap-2">
             {GOALS.map((value) => <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={goal === value} className={`rounded-field border px-2 py-2.5 text-xs font-semibold ${goal === value ? "border-violet bg-violet text-white" : "border-line/70 bg-white/40 text-ink-soft hover:bg-white/70"}`}>{({ base: "پایه و هانگول", conversation: "مکالمه", media: "فیلم و موسیقی", topik: "آزمون TOPIK", "study-work": "تحصیل و کار", balanced: "پیشرفت متعادل" } as const)[value]}</button>)}
           </div>
-          <p className="mb-3 text-[15px] font-bold text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
-          <div className="grid gap-2">
+          <div className="mt-5 rounded-hero border border-line/60 bg-white/35 p-4"><p className="mb-4 text-[16px] font-bold leading-8 text-ink">کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</p>
+          <div className="grid grid-cols-2 gap-2">
             {TASK_CATEGORIES.map((c) => {
               const Icon = CATEGORY_ICON[c];
               const active = categories.includes(c);
@@ -206,17 +206,17 @@ export function ProfileSetupPanel({
                   whileTap={{ scale: 0.92 }}
                   onClick={() => toggle(categories, setCategories, c)}
                   aria-pressed={active}
-                  className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-field border px-3 py-3 transition ${
+                  className={`flex min-h-14 items-center justify-center gap-2 rounded-field border px-3 py-2 transition ${
                     active ? "border-violet bg-violet-soft text-violet-deep shadow-[0_8px_18px_-12px_rgb(76_95_181/0.75)]" : "border-line/70 bg-white/40 text-ink-faint hover:bg-white/70 hover:border-teal/40"
                   }`}
                 >
-                  <Icon width={20} height={20} />
+                  <Icon width={17} height={17} />
                   <span className="text-xs font-medium">{m.planner.categoryLabel[c]}</span>
-                  {active && <CheckCircleIcon width={14} height={14} />}
+                  {active && <CheckCircleIcon width={13} height={13} />}
                 </motion.button>
               );
             })}
-          </div>
+          </div></div>
         </fieldset>
 
         <div className={`${step === 4 ? "" : "hidden"} rounded-card border border-line/70 bg-surface p-4 shadow-soft`}>
@@ -225,7 +225,7 @@ export function ProfileSetupPanel({
 
         <div className="sticky bottom-24 z-10 mt-1 flex items-center gap-2 rounded-hero border border-line/70 bg-white/80 p-2 shadow-soft backdrop-blur-md">
           {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-12 rounded-full! border border-line/70 bg-white/60 px-5 text-ink-soft shadow-soft hover:bg-white">بازگشت</Button>}
-          <Button type="submit" loading={loading} className="h-14 flex-1 rounded-full! bg-violet shadow-[0_12px_24px_-14px_rgb(76_95_181/0.9)]">
+          <Button type="submit" loading={loading} className="h-11 flex-1 rounded-full! bg-violet px-5 text-sm shadow-[0_12px_24px_-14px_rgb(76_95_181/0.9)]">
             {step < 4 ? "بعدی" : t.submit}
             {!loading && <ChevronIcon width={18} height={18} className="rotate-180" />}
           </Button>
