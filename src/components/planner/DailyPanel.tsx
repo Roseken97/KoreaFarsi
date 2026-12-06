@@ -21,13 +21,24 @@ export function DailyPanel({ tasks, stripItems, m, accent }: { tasks: PlannerTas
         </div>
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-card bg-violet-soft p-4">
+          <p className="text-xs text-ink-soft">فعالیت‌های امروز</p>
+          <p className="mt-1 font-display text-2xl font-bold text-ink">{tasks.length}</p>
+        </div>
+        <div className="rounded-card bg-sage-soft p-4">
+          <p className="text-xs text-ink-soft">زمان مطالعه</p>
+          <p className="mt-1 font-display text-2xl font-bold text-ink">{tasks.reduce((sum, task) => sum + task.minutes, 0)} <span className="text-sm font-medium">دقیقه</span></p>
+        </div>
+      </div>
+
       {tasks.length === 0 ? (
         <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.today.empty}</p>
       ) : tasks.every((task) => task.is_done) ? (
         <p className="rounded-card bg-success-soft p-6 text-center text-sm font-medium text-success">{t.today.allDone}</p>
       ) : null}
       {tasks.length > 0 && (
-        <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2">
           {tasks.map((task) => (
             <TaskItem key={task.id} task={task} />
           ))}
