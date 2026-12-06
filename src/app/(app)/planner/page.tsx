@@ -67,7 +67,7 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
   const labels = m.planner.tabs;
 
   return (
-    <div className="animate-fade-up max-w-3xl">
+    <div className="animate-fade-up max-w-3xl pb-32">
       <PageHeader />
       <div className="mb-4 flex items-center justify-between rounded-hero bg-gradient-to-l from-clay-soft via-violet-soft to-gold-soft p-5 shadow-soft">
         <div>
