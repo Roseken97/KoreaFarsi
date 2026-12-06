@@ -32,6 +32,7 @@ function PanelSkeleton() {
   return <div className="h-48 animate-pulse rounded-card bg-surface shadow-soft" />;
 }
 
+
 /** Planner: a 4-page carousel (Profile setup, Daily, Weekly, Monthly), themed by the season/holiday on the system date. */
 export default async function PlannerPage(props: PageProps<"/planner">) {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/planner");
