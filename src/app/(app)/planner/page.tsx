@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DailyPanel } from "@/components/planner/DailyPanel";
@@ -8,9 +7,10 @@ import { PanelErrorBoundary } from "@/components/planner/PanelErrorBoundary";
 import { PlannerCarousel } from "@/components/planner/PlannerCarousel";
 import { ProfileSetupPanel } from "@/components/planner/ProfileSetupPanel";
 import { WeeklyPanel } from "@/components/planner/WeeklyPanel";
+import { ProgressPanel } from "@/components/planner/ProgressPanel";
 import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { getCourseMinutes, getCourses } from "@/lib/courses/queries";
+import { getPlannerSetupData } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
 import { getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
@@ -33,6 +33,7 @@ function PanelSkeleton() {
   return <div className="h-48 animate-pulse rounded-card bg-surface shadow-soft" />;
 }
 
+
 /** Planner: a 4-page carousel (Profile setup, Daily, Weekly, Monthly), themed by the season/holiday on the system date. */
 export default async function PlannerPage(props: PageProps<"/planner">) {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/planner");
@@ -43,15 +44,12 @@ export default async function PlannerPage(props: PageProps<"/planner">) {
     // Caught here (instead of letting it reach app/error.tsx), production doesn't
     // redact the message — this is the only way to see what's actually failing
     // before the shared data fetch even gets to a tab-specific Suspense boundary.
-    const message = err instanceof Error ? err.message : String(err);
-    const stack = err instanceof Error ? err.stack : undefined;
     console.error("[planner] page-level failure:", err);
     return (
       <div className="max-w-3xl p-4">
-        <div className="rounded-card border border-dashed border-danger/40 bg-danger-soft p-5 text-sm text-danger" dir="ltr">
+        <div className="rounded-card border border-dashed border-danger/40 bg-danger-soft p-5 text-sm text-danger">
           <p className="font-semibold">Planner failed to load.</p>
-          <p className="mt-1 break-words">{message}</p>
-          {stack && <pre className="mt-3 overflow-x-auto whitespace-pre-wrap text-[10px] opacity-70">{stack}</pre>}
+          <p className="mt-1">Please refresh and try again.</p>
         </div>
       </div>
     );
@@ -71,19 +69,12 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
   return (
     <div className="animate-fade-up max-w-3xl">
       <PageHeader />
-      <div
-        className="mb-5 flex items-center justify-between rounded-card p-4"
-        style={{ backgroundImage: theme.gradient }}
-      >
+      <div className="mb-4 flex items-center justify-between rounded-hero bg-gradient-to-l from-clay-soft via-violet-soft to-gold-soft p-5 shadow-soft">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-ink">{m.planner.title}</h1>
-          <p className="mt-0.5 text-sm text-ink-soft">{m.planner.subtitle}</p>
+          <h1 className="font-display text-3xl font-black text-ink">برنامه‌ریز</h1>
+          <p className="mt-1 text-sm text-ink-soft">برنامه‌ی مطالعه‌ای متناسب با زمان و هدف واقعی تو</p>
         </div>
-        <span className="rounded-full bg-surface/80 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">{theme.label}</span>
-      </div>
-
-      <div className="mb-5">
-        <VocabReviewCard locale={locale} />
+        <span className="rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-soft">{theme.label}</span>
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>
@@ -122,12 +113,11 @@ async function PlannerPanel({
   if (tab === "profile" || !plan) return renderProfile(profile);
   if (tab === "daily") return renderDaily(plan.id, sp.day, m, locale, accent);
   if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent);
-  return renderMonthly(plan.id, sp.month, m, accent);
+  return renderProgress(plan.id, m, accent);
 }
 
 async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
-  const courses = await getCourses();
-  const courseMinutes = await getCourseMinutes(courses.map((c) => c.id));
+  const { courses, courseMinutes } = await getPlannerSetupData();
   return <ProfileSetupPanel profile={profile} courses={courses} courseMinutes={courseMinutes} />;
 }
 
@@ -177,4 +167,10 @@ async function renderMonthly(planId: string, monthParam: string | string[] | und
   }));
 
   return <MonthlyPanel year={year} month={month} tasks={tasks} stripItems={stripItems} m={m} accent={accent} />;
+}
+
+async function renderProgress(planId: string, _m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string) {
+  const now = new Date();
+  const tasks = await getMonthTasks(planId, now.getFullYear(), now.getMonth());
+  return <ProgressPanel tasks={tasks} accent={accent} />;
 }

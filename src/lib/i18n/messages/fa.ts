@@ -1720,7 +1720,7 @@ export const fa: Messages = {
     categoryLabel: { watch: "تماشا", review: "مرور", practice: "تمرین", speak: "صحبت" },
     editPlan: "ویرایش برنامه",
     setupCta: "ساخت برنامه‌ام",
-    tabs: { profile: "پروفایل", daily: "روزانه", weekly: "هفتگی", monthly: "ماهانه", yearly: "سالانه" },
+    tabs: { profile: "شروع", daily: "خانه", weekly: "برنامه هفتگی", progress: "پیشرفت", monthly: "ماهانه", yearly: "سالانه" },
     progressComplete: "{pct}٪ تکمیل",
     today: {
       title: "تسک‌های امروز",

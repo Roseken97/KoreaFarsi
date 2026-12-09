@@ -1,47 +1,36 @@
 import { toDateKey } from "@/lib/planner/dates";
 import type { PlannerTask } from "@/lib/planner/types";
-import { fmt } from "@/lib/i18n/config";
 import type { Messages } from "@/lib/i18n/config";
+import { CATEGORY_ICON, CATEGORY_COLOR } from "./categoryIcons";
 
-/** 7-day strip: a ring per day showing tasks done / scheduled. Server component — no interaction needed here. */
+const HOURS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+
+/** Seven day timeline with compact activity cards, matching the planner specification. */
 export function WeekOverview({ days, byDate, m }: { days: Date[]; byDate: Record<string, PlannerTask[]>; m: Messages }) {
-  const todayKey = toDateKey(new Date());
-
   return (
-    <div>
-      <h2 className="mb-3 font-display text-xl font-semibold">{m.planner.week.title}</h2>
-      <div className="grid grid-cols-7 gap-1.5">
-        {days.map((day) => {
-          const key = toDateKey(day);
-          const tasks = byDate[key] ?? [];
-          const done = tasks.filter((t) => t.is_done).length;
-          const isToday = key === todayKey;
-          const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
-
-          return (
-            <div key={key} className="flex flex-col items-center gap-1.5">
-              <span className={`text-[11px] font-medium ${isToday ? "text-teal-deep" : "text-ink-faint"}`}>
-                {m.planner.day[day.getDay()]}
-              </span>
-              <div
-                className={`relative grid size-10 place-items-center rounded-full text-[10px] font-semibold ${
-                  isToday ? "ring-2 ring-teal ring-offset-2 ring-offset-cream" : ""
-                }`}
-                style={{
-                  background:
-                    tasks.length === 0
-                      ? "var(--color-line)"
-                      : `conic-gradient(from 0deg, var(--color-violet) 0%, var(--color-indigo) ${pct}%, var(--color-line) ${pct}%)`,
-                }}
-              >
-                <span className="grid size-8 place-items-center rounded-full bg-surface">
-                  {tasks.length > 0 ? fmt(m.planner.week.doneOf, { done, total: tasks.length }) : "–"}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+    <section className="overflow-hidden rounded-card border border-line/70 bg-surface shadow-soft">
+      <div className="overflow-x-auto">
+        <div className="min-w-[720px] p-3">
+          <div className="grid grid-cols-[52px_repeat(7,minmax(86px,1fr))] border-b border-line/70">
+            <span />
+            {days.map((day) => {
+              const key = toDateKey(day);
+              const today = key === toDateKey(new Date());
+              return <div key={key} className={`border-s border-line/60 px-2 pb-3 text-center ${today ? "text-violet-deep" : "text-ink-soft"}`}><p className="text-xs font-semibold">{m.planner.day[day.getDay()]}</p><p className={`mx-auto mt-1 grid size-8 place-items-center rounded-full text-sm font-bold ${today ? "bg-violet text-white shadow-soft" : "bg-cream-deep text-ink"}`}>{day.getDate()}</p></div>;
+            })}
+          </div>
+          <div className="grid grid-cols-[52px_repeat(7,minmax(86px,1fr))]">
+            <div className="flex flex-col">{HOURS.map((hour) => <span key={hour} className="h-16 border-b border-line/50 pt-1 text-[10px] text-ink-faint">{hour}</span>)}</div>
+            {days.map((day) => {
+              const tasks = byDate[toDateKey(day)] ?? [];
+              return <div key={toDateKey(day)} className="relative border-s border-line/60">
+                {HOURS.map((hour) => <div key={hour} className="h-16 border-b border-line/50" />)}
+                <div className="absolute inset-x-1 top-0">{tasks.map((task, index) => { const Icon = CATEGORY_ICON[task.category]; const color = CATEGORY_COLOR[task.category]; return <div key={task.id} className={`absolute inset-x-0.5 min-h-12 rounded-xl border border-white/80 bg-violet-soft p-1.5 shadow-sm ${task.is_done ? "opacity-55" : ""}`} style={{ top: Math.min(index * 64, (HOURS.length - 2) * 64) }}><div className={`flex items-center gap-1 text-[10px] font-bold ${color.text}`}><Icon width={13} height={13} /><span className="truncate">{m.planner.categoryLabel[task.category]}</span></div><p className="mt-0.5 text-[10px] text-ink-soft">{task.minutes} دقیقه</p></div>; })}</div>
+              </div>;
+            })}
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

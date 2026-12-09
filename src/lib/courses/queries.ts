@@ -48,6 +48,32 @@ export async function getCourseMinutes(courseIds: string[]): Promise<Record<stri
   return Object.fromEntries(Object.entries(byCourse).map(([id, lessons]) => [id, courseMinutes(lessons)]));
 }
 
+/** Planner setup data in one round-trip group: courses and lesson durations load in parallel. */
+export async function getPlannerSetupData(): Promise<{ courses: Course[]; courseMinutes: Record<string, number> }> {
+  if (!isSupabaseConfigured) return { courses: [], courseMinutes: {} };
+
+  const lessonClient = await createClient();
+  const [courses, withSeconds] = await Promise.all([
+    getCourses(),
+    lessonClient.from("course_lessons").select("course_id, duration_minutes, duration_seconds"),
+  ]);
+
+  const lessonRows = withSeconds.error
+    ? (await lessonClient.from("course_lessons").select("course_id, duration_minutes")).data ?? []
+    : withSeconds.data ?? [];
+  const allowed = new Set(courses.map((course) => course.id));
+  const byCourse: Record<string, { duration_minutes: number; duration_seconds?: number | null }[]> = {};
+  for (const row of lessonRows) {
+    if (!allowed.has(row.course_id)) continue;
+    (byCourse[row.course_id] ??= []).push(row as { duration_minutes: number; duration_seconds?: number | null });
+  }
+
+  return {
+    courses,
+    courseMinutes: Object.fromEntries(Object.entries(byCourse).map(([id, lessons]) => [id, courseMinutes(lessons)])),
+  };
+}
+
 /** Whether the signed-in user (if any) can watch this course's videos. */
 async function checkAccess(courseProductId: string | null, userId: string | null) {
   if (!courseProductId) return Boolean(userId); // open course: any signed-in user

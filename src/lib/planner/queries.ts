@@ -12,7 +12,7 @@ export async function getActivePlan(): Promise<StudyPlan | null> {
 
   const { data, error } = await supabase
     .from("study_plans")
-    .select("*")
+    .select("id, user_id, level, minutes_per_day, days_of_week, categories, goal, target_date, course_ids, hours_per_week, is_active, created_at")
     .eq("user_id", auth.user.id)
     .eq("is_active", true)
     .order("created_at", { ascending: false })
@@ -53,7 +53,7 @@ export async function getTasksForDate(planId: string, date: Date): Promise<Plann
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("planner_tasks")
-    .select("*")
+    .select("id, plan_id, task_date, category, minutes, is_done, completed_at")
     .eq("plan_id", planId)
     .eq("task_date", toDateKey(date));
   if (error) console.error("[planner] getTasksForDate:", error.message);
@@ -74,7 +74,7 @@ export async function getWeekTasks(planId: string, endDate = new Date()): Promis
   const days = lastNDays(7, endDate);
   const { data, error } = await supabase
     .from("planner_tasks")
-    .select("*")
+    .select("id, plan_id, task_date, category, minutes, is_done, completed_at")
     .eq("plan_id", planId)
     .gte("task_date", toDateKey(days[0]))
     .lte("task_date", toDateKey(days[days.length - 1]));
@@ -94,7 +94,7 @@ export async function getMonthTasks(planId: string, year: number, month: number)
   const { start, end } = monthRange(year, month);
   const { data, error } = await supabase
     .from("planner_tasks")
-    .select("*")
+    .select("id, plan_id, task_date, category, minutes, is_done, completed_at")
     .eq("plan_id", planId)
     .gte("task_date", toDateKey(start))
     .lte("task_date", toDateKey(end));
