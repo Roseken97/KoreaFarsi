@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n/server";
-import { WelcomeIntro } from "./WelcomeIntro";
+import { redirect } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -9,5 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Sign-in entry: the film with Create account, Log in and Google glass buttons beneath the middle. */
 export default function WelcomePage() {
-  return <WelcomeIntro />;
+  redirect("/auth/login");
 }
