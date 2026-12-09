@@ -72,7 +72,6 @@ export default async function HomePage() {
   ]);
   const t = m.home;
   const firstName = profile?.name?.split(/\s+/)[0] ?? null;
-  const isNewUser = profile ? Date.now() - new Date(profile.user.created_at).getTime() < 14 * 24 * 60 * 60 * 1000 : false;
   const donePct = continueCard?.total ? Math.round((continueCard.done / continueCard.total) * 100) : 0;
 
   return (
@@ -93,7 +92,7 @@ export default async function HomePage() {
           <HeaderIconLink href="/notifications" label={t.notifications} badge={unreadCount > 0}>
             <BellIcon width={20} height={20} />
           </HeaderIconLink>
-          <GuideNudge href="/account/help/guide" label={m.guide.helpRow.title} isNewUser={isNewUser}>
+          <GuideNudge href="/account/help/guide" label={m.guide.helpRow.title}>
             <GuideIcon width={20} height={20} />
           </GuideNudge>
         </div>

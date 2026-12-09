@@ -6,17 +6,16 @@ import { useEffect, useState, type ReactNode } from "react";
 const SEEN_KEY = "kf_app_guide_seen";
 
 /** Highlights the app guide once for a newly registered learner. */
-export function GuideNudge({ href, label, isNewUser, children }: { href: string; label: string; isNewUser: boolean; children: ReactNode }) {
+export function GuideNudge({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!isNewUser) return;
     try {
       setVisible(localStorage.getItem(SEEN_KEY) !== "1");
     } catch {
       setVisible(true);
     }
-  }, [isNewUser]);
+  }, []);
 
   function openGuide() {
     try {
