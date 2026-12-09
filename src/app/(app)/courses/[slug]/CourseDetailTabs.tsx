@@ -47,27 +47,31 @@ export function CourseDetailTabs({
       </div>
 
       {tab === "overview" && (
-        <div className="mt-5 flex flex-col gap-7">
-          <section>
-            <h2 className="font-display text-lg font-semibold">{t.detail.about}</h2>
-            {description ? (
-              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft" dir="auto">
-                {description}
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-ink-faint">—</p>
-            )}
-          </section>
+        <div className="mt-5 flex max-h-[min(42rem,calc(100dvh-16rem))] min-h-[18rem] flex-col overflow-hidden rounded-card bg-surface shadow-soft">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
+            <section>
+              <h2 className="font-display text-lg font-semibold">{t.detail.about}</h2>
+              {description ? (
+                <p className="mt-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft" dir="auto">
+                  {description}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-ink-faint">—</p>
+              )}
+            </section>
 
-          <section>
-            <h2 className="font-display text-lg font-semibold">{t.detail.resourcesTitle}</h2>
-            <ResourcesTab resources={resources} locale={locale} />
-          </section>
+            <section className="mt-7">
+              <h2 className="font-display text-lg font-semibold">{t.detail.resourcesTitle}</h2>
+              <ResourcesTab resources={resources} locale={locale} />
+            </section>
+          </div>
 
-          <ButtonLink href={`/courses/${course.slug}/lessons`} variant="dark">
-            {t.detail.lessonsCta}
-            <ChevronIcon width={18} height={18} className="shrink-0 rtl:order-first" />
-          </ButtonLink>
+          <div className="shrink-0 border-t border-line/70 bg-surface/95 p-3 backdrop-blur">
+            <ButtonLink href={`/courses/${course.slug}/lessons`} variant="dark" className="w-full">
+              {t.detail.lessonsCta}
+              <ChevronIcon width={18} height={18} className="shrink-0 rtl:order-first" />
+            </ButtonLink>
+          </div>
         </div>
       )}
 
