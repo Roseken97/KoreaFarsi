@@ -280,6 +280,19 @@ export async function deleteLesson(id: string, courseId: string): Promise<AdminR
   return { ok: true };
 }
 
+/** Puts the lesson cards within one unit in the given top-to-bottom order. */
+export async function reorderLessons(courseId: string, unitId: string, lessonIds: string[]): Promise<AdminResult> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const results = await Promise.all(
+    lessonIds.map((id, i) => store.from("course_lessons").update({ sort_order: i }).eq("id", id).eq("course_id", courseId).eq("unit_id", unitId)),
+  );
+  if (results.some((r) => r.error)) return { ok: false, error: "generic" };
+  revalidatePath(`/admin/courses/${courseId}`);
+  revalidatePath("/courses", "layout");
+  return { ok: true };
+}
+
 export type ResourceInput = { id: string | null; course_id: string; title: string; title_en: string; file_path: string | null; sort_order: number };
 
 export async function saveResource(input: ResourceInput): Promise<AdminResult> {

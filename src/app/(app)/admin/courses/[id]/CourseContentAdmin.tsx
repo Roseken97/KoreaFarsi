@@ -13,6 +13,7 @@ import {
   deleteLesson,
   deleteResource,
   deleteUnit,
+  reorderLessons,
   reorderUnits,
   saveLesson,
   saveResource,
@@ -344,7 +345,29 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
   const [savingIcon, setSavingIcon] = useState(false);
   const [renaming, setRenaming] = useState<{ title: string; title_en: string } | null>(null);
   const [savingName, setSavingName] = useState(false);
+  const [lessonOrder, setLessonOrder] = useState<CourseLesson[] | null>(null);
+  const [savingLessonOrder, setSavingLessonOrder] = useState(false);
   const Icon = UNIT_ICONS[unit.icon];
+
+  function moveLesson(i: number, dir: -1 | 1) {
+    setLessonOrder((list) => {
+      if (!list) return list;
+      const j = i + dir;
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  }
+
+  async function saveLessonOrder() {
+    if (!lessonOrder) return;
+    setSavingLessonOrder(true);
+    const result = await reorderLessons(course.id, unit.id, lessonOrder.map((lesson) => lesson.id));
+    setSavingLessonOrder(false);
+    if (!result.ok) return onError(errorText(result));
+    setLessonOrder(null);
+  }
 
   async function saveName(e: FormEvent) {
     e.preventDefault();
@@ -420,6 +443,30 @@ function UnitBlock({ unit, course, lessons, onError }: { unit: CourseUnit; cours
       )}
 
       <h4 className="mt-4 text-sm font-semibold">Lesson cards</h4>
+      {lessons.length > 1 && !lessonOrder && (
+        <Button type="button" variant="secondary" onClick={() => setLessonOrder([...lessons])} className="mt-2 w-auto! self-start px-5">
+          Change lesson order
+        </Button>
+      )}
+      {lessonOrder && (
+        <section className="mt-2 flex flex-col gap-3 rounded-field border border-line bg-cream p-3">
+          <p className="text-xs text-ink-soft">Move the lesson cards up or down, then save the new order.</p>
+          <ol className="flex flex-col gap-2">
+            {lessonOrder.map((lesson, i) => (
+              <li key={lesson.id} className="flex items-center gap-2 rounded-field border border-line bg-surface px-3 py-2">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-violet text-xs font-semibold text-white">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium" dir="auto">{lesson.title}</span>
+                <button type="button" onClick={() => moveLesson(i, -1)} disabled={i === 0} aria-label="Move lesson up" className="px-2 text-ink-soft disabled:opacity-30">↑</button>
+                <button type="button" onClick={() => moveLesson(i, 1)} disabled={i === lessonOrder.length - 1} aria-label="Move lesson down" className="px-2 text-ink-soft disabled:opacity-30">↓</button>
+              </li>
+            ))}
+          </ol>
+          <div className="flex gap-2">
+            <Button type="button" loading={savingLessonOrder} onClick={saveLessonOrder} className="w-auto! px-5">Save order</Button>
+            <Button type="button" variant="secondary" onClick={() => setLessonOrder(null)} className="w-auto! px-5">Cancel</Button>
+          </div>
+        </section>
+      )}
       <ul className="mt-2 flex flex-col gap-2">
         {lessons.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-field bg-cream px-3 py-2">
