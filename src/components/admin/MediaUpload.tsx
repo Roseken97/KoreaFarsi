@@ -11,7 +11,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
  * XMLHttpRequest (fetch can't report upload progress), and every picker shows the same bar with a percentage.
  */
 
-export type UploadTicket = { bucket: string; path: string; token: string };
+export type UploadTicket = { bucket: string; path: string; token: string; contentType?: string };
 
 /** PUTs a file to a signed upload URL and reports 0–100. Same request the storage client sends. */
 export function putWithProgress(ticket: UploadTicket, file: File, onProgress: (percent: number) => void, baseUrl: string = SUPABASE_URL) {
@@ -22,6 +22,7 @@ export function putWithProgress(ticket: UploadTicket, file: File, onProgress: (p
     const xhr = new XMLHttpRequest();
     if (direct) {
       xhr.open("PUT", ticket.token);
+      if (ticket.contentType || file.type) xhr.setRequestHeader("Content-Type", ticket.contentType || file.type);
     } else {
       xhr.open("PUT", `${baseUrl}/storage/v1/object/upload/sign/${ticket.bucket}/${ticket.path}?token=${encodeURIComponent(ticket.token)}`);
       xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);

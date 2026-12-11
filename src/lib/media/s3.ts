@@ -75,8 +75,8 @@ export async function s3SignGet(path: string, seconds: number): Promise<string> 
   return getSignedUrl(await s3(), new GetObjectCommand({ Bucket: bucket(), Key: path }), { expiresIn: Math.min(seconds, 7 * 24 * 3600) });
 }
 
-export async function s3SignPut(path: string, seconds = 2 * 3600): Promise<string> {
-  return getSignedUrl(await s3(), new PutObjectCommand({ Bucket: bucket(), Key: path }), { expiresIn: seconds });
+export async function s3SignPut(path: string, seconds = 2 * 3600, contentType?: string): Promise<string> {
+  return getSignedUrl(await s3(), new PutObjectCommand({ Bucket: bucket(), Key: path, ...(contentType ? { ContentType: contentType } : {}) }), { expiresIn: seconds });
 }
 
 export async function s3Remove(paths: string[]): Promise<void> {

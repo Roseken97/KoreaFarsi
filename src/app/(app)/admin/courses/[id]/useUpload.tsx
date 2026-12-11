@@ -15,7 +15,7 @@ export function useUpload(courseSlug: string, onError: (text: string) => void) {
   async function upload(file: File, label = "file"): Promise<string | null> {
     setFileName(file.name);
     setProgress(0);
-    const ticket = await createVideoUploadTicket(courseSlug, file.name);
+    const ticket = await createVideoUploadTicket(courseSlug, file.name, file.type || undefined);
     if (!ticket.ok) {
       setProgress(null);
       onError(`Couldn't start the ${label} upload.`);

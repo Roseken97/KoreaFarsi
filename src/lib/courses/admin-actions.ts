@@ -13,7 +13,7 @@ import type { Course, CourseLesson, CourseResource, CourseSkill, CourseUnit, Les
 import { courseFiles } from "@/lib/media/store";
 
 export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "category" | "generic" };
-export type UploadTicketResult = { ok: true; path: string; token: string; bucket: "courses" } | { ok: false; error: "forbidden" | "generic" };
+export type UploadTicketResult = { ok: true; path: string; token: string; bucket: "courses"; contentType?: string } | { ok: false; error: "forbidden" | "generic" };
 
 async function guard() {
   const [admin, store] = [await getAdminUser(), supabaseAdmin()];
@@ -57,18 +57,18 @@ export async function getCourseForAdmin(id: string) {
   };
 }
 
-export async function createVideoUploadTicket(courseSlug: string, fileName: string): Promise<UploadTicketResult> {
+export async function createVideoUploadTicket(courseSlug: string, fileName: string, contentType?: string): Promise<UploadTicketResult> {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
   if (!hasServiceRole()) return { ok: false, error: "generic" };
   const admin = supabaseAdmin()!;
   const safeName = fileName.replace(/[^\w.\-]+/g, "_").slice(-120);
   const path = `${courseSlug}/${Date.now()}-${safeName}`;
-  const { data, error } = await courseFiles(admin).createSignedUploadUrl(path);
+  const { data, error } = await courseFiles(admin).createSignedUploadUrl(path, contentType);
   if (error || !data) {
     console.error("[admin/courses] upload ticket:", error?.message);
     return { ok: false, error: "generic" };
   }
-  return { ok: true, path: data.path, token: data.token, bucket: "courses" };
+  return { ok: true, path: data.path, token: data.token, bucket: "courses", contentType };
 }
 
 export type CourseInput = {

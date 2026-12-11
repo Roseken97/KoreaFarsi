@@ -56,10 +56,10 @@ export function courseFiles(client: SupabaseClient) {
         return { data: null, error: fail(e) };
       }
     },
-    async createSignedUploadUrl(path: string): Promise<{ data: { path: string; token: string; signedUrl: string } | null; error: Err }> {
+    async createSignedUploadUrl(path: string, contentType?: string): Promise<{ data: { path: string; token: string; signedUrl: string } | null; error: Err }> {
       if (!(await mediaOnS3())) return sb().createSignedUploadUrl(path);
       try {
-        const url = await s3SignPut(path);
+        const url = await s3SignPut(path, 2 * 3600, contentType);
         return { data: { path, token: url, signedUrl: url }, error: null };
       } catch (e) {
         return { data: null, error: fail(e) };
