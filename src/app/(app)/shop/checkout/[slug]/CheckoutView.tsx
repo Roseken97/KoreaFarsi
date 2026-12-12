@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { StatusScreen } from "@/components/auth/StatusScreen";
-import { RequestForm } from "@/components/bookstore/CartView";
+import { ZarinpalButton } from "@/components/bookstore/ZarinpalButton";
 import { ProductCover } from "@/components/bookstore/ProductCover";
 import { CheckCircleIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
@@ -76,7 +76,7 @@ export function CheckoutView({ product, defaultName, contactFallback, successHre
       </section>
 
       <section className="rounded-card bg-surface p-5 shadow-soft [&_form]:border-t-0 [&_form]:pt-0">
-        <RequestForm lines={[{ slug: product.slug, format, quantity: 1 }]} defaultName={defaultName} emptyMessage={t.checkout.unavailable} contactFallback={contactFallback} onDone={() => setDone(true)} />
+        <ZarinpalButton productId={product.id} label="پرداخت امن و خرید" />
       </section>
     </div>
   );
