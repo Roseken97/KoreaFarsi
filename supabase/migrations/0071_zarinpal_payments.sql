@@ -18,3 +18,7 @@ create index if not exists payment_orders_user_idx on public.payment_orders(user
 create index if not exists payment_orders_product_idx on public.payment_orders(product_id, created_at desc);
 alter table public.payment_orders enable row level security;
 revoke all on public.payment_orders from anon, authenticated;
+
+-- Audit which verified payment caused the account licence to be issued.
+alter table public.licences add column if not exists payment_order_id uuid references public.payment_orders(id) on delete set null;
+create unique index if not exists licences_payment_order_idx on public.licences(payment_order_id) where payment_order_id is not null;

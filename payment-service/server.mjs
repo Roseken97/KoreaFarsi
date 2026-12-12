@@ -26,6 +26,34 @@ async function zarin(path, payload) {
   if (!r.ok) throw new Error(`gateway http ${r.status}`);
   return r.json();
 }
+function newLicenceCode() {
+  const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const part = () => Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+  return `KF-${part()}-${part()}-${part()}`;
+}
+async function issueLicenceForPayment(order) {
+  // The licences table intentionally has one current licence per account. A repeat
+  // callback therefore returns the existing licence instead of issuing a second one.
+  const { data: existing } = await admin.from("licences").select("id, code").eq("user_id", order.user_id).neq("status", "replaced").maybeSingle();
+  if (existing) return existing;
+  const [{ data: profile }, { data: authUser }] = await Promise.all([
+    admin.from("profiles").select("name").eq("id", order.user_id).maybeSingle(),
+    admin.auth.admin.getUserById(order.user_id),
+  ]);
+  const holder = String(profile?.name || authUser?.user?.user_metadata?.full_name || authUser?.user?.email || "KoreaFarsi user").trim().slice(0, 120) || "KoreaFarsi user";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const code = newLicenceCode();
+    const { data, error } = await admin.from("licences").insert({ user_id: order.user_id, code, holder_name: holder, status: "active", max_devices: 2, platform_mode: "any", payment_order_id: order.id }).select("id, code").maybeSingle();
+    if (data) { await admin.from("account_devices").delete().eq("user_id", order.user_id); return data; }
+    if (error?.code === "23505") {
+      const { data: raced } = await admin.from("licences").select("id, code").eq("user_id", order.user_id).neq("status", "replaced").maybeSingle();
+      if (raced) return raced;
+      continue;
+    }
+    throw new Error(error?.message || "licence issue failed");
+  }
+  throw new Error("licence code collision");
+}
 async function requestPayment(req, res) {
   const user = await userFrom(req); if (!user) return send(res, 401, { error: "login_required" });
   const { productId } = await body(req); if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" });
@@ -52,8 +80,15 @@ async function callback(req, res) {
   if (![100, 101].includes(code)) { await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id); return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end(); }
   const { error: paidError } = await admin.from("payment_orders").update({ status: "paid", ref_id: String(result.data.ref_id || ""), paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
   if (paidError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
-  await admin.from("user_library").upsert({ user_id: order.user_id, product_id: order.product_id, source: "purchase_request" }, { onConflict: "user_id,product_id" });
-  return res.writeHead(302, { location: `${appUrl}/shop/payment/success?ref=${encodeURIComponent(order.ref_id || result.data.ref_id || "")}` }).end();
+  const { error: libraryError } = await admin.from("user_library").upsert({ user_id: order.user_id, product_id: order.product_id, source: "purchase_request" }, { onConflict: "user_id,product_id" });
+  if (libraryError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  try {
+    const licence = await issueLicenceForPayment(order);
+    return res.writeHead(302, { location: `${appUrl}/shop/payment/success?ref=${encodeURIComponent(order.ref_id || result.data.ref_id || "")}&licence=${encodeURIComponent(licence.code)}` }).end();
+  } catch (e) {
+    console.error("[payment] licence issue:", e);
+    return res.writeHead(302, { location: `${appUrl}/shop/payment/failed?reason=licence` }).end();
+  }
 }
 const server = http.createServer(async (req, res) => { try { if (req.method === "OPTIONS") return send(res, 204, {}); if (req.method === "GET" && req.url === "/health") return send(res, 200, { ok: true }); if (req.method === "POST" && req.url === "/payments/request") return requestPayment(req, res); if (req.method === "GET" && req.url.startsWith("/payments/callback")) return callback(req, res); return send(res, 404, { error: "not_found" }); } catch (e) { console.error(e); send(res, 500, { error: "internal_error" }); } });
 server.listen(port, "127.0.0.1", () => console.log(`payment service listening on ${port}`));
