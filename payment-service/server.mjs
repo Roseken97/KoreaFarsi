@@ -75,16 +75,20 @@ async function callback(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`); const authority = url.searchParams.get("Authority"); const status = url.searchParams.get("Status"); const orderId = url.searchParams.get("order_id");
   if (!authority || status !== "OK") return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
   const { data: order } = await admin.from("payment_orders").select("*").eq("id", orderId).eq("authority", authority).maybeSingle();
-  if (!order || order.status === "paid") return res.writeHead(302, { location: `${appUrl}/shop/payment/success` }).end();
-  const result = await zarin("verify", { amount: order.amount_rial, authority }); const code = result?.data?.code;
-  if (![100, 101].includes(code)) { await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id); return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end(); }
-  const { error: paidError } = await admin.from("payment_orders").update({ status: "paid", ref_id: String(result.data.ref_id || ""), paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
-  if (paidError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  if (!order) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  let refId = order.ref_id || "";
+  if (order.status !== "paid") {
+    const result = await zarin("verify", { amount: order.amount_rial, authority }); const code = result?.data?.code;
+    if (![100, 101].includes(code)) { await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id); return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end(); }
+    refId = String(result.data.ref_id || "");
+    const { error: paidError } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
+    if (paidError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  }
   const { error: libraryError } = await admin.from("user_library").upsert({ user_id: order.user_id, product_id: order.product_id, source: "purchase_request" }, { onConflict: "user_id,product_id" });
   if (libraryError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
   try {
     const licence = await issueLicenceForPayment(order);
-    return res.writeHead(302, { location: `${appUrl}/shop/payment/success?ref=${encodeURIComponent(order.ref_id || result.data.ref_id || "")}&licence=${encodeURIComponent(licence.code)}` }).end();
+    return res.writeHead(302, { location: `${appUrl}/shop/payment/success?ref=${encodeURIComponent(refId)}&licence=${encodeURIComponent(licence.code)}` }).end();
   } catch (e) {
     console.error("[payment] licence issue:", e);
     return res.writeHead(302, { location: `${appUrl}/shop/payment/failed?reason=licence` }).end();
