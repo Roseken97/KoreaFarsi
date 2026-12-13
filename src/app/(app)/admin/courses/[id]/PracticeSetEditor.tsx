@@ -10,7 +10,7 @@ import { DEFAULT_SET, STAGES, buildStage, itemsOf, sanitizeSet, syllablesOf, typ
 
 const GROUPS: { label: string; fa: string; chars: string[] }[] = [
   { label: "Simple vowels", fa: "مصوت‌های ساده", chars: ["ㅏ", "ㅓ", "ㅗ", "ㅜ", "ㅡ", "ㅣ"] },
-  { label: "Combined vowels", fa: "مصوت‌های ترکیبی", chars: ["ㅑ", "ㅕ", "ㅛ", "ㅠ", "ㅐ", "ㅔ"] },
+  { label: "Combined vowels", fa: "مصوت‌های ترکیبی", chars: ["ㅐ", "ㅒ", "ㅔ", "ㅖ", "ㅘ", "ㅙ", "ㅚ", "ㅝ", "ㅞ", "ㅟ", "ㅢ"] },
   { label: "Consonants", fa: "صامت‌ها", chars: ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"] },
   { label: "Double consonants", fa: "صامت‌های مشدد", chars: ["ㄲ", "ㄸ", "ㅃ", "ㅆ", "ㅉ"] },
 ];
