@@ -25,11 +25,18 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
 
   const { data: request, error: fetchError } = await admin
     .from("purchase_requests")
-    .select("id, user_id, name, items, locale")
+    .select("id, user_id, name, items, locale, status")
     .eq("id", requestId)
     .single();
   if (fetchError || !request) return { ok: false, error: "generic" };
   if (!request.user_id) return { ok: false, error: "no_account" };
+  // The approval action is safe to retry, but a completed/cancelled request must
+  // not issue a second grant or send duplicate licence messages.
+  if (request.status === "done") {
+    const { data: existing } = await admin.from("licences").select("code").eq("user_id", request.user_id).neq("status", "replaced").maybeSingle();
+    return { ok: true, licenceCode: existing?.code ?? null };
+  }
+  if (request.status === "cancelled") return { ok: false, error: "generic" };
 
   const slugs = [...new Set((request.items as { slug: string }[]).map((i) => i.slug))];
   const { data: products, error: productsError } = await admin.from("products").select("id, slug, title, title_en").in("slug", slugs);
@@ -69,7 +76,9 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
   });
   if (!issued) return { ok: false, error: "generic" };
 
-  // Send the licence code and activation steps to the buyer as a ticket (only for a newly issued licence).
+  // Send the licence code and activation steps to the buyer as an in-app ticket.
+  // openTicketForUser also creates the user's notification, so the buyer sees it
+  // in the bell and can open the full message from Support.
   if (issued.created) {
     const m = await messagesFor(request.locale);
     await openTicketForUser(admin, {
