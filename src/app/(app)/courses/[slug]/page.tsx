@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
-import { BooksStackIcon, LayersIcon, LevelIcon, ShieldIcon, WatchIcon } from "@/components/icons";
+import { LayersIcon, LevelIcon, ShieldIcon, WatchIcon } from "@/components/icons";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
@@ -74,7 +74,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       </section>
 
       {/* Key info row (sketch callout #3) — 4 sections split by a short vertical divider, close under the hero */}
-      <div className="mt-2 grid grid-cols-4 divide-x divide-line rounded-card bg-surface p-3 shadow-soft">
+      <div className="mt-2 grid grid-cols-3 divide-x divide-line rounded-card bg-surface p-3 shadow-soft">
         <KeyInfo icon={<LayersIcon width={18} height={18} />} value={formatNumber(total, locale)} label={t.detail.keyInfo.lessons} />
         <KeyInfo icon={<LevelIcon width={18} height={18} />} value={levelLabel ?? "—"} label={t.detail.keyInfo.level} />
         <KeyInfo icon={<WatchIcon width={18} height={18} />} value={totalMinutes > 0 ? fmt(t.detail.keyInfo.minutes, { n: formatNumber(totalMinutes, locale) }) : "—"} label={t.detail.keyInfo.duration} />
