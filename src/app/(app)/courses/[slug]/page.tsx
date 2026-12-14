@@ -78,7 +78,6 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         <KeyInfo icon={<LayersIcon width={18} height={18} />} value={formatNumber(total, locale)} label={t.detail.keyInfo.lessons} />
         <KeyInfo icon={<LevelIcon width={18} height={18} />} value={levelLabel ?? "—"} label={t.detail.keyInfo.level} />
         <KeyInfo icon={<WatchIcon width={18} height={18} />} value={totalMinutes > 0 ? fmt(t.detail.keyInfo.minutes, { n: formatNumber(totalMinutes, locale) }) : "—"} label={t.detail.keyInfo.duration} />
-        <KeyInfo icon={<BooksStackIcon width={18} height={18} />} value={t.detail.keyInfo.selfPaced} label={t.detail.keyInfo.selfPacedBody} />
       </div>
 
       {!hasAccess ? (
@@ -108,11 +107,11 @@ function KeyInfo({ icon, value, label }: { icon: React.ReactNode; value: string;
   return (
     <div className="flex flex-col items-center gap-1 px-1 text-center">
       <span className="text-ink-faint">{icon}</span>
-      <span className="text-[13px] font-semibold whitespace-nowrap text-ink" dir="auto">
-        {value}
-      </span>
       <span className="text-[11px] leading-[1.35] text-ink-soft" dir="auto">
         {label}
+      </span>
+      <span className="text-[13px] font-semibold whitespace-nowrap text-ink" dir="auto">
+        {value}
       </span>
     </div>
   );
