@@ -73,7 +73,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         </div>
       </section>
 
-      {/* Key info row (sketch callout #3) — 4 sections split by a short vertical divider, close under the hero */}
+      {/* Key info row — self-paced was noise here; keep the three useful facts compact and clear. */}
       <div className="mt-2 grid grid-cols-3 divide-x divide-line rounded-card bg-surface p-3 shadow-soft">
         <KeyInfo icon={<LayersIcon width={18} height={18} />} value={formatNumber(total, locale)} label={t.detail.keyInfo.lessons} />
         <KeyInfo icon={<LevelIcon width={18} height={18} />} value={levelLabel ?? "—"} label={t.detail.keyInfo.level} />
