@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
+import { GuideNudge } from "@/components/home/GuideNudge";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
@@ -27,6 +28,7 @@ import { getContinueCard } from "@/lib/courses/queries";
 import { fmt, formatNumber, type Locale, type Messages } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getUnreadNotificationCount } from "@/lib/notifications/queries";
+import { ensureWelcomeNotification } from "@/lib/notifications/actions";
 import { getTodayTasks } from "@/lib/planner/queries";
 import { getProfile } from "@/lib/profile";
 import { MESH, MESH_SHADOW } from "@/lib/ui/mesh";
@@ -60,15 +62,16 @@ const CARDS: { key: CardKey; href: string; Icon: SvgComponent; Art: SvgComponent
 ];
 
 export default async function HomePage() {
-  const [{ m, locale }, profile, { plan, tasks }, continueCard, unreadCount, images, videos] = await Promise.all([
+  const [{ m, locale }, profile, { plan, tasks }, continueCard, images, videos] = await Promise.all([
     getMessages(),
     getProfile(),
     getTodayTasks(),
     getContinueCard(),
-    getUnreadNotificationCount(),
     getCardImages(),
     getCardVideos(),
   ]);
+  if (profile?.user.id) await ensureWelcomeNotification(profile.user.id);
+  const unreadCount = await getUnreadNotificationCount();
   const t = m.home;
   const firstName = profile?.name?.split(/\s+/)[0] ?? null;
   const donePct = continueCard?.total ? Math.round((continueCard.done / continueCard.total) * 100) : 0;
@@ -91,9 +94,9 @@ export default async function HomePage() {
           <HeaderIconLink href="/notifications" label={t.notifications} badge={unreadCount > 0}>
             <BellIcon width={20} height={20} />
           </HeaderIconLink>
-          <HeaderIconLink href="/account/help/guide" label={m.guide.helpRow.title}>
+          <GuideNudge href="/account/help/guide" label={m.guide.helpRow.title}>
             <GuideIcon width={20} height={20} />
-          </HeaderIconLink>
+          </GuideNudge>
         </div>
       </header>
 
