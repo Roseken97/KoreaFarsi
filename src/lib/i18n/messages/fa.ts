@@ -829,6 +829,7 @@ export const fa: Messages = {
     welcomeGuest: "به کوریافارسی خوش آمدی",
     notifications: "اعلان‌ها",
     profile: "پروفایل تو",
+    appStatus: { title: "اپلیکیشن در حال راه‌اندازیه", body: "به‌زودی فعال می‌شه و خبرش رو همین‌جا بهت می‌دیم." },
     hero: { message: "قدم‌های کوچک، تغییرهای بزرگ.", ko: "작은 걸음, 큰 변화" },
     cards: {
       courses: { title: "دوره‌های من", ko: "내 강좌", body: "یادگیری را به سمت هدفت ادامه بده" },
