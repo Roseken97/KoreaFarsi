@@ -178,6 +178,7 @@ export function ChatBox({
   // Nothing is saved until this tab's conversation has been read back, so an early empty state can't overwrite it.
   const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState("");
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -275,14 +276,16 @@ export function ChatBox({
     setNotice(null);
     setInput("");
     const history = messages
+      .slice(0, editingIndex ?? messages.length)
       .filter((x) => !x.error)
       .map(({ role, content }) => ({ role, content }));
     const now = stamp();
     setMessages((prev) => [
-      ...prev,
+      ...(editingIndex === null ? prev : prev.slice(0, editingIndex)),
       { role: "user", content: q, at: now },
       { role: "assistant", content: "", at: now },
     ]);
+    setEditingIndex(null);
     setBusy(true);
 
     const setLast = (patch: Partial<Message>) =>
@@ -358,6 +361,13 @@ export function ChatBox({
       e.preventDefault();
       ask(input);
     }
+  }
+
+  function editUserMessage(index: number) {
+    if (busy || messages[index]?.role !== "user") return;
+    setInput(messages[index].content);
+    setEditingIndex(index);
+    inputRef.current?.focus();
   }
 
   function newChat() {
@@ -693,6 +703,7 @@ export function ChatBox({
                   <TalkUser
                     key={i}
                     text={msg.content}
+                    onEdit={() => editUserMessage(i)}
                     translation={me}
                     at={msg.at ? time.format(msg.at) : null}
                     avatar={userAvatar}
@@ -755,6 +766,7 @@ export function ChatBox({
               <UserBubble
                 key={i}
                 text={msg.content}
+                onEdit={() => editUserMessage(i)}
                 at={msg.at ? time.format(msg.at) : null}
                 label={t.you}
               />
@@ -949,6 +961,7 @@ function TalkUser({
         >
           {text}
         </p>
+        {onEdit && <button type="button" onClick={onEdit} className="mt-1 text-[11px] font-semibold text-[#7c4dff]">ویرایش پیام</button>}
         <div className="mt-1 flex items-end justify-between gap-3">
           <span className="flex shrink-0 items-center gap-1 text-[11.5px] text-[#8a86a3]">
             {at}
@@ -1033,11 +1046,14 @@ function SpeakButton({ text, lang }: { text: string; lang: string }) {
 function UserBubble({
   text,
   at,
+  onEdit,
   label,
+  onEdit,
 }: {
   text: string;
   at: string | null;
   label: string;
+  onEdit?: () => void;
 }) {
   return (
     <div dir="ltr" className="flex justify-end">
@@ -1052,6 +1068,7 @@ function UserBubble({
         >
           {text}
         </p>
+        {onEdit && <button type="button" onClick={onEdit} className="mt-1 text-[11px] font-semibold text-[#7c4dff]">ویرایش پیام</button>}
         {at && (
           <p className="mt-1 flex items-center justify-end gap-1.5 text-[12px] text-[#8a86a3]">
             {at}
