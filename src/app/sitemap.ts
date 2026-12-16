@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/terms", 0.3, "monthly"),
     ...entry("/refunds", 0.3, "monthly"),
     ...entry("/privacy", 0.3, "monthly"),
+    ...entry("/ai-credit-policy", 0.3, "monthly"),
     ...courses.flatMap((c) => entry(`/courses/${c.slug}`, 0.8, "monthly")),
     ...products.flatMap((p) => entry(`/shop/${p.slug}`, 0.8, "monthly")),
     ...posts.flatMap((p) => entry(`/magazine/${p.slug}`, 0.6, "monthly")),

@@ -1,6 +1,6 @@
 export type LegalSection = { title: string; body: string };
 export type LegalDocument = { title: string; intro: string; sections: LegalSection[] };
-export type LegalKind = "terms" | "refunds" | "privacy";
+export type LegalKind = "terms" | "refunds" | "privacy" | "ai-credit-policy";
 
 const fa: Record<LegalKind, LegalDocument> = {
   terms: {
@@ -34,6 +34,18 @@ const fa: Record<LegalKind, LegalDocument> = {
       { title: "محرمانگی و حفاظت", body: "اطلاعات شخصی را محرمانه نگه می‌داریم و دسترسی را به افراد و سرویس‌هایی محدود می‌کنیم که برای ارائهٔ خدمت، پشتیبانی یا انجام تکلیف قانونی به آن نیاز دارند. شمارهٔ کامل کارت، رمز یا CVV2 را با پشتیبانی به اشتراک نگذارید." },
       { title: "دستیار هوشمند", body: "برای تولید پاسخ، متن سؤال و بسته به نوع درخواست، بخش مرتبطی از گفت‌وگو ممکن است برای ارائه‌دهندهٔ سرویس هوش مصنوعی ارسال شود. اطلاعات بانکی، شمارهٔ ملی یا مدارک شخصی را در چت وارد نکنید. پاسخ ممکن است ناقص یا قدیمی باشد؛ برای تصمیم‌هایی مثل ویزا و بورسیه به منبع رسمی رجوع کنید." },
       { title: "دسترسی، اصلاح و حذف", body: "برای دسترسی، اصلاح یا درخواست حذف اطلاعات شخصی، از صفحهٔ تماس با ما درخواست ثبت کنید. درخواست‌ها با رعایت الزامات قانونی، از جمله نگهداری سوابقی که حفظشان الزامی است، بررسی می‌شوند." },
+    ],
+  },
+  "ai-credit-policy": {
+    title: "شرایط اعتبار دستیار هوشمند",
+    intro: "این صفحه نحوهٔ استفاده از بسته‌های توکنی چت کوریافارسی را در صورت عرضه توضیح می‌دهد. این صفحه محل خرید یا اعلام فعال‌بودن بسته‌ها نیست.",
+    sections: [
+      { title: "بسته‌ها و قیمت", body: "بستهٔ توکنی اعتبار مصرف چت است و تعداد ثابتی سؤال یا پاسخ را تضمین نمی‌کند. اگر بسته‌ای قابل خرید باشد، مبلغ نهایی به تومان، حجم توکن، سرویس مشمول، مدت اعتبار و محدودیت‌های آن را پیش از پرداخت در صفحهٔ همان بسته می‌بینید. خرید دوره یا کتاب شامل اعتبار چت نیست مگر اینکه در پیشنهاد خرید نوشته شده باشد." },
+      { title: "توکن چیست و چطور مصرف می‌شود؟", body: "توکن واحد شمارش بخش‌های متن است. مقدار مصرف می‌تواند شامل سؤال و پاسخ، بخش‌های مرتبط از پیام‌های قبلی و محتوای مرجعی باشد که برای پاسخ لازم است. بنابراین دو سؤال هم‌اندازه ممکن است مصرف یکسانی نداشته باشند. اگر تعداد تقریبی پاسخ را برای بسته‌ای نشان دهیم، آن عدد فقط برای مقایسه است." },
+      { title: "مدت اعتبار و شارژ دوباره", body: "بسته‌های پولی چت برای ۳۰ روز از زمان فعال‌سازی پس از تأیید پرداخت در نظر گرفته شده‌اند. اگر فروش بسته فعال باشد، زمان انقضای آن باید پیش از خرید مشخص باشد. هر شارژ جداست و خرید جدید مهلت باقی‌ماندهٔ بستهٔ قبلی را تمدید نمی‌کند. پس از انقضا، مانده برای ارسال سؤال جدید قابل استفاده نیست. این بسته‌ها تمدید خودکار ندارند." },
+      { title: "اتمام یا اختلاف اعتبار", body: "اگر مانده برای ادامه کافی نباشد، امکان استفاده با همان اعتبار محدود می‌شود. اگر بابت خطای سرویس، پاسخ‌ندادن دستیار یا ثبت دوبارهٔ یک درخواست از اعتبارتان کم شده، از پشتیبانی بخواهید مصرف را بررسی کند. زمان تقریبی درخواست و شناسهٔ خرید، در صورت دسترسی، به پیگیری کمک می‌کند." },
+      { title: "انصراف و بازگشت وجه", body: "برای پرداخت تکراری، عدم فعال‌سازی بسته، یا انصراف، درخواستتان را از مسیر تیکت ثبت کنید. رسیدگی طبق صفحهٔ انصراف و بازگشت وجه و حقوق قانونی مصرف‌کننده انجام می‌شود؛ پایان مدت بسته به‌خودیِ خود مانع رسیدگی به خطای پرداخت یا عدم ارائهٔ خدمت نیست." },
+      { title: "حریم خصوصی و دقت پاسخ", body: "برای تولید پاسخ، متن سؤال و بخش مرتبطی از گفت‌وگو ممکن است به سرویس‌دهندهٔ هوش مصنوعی ارسال شود. اطلاعات بانکی، رمز یا مدارک شخصی را در چت وارد نکنید. پاسخ هوش مصنوعی ممکن است ناقص یا اشتباه باشد؛ برای تصمیم مهم به منبع رسمی مراجعه کنید. جزئیات پردازش داده‌ها در صفحهٔ حریم خصوصی آمده است." },
     ],
   },
 };
@@ -72,6 +84,18 @@ const en: Record<LegalKind, LegalDocument> = {
       { title: "Access, correction and deletion", body: "Use our Contact page to request access to, correction of, or deletion of your personal information. Requests are handled subject to applicable legal obligations, including any required retention." },
     ],
   },
+  "ai-credit-policy": {
+    title: "AI assistant credit terms",
+    intro: "This page explains how KoreaFarsi chat token packs work if offered. It is not a purchase page or a confirmation that packs are on sale.",
+    sections: [
+      { title: "Packs and prices", body: "A token pack provides chat credit, not a guaranteed number of questions or replies. When a pack is on sale, check its total price in tomans, token allowance, covered service, validity and limitations before paying. A course or book does not include chat credit unless its offer says so." },
+      { title: "What uses tokens?", body: "Tokens are units of text. Usage can include your question, the answer, relevant earlier messages and reference material used to answer. Even questions of the same length may use different amounts. Any displayed reply count is an estimate for comparison." },
+      { title: "Expiry and top-ups", body: "Paid chat packs are intended to be valid for 30 days from activation after payment confirmation. When a pack is offered, its expiry must be clear before purchase. Each top-up is separate and does not extend existing credit. Expired credit cannot be used to send new requests. These packs do not renew automatically." },
+      { title: "Running out or reporting a charge", body: "If remaining credit is insufficient, your use with that balance is limited. If you think credit was charged for a service error, a request without a reply or a duplicate request, ask support to review it. Include an approximate request time and order reference if available." },
+      { title: "Cancellation and refunds", body: "Use a support ticket for duplicate payments, failed activation or cancellation requests. We handle them under our Cancellation and refunds policy and applicable consumer rights. Expiry itself does not prevent review of a payment error or non-delivery." },
+      { title: "Privacy and accuracy", body: "Your question and relevant chat context may be sent to the AI provider to generate a reply. Do not submit banking details, passwords or personal documents. AI answers may be incomplete or incorrect; check official sources before making important decisions. See our Privacy policy for details." },
+    ],
+  },
 };
 
 export function legalCopy(locale: string) { return locale === "en" ? en : fa; }
@@ -79,4 +103,5 @@ export const legalLinks = [
   { kind: "terms", href: "/terms" },
   { kind: "refunds", href: "/refunds" },
   { kind: "privacy", href: "/privacy" },
+  { kind: "ai-credit-policy", href: "/ai-credit-policy" },
 ] as const;
