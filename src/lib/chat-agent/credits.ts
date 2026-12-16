@@ -12,7 +12,7 @@ export async function getCreditState(userId: string | null): Promise<CreditState
     store.rpc("ai_credit_summary", { p_user_id: userId }).maybeSingle(),
   ]);
   const freeUsed = count ?? 0;
-  const tokenBalance = Number(summary?.remaining_tokens ?? 0);
+  const tokenBalance = Number((summary as { remaining_tokens?: number } | null)?.remaining_tokens ?? 0);
   return { freeUsed, freeRemaining: Math.max(0, FREE_QUESTIONS - freeUsed), tokenBalance, hasAccess: freeUsed < FREE_QUESTIONS || tokenBalance > 0 };
 }
 
@@ -27,7 +27,7 @@ export async function recordCreditUsage(input: { userId: string | null; service?
   const { data: sub } = source === "subscription"
     ? await store.from("ai_credit_subscriptions").select("id").eq("user_id", input.userId).eq("status", "active").gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: true }).limit(1).maybeSingle()
     : { data: null };
-  await store.from("ai_credit_ledger").insert({ user_id: input.userId, subscription_id: sub?.id ?? null, service: input.service ?? "chatbot", mode: input.mode, model: input.model, source, input_tokens: u.input_tokens ?? 0, output_tokens: u.output_tokens ?? 0, cache_read_tokens: u.cache_read_input_tokens ?? 0, cache_write_tokens: u.cache_creation_input_tokens ?? 0, question: input.question.slice(0, 500), ok });
+  await store.from("ai_credit_ledger").insert({ user_id: input.userId, subscription_id: sub?.id ?? null, service: input.service ?? "chatbot", mode: input.mode, model: input.model, source, input_tokens: u.input_tokens ?? 0, output_tokens: u.output_tokens ?? 0, cache_read_tokens: u.cache_read_input_tokens ?? 0, cache_write_tokens: u.cache_creation_input_tokens ?? 0, question: input.question.slice(0, 500), ok: input.ok });
   if (sub?.id && total > 0) {
     const { data } = await store.from("ai_credit_subscriptions").select("used_tokens").eq("id", sub.id).single();
     await store.from("ai_credit_subscriptions").update({ used_tokens: Number(data?.used_tokens ?? 0) + total }).eq("id", sub.id);
