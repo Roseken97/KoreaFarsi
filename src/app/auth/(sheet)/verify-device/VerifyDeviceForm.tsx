@@ -136,21 +136,18 @@ export function VerifyDeviceForm({
           value={code}
           onChange={(e) => setCode(e.target.value)}
         />
-        <div className="rounded-field bg-white px-4 py-3 shadow-soft">
-          <p className="text-xs text-ink-soft">{t.deviceLabel}</p>
-          <p className="font-semibold text-ink">{thisDevice || m.devices.page.unknown}</p>
-          <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm text-ink">
-            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-ink" />
-            <span>{t.confirm}</span>
-          </label>
-        </div>
+        <label className="flex cursor-pointer items-start gap-2 text-sm text-ink">
+          <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-ink" />
+          <span>{t.confirm}</span>
+        </label>
+        <p className="text-xs text-ink-soft">{t.deviceLabel}: {thisDevice || m.devices.page.unknown}</p>
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" variant="navy" loading={loading}>
           {t.activate}
         </Button>
       </form>
-      <p className="mt-4 text-xs text-ink-soft">{t.noCode}</p>
-      {support}
+      <p className="mt-3 text-xs text-ink-soft">{t.noCode}</p>
+      <div className="mt-3">{support}</div>
       {footer}
     </StatusScreen>
   );
