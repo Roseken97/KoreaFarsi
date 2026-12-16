@@ -1048,7 +1048,6 @@ function UserBubble({
   at,
   onEdit,
   label,
-  onEdit,
 }: {
   text: string;
   at: string | null;
