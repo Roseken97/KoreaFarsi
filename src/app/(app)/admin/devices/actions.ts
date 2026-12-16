@@ -237,6 +237,31 @@ export async function replaceUserLicence(userId: string, keepDevices: boolean): 
   return { ok: true, code: replaced.licence.code };
 }
 
+/** Burns the current licence only. Issuing a new licence is a separate action. */
+export async function burnUserLicence(userId: string): Promise<AdminResult> {
+  const ctx = await context();
+  if (!ctx) return { ok: false, error: "forbidden" };
+  if (!UUID.test(userId)) return { ok: false, error: "invalid" };
+
+  const { error } = await ctx.store
+    .from("licences")
+    .update({ status: "replaced", replaced_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("status", "active");
+
+  if (error) {
+    console.error("[admin/devices] burn licence:", error.message);
+    return { ok: false, error: "generic" };
+  }
+
+  await ctx.store.from("account_devices").delete().eq("user_id", userId);
+  await ctx.store.from("account_sessions").delete().eq("user_id", userId);
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/devices");
+  return { ok: true };
+}
+
 /** Issues a licence by hand (a payment confirmed outside /admin/orders, or an earlier buyer). */
 export async function issueLicenceByEmail(email: string, holderName: string, options?: { maxDevices?: MaxDevices; platformMode?: PlatformMode }): Promise<AdminResult> {
   const ctx = await context();
