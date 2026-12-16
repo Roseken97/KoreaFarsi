@@ -840,6 +840,7 @@ export const en = {
     welcomeGuest: "Welcome to KoreaFarsi",
     notifications: "Notifications",
     profile: "Your profile",
+    appStatus: { title: "The app is getting ready", body: "It will be live soon — we’ll let you know right here." },
     hero: { message: "Small steps, big changes.", ko: "작은 걸음, 큰 변화" },
     cards: {
       courses: { title: "My Courses", ko: "내 강좌", body: "Continue learning towards your goals" },
