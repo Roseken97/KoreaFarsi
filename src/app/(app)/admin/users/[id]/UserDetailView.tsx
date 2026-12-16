@@ -9,8 +9,11 @@ import { formatBirthDate } from "@/lib/profile/contact";
 import { OnlineDot } from "@/components/admin/OnlineDot";
 import { SendTicketForm } from "./SendTicketForm";
 import { UserControls } from "./UserControls";
+import { AdminRoleControl } from "./AdminRoleControl";
+import type { AdminRole } from "@/lib/admin";
+import { AiCreditAdmin } from "./AiCreditAdmin";
 
-export async function UserDetailView({ detail, id, products, protectedAccount, callerIsCreator }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean; callerIsCreator: boolean }) {
+export async function UserDetailView({ detail, id, products, protectedAccount, callerIsCreator, callerRole, targetRole }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean; callerIsCreator: boolean; callerRole: AdminRole | null; targetRole: AdminRole | null }) {
   const { m, locale } = await getMessages();
   const t = m.usersAdmin;
   const { row, licence, counters, tickets, events, licenceHistory } = detail;
@@ -100,6 +103,8 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
         )}
       </section>
 
+      <AiCreditAdmin userId={id} />
+
       <section className="mt-4 rounded-card bg-surface p-5 shadow-soft">
         <h2 className="font-display text-lg font-semibold">{d.licence}</h2>
         {licence ? (
@@ -185,6 +190,7 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           creator={detail.creator}
           callerIsCreator={callerIsCreator}
         />
+        <AdminRoleControl userId={id} currentRole={targetRole} canManage={callerRole === "superadmin"} fa={locale !== "en"} />
       </div>
 
       <div className="mt-6">
