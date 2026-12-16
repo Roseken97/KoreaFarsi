@@ -1179,7 +1179,7 @@ export const en = {
   aiPractice: {
     metaTitle: "AI Practice",
     title: "AI Practice",
-    subtitle: "Check each listing for ordering and access details.",
+    subtitle: "Your personal language companion",
     greeting: "안녕하세요!",
     levelLabel: "Level",
     sections: { chat: "Chat", speak: "Speak", listen: "Listen", shadow: "Shadow", grammar: "Grammar" },
@@ -1904,7 +1904,7 @@ export const en = {
     metaDescription: "Buy KoreaFarsi Korean-learning books and courses, in print and PDF, with one account for the website and the app.",
     kicker: "Shop",
     title: "KoreaFarsi books and courses",
-    subtitle: "Everything you buy here is also available in the KoreaFarsi app with the same account.",
+    subtitle: "Check each listing for ordering and access details.",
     categories: { all: "All", course: "Courses", book: "Books", planner: "Planners", bundle: "Bundles", merch: "Merch", podcast: "Podcasts" },
     empty: "Nothing in this category yet.",
     emptyCatalog: "The catalog is being prepared. Check back soon.",
@@ -1955,7 +1955,7 @@ export const en = {
       kicker: "Support",
       title: "Contact us",
       subtitle: "A question about an order, a course or your account? Reach us whichever way suits you.",
-      telegram: { title: "Telegram", body: "Quick answers to short questions", action: "Message on Telegram" },
+      telegram: { title: "Telegram", body: "Short questions and support", action: "Message on Telegram" },
       email: { title: "Email", body: "For partnerships and longer questions", action: "Send an email" },
       ticket: {
         title: "Support ticket",
@@ -1982,7 +1982,7 @@ export const en = {
     },
     app: {
       metaTitle: "The KoreaFarsi app",
-      metaDescription: "The KoreaFarsi app: courses, vocabulary review, AI practice and a study planner in one place.",
+      metaDescription: "Use the KoreaFarsi app to open the library, study planner and content available to your account.",
       kicker: "The app",
       open: "Open the app in your browser",
     },
