@@ -97,6 +97,9 @@ export async function updateSession(request: NextRequest) {
 
   // Refreshes an expired session. Must run before any redirect decision.
   const { data } = await supabase.auth.getClaims();
+  // getClaims() may refresh the Supabase session and rebuild the response; restore the
+  // persistent device cookie afterward so a normal logout/login is not treated as a new device.
+  setDeviceCookie();
   let isSignedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
