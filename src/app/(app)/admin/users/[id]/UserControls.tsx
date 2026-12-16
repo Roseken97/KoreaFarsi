@@ -7,7 +7,7 @@ import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { describeDevice } from "@/lib/devices/describe";
 import { PLATFORM_MODES, type DevicePlatform, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
-import { issueLicenceByEmail, removeLicenceDevice, replaceUserLicence, resetAccountDevices, setLicenceMaxDevices, setLicencePlatformMode, setLicenceStatus, type AdminResult } from "../../devices/actions";
+import { burnUserLicence, issueLicenceByEmail, removeLicenceDevice, resetAccountDevices, setLicenceMaxDevices, setLicencePlatformMode, setLicenceStatus, type AdminResult } from "../../devices/actions";
 import { confirmUserEmail, grantProductAccess, revokeProductAccess, sendPasswordReset, setCreatorAccess, setUserSuspended, type ControlResult } from "../actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
@@ -56,7 +56,6 @@ export function UserControls({
   const [issueMax, setIssueMax] = useState<MaxDevices>(2);
   const [issueMode, setIssueMode] = useState<PlatformMode>("any");
   const [productId, setProductId] = useState("");
-  const [keepDevices, setKeepDevices] = useState(true);
 
   function errorText(error: string) {
     return error === "forbidden" ? t.errors.forbidden : error === "notCreator" ? t.errors.notCreator : error === "last" ? t.errors.last : error === "self" ? t.errors.self : error === "invalid" || error === "no_account" ? t.errors.invalid : t.errors.generic;
@@ -239,18 +238,20 @@ export function UserControls({
           </div>
 
           <div className="mt-4 rounded-field border border-line p-3">
-            <p className="text-[13px] font-semibold text-ink">{t.replaceTitle}</p>
-            <p className="mt-1 text-[13px] leading-6 text-ink-soft">{t.replaceNote}</p>
-            <label className="mt-2 flex cursor-pointer items-start gap-2 text-[13px] text-ink">
-              <input type="checkbox" checked={keepDevices} onChange={(e) => setKeepDevices(e.target.checked)} className="mt-1 size-4 shrink-0 accent-ink" />
-              <span>{t.keepDevices}</span>
-            </label>
+            <p className="text-[13px] font-semibold text-ink">مدیریت لایسنس</p>
+            <p className="mt-1 text-[13px] leading-6 text-ink-soft">
+              سوزاندن و صدور لایسنس جدا انجام می‌شوند. اول لایسنس فعلی را بسوزان؛ بعد از فرم صدور، لایسنس جدید را مستقل صادر کن.
+            </p>
             <button
               className={`${danger} mt-3`}
               disabled={pending}
-              onClick={() => run(() => replaceUserLicence(userId, keepDevices), keepDevices ? t.confirmReplaceKeep : t.confirmReplaceReset, (r) => (r.code ? fmt(t.replaced, { code: r.code }) : t.ok))}
+              onClick={() => run(
+                () => burnUserLicence(userId),
+                "لایسنس فعلی سوزانده شود؟ صدور لایسنس جدید خودکار انجام نمی‌شود.",
+                () => "لایسنس سوزانده شد؛ حالا می‌توانی جداگانه لایسنس جدید صادر کنی."
+              )}
             >
-              {t.replace}
+              سوزاندن لایسنس
             </button>
           </div>
           </>
