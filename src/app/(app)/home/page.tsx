@@ -21,7 +21,6 @@ import { MotionCard } from "@/components/motion/MotionCard";
 import { HomeTodayRing } from "@/components/planner/HomeTodayRing";
 import { HeaderIconLink } from "@/components/shell/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
 import { Avatar } from "@/components/ui/Avatar";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
@@ -101,13 +100,6 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <div className="mt-5">
-        <Notice>
-          <span className="font-semibold">{t.appStatus.title}</span>
-          <span className="ms-1">{t.appStatus.body}</span>
-        </Notice>
-      </div>
-
       {/* Hero — shows the active /admin/announcements banner, or this default message */}
       <div className="mt-8">
         <Hero placement="home" locale={locale}>
@@ -116,11 +108,11 @@ export default async function HomePage() {
           <SakuraBranch className="absolute -top-2 -end-2 w-40 rtl:-scale-x-100" />
           <SeoulSkyline className="absolute! inset-x-0 bottom-0 h-24" />
           <div className="relative p-6">
-            <p className="max-w-[14rem] font-display text-2xl leading-snug font-semibold text-ink">
-              {t.hero.message}
+            <p className="max-w-[18rem] font-display text-2xl leading-snug font-semibold text-ink">
+              {t.appStatus.title}
             </p>
-            <p lang="ko" className="mt-2 text-sm text-ink-soft">
-              {t.hero.ko}
+            <p className="mt-2 max-w-[19rem] text-sm leading-6 text-ink-soft">
+              {t.appStatus.body}
             </p>
           </div>
           {plan && (
