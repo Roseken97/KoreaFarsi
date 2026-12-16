@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { legalCopy, legalLinks } from "@/lib/legal-copy";
 import { useState, type ReactNode } from "react";
 import { StatusScreen } from "@/components/auth/StatusScreen";
 import { RequestForm } from "@/components/bookstore/CartView";
@@ -76,6 +78,9 @@ export function CheckoutView({ product, defaultName, contactFallback, successHre
       </section>
 
       <section className="rounded-card bg-surface p-5 shadow-soft [&_form]:border-t-0 [&_form]:pt-0">
+        <nav aria-label={m.homepage.menu.terms} className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-soft">
+          {legalLinks.map(({ kind, href }) => <Link key={kind} href={href} target="_blank" rel="noopener" className="underline underline-offset-2">{legalCopy(locale)[kind].title}</Link>)}
+        </nav>
         <RequestForm lines={[{ slug: product.slug, format, quantity: 1 }]} defaultName={defaultName} emptyMessage={t.checkout.unavailable} contactFallback={contactFallback} onDone={() => setDone(true)} />
       </section>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { legalCopy, legalLinks } from "@/lib/legal-copy";
 import { useState, type FormEvent } from "react";
 import { CheckCircleIcon, MinusIcon, PlusIcon, ShoppingBagIcon, TrashIcon } from "@/components/icons";
 import { submitPurchaseRequest } from "@/lib/bookstore/actions";
@@ -113,9 +114,9 @@ export function ShopCart({ products, telegram }: { products: Product[]; telegram
             {t.cart.request}
           </button>
         )}
-        <Link href="/terms" className="text-center text-xs text-[#A99FC4] hover:text-white">
-          {m.homepage.menu.terms}
-        </Link>
+        <nav aria-label={m.homepage.menu.terms} className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-[#DCD3F0]">
+          {legalLinks.map(({ kind, href }) => <Link key={kind} href={href} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-white">{legalCopy(locale)[kind].title}</Link>)}
+        </nav>
       </aside>
     </div>
   );
@@ -167,7 +168,7 @@ function RequestForm({
         <p className="m-0 text-sm text-[#C9BEE3]">{t.notConfigured}</p>
         {telegram && (
           <a href={telegram} target="_blank" rel="noopener noreferrer" className={primaryBtn}>
-            {m.terms.contactCta}
+            {m.homepage.menu.contact}
           </a>
         )}
       </div>

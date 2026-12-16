@@ -21,7 +21,7 @@ export const en = {
   },
   homepage: {
     metaTitle: "KoreaFarsi | Learn Korean in Persian, from Hangul to conversation",
-    metaDescription: "Learn Korean from the Hangul alphabet to conversation with lessons in Persian: KoreaFarsi books, video courses, a vocabulary review app and AI speaking practice.",
+    metaDescription: "Learn Korean in Persian with KoreaFarsi. Explore Hangul, courses, books and the KoreaFarsi app.",
     menu: {
       open: "Open menu",
       close: "Close menu",
@@ -54,8 +54,8 @@ export const en = {
     },
     nav: { about: "About KoreaFarsi", app: "The App", features: "Features", courses: "Courses", login: "Log in", start: "Start learning" },
     hero: {
-      taglineA: "The first comprehensive platform",
-      taglineB: "dedicated to learning Korean",
+      taglineA: "Learn Korean",
+      taglineB: "in Persian",
       download: "Install the app",
       placement: "Sejong level test",
       scroll: "Scroll down",
@@ -66,7 +66,7 @@ export const en = {
       eyebrow: "What is KoreaFarsi?",
       titleA: "Learning Korean,",
       titleB: "in your own language this time",
-      body: "We walked this road too: scattered resources, words that slipped away by next week, and nobody to practice with. So we built KoreaFarsi to make it different for you. Books, the app and an AI assistant work together, so every day you know what to learn, what to review and what comes next.",
+      body: "KoreaFarsi is for Persian speakers learning Korean. Our goal is to make the path from Hangul to practice and review easier to follow.",
       teacherName: "Rose",
       teacherRole: "Teacher & designer of the KoreaFarsi platform",
       stats: {
@@ -83,38 +83,38 @@ export const en = {
     },
     app: {
       eyebrow: "The KoreaFarsi app",
-      title: "Everything you need to build a real Korean learning path, in one app",
-      body: "No more wondering where to start each day. The app tells you what to study today, which words are slipping away, and when it's time to chat with your AI assistant — all connected to the book in your hands.",
+      title: "The Korean learning app",
+      body: "Use the KoreaFarsi app to open content available to your account and to use the library and study planner. Check the app for the tools available to you.",
       screenOnboarding: "KoreaFarsi app — welcome screen",
       screenHome: "KoreaFarsi app — home screen",
       screenWelcome: "KoreaFarsi app — sign-up screen",
       chipBooks: "Alongside KoreaFarsi's own full-color books",
-      chipKoreaKey: "KoreaKey Pro — words you actually learn",
+      chipKoreaKey: "KoreaKey Pro",
     },
     features: {
       eyebrow: "Key features",
-      titleA: "Six reasons you won't",
-      titleB: "give up on Korean this time",
-      courses: { title: "Structured courses", body: "From the alphabet to level 6, step by step. You'll never wonder what comes next." },
-      vocab: { title: "Vocabulary learning", body: "You don't memorize words, you build them: collocations, sentence practice and reviews right on time." },
+      titleA: "Tools for",
+      titleB: "learning Korean",
+      courses: { title: "Structured courses", body: "Compare courses by level, content and the conditions listed on each course page." },
+      vocab: { title: "Vocabulary learning", body: "Use KoreaFarsi vocabulary tools to look up and review words." },
       ai: { title: "Practice with AI", body: "A practice buddy that's awake at 2 a.m., knows your level and answers in Persian." },
       speaking: { title: "Speaking & Listening", body: "Your ears get used to real Korean and your tongue loosens up, with shadowing and short missions." },
-      progress: { title: "Progress tracking", body: "See how many words you really know, where you're weak and how far the next level is." },
+      progress: { title: "Study planner", body: "Plan your own practice and review." },
       motivation: { title: "Motivation system", body: "Streaks, daily goals and badges — so even on busy days you stop by for ten minutes." },
     },
     path: {
       eyebrow: "Learning path",
       title: "From your first letter to your first conversation",
-      body: "Five simple steps — just move one step forward every day.",
+      body: "Ideas for your learning routine, from getting to know the letters to reviewing.",
       alphabet: "Alphabet",
       courses: "Courses",
       practice: "Practice",
       ai: "AI",
       progress: "Progress",
     },
-    cta: { title: "Ready to start Korean?", body: "Your first Korean letter is only a few minutes away." },
+    cta: { title: "Ready to start Korean?", body: "Explore KoreaFarsi courses and tools and start at the level that fits you." },
     footer: {
-      tagline: "The first Korean learning platform made for Persian speakers",
+      tagline: "Korean language learning for Persian speakers",
       colBrand: "KoreaFarsi",
       colLearn: "Learning",
       about: "About",
@@ -1179,7 +1179,7 @@ export const en = {
   aiPractice: {
     metaTitle: "AI Practice",
     title: "AI Practice",
-    subtitle: "Your personal language companion",
+    subtitle: "Check each listing for ordering and access details.",
     greeting: "안녕하세요!",
     levelLabel: "Level",
     sections: { chat: "Chat", speak: "Speak", listen: "Listen", shadow: "Shadow", grammar: "Grammar" },
@@ -1914,45 +1914,6 @@ export const en = {
     accountNote: "After you buy, the product unlocks in your account's library in the KoreaFarsi app.",
     continueShopping: "Continue shopping",
   },
-  terms: {
-    metaTitle: "Terms of purchase",
-    metaDescription: "KoreaFarsi purchase terms: accounts, prices and payment, digital products, shipping printed books, cancellations and refunds, privacy and support.",
-    title: "Terms of purchase",
-    intro: "By buying from KoreaFarsi (koreafarsi.ir and its app) you accept these terms. Please read them before you buy.",
-    updated: "Last updated: October 2026",
-    back: "Back to the home page",
-    sections: [
-      {
-        title: "Your account",
-        body: "You need an account to buy courses and digital books. One account works on both the website and the app, and everything you buy is available in that account. Keeping your sign-in details safe is your responsibility.",
-      },
-      {
-        title: "Prices and payment",
-        body: "All prices are in Toman and include VAT. An order is placed once the payment is confirmed, and its receipt is shown in your account.",
-      },
-      {
-        title: "Digital products (courses and e-books)",
-        body: "Digital products unlock in your account's library as soon as the payment is confirmed. They are for the buyer's personal use only; sharing, reselling or publishing them is not allowed.",
-      },
-      {
-        title: "Printed books and shipping",
-        body: "Printed books are handed to the post within 3 working days after the order is confirmed. Shipping cost and estimated time are shown before you pay. Please enter your address and phone number carefully.",
-      },
-      {
-        title: "Cancellations and refunds",
-        body: "You can return a printed book within 7 days of delivery if it arrives damaged or differs from your order, for a full refund. Digital products cannot be refunded once unlocked, unless a technical problem on our side makes them unusable.",
-      },
-      {
-        title: "Privacy",
-        body: "Your details are used only to process, ship and support your order, and are never shared with anyone else unless the law requires it.",
-      },
-      {
-        title: "Support and contact",
-        body: "For any question or problem with an order, reach us on Telegram support or at info@koreafarsi.ir.",
-      },
-    ],
-    contactCta: "Message support on Telegram",
-  },
   site: {
     books: {
       metaTitle: "KoreaFarsi books",
@@ -1984,7 +1945,7 @@ export const en = {
       metaTitle: "Meet the teacher",
       metaDescription: "Meet the teacher and designer of the KoreaFarsi platform.",
       kicker: "Meet the teacher",
-      body: "For years I learned and taught Korean at the same time, so I know exactly where Korean gets hard for Persian speakers. I built KoreaFarsi so books, courses and the app work together and your learning has one clear path.",
+      body: "I’m Rose, a Korean teacher and the creator of KoreaFarsi learning materials. I make Persian-language resources for getting started and practising Korean.",
       ctaCourses: "See the courses",
       ctaContact: "Contact us",
     },
@@ -2035,7 +1996,7 @@ export const en = {
         {
           title: "Getting started",
           items: [
-            { q: "What is KoreaFarsi and who is it for?", a: "KoreaFarsi is the first comprehensive platform dedicated to teaching Korean to Persian speakers: books, video courses, a vocabulary app and AI practice, all in Persian." },
+            { q: "What is KoreaFarsi and who is it for?", a: "KoreaFarsi is for Persian speakers learning Korean. Browse available courses and books in the shop." },
             { q: "I know no Korean at all. Where do I start?", a: "Start with the Hangul alphabet. Pick \"beginner\" as your level when you sign up and work through the beginner books and courses." },
             { q: "How do I find my level?", a: "Use the \"Sejong level test\" button on the homepage to take the King Sejong Institute's placement test, then pick a course for your level on the courses page." },
           ],
@@ -2043,17 +2004,17 @@ export const en = {
         {
           title: "Buying books and courses",
           items: [
-            { q: "Is my website account the same as my app account?", a: "Yes. One account works on both the website and the app, and anything you buy is available in both." },
-            { q: "Where do I find a course or digital book after buying?", a: "Once payment is confirmed, it unlocks in your account's library in the KoreaFarsi app. If it takes long, open a ticket from the contact page." },
-            { q: "What do prices include?", a: "All prices are in Toman and include VAT. Shipping for printed books is shown before you pay." },
+            { q: "Is my website account the same as my app account?", a: "The same account works on the website and app. See each listing for how to access a digital purchase." },
+            { q: "Where do I find a course or digital book after buying?", a: "Check the product page or your account. If you cannot access a purchase, open a support ticket." },
+            { q: "What do prices include?", a: "Prices and applicable charges such as shipping are stated before payment." },
           ],
         },
         {
           title: "Shipping and returns",
           items: [
-            { q: "When are printed books shipped?", a: "Within 3 working days after the order is confirmed." },
-            { q: "What if a book arrives damaged or wrong?", a: "You can return it within 7 days of delivery for a full refund. Details are on the terms of purchase page." },
-            { q: "Can digital products be returned?", a: "Digital products can't be returned once activated, unless a technical problem on our side makes them unusable." },
+            { q: "When are printed books shipped?", a: "Check your order details for the delivery method and timing." },
+            { q: "What if a book arrives damaged or wrong?", a: "Contact support before returning the item. See Cancellation and refunds for details." },
+            { q: "Can digital products be returned?", a: "Activation alone does not cancel your right of withdrawal. See Cancellation and refunds for conditions and exceptions." },
           ],
         },
         {

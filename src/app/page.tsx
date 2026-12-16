@@ -1,3 +1,4 @@
+import { legalCopy, legalLinks } from "@/lib/legal-copy";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,7 +6,6 @@ import { Outfit } from "next/font/google";
 import { HeroVideo } from "@/components/homepage/HeroVideo";
 import { GlassCore } from "@/components/homepage/GlassCore";
 import { InstallCta } from "@/components/homepage/InstallCta";
-import { Odometer } from "@/components/homepage/Odometer";
 import { Phone3D } from "@/components/homepage/Phone3D";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteTransition } from "@/components/site/SiteTransition";
@@ -29,19 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const FEATURES = [
   { key: "courses", glow: "183,156,255" },
   { key: "vocab", glow: "47,230,224" },
-  { key: "ai", glow: "255,143,199" },
-  { key: "speaking", glow: "255,197,154" },
   { key: "progress", glow: "93,143,232" },
-  { key: "motivation", glow: "255,183,43" },
 ] as const;
-
-const STATS = [
-  { key: "followers", color: "#2FE6E0" },
-  { key: "experience", color: "#FF8FC7" },
-  { key: "teaching", color: "#B79CFF" },
-] as const;
-
-/** Rose's portrait for the about section; until it is added the frame shows the brand mark. */
 
 const SOCIALS = (["instagram", "telegram", "youtube"] as const).filter((k) => CONTACT[k]);
 
@@ -197,33 +186,7 @@ export default async function HomePage() {
 
           <div className="relative z-10 flex min-w-0 flex-col gap-6">
             <p className="m-0 max-w-[560px] text-lg text-[#CFC5E6]">{t.about.body}</p>
-            <div
-              className="flex flex-col gap-3.5 rounded-[26px] border border-white/15 p-[26px]"
-              style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.22) 0%, rgba(47,230,224,0.1) 100%)" }}
-            >
-              <span className="text-[17px] font-extrabold text-white">{t.about.philosophy.title}</span>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3.5">
-                {(["active", "recycle", "skills"] as const).map((k) => (
-                  <span key={k} className="flex flex-col gap-0.5">
-                    <strong className="text-[15px] text-white">{t.about.philosophy[k].title}</strong>
-                    <span className="text-[13px] text-[#C9BEE3]">{t.about.philosophy[k].body}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div data-guide="stats" data-guide-at="center-top" className="relative z-10 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-4">
-            {STATS.map(({ key, color }, i) => {
-              const s = t.about.stats[key];
-              return (
-                <div key={key} className="flex flex-col gap-2 rounded-[26px] border border-white/12 bg-white/5 p-[26px] backdrop-blur-sm">
-                  <Odometer value={s.value} delay={i * 0.25} className={`${outfit.className} text-start text-[52px] leading-none font-extralight`} style={{ color }} />
-                  <span className="text-[17px] font-extrabold text-white">{s.label}</span>
-                  <span className="text-sm text-[#C9BEE3]">{s.body}</span>
-                </div>
-              );
-            })}
+            <Link href="/about" className="self-start text-sm font-bold text-[#6FF3EE] underline underline-offset-4">{t.menu.about}</Link>
           </div>
         </div>
       </section>
@@ -426,8 +389,8 @@ export default async function HomePage() {
               <span className="mb-1 font-extrabold text-white">{t.footer.colBrand}</span>
               <Link href="/about" className="text-[#C9BEE3] hover:text-white">{t.footer.about}</Link>
               <Link href="/teacher" className="text-[#C9BEE3] hover:text-white">{t.footer.teacher}</Link>
-              <Link href="/terms" className="text-[#C9BEE3] hover:text-white">{t.menu.terms}</Link>
-              <Link href="/contact" className="text-[#C9BEE3] hover:text-white">{t.footer.contact}</Link>
+              {legalLinks.map(({ kind, href }) => <Link key={kind} href={href} className="text-[#C9BEE3] hover:text-white">{legalCopy(locale)[kind].title}</Link>)}
+              <Link href="/contact" className="text-[#C9BEE3] hover:text-white">{t.menu.contact}</Link>
               <Link href="/faq" className="text-[#C9BEE3] hover:text-white">{t.menu.faq}</Link>
             </nav>
             <nav aria-label={t.footer.colLearn} className="flex flex-[0_1_180px] flex-col gap-2 text-sm">

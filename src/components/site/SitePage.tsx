@@ -1,3 +1,4 @@
+import { legalCopy, legalLinks } from "@/lib/legal-copy";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/lib/bookstore/cart";
@@ -12,7 +13,7 @@ import { SiteTransition } from "./SiteTransition";
  * while the header stays put.
  */
 export async function SitePage({ children }: { children: ReactNode }) {
-  const { m } = await getMessages();
+  const { m, locale } = await getMessages();
   return (
     <CartProvider>
       <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-[#140E26] text-[17px] leading-[1.9] text-[#F4EEFF]">
@@ -33,7 +34,8 @@ export async function SitePage({ children }: { children: ReactNode }) {
               <Link href="/shop" className="hover:text-white">{m.homepage.menu.shop}</Link>
               <Link href="/faq" className="hover:text-white">{m.homepage.menu.faq}</Link>
               <Link href="/contact" className="hover:text-white">{m.homepage.menu.contact}</Link>
-              <Link href="/terms" className="hover:text-white">{m.homepage.menu.terms}</Link>
+              <Link href="/about" className="hover:text-white">{m.homepage.menu.about}</Link>
+              {legalLinks.map(({ kind, href }) => <Link key={kind} href={href} className="hover:text-white">{legalCopy(locale)[kind].title}</Link>)}
             </nav>
           </div>
         </footer>

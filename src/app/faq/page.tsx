@@ -1,3 +1,5 @@
+import { legalLinks, legalCopy } from "@/lib/legal-copy";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteCta } from "@/components/site/SiteCta";
 import { SiteIntro } from "@/components/site/SiteIntro";
@@ -14,7 +16,7 @@ const GROUP_COLORS = ["#2FE6E0", "#FF8FC7", "#FFC59A", "#B79CFF"];
 
 /** FAQ: grouped questions as native <details> accordions, plus FAQPage structured data for Google. */
 export default async function FaqPage() {
-  const { m } = await getMessages();
+  const { m, locale } = await getMessages();
   const t = m.site.faq;
 
   const jsonLd = {
@@ -60,6 +62,9 @@ export default async function FaqPage() {
       <section className="mx-auto flex max-w-[900px] flex-col gap-4 px-5 pb-24 sm:px-6">
         <h2 className="m-0 text-xl font-black text-white">{t.stillTitle}</h2>
         <SiteCta links={[{ href: "/contact", label: t.stillCta }]} />
+        <nav aria-label={legalCopy(locale).terms.title} className="flex flex-wrap gap-4 text-sm">
+          {legalLinks.map(({ kind, href }) => <Link key={kind} href={href} className="text-[#DCD3F0] underline underline-offset-4">{legalCopy(locale)[kind].title}</Link>)}
+        </nav>
       </section>
     </SitePage>
   );

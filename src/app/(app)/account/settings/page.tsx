@@ -1,3 +1,4 @@
+import { legalCopy, legalLinks } from "@/lib/legal-copy";
 import type { Metadata } from "next";
 import { BellIcon, GlobeIcon, PaletteIcon, ShieldIcon, TrashIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
@@ -18,7 +19,6 @@ export default async function SettingsPage() {
   const rows = [
     { Icon: BellIcon, ...t.notifications },
     { Icon: PaletteIcon, ...t.appearance },
-    { Icon: ShieldIcon, ...t.privacy },
   ];
 
   return (
@@ -42,11 +42,16 @@ export default async function SettingsPage() {
           ))}
         </ListGroup>
         <ListGroup>
+          {legalLinks.map(({ kind, href }) => <ListRow key={kind} href={href} Icon={ShieldIcon} title={legalCopy(locale)[kind].title} />)}
+          <ListRow href="/about" Icon={GlobeIcon} title={m.homepage.menu.about} />
+          <ListRow href="/contact" Icon={GlobeIcon} title={m.homepage.menu.contact} />
+        </ListGroup>
+        <ListGroup>
           <ListRow
             href="/account/delete"
             Icon={TrashIcon}
             title={fa ? "حذف حساب کاربری" : "Delete account"}
-            body={fa ? "پاک کردن همیشگی حساب و همه‌ی اطلاعات آن" : "Permanently remove your account and its data"}
+            body={fa ? "درخواست حذف حساب کاربری" : "Request account deletion"}
             tone="bg-danger-soft text-danger"
           />
         </ListGroup>

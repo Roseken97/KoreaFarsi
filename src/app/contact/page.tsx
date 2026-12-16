@@ -8,6 +8,7 @@ import { SiteTicketForm } from "@/components/site/SiteTicketForm";
 import { CONTACT, CONTACT_LINKS } from "@/config/contact";
 import { getMessages } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo";
+import { getPublicSellerInfo } from "@/lib/seller-public-info";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,9 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Contact us: Telegram and email cards, plus a support ticket form for signed-in visitors. */
 export default async function ContactPage() {
-  const [{ m }, user] = await Promise.all([getMessages(), getCurrentUser()]);
+  const [{ m, locale }, user] = await Promise.all([getMessages(), getCurrentUser()]);
   const t = m.site.contact;
   const menu = m.homepage.menu;
+  const seller = getPublicSellerInfo();
+  const fa = locale !== "en";
 
   const channels: { key: string; title: string; body: string; action: string; href: string; handle: string; color: string; icon: ReactNode }[] = [];
   if (CONTACT.telegram)
@@ -33,6 +36,16 @@ export default async function ContactPage() {
 
       <div className="mx-auto grid max-w-[1200px] gap-5 px-5 pb-24 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-4">
+          {(seller.name || seller.address || seller.phone) && (
+            <address className="rounded-[26px] border border-white/12 bg-white/5 p-5 not-italic">
+              {seller.name && <strong className="block">{seller.name}</strong>}
+              {seller.address && <div className="text-sm text-[#DCD3F0]">{seller.address}</div>}
+              {seller.phone && <div className="text-sm text-[#DCD3F0]">
+                {fa ? "تلفن پشتیبانی:" : "Support phone:"}{" "}
+                <a href={`tel:${seller.phone.replace(/[^+0-9]/g, "")}`} dir="ltr" className="underline">{seller.phone}</a>
+              </div>}
+            </address>
+          )}
           {channels.map((c) => (
             <a
               key={c.key}
