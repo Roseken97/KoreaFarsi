@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ locale, path: "/teacher", title: m.site.teacher.metaTitle, description: m.site.teacher.metaDescription, image: "/landing/teacher.webp", imageAlt: m.site.teacher.metaTitle });
 }
 
-/** Meet the teacher: portrait, name and role, a short story and the numbers from the homepage. */
+/** The teacher’s own introduction, without follower counts or promotional claims. */
 export default async function TeacherPage() {
   const { m } = await getMessages();
   const a = m.homepage.about;
@@ -30,7 +30,11 @@ export default async function TeacherPage() {
           <span className="text-[13px] font-extrabold tracking-wide text-[#FF8FC7]">{t.kicker}</span>
           <h1 className="m-0 text-[clamp(34px,5vw,56px)] leading-tight font-black text-white">{a.teacherName}</h1>
           <p className="m-0 text-lg font-bold text-[#E4DAF7]">{a.teacherRole}</p>
-          <p className="m-0 max-w-[620px] text-[#C9BEE3]">{t.body}</p>
+          <div className="flex max-w-[620px] flex-col gap-4 text-[#C9BEE3]">
+            {t.body.split(/\n\s*\n/).map((paragraph) => (
+              <p key={paragraph} className="m-0">{paragraph}</p>
+            ))}
+          </div>
           <div className="pt-2">
             <SiteCta
               links={[

@@ -186,7 +186,10 @@ export default async function HomePage() {
 
           <div className="relative z-10 flex min-w-0 flex-col gap-6">
             <p className="m-0 max-w-[560px] text-lg text-[#CFC5E6]">{t.about.body}</p>
-            <Link href="/about" className="self-start text-sm font-bold text-[#6FF3EE] underline underline-offset-4">{t.menu.about}</Link>
+            <div className="flex flex-wrap gap-5 text-sm font-bold text-[#6FF3EE]">
+              <Link href="/about" className="underline underline-offset-4">{t.menu.about}</Link>
+              <Link href="/teacher" className="underline underline-offset-4">{t.menu.teacher}</Link>
+            </div>
           </div>
         </div>
       </section>
