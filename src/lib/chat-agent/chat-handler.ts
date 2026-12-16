@@ -5,6 +5,7 @@ import { chatConfig, isChatConfigured } from "./config";
 import { loadKnowledge } from "./knowledge-loader";
 import { countQuestionInMemory, getUsage, type ChatMode, type Usage } from "./rate-limiter";
 import { recordAiUsage } from "./usage";
+import { getCreditState, recordCreditUsage } from "./credits";
 import { modelFor } from "./models";
 import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
@@ -73,6 +74,8 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   if (mode === "talk" && !topic) return { type: "invalid" };
   const usage = await getUsage(req.sessionId, req.ipHash, mode);
   if (usage.remaining <= 0) return { type: "limited", usage };
+  const credits = await getCreditState(req.userId);
+  if (!credits.hasAccess) return { type: "limited", usage: { used: credits.freeUsed, limit: 3, remaining: 0 } };
 
   const { sources } = mode === "ask" ? await loadKnowledge() : { sources: [] };
   const history = sanitizeHistory(req.history);
@@ -109,6 +112,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         const final = await response.finalMessage();
         recorded = true;
         await recordAiUsage({ mode, model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
+        await recordCreditUsage({ userId: req.userId, mode, model, question, usage: final.usage, ok: final.stop_reason !== "refusal" });
         if (final.stop_reason === "refusal" && !answer) throw new Error("refusal");
         if (process.env.NODE_ENV !== "production") {
           const u = final.usage;
@@ -117,7 +121,10 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       } catch (error) {
         noteAiFailure(error);
         // Failed calls are counted too (no tokens known), so the usage page shows when the provider starts refusing.
-        if (!recorded) await recordAiUsage({ mode, model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
+        if (!recorded) {
+          await recordAiUsage({ mode, model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
+          await recordCreditUsage({ userId: req.userId, mode, model, question, usage: null, ok: false });
+        }
         if (error instanceof Anthropic.RateLimitError) console.error("[chat-agent] Anthropic rate limit");
         else if (error instanceof Anthropic.AuthenticationError) console.error("[chat-agent] invalid ANTHROPIC_API_KEY");
         else if (error instanceof Anthropic.APIConnectionError) console.error("[chat-agent] could not reach the Anthropic API");
