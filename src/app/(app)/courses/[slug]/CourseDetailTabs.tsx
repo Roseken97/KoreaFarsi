@@ -51,9 +51,11 @@ export function CourseDetailTabs({
           <section>
             <h2 className="font-display text-lg font-semibold">{t.detail.about}</h2>
             {description ? (
-              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft" dir="auto">
-                {description}
-              </p>
+              <div className="mt-3 max-h-52 overflow-y-auto overscroll-contain rounded-field border border-line bg-cream/50 px-4 py-3 [scrollbar-width:thin]" dir="auto">
+                <p className="whitespace-pre-wrap text-[15px] leading-8 text-ink-soft">
+                  {description}
+                </p>
+              </div>
             ) : (
               <p className="mt-2 text-sm text-ink-faint">—</p>
             )}
