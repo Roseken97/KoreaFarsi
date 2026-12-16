@@ -9,7 +9,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { lessonCount, levelBucket } from "@/lib/courses/types";
 import { getCourseOutline, getCourseResources, getCourseReviews } from "@/lib/courses/queries";
-import { fmt, formatNumber } from "@/lib/i18n/config";
+import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { pageMetadata, snippet } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -36,6 +36,17 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const description = locale === "en" ? course.description_en || course.description : course.description;
   const total = lessonCount(units);
   const totalMinutes = courseMinutes(units.flatMap((u) => u.lessons));
+  const totalHours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+  const durationText =
+    totalMinutes > 0
+      ? [
+          totalHours > 0 ? `${formatNumber(totalHours, locale)} ${locale === "en" ? "hours" : "ساعت"}` : null,
+          remainingMinutes > 0 ? `${formatNumber(remainingMinutes, locale)} ${locale === "en" ? "minutes" : "دقیقه"}` : null,
+        ]
+          .filter(Boolean)
+          .join(locale === "en" ? " " : " و ")
+      : "—";
   const levelLabel = course.level ? t.levels[levelBucket(course.level) ?? "beginner"] || course.level : null;
   const hasCover = Boolean(course.cover_image_url || course.cover_video_url);
 
@@ -77,7 +88,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       <div className="mt-2 grid grid-cols-3 divide-x divide-line rounded-card bg-surface p-3 shadow-soft">
         <KeyInfo icon={<LayersIcon width={18} height={18} />} value={formatNumber(total, locale)} label={t.detail.keyInfo.lessons} />
         <KeyInfo icon={<LevelIcon width={18} height={18} />} value={levelLabel ?? "—"} label={t.detail.keyInfo.level} />
-        <KeyInfo icon={<WatchIcon width={18} height={18} />} value={totalMinutes > 0 ? fmt(t.detail.keyInfo.minutes, { n: formatNumber(totalMinutes, locale) }) : "—"} label={t.detail.keyInfo.duration} />
+        <KeyInfo icon={<WatchIcon width={18} height={18} />} value={durationText} label={t.detail.keyInfo.duration} />
       </div>
 
       {!hasAccess ? (
