@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ContactLinks, configuredChannels } from "@/components/ContactLinks";
+import { ContactLinks, configuredSupportChannels } from "@/components/ContactLinks";
 import { HelpIcon, TicketIcon } from "@/components/icons";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
@@ -28,7 +28,7 @@ export default async function HelpPage() {
 
       <div className="mt-6">
         <h2 className="mb-2 text-sm font-bold text-ink">{fa ? "اگر نمی‌توانید تیکت ثبت کنید" : "If you cannot open a ticket"}</h2>
-        {configuredChannels().length === 0 ? <Notice>{t.noChannels}</Notice> : <ContactLinks m={m} />}
+        {configuredSupportChannels().length === 0 ? <Notice>{t.noChannels}</Notice> : <ContactLinks m={m} />}
       </div>
     </div>
   );

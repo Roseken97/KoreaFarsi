@@ -5,9 +5,13 @@ import type { Messages } from "@/lib/i18n/config";
 
 const ICONS = { email: MailIcon, telegram: SendIcon };
 const SUPPORT_CHANNELS = ["email", "telegram"] as const;
-type Channel = (typeof SUPPORT_CHANNELS)[number];
+type Channel = keyof typeof CONTACT;
 
 export function configuredChannels(): Channel[] {
+  return (Object.keys(CONTACT) as Channel[]).filter((key) => CONTACT[key]);
+}
+
+export function configuredSupportChannels() {
   return SUPPORT_CHANNELS.filter((key) => CONTACT[key]);
 }
 
@@ -21,7 +25,7 @@ function channelBody(k: Channel) {
 
 /** List of approved KoreaFarsi support channels; renders nothing when none are set. */
 export function ContactLinks({ m }: { m: Messages }) {
-  const channels = configuredChannels();
+  const channels = configuredSupportChannels();
   if (channels.length === 0) return null;
   return (
     <ListGroup>
