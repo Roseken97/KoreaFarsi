@@ -1,0 +1,35 @@
+import { chatStore } from "./store";
+
+export const FREE_QUESTIONS = 3;
+export type CreditState = { freeUsed: number; freeRemaining: number; tokenBalance: number; hasAccess: boolean };
+
+export async function getCreditState(userId: string | null): Promise<CreditState> {
+  if (!userId) return { freeUsed: 0, freeRemaining: FREE_QUESTIONS, tokenBalance: 0, hasAccess: true };
+  const store = chatStore();
+  if (!store) return { freeUsed: 0, freeRemaining: FREE_QUESTIONS, tokenBalance: 0, hasAccess: true };
+  const [{ count }, { data: summary }] = await Promise.all([
+    store.from("ai_credit_ledger").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("source", "free").eq("service", "chatbot"),
+    store.rpc("ai_credit_summary", { p_user_id: userId }).maybeSingle(),
+  ]);
+  const freeUsed = count ?? 0;
+  const tokenBalance = Number(summary?.remaining_tokens ?? 0);
+  return { freeUsed, freeRemaining: Math.max(0, FREE_QUESTIONS - freeUsed), tokenBalance, hasAccess: freeUsed < FREE_QUESTIONS || tokenBalance > 0 };
+}
+
+export async function recordCreditUsage(input: { userId: string | null; service?: "chatbot" | "translator"; mode: string; model: string; question: string; usage: { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null } | null; ok: boolean }) {
+  if (!input.userId) return;
+  const store = chatStore();
+  if (!store) return;
+  const u = input.usage ?? {};
+  const total = (u.input_tokens ?? 0) + (u.output_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+  const state = await getCreditState(input.userId);
+  const source = state.freeUsed < FREE_QUESTIONS ? "free" : "subscription";
+  const { data: sub } = source === "subscription"
+    ? await store.from("ai_credit_subscriptions").select("id").eq("user_id", input.userId).eq("status", "active").gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: true }).limit(1).maybeSingle()
+    : { data: null };
+  await store.from("ai_credit_ledger").insert({ user_id: input.userId, subscription_id: sub?.id ?? null, service: input.service ?? "chatbot", mode: input.mode, model: input.model, source, input_tokens: u.input_tokens ?? 0, output_tokens: u.output_tokens ?? 0, cache_read_tokens: u.cache_read_input_tokens ?? 0, cache_write_tokens: u.cache_creation_input_tokens ?? 0, question: input.question.slice(0, 500), ok });
+  if (sub?.id && total > 0) {
+    const { data } = await store.from("ai_credit_subscriptions").select("used_tokens").eq("id", sub.id).single();
+    await store.from("ai_credit_subscriptions").update({ used_tokens: Number(data?.used_tokens ?? 0) + total }).eq("id", sub.id);
+  }
+}
