@@ -21,6 +21,7 @@ import { MotionCard } from "@/components/motion/MotionCard";
 import { HomeTodayRing } from "@/components/planner/HomeTodayRing";
 import { HeaderIconLink } from "@/components/shell/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
 import { Avatar } from "@/components/ui/Avatar";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
@@ -99,6 +100,13 @@ export default async function HomePage() {
           </GuideNudge>
         </div>
       </header>
+
+      <div className="mt-5">
+        <Notice>
+          <span className="font-semibold">{t.appStatus.title}</span>
+          <span className="ms-1">{t.appStatus.body}</span>
+        </Notice>
+      </div>
 
       {/* Hero — shows the active /admin/announcements banner, or this default message */}
       <div className="mt-8">
