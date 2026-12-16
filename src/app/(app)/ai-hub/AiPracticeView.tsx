@@ -9,77 +9,50 @@ import { LogoMark } from "@/components/brand/Logo";
 import { AccountIcon, BellIcon, GuideIcon, SparkleIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
-type ModeKey = "chat" | "grammar" | "shadow" | "speak" | "listen";
+type ToolKey = "chat" | "grammar" | "translator";
 
-/** The robot's move when the learner points at each mode. */
-const MODE_MOVES: Record<ModeKey, BotReaction> = {
+// A tool without a route is unpublished: don't render a disabled card or a broken link.
+const HUB_TOOLS: ReadonlyArray<{ key: ToolKey; href: string | null }> = [
+  { key: "chat", href: "/ai-hub/chat" },
+  { key: "grammar", href: "/ai-hub/grammar" },
+  { key: "translator", href: null },
+];
+
+const MODE_MOVES: Record<ToolKey, BotReaction> = {
   chat: "hop",
-  speak: "nod",
-  listen: "look",
-  shadow: "wave",
   grammar: "wink",
+  translator: "nod",
 };
 
 const COPY = {
   fa: {
-    chat: ["چت هوشمند", "گفت‌وگو و پرسش آزاد"],
-    grammar: ["گرامر", "آموزش، توضیح و تمرین قواعد"],
-    shadow: ["شدوینگ", "تکرار و تقلید از گفتار طبیعی"],
-    speak: ["مکالمه", "تمرین مکالمه در موقعیت‌های واقعی"],
-    listen: ["شنیداری", "تقویت مهارت شنیداری"],
+    chat: ["چت عمومی", "پرسش‌های عمومی دربارهٔ زبان و زندگی در کره"],
+    grammar: ["راهنمای گرامر", "قواعد کره‌ای، همراه با مثال"],
+    translator: ["مترجم کره‌ای", "ترجمهٔ فارسی و کره‌ای"],
     nav: { profile: "حساب من" },
   },
   en: {
-    chat: ["Smart chat", "Open conversation and questions"],
-    grammar: ["Grammar", "Lessons, explanations and practice"],
-    shadow: ["Shadowing", "Repeat and mimic natural speech"],
-    speak: ["Conversation", "Practise real-life conversations"],
-    listen: ["Listening", "Build your listening skills"],
+    chat: ["General chat", "General questions about Korean and life in Korea"],
+    grammar: ["Grammar guide", "Korean grammar with examples"],
+    translator: ["Korean translator", "Persian and Korean translation"],
     nav: { profile: "My account" },
   },
 } as const;
 
-/** Each card's tint for the dark glass look: gradient fill, border + glow, and the wave/illustration colour. */
-const THEME: Record<ModeKey, { bg: string; ring: string; wave: string }> = {
-  chat: {
-    bg: "bg-[linear-gradient(100deg,rgba(236,72,153,.45),rgba(150,45,140,.38)_55%,rgba(60,24,90,.6))]",
-    ring: "border-[#ff8ad8]/45 shadow-[0_0_24px_-6px_rgba(236,72,153,.55),inset_0_1px_0_rgba(255,255,255,.18)]",
-    wave: "#ff6fc4",
-  },
-  grammar: {
-    bg: "bg-[linear-gradient(160deg,rgba(60,110,240,.5),rgba(30,60,160,.4)_55%,rgba(14,26,80,.65))]",
-    ring: "border-[#6f9bff]/45 shadow-[0_0_22px_-8px_rgba(80,130,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
-    wave: "#5b8cff",
-  },
-  shadow: {
-    bg: "bg-[linear-gradient(160deg,rgba(30,170,150,.48),rgba(16,100,100,.4)_55%,rgba(8,44,60,.65))]",
-    ring: "border-[#4fd8c2]/45 shadow-[0_0_22px_-8px_rgba(40,210,190,.55),inset_0_1px_0_rgba(255,255,255,.16)]",
-    wave: "#3fd8c4",
-  },
-  speak: {
-    bg: "bg-[linear-gradient(160deg,rgba(140,80,230,.5),rgba(84,44,160,.42)_55%,rgba(34,18,80,.65))]",
-    ring: "border-[#b48cff]/45 shadow-[0_0_22px_-8px_rgba(150,95,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
-    wave: "#a67bff",
-  },
-  listen: {
-    bg: "bg-[linear-gradient(160deg,rgba(225,120,55,.5),rgba(140,64,34,.42)_55%,rgba(56,26,30,.65))]",
-    ring: "border-[#ffa66b]/45 shadow-[0_0_22px_-8px_rgba(255,140,60,.55),inset_0_1px_0_rgba(255,255,255,.16)]",
-    wave: "#ff9d55",
-  },
-};
+const THEME = {
+  chat: "border-[#ff8ad8]/45 bg-[linear-gradient(100deg,rgba(236,72,153,.45),rgba(150,45,140,.38)_55%,rgba(60,24,90,.6))] shadow-[0_0_24px_-6px_rgba(236,72,153,.55),inset_0_1px_0_rgba(255,255,255,.18)]",
+  grammar: "border-[#6f9bff]/45 bg-[linear-gradient(160deg,rgba(60,110,240,.5),rgba(30,60,160,.4)_55%,rgba(14,26,80,.65))] shadow-[0_0_22px_-8px_rgba(80,130,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
+  translator: "border-[#b48cff]/45 bg-[linear-gradient(160deg,rgba(140,80,230,.5),rgba(84,44,160,.42)_55%,rgba(34,18,80,.65))]",
+} as const;
 
-/**
- * AI Hub: the robot stands on the water of a night-Seoul scene (Namsan tower left, the palace right) under the brand
- * header and title. Below it, on the dark navy page, the practice modes as tinted dark-glass cards, each in its own
- * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). No tab bar here. Each mode's page lives under /ai-hub/<key>.
- */
+/** AI Hub: keep the night-Seoul stage and display only the published tools. */
 export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   const { m, locale } = useI18n();
   const en = locale === "en";
   const c = en ? COPY.en : COPY.fa;
   const t = m.aiPractice;
-  const [cue, setCue] = useState<{ key: ModeKey; id: number } | null>(null);
-  const point = (key: ModeKey) => setCue((prev) => (prev?.key === key ? prev : { key, id: (prev?.id ?? 0) + 1 }));
+  const [cue, setCue] = useState<{ key: ToolKey; id: number } | null>(null);
+  const point = (key: ToolKey) => setCue((prev) => (prev?.key === key ? prev : { key, id: (prev?.id ?? 0) + 1 }));
 
   return (
     <div className="relative mx-auto w-full max-w-2xl pb-10">
@@ -145,54 +118,33 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         <HubBot
           labels={t.bot}
           layout="top"
-          say={cue ? t.bot.modes[cue.key as keyof typeof t.bot.modes] : null}
+          say={cue && cue.key !== "translator" ? t.bot.modes[cue.key] : null}
           reaction={cue ? { move: MODE_MOVES[cue.key], id: cue.id } : null}
           className="relative mx-auto h-[clamp(300px,42dvh,390px)] w-full max-w-[440px]"
         />
       </section>
 
       <div className="relative z-10 -mt-4 space-y-3 px-4">
-        <Link
-          href="/ai-hub/chat"
-          onPointerEnter={() => point("chat")}
-          onFocus={() => point("chat")}
-          className={`relative flex h-[108px] items-center gap-3 overflow-hidden rounded-[26px] border px-4 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
-        >
-          <Arrow className="size-11" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[20px] font-extrabold text-white">{c.chat[0]}</p>
-            <p className="mt-1 text-[13px] text-white/80">{c.chat[1]}</p>
-          </div>
-          <span aria-hidden="true" className="h-14 w-px shrink-0 bg-white/25" />
-          <ChatArt className="h-[84px] w-[104px] shrink-0" />
-        </Link>
-
-        {/* As in the design: shadowing | grammar on top, listening | conversation below (right to left in Persian). */}
-        <div className="grid grid-cols-2 gap-3">
-          {(["shadow", "grammar", "listen", "speak"] as const).map((key) => {
-            const th = THEME[key];
-            return (
-              <Link
-                key={key}
-                href={`/ai-hub/${key}`}
-                onPointerEnter={() => point(key)}
-                onFocus={() => point(key)}
-                className={`relative flex h-[178px] flex-col overflow-hidden rounded-[24px] border p-3.5 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
-              >
-                {/* Physical layout like the design: title on the left, the object on the right. */}
-                <div dir="ltr" className="flex items-start justify-between gap-1">
-                  <p className="pt-2 text-[18px] font-extrabold text-white">{c[key][0]}</p>
-                  <ModeArt mode={key} className="-me-1 -mt-1 h-[64px] w-[84px] shrink-0" />
-                </div>
-                <p dir="auto" className="mt-1 text-left text-[12px] leading-5 text-white/80">{c[key][1]}</p>
-                <div dir="ltr" className="relative z-10 mt-auto">
-                  <Arrow className="size-9" />
-                </div>
-                <Wave color={th.wave} />
-              </Link>
-            );
-          })}
-        </div>
+        {HUB_TOOLS.map(({ key, href }) => {
+          if (!href) return null;
+          return (
+            <Link
+              key={key}
+              href={href}
+              onPointerEnter={() => point(key)}
+              onFocus={() => point(key)}
+              className={`relative flex min-h-[108px] items-center gap-3 overflow-hidden rounded-[26px] border px-4 py-2 backdrop-blur-md transition active:scale-[.98] ${THEME[key]}`}
+            >
+              <Arrow className="size-11" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[20px] font-extrabold text-white">{c[key][0]}</p>
+                <p className="mt-1 text-[13px] text-white/80">{c[key][1]}</p>
+              </div>
+              <span aria-hidden="true" className="h-14 w-px shrink-0 bg-white/25" />
+              {key === "grammar" ? <GrammarArt className="h-[84px] w-[104px] shrink-0" /> : <ChatArt className="h-[84px] w-[104px] shrink-0" />}
+            </Link>
+          );
+        })}
       </div>
 
     </div>
@@ -219,18 +171,6 @@ function Arrow({ className = "" }: { className?: string }) {
         <path d="m9 5 7 7-7 7" />
       </svg>
     </span>
-  );
-}
-
-/** Soft layered waves along the bottom of a tile. */
-function Wave({ color }: { color: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 200 70" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[70px] w-full">
-      <path d="M0 50 C 50 30, 90 62, 140 38 S 190 20, 200 26 L200 70 L0 70Z" fill={color} opacity=".14" />
-      <path d="M0 58 C 60 40, 110 70, 160 46 S 195 40, 200 42 L200 70 L0 70Z" fill={color} opacity=".12" />
-      <path d="M0 44 C 50 26, 100 58, 150 32 S 192 18, 200 22" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1" />
-      <path d="M0 52 C 55 36, 105 64, 155 40 S 194 30, 200 32" fill="none" stroke={color} strokeOpacity=".22" strokeWidth="1" />
-    </svg>
   );
 }
 
@@ -264,66 +204,25 @@ function ChatArt({ className = "" }: { className?: string }) {
   );
 }
 
-/** Each mode's glossy object, as in the design: a book with 가, headphones around a waveform, a microphone between waveforms, a play button over a waveform. */
-function ModeArt({ mode, className = "" }: { mode: Exclude<ModeKey, "chat">; className?: string }) {
-  const id = `ma-${mode}`;
-  const [a, b] = {
-    grammar: ["#8fb0ff", "#3f5ee8"],
-    shadow: ["#b5f3e8", "#4aa89a"],
-    speak: ["#e3cfff", "#9a66f0"],
-    listen: ["#ffc08a", "#f0782e"],
-  }[mode];
-  const bars = (x: number, y: number, hs: number[], color: string, gap = 4.5) => (
-    <g stroke={color} strokeWidth="2.4" strokeLinecap="round">
-      {hs.map((h, i) => (
-        <line key={i} x1={x + i * gap} x2={x + i * gap} y1={y - h / 2} y2={y + h / 2} />
-      ))}
-    </g>
-  );
+/** The grammar card keeps its original blue Hangul book. */
+function GrammarArt({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 120 90" className={className} style={glow(b)}>
+    <svg aria-hidden="true" viewBox="0 0 120 90" className={className} style={glow("#3f5ee8")}>
       <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
+        <linearGradient id="grammar-book" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#8fb0ff" />
+          <stop offset="1" stopColor="#3f5ee8" />
         </linearGradient>
       </defs>
-      {mode === "grammar" && (
-        <g transform="rotate(-14 60 45)">
-          <rect x="26" y="26" width="72" height="50" rx="8" fill="#dfe6ff" />
-          <path d="M30 70h64" stroke="#aab8e8" strokeWidth="2" />
-          <path d="M30 65h64" stroke="#aab8e8" strokeWidth="1.5" />
-          <rect x="20" y="14" width="74" height="52" rx="9" fill={`url(#${id})`} />
-          <rect x="20" y="14" width="10" height="52" rx="5" fill="#2c44c0" opacity=".55" />
-          <path d="M34 20h50" stroke="#fff" strokeOpacity=".4" strokeWidth="2.5" strokeLinecap="round" />
-          <text x="62" y="50" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">가</text>
-        </g>
-      )}
-      {mode === "shadow" && (
-        <>
-          <path d="M24 56v-10a36 36 0 0 1 72 0v10" fill="none" stroke={`url(#${id})`} strokeWidth="7" strokeLinecap="round" />
-          <rect x="14" y="48" width="18" height="30" rx="8" fill={`url(#${id})`} />
-          <rect x="88" y="48" width="18" height="30" rx="8" fill={`url(#${id})`} />
-          {bars(40, 62, [8, 16, 26, 14, 30, 18, 24, 10, 6], "#5ff5dc")}
-        </>
-      )}
-      {mode === "speak" && (
-        <>
-          <rect x="47" y="6" width="26" height="46" rx="13" fill={`url(#${id})`} />
-          <path d="M51 14c4-2 10-2 14 0" stroke="#fff" strokeOpacity=".5" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-          <path d="M38 42a22 22 0 0 0 44 0M60 64v12M48 78h24" fill="none" stroke={b} strokeWidth="4" strokeLinecap="round" />
-          {bars(8, 36, [6, 14, 22, 12, 18, 8], "#c39bff")}
-          {bars(89, 36, [8, 18, 12, 22, 14, 6], "#c39bff")}
-        </>
-      )}
-      {mode === "listen" && (
-        <>
-          <rect x="38" y="4" width="48" height="40" rx="11" fill={`url(#${id})`} />
-          <path d="M42 10c6-3 24-3 38-1" stroke="#fff" strokeOpacity=".45" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-          <path d="M55 15v18l15-9z" fill="#fff" />
-          {bars(24, 68, [6, 12, 20, 10, 26, 16, 30, 12, 22, 8, 16, 6, 10, 18, 8], "#ff9a52", 5)}
-        </>
-      )}
+      <g transform="rotate(-14 60 45)">
+        <rect x="26" y="26" width="72" height="50" rx="8" fill="#dfe6ff" />
+        <path d="M30 70h64" stroke="#aab8e8" strokeWidth="2" />
+        <path d="M30 65h64" stroke="#aab8e8" strokeWidth="1.5" />
+        <rect x="20" y="14" width="74" height="52" rx="9" fill="url(#grammar-book)" />
+        <rect x="20" y="14" width="10" height="52" rx="5" fill="#2c44c0" opacity=".55" />
+        <path d="M34 20h50" stroke="#fff" strokeOpacity=".4" strokeWidth="2.5" strokeLinecap="round" />
+        <text x="62" y="50" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">가</text>
+      </g>
     </svg>
   );
 }

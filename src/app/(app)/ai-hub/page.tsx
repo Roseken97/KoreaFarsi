@@ -5,11 +5,11 @@ import { AiPracticeView } from "./AiPracticeView";
 import { NOINDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { m } = await getMessages();
-  return { title: m.aiPractice.metaTitle, robots: NOINDEX };
+  const { locale } = await getMessages();
+  return { title: locale === "en" ? "AI Assistant" : "دستیار هوشمند", robots: NOINDEX };
 }
 
-/** AI Hub landing — the robot on its night-Seoul stage, with the practice modes as floating cards under it. Each mode lives at /ai-hub/<key>. */
+/** AI Hub landing — the robot on its night-Seoul stage, with published assistant tools underneath. */
 export default async function AiHubPage() {
   const unread = await getUnreadNotificationCount();
   return (
