@@ -940,9 +940,11 @@ function TalkUser({
   avatar,
   initial,
   label,
+  onEdit,
 }: {
   text: string;
   translation: string | null;
+  onEdit?: () => void;
   at: string | null;
   avatar: string | null;
   initial: string;
