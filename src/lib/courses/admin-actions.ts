@@ -171,6 +171,18 @@ export async function reorderUnits(courseId: string, unitIds: string[]): Promise
   return { ok: true };
 }
 
+/** Save the top-to-bottom order of lesson cards inside one unit. */
+export async function reorderLessons(courseId: string, unitId: string, lessonIds: string[]): Promise<AdminResult> {
+  const store = await guard();
+  if (!store) return { ok: false, error: "forbidden" };
+  const results = await Promise.all(
+    lessonIds.map((id, i) => store.from("course_lessons").update({ sort_order: i }).eq("id", id).eq("course_id", courseId).eq("unit_id", unitId)),
+  );
+  if (results.some((r) => r.error)) return { ok: false, error: "generic" };
+  revalidatePath(`/admin/courses/${courseId}`);
+  return { ok: true };
+}
+
 export async function deleteUnit(id: string, courseId: string): Promise<AdminResult> {
   const store = await guard();
   if (!store) return { ok: false, error: "forbidden" };
