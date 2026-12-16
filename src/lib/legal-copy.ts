@@ -22,7 +22,7 @@ const fa: Record<LegalKind, LegalDocument> = {
       { title: "کتاب چاپی", body: "در انصراف عادی، هزینهٔ ارسالِ برگشت کالا بر عهدهٔ خریدار است. اگر کتاب آسیب‌دیده یا مغایر سفارش به دستتان رسیده، قبل از ارسال مجدد به پشتیبانی اطلاع دهید. مغایرت یا آسیب‌دیدگی جدا از انصراف عادی بررسی می‌شود." },
       { title: "دوره، کتاب دیجیتال و اعتبار چت", body: "اگر دوره، فایل یا بستهٔ خریداری‌شده در دسترس نیست یا مصرف اعتبارِ شما اشتباه ثبت شده، شناسهٔ سفارش و شرح مشکل را بفرستید تا بررسی شود. اگر نتوانیم کالا یا خدمت خریداری‌شده را ارائه کنیم، وجه طبق قانون بازگردانده می‌شود." },
       { title: "پرداخت ناموفق یا تکراری", body: "اگر مبلغ از حساب کم شده ولی سفارش تأیید نشده، قبل از پرداخت دوباره وضعیت سفارش را پیگیری کنید. مبلغِ اضافهٔ تأییدشده برای همان سفارش بازگردانده می‌شود. در انصراف قانونی، مبلغ دریافتی بدون جریمه در اسرع وقت مسترد می‌شود. اعتبار جایگزین وجه نمی‌شود، مگر با موافقت شما." },
-      { title: "ثبت و پیگیری درخواست", body: "از صفحهٔ تماس با ما تیکت بزنید یا ایمیل بفرستید. شناسهٔ سفارش، زمان تقریبی پرداخت و شمارهٔ پیگیری را در صورت دسترسی وارد کنید. شمارهٔ کامل کارت، رمز یا CVV2 ارسال نکنید." },
+      { title: "ثبت و پیگیری درخواست", body: "از صفحهٔ تماس با ما تیکت بزنید. اگر نمی‌توانید تیکت ثبت کنید، از ایمیل یا تلگرام پشتیبانی استفاده کنید. شناسهٔ سفارش، زمان تقریبی پرداخت و شمارهٔ پیگیری را در صورت دسترسی وارد کنید. شمارهٔ کامل کارت، رمز یا CVV2 ارسال نکنید." },
     ],
   },
   privacy: {
@@ -58,7 +58,7 @@ const en: Record<LegalKind, LegalDocument> = {
       { title: "Printed books", body: "For an ordinary withdrawal, the buyer pays return postage. If the book arrives damaged or does not match the order, contact support before sending it back. Damage and incorrect delivery are handled separately from ordinary withdrawal." },
       { title: "Courses, e-books and chat credit", body: "If you cannot access a purchase or believe credit was deducted incorrectly, send your order reference and a brief description. If we cannot deliver the purchased product or service, we will refund the payment as required by law." },
       { title: "Failed or duplicate payments", body: "If you were charged but the order is not confirmed, check its status before paying again. Verified duplicate payments for the same order are refunded. A valid statutory withdrawal results in repayment without penalty as soon as possible. We do not substitute credit for a refund without your agreement." },
-      { title: "How to submit a request", body: "Send a ticket through Contact or email support. Include the order reference and, if available, the approximate payment time and transaction reference. Do not send your full card number, password or CVV2." },
+      { title: "How to submit a request", body: "Open a support ticket through Contact. If you cannot submit a ticket, use email or Telegram. Include the order reference and, if available, the approximate payment time and transaction reference. Do not send your full card number, password or CVV2." },
     ],
   },
   privacy: {

@@ -18,11 +18,17 @@ const GROUP_COLORS = ["#2FE6E0", "#FF8FC7", "#FFC59A", "#B79CFF"];
 export default async function FaqPage() {
   const { m, locale } = await getMessages();
   const t = m.site.faq;
+  const supportAnswer = locale === "en"
+    ? "Open a support ticket from Contact. If you cannot open a ticket, use email or Telegram."
+    : "از صفحهٔ تماس با ما تیکت ثبت کن. اگر نتونستی تیکت بفرستی، از ایمیل یا تلگرام پشتیبانی استفاده کن.";
+  const groups = t.groups.map((group, gi) => gi === 3
+    ? { ...group, items: group.items.map((item, ii) => ii === 2 ? { ...item, a: supportAnswer } : item) }
+    : group);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: t.groups.flatMap((g) => g.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } }))),
+    mainEntity: groups.flatMap((g) => g.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } }))),
   };
 
   return (
@@ -31,7 +37,7 @@ export default async function FaqPage() {
       <SiteIntro kicker={t.kicker} title={t.title} subtitle={t.subtitle} ko="질문" accent="#B79CFF" />
 
       <div className="mx-auto flex max-w-[900px] flex-col gap-10 px-5 pb-16 sm:px-6">
-        {t.groups.map((g, gi) => {
+        {groups.map((g, gi) => {
           const color = GROUP_COLORS[gi % GROUP_COLORS.length];
           return (
             <section key={g.title} className="flex flex-col gap-3">
