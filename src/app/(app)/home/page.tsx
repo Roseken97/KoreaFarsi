@@ -6,6 +6,7 @@ import type { ComponentType, SVGProps } from "react";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
 import { Hero } from "@/components/shell/Hero";
+import { homeLaunchCard, homeLaunchNextCard } from "@/lib/announcements/home-launch";
 import {
   ArrowForwardIcon,
   BellIcon,
@@ -73,6 +74,7 @@ export default async function HomePage() {
   if (profile?.user.id) await ensureWelcomeNotification(profile.user.id);
   const unreadCount = await getUnreadNotificationCount();
   const t = m.home;
+  const showLaunch = process.env.KF_HIDE_HOME_LAUNCH_ANNOUNCEMENT !== "1";
   const firstName = profile?.name?.split(/\s+/)[0] ?? null;
   const donePct = continueCard?.total ? Math.round((continueCard.done / continueCard.total) * 100) : 0;
 
@@ -100,20 +102,18 @@ export default async function HomePage() {
         </div>
       </header>
 
-      {/* Hero — shows the active /admin/announcements banner, or this default message */}
+      {/* The launch card leads the existing announcement carousel. */}
       <div className="mt-8">
-        <Hero placement="home" locale={locale}>
+        <Hero placement="home" locale={locale} lead={showLaunch ? homeLaunchCard : undefined} whenNoPublished={homeLaunchNextCard}>
           <span className="absolute -top-10 -start-10 size-32 rounded-full bg-white/30 blur-2xl" aria-hidden="true" />
           <span className="absolute end-6 top-10 size-16 rounded-full bg-blush/20 blur-xl" aria-hidden="true" />
           <SakuraBranch className="absolute -top-2 -end-2 w-40 rtl:-scale-x-100" />
           <SeoulSkyline className="absolute! inset-x-0 bottom-0 h-24" />
           <div className="relative p-6">
             <p className="max-w-[18rem] font-display text-2xl leading-snug font-semibold text-ink">
-              {t.appStatus.title}
+              {t.hero.message}
             </p>
-            <p className="mt-2 max-w-[19rem] text-sm leading-6 text-ink-soft">
-              {t.appStatus.body}
-            </p>
+            <p lang="ko" className="mt-2 max-w-[19rem] text-sm leading-6 text-ink-soft">{t.hero.ko}</p>
           </div>
           {plan && (
             <div className="absolute bottom-3 start-3 flex items-center gap-2 rounded-full bg-surface/90 py-1.5 ps-1.5 pe-3.5 shadow-soft backdrop-blur">

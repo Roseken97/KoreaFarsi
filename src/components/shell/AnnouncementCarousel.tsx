@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** How long a slide without video stays before the next one. */
 const SLIDE_MS = 3000;
+const HOME_SLIDE_MS = 5500;
 /** A video that won't start (blocked autoplay, broken file) gives way after this long. */
 const STUCK_VIDEO_MS = 6000;
 import { ChevronIcon } from "@/components/icons";
@@ -25,10 +26,11 @@ function scrollToSlide(el: HTMLDivElement, i: number, smooth: boolean) {
  * endlessly. A copy of the first card sits after the last one; when the track settles on that copy it jumps back to
  * the real first card without animation, so the slides keep moving forward with no visible rewind.
  */
-export function AnnouncementCarousel({ items, locale, height }: { items: Announcement[]; locale: Locale; height: string }) {
+export function AnnouncementCarousel({ items, locale, height, homeLaunch = false }: { items: Announcement[]; locale: Locale; height: string; homeLaunch?: boolean }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const holdRef = useRef(false);
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const count = items.length;
   const loop = count > 1;
 
@@ -52,7 +54,7 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
   /** Next slide (the copy of the first after the last, which then jumps back); waits while a finger is down or the tab is hidden. */
   function advance() {
     const el = trackRef.current;
-    if (!el) return;
+    if (!el || paused || (homeLaunch && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     if (holdRef.current || document.hidden) {
       window.setTimeout(advance, 1000);
       return;
@@ -63,12 +65,12 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
   // Image and text slides move on after SLIDE_MS; a video slide moves on when its video ends (Card calls onDone).
   const current = items[index];
   useEffect(() => {
-    if (!loop || current?.video_url) return;
-    const id = window.setTimeout(advance, SLIDE_MS);
+    if (!loop || paused || current?.video_url) return;
+    const id = window.setTimeout(advance, homeLaunch ? HOME_SLIDE_MS : SLIDE_MS);
     return () => window.clearTimeout(id);
     // advance only reads refs, so a new closure each render is fine.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loop, index, current?.video_url]);
+  }, [loop, index, current?.video_url, homeLaunch, paused]);
 
   return (
     <div className={`relative overflow-hidden rounded-hero shadow-lift ${height}`}>
@@ -96,6 +98,18 @@ export function AnnouncementCarousel({ items, locale, height }: { items: Announc
         )}
       </div>
 
+      {loop && homeLaunch && (
+        <button
+          type="button"
+          className="absolute bottom-2 start-3 grid size-7 place-items-center rounded-full bg-surface/90 text-xs text-ink shadow-soft"
+          aria-label={locale === "fa" ? (paused ? "پخش جابه‌جایی اعلان‌ها" : "توقف جابه‌جایی اعلان‌ها") : (paused ? "Resume announcements" : "Pause announcements")}
+          aria-pressed={paused}
+          onClick={() => setPaused((value) => !value)}
+        >
+          <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+        </button>
+      )}
+
       {loop && (
         <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
           {items.map((_, i) => (
@@ -111,14 +125,16 @@ function Card({ announcement, locale, active, single, onDone }: { announcement: 
   const title = locale === "en" ? announcement.title_en || announcement.title : announcement.title;
   const body = locale === "en" ? announcement.body_en || announcement.body : announcement.body;
   const video = announcement.video_url;
-  const hasImage = Boolean(announcement.image_url) || Boolean(video);
+  const image = locale === "en" ? announcement.image_url_en ?? announcement.image_url : announcement.image_url;
+  const hasImage = Boolean(image) || Boolean(video);
+  const launchArt = announcement.id === "kf-home-launch";
 
   const inner = (
     <div className="relative h-full w-full shrink-0 snap-start overflow-hidden bg-gradient-to-br from-blush-soft via-cream to-sage-soft">
       {video ? (
-        <BannerVideo src={video} poster={announcement.image_url} active={active} single={single} onDone={onDone} />
+        <BannerVideo src={video} poster={image} active={active} single={single} onDone={onDone} />
       ) : (
-        announcement.image_url && <Image src={announcement.image_url} alt="" fill sizes="100vw" className="object-cover" />
+        image && <Image src={image} alt={launchArt ? [title, body].filter(Boolean).join(" · ") : ""} fill sizes={launchArt ? "(min-width: 440px) 408px, 100vw" : "100vw"} className={launchArt ? "object-cover object-right" : "object-cover"} />
       )}
 
       {hasImage ? (

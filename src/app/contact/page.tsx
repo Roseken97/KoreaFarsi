@@ -8,6 +8,7 @@ import { SiteTicketForm } from "@/components/site/SiteTicketForm";
 import { CONTACT, CONTACT_LINKS } from "@/config/contact";
 import { getMessages } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo";
+import { getPublicSellerInfo } from "@/lib/seller-public-info";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,47 +16,25 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ locale, path: "/contact", title: m.site.contact.metaTitle, description: m.site.contact.metaDescription });
 }
 
-/** Contact us: Telegram and email cards, plus a support ticket form for signed-in visitors. */
+/** Tickets are the main support route. Email and Telegram are fallbacks. */
 export default async function ContactPage() {
-  const [{ m }, user] = await Promise.all([getMessages(), getCurrentUser()]);
+  const [{ m, locale }, user] = await Promise.all([getMessages(), getCurrentUser()]);
   const t = m.site.contact;
   const menu = m.homepage.menu;
+  const seller = getPublicSellerInfo();
+  const fa = locale !== "en";
 
   const channels: { key: string; title: string; body: string; action: string; href: string; handle: string; color: string; icon: ReactNode }[] = [];
-  if (CONTACT.telegram)
-    channels.push({ key: "telegram", ...t.telegram, href: CONTACT_LINKS.telegram(CONTACT.telegram), handle: `@${CONTACT.telegram}`, color: "#2FE6E0", icon: <SendIcon width={22} height={22} /> });
   if (CONTACT.email)
     channels.push({ key: "email", ...t.email, href: CONTACT_LINKS.email(CONTACT.email), handle: CONTACT.email, color: "#FF8FC7", icon: <MailIcon width={22} height={22} /> });
+  if (CONTACT.telegram)
+    channels.push({ key: "telegram", ...t.telegram, href: CONTACT_LINKS.telegram(CONTACT.telegram), handle: `@${CONTACT.telegram}`, color: "#2FE6E0", icon: <SendIcon width={22} height={22} /> });
 
   return (
     <SitePage>
-      <SiteIntro kicker={t.kicker} title={t.title} subtitle={t.subtitle} ko="문의" accent="#2FE6E0" />
+      <SiteIntro kicker={t.kicker} title={t.title} subtitle={fa ? "برای خرید، دسترسی به دوره یا پیگیری سفارش، اول تیکت ثبت کنید." : "For orders, course access or payment questions, start with a support ticket."} ko="문의" accent="#2FE6E0" />
 
-      <div className="mx-auto grid max-w-[1200px] gap-5 px-5 pb-24 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="flex flex-col gap-4">
-          {channels.map((c) => (
-            <a
-              key={c.key}
-              href={c.href}
-              target={c.key === "email" ? undefined : "_blank"}
-              rel="noopener noreferrer"
-              className="group flex items-center gap-4 rounded-[26px] border border-white/12 bg-white/5 p-5 transition hover:border-white/25 hover:bg-white/[0.08]"
-            >
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl" style={{ background: `${c.color}24`, color: c.color, boxShadow: `inset 0 0 0 1px ${c.color}55` }}>
-                {c.icon}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <strong className="text-white">{c.title}</strong>
-                <span className="text-sm text-[#C9BEE3]">{c.body}</span>
-                <span dir="ltr" className="truncate text-sm font-bold rtl:text-end" style={{ color: c.color }}>
-                  {c.handle}
-                </span>
-              </span>
-              <span className="hidden rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white group-hover:bg-white/[0.08] sm:inline">{c.action}</span>
-            </a>
-          ))}
-        </div>
-
+      <div className="mx-auto grid max-w-[1200px] gap-5 px-5 pb-24 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <section id="ticket" className="scroll-mt-6 rounded-[28px] border border-white/15 p-6 sm:p-8" style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.2) 0%, rgba(47,230,224,0.08) 100%)" }}>
           <div className="mb-5 flex items-start gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#B79CFF]/20 text-[#B79CFF] shadow-[inset_0_0_0_1px_#B79CFF55]">
@@ -87,6 +66,38 @@ export default async function ContactPage() {
             </div>
           )}
         </section>
+
+        <div className="flex flex-col gap-4">
+          {(seller.name || seller.address) && (
+            <address className="rounded-[26px] border border-white/12 bg-white/5 p-5 not-italic">
+              {seller.name && <strong className="block">{seller.name}</strong>}
+              {seller.address && <div className="text-sm text-[#DCD3F0]">{seller.address}</div>}
+
+            </address>
+          )}
+          <h2 className="m-0 text-lg font-bold text-white">{fa ? "اگر نمی‌توانید تیکت ثبت کنید" : "If you cannot open a ticket"}</h2>
+          {channels.map((c) => (
+            <a
+              key={c.key}
+              href={c.href}
+              target={c.key === "email" ? undefined : "_blank"}
+              rel="noopener noreferrer"
+              className="group flex items-center gap-4 rounded-[26px] border border-white/12 bg-white/5 p-5 transition hover:border-white/25 hover:bg-white/[0.08]"
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl" style={{ background: `${c.color}24`, color: c.color, boxShadow: `inset 0 0 0 1px ${c.color}55` }}>
+                {c.icon}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <strong className="text-white">{c.title}</strong>
+                <span className="text-sm text-[#C9BEE3]">{c.body}</span>
+                <span dir="ltr" className="truncate text-sm font-bold rtl:text-end" style={{ color: c.color }}>
+                  {c.handle}
+                </span>
+              </span>
+              <span className="hidden rounded-full border border-white/20 px-4 py-2 text-sm font-bold text-white group-hover:bg-white/[0.08] sm:inline">{c.action}</span>
+            </a>
+          ))}
+        </div>
       </div>
     </SitePage>
   );

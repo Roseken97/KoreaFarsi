@@ -1,14 +1,18 @@
-import { GlobeIcon, InstagramIcon, MailIcon, SendIcon, WhatsAppIcon, YouTubeIcon } from "@/components/icons";
+import { MailIcon, SendIcon } from "@/components/icons";
 import { ListGroup, RowContent } from "@/components/ui/ListRow";
 import { CONTACT, CONTACT_LINKS } from "@/config/contact";
 import type { Messages } from "@/lib/i18n/config";
 
-const ICONS = { website: GlobeIcon, instagram: InstagramIcon, youtube: YouTubeIcon, telegram: SendIcon, whatsapp: WhatsAppIcon, email: MailIcon };
-const HANDLE_STYLE: Record<Channel, "handle" | "raw"> = { website: "raw", instagram: "handle", youtube: "handle", telegram: "handle", whatsapp: "raw", email: "raw" };
+const ICONS = { email: MailIcon, telegram: SendIcon };
+const SUPPORT_CHANNELS = ["email", "telegram"] as const;
 type Channel = keyof typeof CONTACT;
 
 export function configuredChannels(): Channel[] {
-  return (Object.keys(CONTACT) as Channel[]).filter((k) => CONTACT[k]);
+  return (Object.keys(CONTACT) as Channel[]).filter((key) => CONTACT[key]);
+}
+
+export function configuredSupportChannels() {
+  return SUPPORT_CHANNELS.filter((key) => CONTACT[key]);
 }
 
 export function channelHref(k: Channel) {
@@ -16,12 +20,12 @@ export function channelHref(k: Channel) {
 }
 
 function channelBody(k: Channel) {
-  return HANDLE_STYLE[k] === "handle" ? `@${CONTACT[k]}` : CONTACT[k];
+  return k === "telegram" ? `@${CONTACT[k]}` : CONTACT[k];
 }
 
-/** List of configured KoreaFarsi contact channels; renders nothing when none are set. */
+/** List of approved KoreaFarsi support channels; renders nothing when none are set. */
 export function ContactLinks({ m }: { m: Messages }) {
-  const channels = configuredChannels();
+  const channels = configuredSupportChannels();
   if (channels.length === 0) return null;
   return (
     <ListGroup>

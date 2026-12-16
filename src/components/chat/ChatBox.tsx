@@ -881,6 +881,11 @@ export function ChatBox({
                   : `Level: ${levelName} · translations are by AI.`
                 : t.disclaimer}
             </span>
+            {!talk && (
+              <Link href="/ai-credit-policy" className="font-medium text-[#65518b] underline underline-offset-2">
+                {fa ? "شرایط اعتبار چت" : "Chat credit terms"}
+              </Link>
+            )}
             {status?.configured &&
               status.remaining !== null &&
               status.limit !== null && (

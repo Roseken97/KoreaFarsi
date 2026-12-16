@@ -1,3 +1,5 @@
+import { legalLinks, legalCopy } from "@/lib/legal-copy";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteCta } from "@/components/site/SiteCta";
 import { SiteIntro } from "@/components/site/SiteIntro";
@@ -14,13 +16,19 @@ const GROUP_COLORS = ["#2FE6E0", "#FF8FC7", "#FFC59A", "#B79CFF"];
 
 /** FAQ: grouped questions as native <details> accordions, plus FAQPage structured data for Google. */
 export default async function FaqPage() {
-  const { m } = await getMessages();
+  const { m, locale } = await getMessages();
   const t = m.site.faq;
+  const supportAnswer = locale === "en"
+    ? "Open a support ticket from Contact. If you cannot open a ticket, use email or Telegram."
+    : "از صفحهٔ تماس با ما تیکت ثبت کن. اگر نتونستی تیکت بفرستی، از ایمیل یا تلگرام پشتیبانی استفاده کن.";
+  const groups = t.groups.map((group, gi) => gi === 3
+    ? { ...group, items: group.items.map((item, ii) => ii === 2 ? { ...item, a: supportAnswer } : item) }
+    : group);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: t.groups.flatMap((g) => g.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } }))),
+    mainEntity: groups.flatMap((g) => g.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } }))),
   };
 
   return (
@@ -29,7 +37,7 @@ export default async function FaqPage() {
       <SiteIntro kicker={t.kicker} title={t.title} subtitle={t.subtitle} ko="질문" accent="#B79CFF" />
 
       <div className="mx-auto flex max-w-[900px] flex-col gap-10 px-5 pb-16 sm:px-6">
-        {t.groups.map((g, gi) => {
+        {groups.map((g, gi) => {
           const color = GROUP_COLORS[gi % GROUP_COLORS.length];
           return (
             <section key={g.title} className="flex flex-col gap-3">
@@ -60,6 +68,9 @@ export default async function FaqPage() {
       <section className="mx-auto flex max-w-[900px] flex-col gap-4 px-5 pb-24 sm:px-6">
         <h2 className="m-0 text-xl font-black text-white">{t.stillTitle}</h2>
         <SiteCta links={[{ href: "/contact", label: t.stillCta }]} />
+        <nav aria-label={legalCopy(locale).terms.title} className="flex flex-wrap gap-4 text-sm">
+          {legalLinks.map(({ kind, href }) => <Link key={kind} href={href} className="text-[#DCD3F0] underline underline-offset-4">{legalCopy(locale)[kind].title}</Link>)}
+        </nav>
       </section>
     </SitePage>
   );

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ locale, path: "/app", title: m.site.app.metaTitle, description: m.site.app.metaDescription });
 }
 
-const FEATURES = ["courses", "vocab", "ai", "speaking", "progress", "motivation"] as const;
+const FEATURES = ["courses", "vocab", "progress"] as const;
 
 /** Website page about the app: what it does, three real screens and the install button. The app itself lives at /launch. */
 export default async function AppIntroPage(props: PageProps<"/app">) {

@@ -11,13 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({ locale, path: "/teacher", title: m.site.teacher.metaTitle, description: m.site.teacher.metaDescription, image: "/landing/teacher.webp", imageAlt: m.site.teacher.metaTitle });
 }
 
-const STATS = [
-  { key: "followers", color: "#2FE6E0" },
-  { key: "experience", color: "#FF8FC7" },
-  { key: "teaching", color: "#B79CFF" },
-] as const;
-
-/** Meet the teacher: portrait, name and role, a short story and the numbers from the homepage. */
+/** The teacher’s own introduction, without follower counts or promotional claims. */
 export default async function TeacherPage() {
   const { m } = await getMessages();
   const a = m.homepage.about;
@@ -36,7 +30,11 @@ export default async function TeacherPage() {
           <span className="text-[13px] font-extrabold tracking-wide text-[#FF8FC7]">{t.kicker}</span>
           <h1 className="m-0 text-[clamp(34px,5vw,56px)] leading-tight font-black text-white">{a.teacherName}</h1>
           <p className="m-0 text-lg font-bold text-[#E4DAF7]">{a.teacherRole}</p>
-          <p className="m-0 max-w-[620px] text-[#C9BEE3]">{t.body}</p>
+          <div className="flex max-w-[620px] flex-col gap-4 text-[#C9BEE3]">
+            {t.body.split(/\n\s*\n/).map((paragraph) => (
+              <p key={paragraph} className="m-0">{paragraph}</p>
+            ))}
+          </div>
           <div className="pt-2">
             <SiteCta
               links={[
@@ -48,20 +46,6 @@ export default async function TeacherPage() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-[1200px] gap-4 px-5 pb-24 sm:grid-cols-3 sm:px-6">
-        {STATS.map(({ key, color }) => {
-          const s = a.stats[key];
-          return (
-            <div key={key} className="flex flex-col gap-2 rounded-[26px] border border-white/12 bg-white/5 p-7">
-              <span dir="ltr" className="text-start text-[44px] leading-none font-light rtl:text-end" style={{ color }}>
-                {s.value}
-              </span>
-              <span className="text-[17px] font-extrabold text-white">{s.label}</span>
-              <span className="text-sm text-[#C9BEE3]">{s.body}</span>
-            </div>
-          );
-        })}
-      </section>
     </SitePage>
   );
 }
