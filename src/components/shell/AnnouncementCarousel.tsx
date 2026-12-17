@@ -122,16 +122,19 @@ function Card({ announcement, locale, active, single, onDone }: { announcement: 
       )}
 
       {hasImage ? (
-        // Image speaks for itself — only a small tap-target chip in the corner, no text laid over the artwork.
-        announcement.href && (
-          <>
-            <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/45 to-transparent" aria-hidden="true" />
-            <span className="absolute end-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">
+        <>
+          <span className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent" aria-hidden="true" />
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white" dir="auto">
+            <p className="max-w-[19rem] font-display text-xl leading-snug font-semibold drop-shadow-sm">{title}</p>
+            {body && <p className="mt-1 max-w-[21rem] text-sm leading-6 text-white/90">{body}</p>}
+          </div>
+          {announcement.href && (
+            <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">
               {locale === "fa" ? "کلیک کنید" : "Tap to view"}
               <ChevronIcon width={12} height={12} className="rtl:-scale-x-100" />
             </span>
-          </>
-        )
+          )}
+        </>
       ) : (
         <div className="relative flex h-full flex-col justify-center p-6">
           <p className="max-w-[16rem] font-display text-xl leading-snug font-semibold text-ink" dir="auto">
