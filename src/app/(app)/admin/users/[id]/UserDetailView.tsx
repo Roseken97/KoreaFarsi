@@ -11,6 +11,7 @@ import { SendTicketForm } from "./SendTicketForm";
 import { UserControls } from "./UserControls";
 import { AdminRoleControl } from "./AdminRoleControl";
 import type { AdminRole } from "@/lib/admin";
+import { AiCreditAdmin } from "./AiCreditAdmin";
 
 export async function UserDetailView({ detail, id, products, protectedAccount, callerIsCreator, callerRole, targetRole }: { detail: UserDetail; id: string; products: { id: string; title: string }[]; protectedAccount: boolean; callerIsCreator: boolean; callerRole: AdminRole | null; targetRole: AdminRole | null }) {
   const { m, locale } = await getMessages();
@@ -101,6 +102,8 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
           </Link>
         )}
       </section>
+
+      <AiCreditAdmin userId={id} />
 
       <section className="mt-4 rounded-card bg-surface p-5 shadow-soft">
         <h2 className="font-display text-lg font-semibold">{d.licence}</h2>

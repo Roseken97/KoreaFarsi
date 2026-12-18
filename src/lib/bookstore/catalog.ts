@@ -15,7 +15,10 @@ const SAMPLE_CATALOG: Product[] = (samples as Omit<Product, "id" | "currency" | 
 );
 
 /** Memoized per request: a page and its generateMetadata both read the catalogue. */
-/** Products with "Available" off are left out; a creator's preview (`includeHidden`) also gets the ones marked "Preview". */
+/**
+ * Public products include Coming Soon items so the store can show their card and details.
+ * They remain unpurchasable through `isPurchasable`; only Preview items stay admin-only.
+ */
 export const getProducts = cache(async function getProducts(includeHidden: boolean = false): Promise<Product[]> {
   if (!isSupabaseConfigured) return SAMPLE_CATALOG;
   const supabase = await catalogueClient(includeHidden);
@@ -28,7 +31,7 @@ export const getProducts = cache(async function getProducts(includeHidden: boole
     console.error("[bookstore] failed to load products:", error.message);
     return [];
   }
-  return ((data ?? []) as Product[]).filter((p) => p.is_available || (includeHidden && p.is_preview));
+  return ((data ?? []) as Product[]).filter((p) => p.is_available || p.is_coming_soon || (includeHidden && p.is_preview));
 });
 
 export async function getProductBySlug(slug: string, includeHidden: boolean = false) {

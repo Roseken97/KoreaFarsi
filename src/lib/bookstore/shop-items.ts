@@ -69,7 +69,8 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
     image: course.cover_image_url,
     video: course.cover_video_url,
   };
-  const hidden = !course.is_available || Boolean(product && !product.is_available);
+  // Coming Soon is public: show the card/details, but keep purchase disabled.
+  const hidden = !course.is_available || Boolean(product && !product.is_available && !product.is_coming_soon);
   const { price, compareAt } = product ? pricing(product) : { price: null, compareAt: null };
   const site = target === "site";
   if (hidden) return { ...base, price, compareAt, isNew: false, action: "preview", href: site ? (product ? `/shop/${product.slug}` : null) : `/courses/${course.slug}`, hidden };
@@ -81,7 +82,8 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
 export function bookItem(product: Product, locale: Locale, target: ShopTarget = "app"): ShopItem {
   const { price, compareAt } = pricing(product);
   const purchasable = isPurchasable(product);
-  const hidden = !product.is_available;
+  // Coming Soon is public: show the card/details, but keep purchase disabled.
+  const hidden = !product.is_available && !product.is_coming_soon;
   return {
     id: product.id,
     tab: "books",
