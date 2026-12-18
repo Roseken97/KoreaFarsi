@@ -118,7 +118,7 @@ function Card({ announcement, locale, active, single, onDone }: { announcement: 
       {video ? (
         <BannerVideo src={video} poster={announcement.image_url} active={active} single={single} onDone={onDone} />
       ) : (
-        announcement.image_url && <Image src={announcement.image_url} alt="" fill sizes="100vw" className="object-cover" />
+        announcement.image_url && <Image src={announcement.image_url} alt="" fill sizes="100vw" className="bg-[#f4eafa] object-contain" />
       )}
 
       {hasImage ? (
