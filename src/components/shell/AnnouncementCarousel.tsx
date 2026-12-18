@@ -122,16 +122,18 @@ function Card({ announcement, locale, active, single, onDone }: { announcement: 
       )}
 
       {hasImage ? (
-        // Image speaks for itself — only a small tap-target chip in the corner, no text laid over the artwork.
-        announcement.href && (
-          <>
-            <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/45 to-transparent" aria-hidden="true" />
+        <>
+          <div className="absolute inset-y-0 end-0 flex w-[58%] flex-col justify-center px-5 text-center sm:px-10" dir="rtl">
+            <p className="font-display text-lg font-bold leading-relaxed text-[#30205d] sm:text-3xl">{title}</p>
+            {body && <p className="mt-2 text-xs leading-6 text-[#51437a] sm:text-base">{body}</p>}
+          </div>
+          {announcement.href && (
             <span className="absolute end-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">
               {locale === "fa" ? "کلیک کنید" : "Tap to view"}
               <ChevronIcon width={12} height={12} className="rtl:-scale-x-100" />
             </span>
-          </>
-        )
+          )}
+        </>
       ) : (
         <div className="relative flex h-full flex-col justify-center p-6">
           <p className="max-w-[16rem] font-display text-xl leading-snug font-semibold text-ink" dir="auto">
