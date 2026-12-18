@@ -123,10 +123,6 @@ function Card({ announcement, locale, active, single, onDone }: { announcement: 
 
       {hasImage ? (
         <>
-          <div className="absolute inset-y-0 end-0 flex w-[58%] flex-col justify-center px-5 text-center sm:px-10" dir="rtl">
-            <p className="font-display text-lg font-bold leading-relaxed text-[#30205d] sm:text-3xl">{title}</p>
-            {body && <p className="mt-2 text-xs leading-6 text-[#51437a] sm:text-base">{body}</p>}
-          </div>
           {announcement.href && (
             <span className="absolute end-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-surface/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur">
               {locale === "fa" ? "کلیک کنید" : "Tap to view"}
