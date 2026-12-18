@@ -4,12 +4,20 @@ export const FREE_QUESTIONS = 3;
 export type CreditState = { freeUsed: number; freeRemaining: number; tokenBalance: number; hasAccess: boolean };
 type CreditSummary = { remaining_tokens?: number | null };
 
+function startOfTehranMonth(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit" }).formatToParts(now);
+  const year = parts.find((p) => p.type === "year")?.value;
+  const month = parts.find((p) => p.type === "month")?.value;
+  return new Date(`${year}-${month}-01T00:00:00+03:30`);
+}
+
 export async function getCreditState(userId: string | null): Promise<CreditState> {
   if (!userId) return { freeUsed: 0, freeRemaining: FREE_QUESTIONS, tokenBalance: 0, hasAccess: true };
   const store = chatStore();
   if (!store) return { freeUsed: 0, freeRemaining: FREE_QUESTIONS, tokenBalance: 0, hasAccess: true };
+  const monthStart = startOfTehranMonth();
   const [{ count }, { data: summary }] = await Promise.all([
-    store.from("ai_credit_ledger").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("source", "free").eq("service", "chatbot"),
+    store.from("ai_credit_ledger").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("source", "free").eq("service", "chatbot").gte("created_at", monthStart.toISOString()),
     store.rpc("ai_credit_summary", { p_user_id: userId }).maybeSingle(),
   ]);
   const freeUsed = count ?? 0;
