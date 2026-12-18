@@ -44,6 +44,8 @@ type Status = {
   configured: boolean;
   remaining: number | null;
   limit: number | null;
+  freeRemaining: number | null;
+  tokenBalance: number | null;
 };
 
 export type ChatMode = "ask" | "talk";
@@ -230,12 +232,14 @@ export function ChatBox({
             configured: Boolean(d.configured),
             remaining: d.remaining ?? null,
             limit: d.limit ?? null,
+            freeRemaining: d.freeRemaining ?? null,
+            tokenBalance: d.tokenBalance ?? null,
           }),
       )
       .catch(
         () =>
           !cancelled &&
-          setStatus({ configured: false, remaining: null, limit: null }),
+          setStatus({ configured: false, remaining: null, limit: null, freeRemaining: null, tokenBalance: null }),
       );
     return () => {
       cancelled = true;
@@ -879,6 +883,11 @@ export function ChatBox({
                   })}
                 </span>
               )}
+            {status?.configured && status.tokenBalance !== null && status.tokenBalance > 0 && (
+              <span className="font-medium text-[#7c4dff]">
+                {formatNumber(status.tokenBalance, locale)} {fa ? "توکن اعتبار" : "credit tokens"}
+              </span>
+            )}
           </div>
           {notice && <p className="mt-1 px-3 text-xs text-danger">{notice}</p>}
         </div>

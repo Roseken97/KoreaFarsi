@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { CONTACT } from "@/config/contact";
 import { aiReady } from "@/lib/ai/status";
 import { getChatUsage, handleChat, hashIp } from "@/lib/chat-agent";
+import { getCreditState } from "@/lib/chat-agent/credits";
 import { getLocale } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/supabase/server";
 
@@ -47,8 +48,12 @@ export async function GET(request: Request) {
   if (!(await aiReady())) return json({ configured: false });
   const { sessionId, ipHash } = await visitor();
   const m = new URL(request.url).searchParams.get("mode");
-  const usage = await getChatUsage(sessionId, ipHash, m === "talk" ? "talk" : "ask");
-  return json({ configured: true, ...usage });
+  const [usage, user] = await Promise.all([
+    getChatUsage(sessionId, ipHash, m === "talk" ? "talk" : "ask"),
+    getCurrentUser(),
+  ]);
+  const credits = await getCreditState(user?.id ?? null);
+  return json({ configured: true, ...usage, freeRemaining: credits.freeRemaining, tokenBalance: credits.tokenBalance });
 }
 
 export async function POST(request: Request) {
