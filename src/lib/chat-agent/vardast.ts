@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 
 const PROCESS_URL = "https://apigw.vardast.chat/uaa/public/messenger/api/chat/public/process";
 const NO_MATCH = "KF_NO_MATCH";
+const PROCESS_TIMEOUT_MS = 12_000;
 
 export function isVardastConfigured(): boolean {
   return Boolean(process.env.VARDAST_API_KEY?.trim() && process.env.VARDAST_CHANNEL_ID?.trim());
@@ -27,7 +28,7 @@ export async function findVardastAnswer(
       body: JSON.stringify({ message: question, channel_id: channelId, contact_id: contactId }),
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(6500),
+      signal: AbortSignal.timeout(PROCESS_TIMEOUT_MS),
     });
     if (!response.ok) {
       console.warn("[vardast] process request failed", response.status);
@@ -37,8 +38,11 @@ export async function findVardastAnswer(
     if (result?.status === "error" || typeof result?.response !== "string") return null;
     const answer = result.response.trim();
     return answer && answer !== NO_MATCH ? answer : null;
-  } catch {
-    console.warn("[vardast] process request unavailable");
+  } catch (error) {
+    const reason = error instanceof Error && error.name === "TimeoutError"
+      ? "timed out"
+      : error instanceof SyntaxError ? "returned invalid JSON" : "could not connect";
+    console.warn(`[vardast] process request ${reason}`);
     return null;
   }
 }

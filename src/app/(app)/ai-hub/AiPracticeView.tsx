@@ -22,19 +22,21 @@ const MODE_MOVES: Record<ModeKey, BotReaction> = {
 
 const COPY = {
   fa: {
-    chat: ["چت هوشمند", "گفت‌وگو و پرسش آزاد"],
+    chat: ["چت عمومی", "سؤال‌هات رو از دستیار بپرس"],
     grammar: ["گرامر", "آموزش، توضیح و تمرین قواعد"],
     shadow: ["شدوینگ", "تکرار و تقلید از گفتار طبیعی"],
     speak: ["مکالمه", "تمرین مکالمه در موقعیت‌های واقعی"],
     listen: ["شنیداری", "تقویت مهارت شنیداری"],
+    writing: ["اصلاح رایتینگ", "متنت رو بفرست و نمره و پیشنهاد اصلاح بگیر"],
     nav: { profile: "حساب من" },
   },
   en: {
-    chat: ["Smart chat", "Open conversation and questions"],
+    chat: ["General chat", "Ask the assistant a question"],
     grammar: ["Grammar", "Lessons, explanations and practice"],
     shadow: ["Shadowing", "Repeat and mimic natural speech"],
     speak: ["Conversation", "Practise real-life conversations"],
     listen: ["Listening", "Build your listening skills"],
+    writing: ["Writing feedback", "Submit a text for a score and corrections"],
     nav: { profile: "My account" },
   },
 } as const;
@@ -71,7 +73,7 @@ const THEME: Record<ModeKey, { bg: string; ring: string; wave: string }> = {
 /**
  * AI Hub: the robot stands on the water of a night-Seoul scene (Namsan tower left, the palace right) under the brand
  * header and title. Below it, on the dark navy page, the practice modes as tinted dark-glass cards, each in its own
- * colour: a wide "smart chat" card, then grammar / shadowing / conversation / listening (2×2). No tab bar here. Each mode's page lives under /ai-hub/<key>.
+ * colour. The hub links to chat, writing feedback, grammar and conversation.
  */
 export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   const { m, locale } = useI18n();
@@ -173,15 +175,14 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         >
           <Arrow className="size-10" />
           <div className="min-w-0 flex-1">
-            <p className="text-[19px] font-extrabold text-white">اصلاح رایتینگ</p>
-            <p className="mt-1 text-[12px] text-white/80">متنت را اصلاح کن و نمره بگیر</p>
+            <p className="text-[19px] font-extrabold text-white">{c.writing[0]}</p>
+            <p className="mt-1 text-[12px] text-white/80">{c.writing[1]}</p>
           </div>
           <span className="text-3xl text-white/80" aria-hidden="true">✍️</span>
         </Link>
 
-        {/* As in the design: shadowing | grammar on top, listening | conversation below (right to left in Persian). */}
         <div className="grid grid-cols-2 gap-3">
-          {(["shadow", "grammar", "listen", "speak"] as const).map((key) => {
+          {(["grammar", "speak"] as const).map((key) => {
             const th = THEME[key];
             return (
               <Link
