@@ -1,3 +1,4 @@
+import { webSourceList, webSearchInstruction } from "./web-search";
 import Anthropic from "@anthropic-ai/sdk";
 import { noteAiFailure } from "./ai-state";
 import { anthropic } from "./anthropic-client";
@@ -95,21 +96,45 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       let answer = "";
       let recorded = false;
       try {
-        const response = anthropic().messages.stream({
-          model,
-          max_tokens: mode === "talk" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
-          // Quick replies: little thinking for a conversation turn, a bit more for answering a question.
-          output_config: { effort: mode === "talk" ? "low" : "medium" },
-          system: mode === "talk" ? talkPrompt(level, topic, req.locale) : buildSystemPrompt(sources, req.contactLine),
-          messages,
+        let searchUnavailable = false;
+        const consume = async (search: boolean) => {
+          const baseSystem = mode === "talk" ? talkPrompt(level, topic, req.locale) : buildSystemPrompt(sources, req.contactLine);
+          const system = mode === "ask"
+            ? [...(typeof baseSystem === "string" ? [{ type: "text" as const, text: baseSystem }] : baseSystem),
+                { type: "text" as const, text: webSearchInstruction(search) }]
+            : baseSystem;
+          const response = anthropic().messages.stream({
+            model,
+            max_tokens: mode === "talk" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
+            output_config: { effort: mode === "talk" ? "low" : "medium" },
+            system,
+            ...(search ? { tools: [{ type: "web_search_20250305" as const, name: "web_search" as const, max_uses: 3 }] } : {}),
+            messages,
+          });
+          for await (const event of response) {
+            if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+              answer += event.delta.text;
+              controller.enqueue(encoder.encode(event.delta.text));
+            }
+          }
+          return response.finalMessage();
+        };
+        const final = await consume(mode === "ask").catch(async (error: unknown) => {
+          if (mode === "ask" && !answer && error instanceof Anthropic.APIError && [400, 404, 422].includes(error.status ?? 0)) {
+            searchUnavailable = true;
+            return consume(false);
+          }
+          throw error;
         });
-        for await (const event of response) {
-          if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-            answer += event.delta.text;
-            controller.enqueue(encoder.encode(event.delta.text));
+        if (mode === "ask") {
+          const web = webSourceList(final.content);
+          const extra = web.text + (searchUnavailable || web.failed || final.stop_reason === "pause_turn"
+            ? "\n\nنکته: جست‌وجوی وب در این پاسخ کامل نشد." : "");
+          if (extra) {
+            answer += extra;
+            controller.enqueue(encoder.encode(extra));
           }
         }
-        const final = await response.finalMessage();
         recorded = true;
         await recordAiUsage({ mode, model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
         await recordCreditUsage({ userId: req.userId, mode, model, question, usage: final.usage, ok: final.stop_reason !== "refusal" });

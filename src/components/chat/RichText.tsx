@@ -9,15 +9,21 @@ import { CheckDot, InfoI } from "./chat-icons";
  * check marks, and a line that starts with "نکته:" / "Note:" becomes a lavender note box with an info icon.
  */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={i} className="font-semibold">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );
+  return text.split(/(\*\*[^*]+\*\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+    }
+    const link = part.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (link) {
+      try {
+        const url = new URL(link[2]);
+        if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
+          return <a key={i} href={url.href} target="_blank" rel="noopener noreferrer" className="text-[#6941c6] underline break-words">{link[1]}</a>;
+        }
+      } catch { /* Render invalid links as text. */ }
+    }
+    return <Fragment key={i}>{part}</Fragment>;
+  });
 }
 
 const NOTE = /^\s*(?:💡|ℹ️)?\s*\**\s*(نکته|توجه|یادآوری|Note|Tip)\s*\**\s*[:：]\s*\**\s*(.*)$/i;
