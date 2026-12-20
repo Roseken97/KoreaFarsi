@@ -4,6 +4,7 @@ import { CONTACT } from "@/config/contact";
 import { aiReady } from "@/lib/ai/status";
 import { getChatUsage, handleChat, hashIp } from "@/lib/chat-agent";
 import { getCreditState } from "@/lib/chat-agent/credits";
+import { isVardastConfigured } from "@/lib/chat-agent/vardast";
 import { getLocale } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/supabase/server";
 
@@ -43,12 +44,15 @@ function contactLine() {
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+function modeReady(mode: "ask" | "talk" | "grammar" | "writing") {
+  return ((mode === "ask" || mode === "grammar") && isVardastConfigured()) || aiReady();
+}
+
 export async function GET(request: Request) {
-  // Turns itself on as soon as a working API key is connected (lib/ai/status).
-  if (!(await aiReady())) return json({ configured: false });
-  const { sessionId, ipHash } = await visitor();
   const m = new URL(request.url).searchParams.get("mode");
   const chatMode = m === "talk" || m === "grammar" || m === "writing" ? m : "ask";
+  if (!(await modeReady(chatMode))) return json({ configured: false });
+  const { sessionId, ipHash } = await visitor();
   const [usage, user] = await Promise.all([
     getChatUsage(sessionId, ipHash, chatMode),
     getCurrentUser(),
@@ -65,9 +69,9 @@ export async function POST(request: Request) {
     return json({ error: "invalid" }, 400);
   }
 
-  if (!(await aiReady())) return json({ error: "not_configured" }, 503);
   // Locked from Admin → Section locks: learners get "locked"; admins can still try it.
   const requestedMode = body.mode === "talk" || body.mode === "grammar" || body.mode === "writing" ? body.mode : "ask";
+  if (!(await modeReady(requestedMode))) return json({ error: "not_configured" }, 503);
   const section = requestedMode === "talk" ? "ai-speak" : requestedMode === "grammar" ? "ai-grammar" : requestedMode === "writing" ? "ai-writing" : "ai-chat";
   if ((await sectionBlock(section))?.admin === false) return json({ error: "locked" }, 423);
   const [{ sessionId, ipHash }, user, locale] = await Promise.all([visitor(), getCurrentUser(), getLocale()]);

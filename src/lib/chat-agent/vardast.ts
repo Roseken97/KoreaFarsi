@@ -3,6 +3,10 @@ import { createHmac } from "node:crypto";
 const PROCESS_URL = "https://apigw.vardast.chat/uaa/public/messenger/api/chat/public/process";
 const NO_MATCH = "KF_NO_MATCH";
 
+export function isVardastConfigured(): boolean {
+  return Boolean(process.env.VARDAST_API_KEY?.trim() && process.env.VARDAST_CHANNEL_ID?.trim());
+}
+
 export async function findVardastAnswer(
   question: string,
   mode: "ask" | "grammar",

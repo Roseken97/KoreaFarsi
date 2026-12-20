@@ -12,7 +12,7 @@ import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
 import { buildSystemPrompt, focusedPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
 import type { ChatTurn } from "./types";
-import { findVardastAnswer } from "./vardast";
+import { findVardastAnswer, isVardastConfigured } from "./vardast";
 
 export type ChatRequest = {
   sessionId: string;
@@ -65,12 +65,13 @@ async function log(row: { session_id: string; ip_hash: string; user_id: string |
 }
 
 export async function handleChat(req: ChatRequest): Promise<ChatResult> {
-  if (!isChatConfigured()) return { type: "not_configured" };
-
   const question = req.question?.trim() ?? "";
   if (!question || question.length > chatConfig.maxQuestionChars) return { type: "invalid" };
 
   const mode: ChatMode = req.mode === "talk" || req.mode === "grammar" || req.mode === "writing" ? req.mode : "ask";
+  const wantsWeb = mode === "ask" && needsWebSearch(question);
+  const tryVardast = !wantsWeb && (mode === "ask" || mode === "grammar") && isVardastConfigured();
+  if (!tryVardast && !isChatConfigured()) return { type: "not_configured" };
   // The deployed usage tables currently support the three original chat modes.
   const storedMode = mode === "grammar" || mode === "writing" ? "ask" : mode;
   const level = isLevel(req.level) ? req.level : "beginner";
@@ -98,8 +99,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       let answer = "";
       let recorded = false;
       try {
-        const wantsWeb = mode === "ask" && needsWebSearch(question);
-        if (!wantsWeb && (mode === "ask" || mode === "grammar")) {
+        if (tryVardast && (mode === "ask" || mode === "grammar")) {
           const prepared = await findVardastAnswer(question, mode, req.userId ?? req.sessionId);
           if (prepared) {
             answer = prepared;
