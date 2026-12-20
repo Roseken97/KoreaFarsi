@@ -34,11 +34,6 @@
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key (محرمانه) |
 | `ANTHROPIC_API_KEY` | کلید Claude API |
-| `OPENAI_API_KEY` | کلید OpenAI؛ فقط برای Writing و مکالمهٔ تخصصی |
-| `OPENAI_MODEL` | مدل OpenAI، مثلاً `gpt-4o-mini` |
-| `WORDREST_API_URL` | آدرس API وردست |
-| `WORDREST_ACCESS_TOKEN` | توکن دسترسی وردست (محرمانه) |
-| `WORDREST_ACCOUNT_ID` | شناسه اکانت وردست |
 | `CHAT_MODEL` | `claude-sonnet-5` (نسخه‌ی جدیدتر و ارزان‌تر مدل brief؛ برای تغییر مدل فقط همین را عوض کن) |
 | `CHAT_DAILY_LIMIT` | `10` |
 | `ADMIN_EMAILS` | ایمیل خودت (برای دسترسی به پایگاه دانش) |
