@@ -48,10 +48,10 @@ type Status = {
   tokenBalance: number | null;
 };
 
-export type ChatMode = "ask" | "talk";
+export type ChatMode = "ask" | "talk" | "grammar" | "writing";
 type Level = "beginner" | "elementary" | "intermediate" | "advanced";
 const storageKey = (mode: ChatMode, topic: string) =>
-  mode === "ask" ? "kf:chat:v1" : `kf:chat:talk:v2:${topic.slice(0, 80)}`;
+  mode === "ask" ? "kf:chat:v1" : mode === "talk" ? `kf:chat:talk:v2:${topic.slice(0, 80)}` : `kf:chat:${mode}:v1`;
 const LEVEL_KEY = "kf:chat:talk-level";
 const LEVELS: { id: Level; fa: string; en: string }[] = [
   { id: "beginner", fa: "مبتدی", en: "Beginner" },
@@ -549,6 +549,7 @@ export function ChatBox({
                     ? "آفلاین"
                     : "Offline"}
               </p>
+              {subtitle && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
             </div>
             {menu}
           </div>

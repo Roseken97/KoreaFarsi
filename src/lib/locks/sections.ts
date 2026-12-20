@@ -2,7 +2,7 @@
 export type LockKey =
   | "courses" | "library" | "dictionary" | "planner" | "vocab" | "korea-life" | "shop"
   | "hk-music" | "hk-podcast" | "hk-food" | "hk-travel" | "hk-culture" | "hk-life" | "hk-story"
-  | "ai-hub" | "ai-chat" | "ai-speak" | "ai-listen" | "ai-shadow" | "ai-grammar";
+  | "ai-hub" | "ai-chat" | "ai-speak" | "ai-listen" | "ai-shadow" | "ai-grammar" | "ai-writing";
 
 export const LOCK_SECTIONS: { key: LockKey; fa: string; en: string; path: string; parent?: LockKey }[] = [
   { key: "courses", fa: "دوره‌ها", en: "Courses", path: "/courses" },
@@ -25,4 +25,5 @@ export const LOCK_SECTIONS: { key: LockKey; fa: string; en: string; path: string
   { key: "ai-listen", fa: "شنیداری", en: "Listening", path: "/ai-hub/listen", parent: "ai-hub" },
   { key: "ai-shadow", fa: "شدوینگ", en: "Shadowing", path: "/ai-hub/shadow", parent: "ai-hub" },
   { key: "ai-grammar", fa: "گرامر", en: "Grammar", path: "/ai-hub/grammar", parent: "ai-hub" },
+  { key: "ai-writing", fa: "اصلاح رایتینگ", en: "Writing correction", path: "/ai-hub/writing", parent: "ai-hub" },
 ];

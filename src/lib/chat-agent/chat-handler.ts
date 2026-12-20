@@ -10,8 +10,9 @@ import { getCreditState, recordCreditUsage } from "./credits";
 import { modelFor } from "./models";
 import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
-import { buildSystemPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
+import { buildSystemPrompt, focusedPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
 import type { ChatTurn } from "./types";
+import { findVardastAnswer } from "./vardast";
 
 export type ChatRequest = {
   sessionId: string;
@@ -23,7 +24,7 @@ export type ChatRequest = {
   /** e.g. "Instagram: @koreafarsi, Telegram: @…" — injected by the host app */
   contactLine: string;
   /** "ask" (default) answers from the knowledge sources; "talk" is a topic conversation at a level. */
-  mode?: "ask" | "talk";
+  mode?: "ask" | "talk" | "grammar" | "writing";
   level?: Level | string;
   topic?: string;
 };
@@ -69,26 +70,27 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const question = req.question?.trim() ?? "";
   if (!question || question.length > chatConfig.maxQuestionChars) return { type: "invalid" };
 
-  const mode: ChatMode = req.mode === "talk" ? "talk" : "ask";
+  const mode: ChatMode = req.mode === "talk" || req.mode === "grammar" || req.mode === "writing" ? req.mode : "ask";
+  // The deployed usage tables currently support the three original chat modes.
+  const storedMode = mode === "grammar" || mode === "writing" ? "ask" : mode;
   const level = isLevel(req.level) ? req.level : "beginner";
   const topic = (req.topic ?? "").trim();
   if (mode === "talk" && !topic) return { type: "invalid" };
-  const usage = await getUsage(req.sessionId, req.ipHash, mode);
+  const usage = await getUsage(req.sessionId, req.ipHash, storedMode);
   if (usage.remaining <= 0) return { type: "limited", usage };
   const credits = await getCreditState(req.userId);
   if (!credits.hasAccess) return { type: "limited", usage: { used: credits.freeUsed, limit: 3, remaining: 0 } };
 
-  const { sources } = mode === "ask" ? await loadKnowledge() : { sources: [] };
-  const history = sanitizeHistory(req.history);
-  const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, mode };
+  const history = mode === "writing" ? [] : sanitizeHistory(req.history);
+  const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, mode: storedMode };
 
   // Count the question up front so parallel requests can't exceed the limit by much.
   await log({ ...base, role: "user", content: question });
-  countQuestionInMemory(req.sessionId, req.ipHash, mode);
+  countQuestionInMemory(req.sessionId, req.ipHash, storedMode);
   const after: Usage = { ...usage, used: usage.used + 1, remaining: usage.remaining - 1 };
 
   const messages: Anthropic.MessageParam[] = [...history, { role: "user", content: question }];
-  const model = await modelFor(mode);
+  const model = await modelFor(storedMode);
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -96,13 +98,26 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
       let answer = "";
       let recorded = false;
       try {
-        const web = mode === "ask" && needsWebSearch(question) ? await searchForChat(question) : null;
-        const baseSystem = mode === "talk" ? talkPrompt(level, topic, req.locale) : buildSystemPrompt(sources, req.contactLine);
+        const wantsWeb = mode === "ask" && needsWebSearch(question);
+        if (!wantsWeb && (mode === "ask" || mode === "grammar")) {
+          const prepared = await findVardastAnswer(question, mode, req.userId ?? req.sessionId);
+          if (prepared) {
+            answer = prepared;
+            controller.enqueue(encoder.encode(answer));
+            recorded = true;
+            await recordAiUsage({ mode: storedMode, model: "vardast", usage: null, userId: req.userId, sessionId: req.sessionId });
+            await recordCreditUsage({ userId: req.userId, mode, model: "vardast", question, usage: null, ok: true });
+            return;
+          }
+        }
+        const web = wantsWeb ? await searchForChat(question) : null;
+        const { sources } = mode === "ask" ? await loadKnowledge() : { sources: [] };
+        const baseSystem = mode === "talk" ? talkPrompt(level, topic, req.locale) : mode === "grammar" || mode === "writing" ? focusedPrompt(mode, req.locale) : buildSystemPrompt(sources, req.contactLine);
         const response = anthropic().messages.stream({
           model,
-          max_tokens: mode === "talk" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
+          max_tokens: mode === "talk" || mode === "grammar" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
           // Quick replies: little thinking for a conversation turn, a bit more for answering a question.
-          output_config: { effort: mode === "talk" ? "low" : "medium" },
+          output_config: { effort: mode === "talk" || mode === "grammar" ? "low" : "medium" },
           system: web ? [...baseSystem, { type: "text", text: searchContext(web) }] : baseSystem,
           messages,
         });
@@ -119,7 +134,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
           if (extra) controller.enqueue(encoder.encode(extra));
         }
         recorded = true;
-        await recordAiUsage({ mode, model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
+        await recordAiUsage({ mode: storedMode, model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
         await recordCreditUsage({ userId: req.userId, mode, model, question, usage: final.usage, ok: final.stop_reason !== "refusal" });
         if (final.stop_reason === "refusal" && !answer) throw new Error("refusal");
         if (process.env.NODE_ENV !== "production") {
@@ -130,7 +145,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         noteAiFailure(error);
         // Failed calls are counted too (no tokens known), so the usage page shows when the provider starts refusing.
         if (!recorded) {
-          await recordAiUsage({ mode, model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
+          await recordAiUsage({ mode: storedMode, model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
           await recordCreditUsage({ userId: req.userId, mode, model, question, usage: null, ok: false });
         }
         if (error instanceof Anthropic.RateLimitError) console.error("[chat-agent] Anthropic rate limit");
@@ -151,5 +166,5 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
 
 /** Remaining questions today, for showing the counter before the first message. */
 export async function getChatUsage(sessionId: string, ipHash: string, mode: ChatMode = "ask") {
-  return getUsage(sessionId, ipHash, mode);
+  return getUsage(sessionId, ipHash, mode === "grammar" || mode === "writing" ? "ask" : mode);
 }

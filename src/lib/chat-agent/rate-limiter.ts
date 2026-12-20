@@ -30,7 +30,7 @@ export function startOfTehranDay(now = new Date()) {
 
 const memory = new Map<string, number>(); // key: `${day}|${id}`
 
-export type ChatMode = "ask" | "talk" | "coach";
+export type ChatMode = "ask" | "talk" | "grammar" | "writing" | "coach";
 export type Usage = { used: number; limit: number; remaining: number };
 export const limitFor = (mode: ChatMode) => (mode === "talk" ? chatConfig.talkDailyLimit : mode === "coach" ? chatConfig.coachDailyLimit : chatConfig.dailyLimit);
 

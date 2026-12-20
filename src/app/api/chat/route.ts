@@ -48,8 +48,9 @@ export async function GET(request: Request) {
   if (!(await aiReady())) return json({ configured: false });
   const { sessionId, ipHash } = await visitor();
   const m = new URL(request.url).searchParams.get("mode");
+  const chatMode = m === "talk" || m === "grammar" || m === "writing" ? m : "ask";
   const [usage, user] = await Promise.all([
-    getChatUsage(sessionId, ipHash, m === "talk" ? "talk" : "ask"),
+    getChatUsage(sessionId, ipHash, chatMode),
     getCurrentUser(),
   ]);
   const credits = await getCreditState(user?.id ?? null);
@@ -66,7 +67,9 @@ export async function POST(request: Request) {
 
   if (!(await aiReady())) return json({ error: "not_configured" }, 503);
   // Locked from Admin → Section locks: learners get "locked"; admins can still try it.
-  if ((await sectionBlock(body.mode === "talk" ? "ai-speak" : "ai-chat"))?.admin === false) return json({ error: "locked" }, 423);
+  const requestedMode = body.mode === "talk" || body.mode === "grammar" || body.mode === "writing" ? body.mode : "ask";
+  const section = requestedMode === "talk" ? "ai-speak" : requestedMode === "grammar" ? "ai-grammar" : requestedMode === "writing" ? "ai-writing" : "ai-chat";
+  if ((await sectionBlock(section))?.admin === false) return json({ error: "locked" }, 423);
   const [{ sessionId, ipHash }, user, locale] = await Promise.all([visitor(), getCurrentUser(), getLocale()]);
 
   try {
@@ -78,7 +81,7 @@ export async function POST(request: Request) {
       question: typeof body.question === "string" ? body.question : "",
       history: Array.isArray(body.history) ? body.history : [],
       contactLine: contactLine(),
-      mode: body.mode === "talk" ? "talk" : "ask",
+      mode: requestedMode,
       level: typeof body.level === "string" ? body.level : undefined,
       topic: typeof body.topic === "string" ? body.topic : undefined,
     });

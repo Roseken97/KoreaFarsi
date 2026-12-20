@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BookG, BulbG, CARD, CheckG, CrossG, Empty, PracticeBanner, PracticeHeader, ProgressCard, PURPLE, SpeakerG, speakKorean, DemoNote } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
@@ -29,6 +30,12 @@ export function GrammarView({ data }: { data: GrammarData }) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
       <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={BookG} back="/ai-hub" backLabel={c.back} />
+      <Link
+        href="/ai-hub/grammar/chat"
+        className="rounded-2xl bg-white px-4 py-3 text-center text-sm font-bold text-violet-800 ring-1 ring-violet-200"
+      >
+        {locale === "en" ? "Ask a grammar question" : "یه سؤال گرامری بپرس"}
+      </Link>
       {data.demo && <DemoNote locale={locale} />}
       <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={data.points[0]?.banner_url ?? null} Icon={BookG} />
       <ProgressCard left={nf(data.points.length)} right={c.learned.replace("{n}", nf(learned)).replace("{total}", nf(data.points.length))} fraction={learned / data.points.length} />

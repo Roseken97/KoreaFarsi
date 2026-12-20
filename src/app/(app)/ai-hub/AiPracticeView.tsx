@@ -167,6 +167,18 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           <ChatArt className="h-[84px] w-[104px] shrink-0" />
         </Link>
 
+        <Link
+          href="/ai-hub/writing"
+          className="relative flex h-[84px] items-center gap-3 overflow-hidden rounded-[24px] border border-[#ffc0d9]/45 bg-[linear-gradient(100deg,rgba(239,120,170,.45),rgba(108,45,120,.5))] px-4 shadow-[0_0_22px_-8px_rgba(255,120,190,.5)] backdrop-blur-md transition active:scale-[.98]"
+        >
+          <Arrow className="size-10" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[19px] font-extrabold text-white">اصلاح رایتینگ</p>
+            <p className="mt-1 text-[12px] text-white/80">متنت را اصلاح کن و نمره بگیر</p>
+          </div>
+          <span className="text-3xl text-white/80" aria-hidden="true">✍️</span>
+        </Link>
+
         {/* As in the design: shadowing | grammar on top, listening | conversation below (right to left in Persian). */}
         <div className="grid grid-cols-2 gap-3">
           {(["shadow", "grammar", "listen", "speak"] as const).map((key) => {
