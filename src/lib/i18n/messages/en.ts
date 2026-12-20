@@ -1240,12 +1240,12 @@ export const en = {
     title: "Chat with KoreaFarsi",
     subtitle: "Answers from KoreaFarsi's own sources",
     welcome:
-      "Hi! 👋 I'm the KoreaFarsi assistant. Ask me about learning Korean, universities and scholarships in Korea, or practical things like visas and SIM cards. I only answer from KoreaFarsi's sources — if I don't know something, I'll say so and point you to the team.",
+      "Hi! I’m Mini, KoreaFarsi’s dedicated assistant. How can I help?",
     suggestionsLabel: "Try asking",
     suggestions: [
-      "How should I start learning Korean?",
-      "What do I need to apply to a Korean university?",
-      "How can I get a SIM card in Korea?",
+      "What is KoreaFarsi?",
+      "How does KoreaFarsi help me learn Korean?",
+      "What can I do on the platform?",
     ],
     placeholder: "Type your question…",
     send: "Send",

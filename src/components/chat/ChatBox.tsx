@@ -662,7 +662,7 @@ export function ChatBox({
             </div>
           )}
 
-          {!talk && messages.length === 0 && (
+          {mode === "ask" && messages.length === 0 && (
             <AnswerRow>
               <p className="font-medium">{t.welcome}</p>
               {online && (
