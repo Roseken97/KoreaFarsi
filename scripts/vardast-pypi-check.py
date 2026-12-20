@@ -2,7 +2,8 @@
 
 import os
 import re
-from uuid import UUID
+from time import monotonic
+from uuid import UUID, uuid4
 
 from vardast import Vardast
 
@@ -49,6 +50,35 @@ def main():
             print("[vardast-pypi] API channel ID was not a UUID")
             return
         print(f"[vardast-pypi] API channel ID: {api_channel_id}; stopped: {channel.is_stopped}")
+        if channel.id == configured_id and not channel.is_stopped:
+            test_message(key, configured_id)
+
+
+def test_message(key, channel_id):
+    assistant_id = os.environ.get("VARDAST_ASSISTANT_ID", "").strip()
+    if not assistant_id:
+        print("[vardast-pypi] assistant missing; skipped process_message")
+        return
+    start = monotonic()
+    try:
+        with Vardast(api_key=key, timeout=45) as client:
+            result = client.process_message(
+                message="Hello",
+                channel_id=channel_id,
+                contact_id=str(uuid4()),
+                assistant_id=assistant_id,
+            )
+    except Exception as error:
+        code = getattr(error, "status_code", None)
+        status = f" HTTP {code}" if isinstance(code, int) else ""
+        print(f"[vardast-pypi] process_message failed{status}: {type(error).__name__}; seconds: {monotonic() - start:.1f}")
+        return
+
+    answer = (result.response or "").strip()
+    outcome = "provider error" if result.status == "error" else (
+        "no match" if answer == "KF_NO_MATCH" else "answer" if answer else "empty answer"
+    )
+    print(f"[vardast-pypi] process_message result: {outcome}; seconds: {monotonic() - start:.1f}")
 
 
 if __name__ == "__main__":
