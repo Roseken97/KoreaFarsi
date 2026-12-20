@@ -15,6 +15,7 @@ export async function findVardastAnswer(
 ): Promise<string | null> {
   const apiKey = process.env.VARDAST_API_KEY?.trim();
   const channelId = process.env.VARDAST_CHANNEL_ID?.trim();
+  const assistantId = process.env.VARDAST_ASSISTANT_ID?.trim();
   if (!apiKey || !channelId) return null;
 
   const contactId = createHmac("sha256", apiKey)
@@ -25,7 +26,12 @@ export async function findVardastAnswer(
     const response = await fetch(PROCESS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
-      body: JSON.stringify({ message: question, channel_id: channelId, contact_id: contactId }),
+      body: JSON.stringify({
+        message: question,
+        channel_id: channelId,
+        contact_id: contactId,
+        ...(assistantId ? { assistant_id: assistantId } : {}),
+      }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(PROCESS_TIMEOUT_MS),
@@ -35,9 +41,16 @@ export async function findVardastAnswer(
       return null;
     }
     const result = await response.json();
-    if (result?.status === "error" || typeof result?.response !== "string") return null;
+    if (result?.status === "error" || typeof result?.response !== "string") {
+      console.warn("[vardast] did not return a chat answer");
+      return null;
+    }
     const answer = result.response.trim();
-    return answer && answer !== NO_MATCH ? answer : null;
+    const prepared = answer && answer !== NO_MATCH ? answer : null;
+    if (process.env.VERCEL_ENV === "preview") {
+      console.info(`[vardast] ${mode}: ${prepared ? "answer returned" : "no matching answer"}`);
+    }
+    return prepared;
   } catch (error) {
     const reason = error instanceof Error && error.name === "TimeoutError"
       ? "timed out"
