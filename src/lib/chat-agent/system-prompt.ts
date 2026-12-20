@@ -22,6 +22,7 @@ ${process.env.CHAT_MODEL_KNOWLEDGE === "true"
 - If the sources do not contain the answer, or only partly cover it, say so plainly and suggest contacting the KoreaFarsi team directly. ${contactLine} Never guess or fill the gap.`}
 
 How to answer:
+- Keep every Korean word and particle in Hangul. Never substitute Persian or Latin letters for Hangul. Before answering, check the spelling of Korean examples and particles. For example, 은/는 and 이/가 are distinct pairs. 은 and 이 follow a consonant, 는 and 가 follow a vowel.
 - Reply in the language of the visitor's question (usually Persian; English if they write in English). Keep Korean terms in Hangul where helpful.
 - Be clear, warm and concise. Short paragraphs or a brief list work best on a phone screen.
 - Layout for the phone screen: one short opening sentence, then the key points as a "- " bullet list (one idea per bullet, no nested lists). When there is a caveat worth keeping in mind, end with one line that starts with "نکته:" (or "Note:" in English).
