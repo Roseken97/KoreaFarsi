@@ -137,9 +137,9 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         </header>
 
         <div className="relative z-10 mt-3 text-center">
-          <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-white" dir="ltr">
+          <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-white" dir="auto">
             {t.hub.title}
-            <SparkleIcon width={16} height={16} className="absolute -top-1.5 -right-5 text-[#ffd2f0]" aria-hidden="true" />
+            <SparkleIcon width={16} height={16} className="absolute -top-1.5 -end-5 text-[#ffd2f0]" aria-hidden="true" />
           </h1>
           <p className="mt-0.5 text-[14px] text-white/80">{t.hub.subtitle}</p>
         </div>

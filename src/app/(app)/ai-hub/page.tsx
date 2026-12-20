@@ -6,7 +6,7 @@ import { NOINDEX } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
-  return { title: m.aiPractice.metaTitle, robots: NOINDEX };
+  return { title: m.aiPractice.hub.title, robots: NOINDEX };
 }
 
 /** AI Hub landing — the robot on its night-Seoul stage, with the practice modes as floating cards under it. Each mode lives at /ai-hub/<key>. */
