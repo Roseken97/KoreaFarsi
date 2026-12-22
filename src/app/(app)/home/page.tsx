@@ -242,7 +242,7 @@ export default async function HomePage() {
             {!plan ? (
               <div className="flex flex-col items-center py-2 text-center">
                 <p className="text-sm text-ink-soft">{t.today.soon}</p>
-                <ButtonLink href="/planner" variant="dark" className="mt-3 w-auto! px-6">
+                <ButtonLink href="/planner" prefetch={false} variant="dark" className="mt-3 w-auto! px-6">
                   {m.planner.setupCta}
                 </ButtonLink>
               </div>

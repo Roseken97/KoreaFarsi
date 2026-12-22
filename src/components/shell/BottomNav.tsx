@@ -26,6 +26,7 @@ export function BottomNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                prefetch={href === "/planner" ? false : undefined}
                 aria-current={active ? "page" : undefined}
                 className="flex flex-col items-center gap-1.5"
               >

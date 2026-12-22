@@ -20,6 +20,11 @@ import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getCurrentUser } from "@/lib/supabase/server";
 
+// Planner data is user- and cookie-dependent. Never let the App Router reuse a
+// stale anonymous/pre-setup render when the learner enters the page.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
   return { title: m.planner.metaTitle };

@@ -25,6 +25,7 @@ export function PlannerCarousel({
     // transition is enough and avoids the refresh race that used to leave the
     // previous panel visible until a manual reload.
     router.push(href);
+    router.refresh();
   }
 
   function onDragEnd(_: unknown, info: PanInfo) {
