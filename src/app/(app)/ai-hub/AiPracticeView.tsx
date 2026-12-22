@@ -154,6 +154,9 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
       </section>
 
       <div className="relative z-10 -mt-4 space-y-3 px-4">
+        <Link href="/ai-hub/plans" className="flex items-center justify-between rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15">
+          <span>{en ? "Mini Plus plans" : "پلن‌های مینی پلاس"}</span><span aria-hidden="true">←</span>
+        </Link>
         <Link
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}

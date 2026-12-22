@@ -56,15 +56,23 @@ async function issueLicenceForPayment(order) {
 }
 async function requestPayment(req, res) {
   const user = await userFrom(req); if (!user) return send(res, 401, { error: "login_required" });
-  const { productId } = await body(req); if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" });
-  const { data: product, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
-  if (error || !product || !product.is_available || product.is_coming_soon || product.price <= 0) return send(res, 400, { error: "product_unavailable" });
-  const amountToman = Math.floor(Number(product.price));
+  const { productId, planCode } = await body(req);
+  let product = null; let plan = null; let amountToman = 0; let description = ""; let orderMetadata = {};
+  if (typeof planCode === "string") {
+    const { data, error } = await admin.from("ai_credit_plans").select("id,name,price,duration_days,active,published,public_code").eq("public_code", planCode).maybeSingle();
+    if (error || !data || !data.active || !data.published || data.price <= 0) return send(res, 400, { error: "plan_unavailable" });
+    plan = data; amountToman = Math.floor(Number(data.price)); description = `KoreaFarsi Mini Plus: ${data.name}`.slice(0, 250); orderMetadata = { kind: "mini_plus", plan_code: data.public_code, plan_name: data.name };
+  } else {
+    if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" });
+    const { data, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
+    if (error || !data || !data.is_available || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" });
+    product = data; amountToman = Math.floor(Number(data.price)); description = `KoreaFarsi: ${data.title}`.slice(0, 250); orderMetadata = { slug: data.slug, category: data.category };
+  }
   const callback = `${process.env.PAYMENT_CALLBACK_URL || "https://pay.koreafarsi.ir/payments/callback"}`;
-  const { data: order, error: insertError } = await admin.from("payment_orders").insert({ user_id: user.id, product_id: product.id, amount_toman: amountToman, amount_rial: amountToman * 10, metadata: { slug: product.slug, category: product.category } }).select("id").single();
+  const { data: order, error: insertError } = await admin.from("payment_orders").insert({ user_id: user.id, product_id: product?.id ?? null, amount_toman: amountToman, amount_rial: amountToman * 10, metadata: orderMetadata }).select("id").single();
   if (insertError) return send(res, 500, { error: "order_create_failed" });
   try {
-    const result = await zarin("request", { amount: amountToman * 10, currency: "IRR", description: `KoreaFarsi: ${product.title}`.slice(0, 250), callback_url: `${callback}?order_id=${order.id}`, metadata: { email: user.email } });
+    const result = await zarin("request", { amount: amountToman * 10, currency: "IRR", description, callback_url: `${callback}?order_id=${order.id}`, metadata: { email: user.email } });
     const authority = result?.data?.authority;
     if (!authority) throw new Error("gateway did not return authority");
     await admin.from("payment_orders").update({ authority }).eq("id", order.id);
@@ -83,6 +91,11 @@ async function callback(req, res) {
     refId = String(result.data.ref_id || "");
     const { error: paidError } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
     if (paidError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  }
+  if (order.metadata?.kind === "mini_plus") {
+    const { error } = await admin.rpc("activate_mini_subscription", { p_user_id: order.user_id, p_plan_code: order.metadata.plan_code, p_payment_order_id: order.id });
+    if (error) { console.error("[payment] Mini Plus activation:", error.message); return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end(); }
+    return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=success` }).end();
   }
   const { error: libraryError } = await admin.from("user_library").upsert({ user_id: order.user_id, product_id: order.product_id, source: "purchase_request" }, { onConflict: "user_id,product_id" });
   if (libraryError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
