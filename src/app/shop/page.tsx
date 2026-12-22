@@ -8,11 +8,20 @@ import { getCourses, getPurchasedCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { NOINDEX, pageMetadata } from "@/lib/seo";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { MiniPlanPurchaseButton } from "@/components/ai-hub/MiniPlanPurchaseButton";
+
+async function getPublicMiniPlans() {
+  const store = supabaseAdmin();
+  if (!store) return [];
+  const { data } = await store.from("ai_credit_plans").select("id,name,price,duration_days,public_code,recommended,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota").eq("active", true).eq("published", true).order("sort_order");
+  return data ?? [];
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ m, locale }, products] = await Promise.all([getMessages(), getProducts()]);
+  const [{ m, locale }, products, miniPlans] = await Promise.all([getMessages(), getProducts(), getPublicMiniPlans()]);
   // An empty listing is a thin page: keep it out of the index until it has items.
-  return pageMetadata({ locale, path: "/shop", title: m.shop.metaTitle, description: m.shop.metaDescription, robots: products.some((p) => !p.is_sample) ? undefined : NOINDEX });
+  return pageMetadata({ locale, path: "/shop", title: m.shop.metaTitle, description: m.shop.metaDescription, robots: products.some((p) => !p.is_sample) || miniPlans.length ? undefined : NOINDEX });
 }
 
 /**
@@ -21,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function ShopPage() {
   const preview = await isCreator();
-  const [{ m, locale }, courses, products, purchased] = await Promise.all([getMessages(), getCourses(preview), getProducts(preview), getPurchasedCourses()]);
+  const [{ m, locale }, courses, products, purchased, miniPlans] = await Promise.all([getMessages(), getCourses(preview), getProducts(preview), getPurchasedCourses(), getPublicMiniPlans()]);
   const t = m.shop;
   const s = m.bookstore.shop;
 
@@ -48,6 +57,18 @@ export default async function ShopPage() {
             {s.hero.cta}
           </Link>
         </section>
+
+        {miniPlans.length > 0 && <section id="mini-plus" dir="rtl" className="mt-8 rounded-[28px] border border-white/10 bg-white/[0.045] p-5 sm:p-7">
+          <p className="text-[13px] font-extrabold tracking-wide text-[#6FF3EE]">دستیار هوشمند مینی</p>
+          <h2 className="mt-2 text-2xl font-black text-white">پلن‌های مینی پلاس</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-[#C9BEE3]">برای چت عمومی، مکالمهٔ متنی و تمرین رایتینگ. هر پلن ۳۰ روز اعتبار دارد و تمدید خودکار ندارد.</p>
+          <div className="mt-5 grid gap-3 md:grid-cols-3">{miniPlans.map((p) => <article key={p.id} className={`rounded-2xl border p-4 ${p.recommended ? "border-[#B79CFF] bg-[#B79CFF]/10" : "border-white/15 bg-black/10"}`}>
+            <div className="flex items-center justify-between gap-2"><h3 className="font-bold text-white">{p.name}</h3>{p.recommended && <span className="rounded-full bg-[#B79CFF]/20 px-2 py-1 text-[11px] font-bold text-white">پیشنهادی</span>}</div>
+            <p className="mt-3 text-xl font-black text-white">{new Intl.NumberFormat("fa-IR").format(Number(p.price))} <span className="text-xs font-medium">تومان</span></p>
+            <ul className="mt-3 space-y-1.5 text-xs leading-5 text-[#E5DDF1]"><li>{new Intl.NumberFormat("fa-IR").format(p.public_chat_quota)} پیام چت عمومی</li><li>{new Intl.NumberFormat("fa-IR").format(p.conversation_quota)} پیام مکالمهٔ متنی</li><li>{new Intl.NumberFormat("fa-IR").format(p.writing_53_quota)} متن سؤال ۵۳</li><li>{new Intl.NumberFormat("fa-IR").format(p.writing_54_quota)} متن سؤال ۵۴</li></ul>
+            <MiniPlanPurchaseButton code={p.public_code}/>
+          </article>)}</div>
+        </section>}
 
         <div className="mt-8">
           {items.length === 0 ? (
