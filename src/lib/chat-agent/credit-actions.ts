@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getCurrentUser } from "@/lib/supabase/server";
 
 export async function saveCreditPlan(input: { id?: string; name: string; nameEn?: string; price: number; tokens: number; durationDays: number; active: boolean }) {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
@@ -32,18 +33,40 @@ export async function publishMiniPlusPlans() {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
   const store = supabaseAdmin();
   if (!store) return { ok: false, error: "not configured" };
-  try {
-    const paymentBase = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
-    const health = await fetch(`${paymentBase.replace(/\/$/, "")}/health`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    const capability = await health.json() as { miniPlusPlans?: boolean };
-    if (!health.ok || capability.miniPlusPlans !== true) return { ok: false, error: "اول نسخهٔ جدید سرویس پرداخت را منتشر کن؛ هنوز خرید پلن مینی پلاس را پشتیبانی نمی‌کند." };
-  } catch {
-    return { ok: false, error: "سرویس پرداخت در دسترس نیست؛ بعد از انتشار نسخهٔ جدید دوباره تلاش کن." };
-  }
   const { data, error } = await store.from("ai_credit_plans").update({ active: true, published: true, updated_at: new Date().toISOString() }).in("public_code", ["mini-starter", "mini-plus", "mini-pro"]).select("id");
   if (error) return { ok: false, error: error.message };
   if ((data?.length ?? 0) !== 3) return { ok: false, error: "هر سه پلن مینی پلاس باید در دیتابیس باشند." };
   revalidatePath("/admin/ai-credits"); revalidatePath("/ai-hub/plans"); revalidatePath("/ai-hub");
+  return { ok: true };
+}
+
+export async function requestManualMiniPlanPurchase(planCode: string) {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "برای ثبت درخواست اول وارد حسابت شو." };
+  const store = supabaseAdmin();
+  if (!store) return { ok: false, error: "سرویس ثبت درخواست فعلاً در دسترس نیست." };
+  const { data: plan, error: planError } = await store.from("ai_credit_plans").select("id,public_code,name,price,duration_days,active,published,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota").eq("public_code", planCode).eq("active", true).eq("published", true).maybeSingle();
+  if (planError || !plan) return { ok: false, error: "این پلن فعلاً برای خرید در دسترس نیست." };
+  const { data, error } = await store.from("ai_manual_mini_plan_requests").insert({ user_id: user.id, plan_id: plan.id, plan_code: plan.public_code, plan_name: plan.name, price_toman: plan.price, duration_days: plan.duration_days, public_chat_quota: plan.public_chat_quota, conversation_quota: plan.conversation_quota, writing_53_quota: plan.writing_53_quota, writing_54_quota: plan.writing_54_quota }).select("id").single();
+  if (error?.code === "23505") return { ok: true, duplicate: true };
+  if (error || !data) return { ok: false, error: "درخواست ثبت نشد؛ لطفاً دوباره امتحان کن." };
+  revalidatePath("/admin/ai-credits"); revalidatePath("/ai-hub/plans");
+  return { ok: true, duplicate: false };
+}
+
+export async function reviewManualMiniPlanRequest(requestId: string, decision: "approve" | "reject") {
+  const adminUser = await getAdminUser();
+  if (!adminUser) return { ok: false, error: "دسترسی ندارید." };
+  const store = supabaseAdmin();
+  if (!store) return { ok: false, error: "سرویس دیتابیس در دسترس نیست." };
+  if (decision === "approve") {
+    const { error } = await store.rpc("approve_manual_mini_plan_request", { p_request_id: requestId, p_admin_id: adminUser.id });
+    if (error) return { ok: false, error: error.message };
+  } else {
+    const { error } = await store.from("ai_manual_mini_plan_requests").update({ status: "rejected", reviewed_at: new Date().toISOString(), reviewed_by: adminUser.id }).eq("id", requestId).eq("status", "pending");
+    if (error) return { ok: false, error: error.message };
+  }
+  revalidatePath("/admin/ai-credits"); revalidatePath("/ai-hub/plans");
   return { ok: true };
 }
 
