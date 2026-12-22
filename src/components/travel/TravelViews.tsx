@@ -12,6 +12,7 @@ import { mostViewedOf, trendingOf } from "@/lib/shelves";
 import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
 import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
 import { Avatar } from "@/components/ui/Avatar";
+import { CommentCard } from "@/components/ui/CommentCard";
 import type { AvatarKey } from "@/lib/avatars";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
@@ -641,28 +642,8 @@ export function TravelVideoView({ id, comments: initial, myName }: { id: string;
             )}
             {comments.length ? (
               <ul className="pastel-cycle flex flex-col gap-2.5">
-                {comments.map((c) => (
-                  <li key={c.id} className={`p-3.5 ${CARD}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2">
-                        <span className={`grid size-8 place-items-center rounded-full text-[13px] font-bold text-white ${GRAD}`}>{(c.author || "?").slice(0, 1)}</span>
-                        <span className="text-[13.5px] font-bold" dir="auto">
-                          {c.author}
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-1 text-[11.5px] text-ink-faint">
-                        {new Date(c.created_at).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")}
-                        {(c.mine || tr.isAdmin) && (
-                          <button type="button" aria-label={t.deleteComment} onClick={async () => (await deleteTravelComment(c.id)) && setComments((all) => all.filter((x) => x.id !== c.id))} className="grid size-7 place-items-center rounded-full hover:text-danger">
-                            <TrashI size={15} />
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-[14px] leading-6 whitespace-pre-line text-ink-soft" dir="auto">
-                      {c.body}
-                    </p>
-                  </li>
+                {comments.map((c, index) => (
+                  <li key={c.id}><CommentCard author={c.author} body={c.body} date={new Date(c.created_at).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")} accent={index % 2 === 0} trailing={(c.mine || tr.isAdmin) ? <button type="button" aria-label={t.deleteComment} onClick={async () => (await deleteTravelComment(c.id)) && setComments((all) => all.filter((x) => x.id !== c.id))} className="grid size-8 place-items-center rounded-full text-ink-faint hover:bg-white/80 hover:text-danger"><TrashI size={15} /></button> : undefined} /></li>
                 ))}
               </ul>
             ) : (

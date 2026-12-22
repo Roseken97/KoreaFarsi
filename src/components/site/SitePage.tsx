@@ -33,6 +33,7 @@ export async function SitePage({ children }: { children: ReactNode }) {
               <Link href="/shop" className="hover:text-white">{m.homepage.menu.shop}</Link>
               <Link href="/faq" className="hover:text-white">{m.homepage.menu.faq}</Link>
               <Link href="/contact" className="hover:text-white">{m.homepage.menu.contact}</Link>
+              <Link href="/feedback" className="hover:text-white">نظر کاربران</Link>
               <Link href="/terms" className="hover:text-white">{m.homepage.menu.terms}</Link>
             </nav>
           </div>

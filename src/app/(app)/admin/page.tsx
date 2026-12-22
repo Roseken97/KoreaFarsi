@@ -42,6 +42,7 @@ export default async function AdminHubPage() {
         <ListGroup>
           <ListRow href="/admin/app" Icon={PencilIcon} title={t.appAdmin.title} body={t.appAdmin.body} tone="bg-violet text-white" />
           <ListRow href="/admin/users" Icon={PeopleIcon} title={t.users.title} body={t.users.body} tone="bg-violet text-white" />
+          <ListRow href="/admin/feedback" Icon={PencilIcon} title={fa ? "بازخورد کاربران" : "User feedback"} body={fa ? "امتیازها، پیشنهادها و انتقادهای خصوصی" : "Private ratings, suggestions and concerns"} tone="bg-violet text-white" />
           <ListRow href="/admin/panel" Icon={ShieldIcon} title={t.panel.title} body={t.panel.body} tone="bg-violet text-white" />
           <ListRow href="/admin/locks" Icon={LockIcon} title={fa ? "قفل بخش‌ها" : "Section locks"} body={fa ? "باز و بسته کردن بخش‌های اپ برای کاربران" : "Open or close parts of the app for learners"} tone="bg-violet text-white" />
         </ListGroup>

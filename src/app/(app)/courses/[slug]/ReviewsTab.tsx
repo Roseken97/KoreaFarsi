@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { StarIcon } from "@/components/icons";
-import { Avatar } from "@/components/ui/Avatar";
-import { isAvatarKey } from "@/lib/avatars";
+import { CommentCard } from "@/components/ui/CommentCard";
 import { deleteCourseReview, submitCourseReview } from "@/lib/courses/actions";
 import type { CourseReview } from "@/lib/courses/types";
 import { fmt, formatNumber, type Locale } from "@/lib/i18n/config";
@@ -60,22 +59,9 @@ export function ReviewsTab({
         <p className="rounded-card bg-surface p-5 text-center text-sm text-ink-soft shadow-soft">{t.empty}</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {others.map((r) => (
-            <li key={r.id} className="flex gap-3 rounded-card bg-surface p-4 shadow-soft">
-              <Avatar name={r.reviewer_name} avatarKey={isAvatarKey(r.reviewer_avatar_key) ? r.reviewer_avatar_key : null} size={36} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-semibold text-ink" dir="auto">
-                    {r.reviewer_name || "—"}
-                  </span>
-                  <Stars value={r.rating} />
-                </div>
-                {r.comment && (
-                  <p className="mt-1 text-[13px] leading-6 text-ink-soft" dir="auto">
-                    {r.comment}
-                  </p>
-                )}
-              </div>
+          {others.map((r, index) => (
+            <li key={r.id}>
+              <CommentCard author={r.reviewer_name} avatarKey={r.reviewer_avatar_key} body={r.comment} rating={r.rating} date={new Date(r.created_at).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US")} accent={index % 2 === 0} />
             </li>
           ))}
         </ul>

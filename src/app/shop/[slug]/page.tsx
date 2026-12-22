@@ -13,6 +13,8 @@ import { getMessages } from "@/lib/i18n/server";
 import { langUrl, NOINDEX, pageMetadata, SITE_URL, snippet } from "@/lib/seo";
 import { APP_HOST } from "@/lib/host";
 import { isCreator } from "@/lib/preview";
+import { ProductReviewSection } from "@/components/feedback/FeedbackForms";
+import { getProductReviews } from "@/lib/feedback/queries";
 
 export async function generateMetadata(props: PageProps<"/shop/[slug]">): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([props.params, getMessages()]);
@@ -36,6 +38,7 @@ export default async function ShopProductPage(props: PageProps<"/shop/[slug]">) 
   const included = product.bundle_items
     .map((s) => products.find((p) => p.slug === s))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const reviewData = await getProductReviews(product.id, slug);
 
   // Product + breadcrumb structured data so Google can show price and the shop path in results.
   const url = `${SITE_URL}${langUrl(`/shop/${slug}`, locale)}`;
@@ -142,6 +145,7 @@ export default async function ShopProductPage(props: PageProps<"/shop/[slug]">) 
             {product.is_sample && <p className="m-0 text-xs text-[#A99FC4]">{m.bookstore.product.sampleNote}</p>}
           </div>
         </div>
+        <ProductReviewSection productId={product.id} slug={slug} reviews={reviewData.reviews} canReview={reviewData.canReview} own={reviewData.own} locale={locale} />
       </div>
     </SitePage>
   );

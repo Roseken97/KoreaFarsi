@@ -12,6 +12,8 @@ import { descriptionOf, titles } from "@/lib/bookstore/types";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { NOINDEX, pageMetadata, snippet } from "@/lib/seo";
+import { ProductReviewSection } from "@/components/feedback/FeedbackForms";
+import { getProductReviews } from "@/lib/feedback/queries";
 
 export async function generateMetadata(props: PageProps<"/bookstore/[slug]">): Promise<Metadata> {
   const [{ slug }, { locale }] = await Promise.all([props.params, getMessages()]);
@@ -34,6 +36,7 @@ export default async function ProductPage(props: PageProps<"/bookstore/[slug]">)
   const included = product.bundle_items
     .map((s) => products.find((p) => p.slug === s))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const reviewData = await getProductReviews(product.id, slug);
 
   return (
     <div className="animate-fade-up">
@@ -86,6 +89,7 @@ export default async function ProductPage(props: PageProps<"/bookstore/[slug]">)
           {product.is_sample && <p className="text-xs text-ink-faint">{t.product.sampleNote}</p>}
         </div>
       </div>
+      <ProductReviewSection productId={product.id} slug={slug} reviews={reviewData.reviews} canReview={reviewData.canReview} own={reviewData.own} locale={locale} />
     </div>
   );
 }

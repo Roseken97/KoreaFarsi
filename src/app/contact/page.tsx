@@ -87,6 +87,10 @@ export default async function ContactPage() {
             </div>
           )}
         </section>
+        <Link href="/feedback" className="rounded-[24px] border border-white/15 bg-white/[0.05] p-5 text-white transition hover:bg-white/[0.09]">
+          <span className="block text-lg font-extrabold">نظرت دربارهٔ سایت و اپلیکیشن رو بگو</span>
+          <span className="mt-1 block text-sm text-[#C9BEE3]">امتیاز بده و پیشنهاد یا انتقادت رو مستقیم برای تیم بفرست.</span>
+        </Link>
       </div>
     </SitePage>
   );
