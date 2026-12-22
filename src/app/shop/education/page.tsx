@@ -13,7 +13,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export async function generateMetadata(): Promise<Metadata> {
   const [{ m, locale }, products] = await Promise.all([getMessages(), getProducts()]);
   // An empty listing is a thin page: keep it out of the index until it has items.
-  return pageMetadata({ locale, path: "/shop/education", title: locale === "en" ? "Learning products" : "محصولات آموزشی", description: m.shop.metaDescription, robots: products.some((p) => !p.is_sample) || miniPlans.length ? undefined : NOINDEX });
+  return pageMetadata({ locale, path: "/shop/education", title: locale === "en" ? "Learning products" : "محصولات آموزشی", description: m.shop.metaDescription, robots: products.some((p) => !p.is_sample) ? undefined : NOINDEX });
 }
 
 /**
