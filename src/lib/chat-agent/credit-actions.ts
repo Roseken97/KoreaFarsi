@@ -17,13 +17,13 @@ export async function saveCreditPlan(input: { id?: string; name: string; nameEn?
   return { ok: true };
 }
 
-export async function updateMiniPlusPlan(input: { id: string; price: number; publicChat: number; conversation: number; writing53: number; writing54: number }) {
+export async function updateMiniPlusPlan(input: { id: string; price: number; conversation: number; writing53: number; writing54: number }) {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
   const store = supabaseAdmin();
   if (!store) return { ok: false, error: "not configured" };
-  const values = [input.price, input.publicChat, input.conversation, input.writing53, input.writing54];
+  const values = [input.price, input.conversation, input.writing53, input.writing54];
   if (!input.id || values.some((n) => !Number.isSafeInteger(n) || n < 0) || input.price === 0) return { ok: false, error: "invalid" };
-  const { error } = await store.from("ai_credit_plans").update({ price: input.price, public_chat_quota: input.publicChat, conversation_quota: input.conversation, writing_53_quota: input.writing53, writing_54_quota: input.writing54, updated_at: new Date().toISOString() }).eq("id", input.id).in("public_code", ["mini-starter", "mini-plus", "mini-pro"]);
+  const { error } = await store.from("ai_credit_plans").update({ price: input.price, conversation_quota: input.conversation, writing_53_quota: input.writing53, writing_54_quota: input.writing54, updated_at: new Date().toISOString() }).eq("id", input.id).in("public_code", ["mini-starter", "mini-plus", "mini-pro"]);
   if (error) return { ok: false, error: error.message };
   revalidatePath("/admin/ai-credits"); revalidatePath("/ai-hub/plans");
   return { ok: true };

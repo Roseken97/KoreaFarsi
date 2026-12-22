@@ -5,14 +5,14 @@ import { publishMiniPlusPlans, updateMiniPlusPlan } from "@/lib/chat-agent/credi
 
 type Plan = { id: string; name: string; price: number; duration_days: number; active: boolean; published: boolean; public_code: string; recommended: boolean; public_chat_quota: number; conversation_quota: number; writing_53_quota: number; writing_54_quota: number };
 const fields = [
-  ["price", "قیمت (تومان)"], ["public_chat_quota", "چت عمومی (پیام)"], ["conversation_quota", "مکالمهٔ متنی (پیام)"], ["writing_53_quota", "تصحیح سؤال ۵۳ (متن)"], ["writing_54_quota", "تصحیح سؤال ۵۴ (متن)"],
+  ["price", "قیمت (تومان)"], ["conversation_quota", "مکالمهٔ متنی (پیام)"], ["writing_53_quota", "تصحیح سؤال ۵۳ (متن)"], ["writing_54_quota", "تصحیح سؤال ۵۴ (متن)"],
 ] as const;
 
 export function MiniPlansEditor({ plans }: { plans: Plan[] }) {
   const router = useRouter(); const [busy, setBusy] = useState(""); const [message, setMessage] = useState("");
   async function save(id: string, form: HTMLFormElement) {
     setBusy(id); setMessage(""); const d = new FormData(form);
-    const r = await updateMiniPlusPlan({ id, price: Number(d.get("price")), publicChat: Number(d.get("public_chat_quota")), conversation: Number(d.get("conversation_quota")), writing53: Number(d.get("writing_53_quota")), writing54: Number(d.get("writing_54_quota")) });
+    const r = await updateMiniPlusPlan({ id, price: Number(d.get("price")), conversation: Number(d.get("conversation_quota")), writing53: Number(d.get("writing_53_quota")), writing54: Number(d.get("writing_54_quota")) });
     setMessage(r.ok ? "تغییرات ذخیره شد؛ هنوز منتشر نشده." : `ذخیره نشد: ${r.error}`); setBusy(""); if (r.ok) router.refresh();
   }
   async function publish() { setBusy("publish"); const r = await publishMiniPlusPlans(); setMessage(r.ok ? "هر سه پلن منتشر شدند و برای کاربران نمایش داده می‌شوند." : `انتشار انجام نشد: ${r.error}`); setBusy(""); if (r.ok) router.refresh(); }

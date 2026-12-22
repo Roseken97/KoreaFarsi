@@ -14,7 +14,7 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
   return <main dir="rtl" className="mx-auto min-h-dvh max-w-4xl space-y-6 px-4 py-8">
     <Link href="/ai-hub" className="text-sm text-violet">← برگشت به مینی</Link>
     <header><h1 className="text-2xl font-bold">پلن‌های دستیار اختصاصی آموزش زبان</h1><p className="mt-2 leading-7 text-ink-soft">با اشتراک مینی، دستیار اختصاصی کوریافارسی برای تمرین و یادگیری زبان کره‌ای در دسترست است. هر پلن ۳۰ روز از زمان فعال‌سازی اعتبار دارد و تمدید خودکار نمی‌شود؛ کیفیت پاسخ‌ها در همهٔ پلن‌ها یکسان است و فقط سهمیه‌ها فرق می‌کنند.</p></header>
-    <section className="rounded-2xl border border-violet/30 bg-violet/5 p-5"><h2 className="font-bold">اول می‌تونی رایگان امتحانش کنی</h2><p className="mt-2 text-sm leading-7 text-ink-soft">با ورود به حسابت، تست یک‌روزه از اولین استفاده شروع می‌شه: ۱۰ پیام چت عمومی، ۲ پیام مکالمهٔ متنی، ۱ تصحیح سؤال ۵۳ و ۱ تصحیح سؤال ۵۴. سهمیهٔ هر بخش جداست و بعد از تموم‌شدنش برای ادامه باید پلن تهیه کنی. تست برای هر حساب یک‌بار فعاله.</p></section>
+    <section className="rounded-2xl border border-violet/30 bg-violet/5 p-5"><h2 className="font-bold">اول می‌تونی رایگان امتحانش کنی</h2><p className="mt-2 text-sm leading-7 text-ink-soft">چت عمومی هر روز تا ۲۰ پیام در دسترسه و از سهمیهٔ پلن کم نمی‌شه. با ورود به حسابت، تست یک‌روزهٔ مکالمه و رایتینگ از اولین استفاده شروع می‌شه: ۲ پیام مکالمهٔ متنی، ۱ تصحیح سؤال ۵۳ و ۱ تصحیح سؤال ۵۴. این تست برای هر حساب یک‌بار فعاله.</p></section>
     <section aria-labelledby="mini-capabilities" className="rounded-2xl border border-line bg-surface p-5">
       <h2 id="mini-capabilities" className="text-lg font-bold">مینی چه کارهایی انجام می‌دهد؟</h2>
       <ul className="mt-3 grid gap-2 text-sm leading-7 text-ink-soft sm:grid-cols-2">
@@ -32,7 +32,7 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
       <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
       <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
       <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
-        <li>{number(p.public_chat_quota)} پیام چت عمومی</li><li>{number(p.conversation_quota)} پیام مکالمهٔ متنی</li><li>{number(p.writing_53_quota)} متن برای سؤال ۵۳</li><li>{number(p.writing_54_quota)} متن برای سؤال ۵۴</li>
+        <li>تا ۲۰ پیام چت عمومی در روز</li><li>{number(p.conversation_quota)} پیام مکالمهٔ متنی</li><li>{number(p.writing_53_quota)} متن برای سؤال ۵۳</li><li>{number(p.writing_54_quota)} متن برای سؤال ۵۴</li>
       </ul><MiniPlanPurchaseButton code={p.public_code}/>
     </article>)}</section> : <p className="rounded-2xl border border-line p-5 text-ink-soft">پلن‌ها هنوز منتشر نشده‌اند. به‌زودی خبرت می‌کنیم.</p>}
     <section aria-labelledby="mini-faq" className="space-y-3">

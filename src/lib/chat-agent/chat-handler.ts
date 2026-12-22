@@ -6,7 +6,7 @@ import { chatConfig, isChatConfigured } from "./config";
 import { loadKnowledge } from "./knowledge-loader";
 import { countQuestionInMemory, getUsage, type ChatMode, type Usage } from "./rate-limiter";
 import { recordAiUsage } from "./usage";
-import { getCreditState, recordCreditUsage } from "./credits";
+import { getCreditState, PUBLIC_CHAT_DAILY_LIMIT, recordCreditUsage } from "./credits";
 import { modelFor } from "./models";
 import { STREAM_ERROR_MARKER } from "./protocol";
 import { chatStore } from "./store";
@@ -34,7 +34,7 @@ export type ChatRequest = {
 
 export type ChatResult =
   | { type: "stream"; stream: ReadableStream<Uint8Array>; usage: Usage }
-  | { type: "limited"; usage: Usage; trialExhausted?: boolean }
+  | { type: "limited"; usage: Usage; trialExhausted?: boolean; dailyLimit?: boolean }
   | { type: "invalid" }
   | { type: "not_configured" };
 
@@ -80,15 +80,20 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const level = isLevel(req.level) ? req.level : "beginner";
   const topic = (req.topic ?? "").trim();
   if (mode === "talk" && !topic) return { type: "invalid" };
-  const usage = await getUsage(req.sessionId, req.ipHash, storedMode);
-  if (usage.remaining <= 0) return { type: "limited", usage };
+  const rateUsage = await getUsage(req.sessionId, req.ipHash, storedMode);
+  if (rateUsage.remaining <= 0) return { type: "limited", usage: rateUsage };
   const credits = await getCreditState(req.userId);
-  if (!credits.hasAccess) return { type: "limited", usage: { used: credits.freeUsed, limit: 3, remaining: 0 } };
+  const publicChat = mode === "ask" || mode === "grammar";
+  if (!credits.hasAccess && !publicChat) return { type: "limited", usage: { used: credits.freeUsed, limit: 3, remaining: 0 } };
+  const usage: Usage = publicChat
+    ? { used: credits.dailyPublicChatUsed, limit: PUBLIC_CHAT_DAILY_LIMIT, remaining: credits.dailyPublicChatRemaining }
+    : rateUsage;
+  if (usage.remaining <= 0) return { type: "limited", usage, dailyLimit: publicChat };
   const writingQuestion = req.writingQuestion === "54" ? "54" : "53";
   if (mode === "writing" && !validateWriting(question, writingQuestion).accepted) return { type: "invalid" };
   const capability: MiniCapability = mode === "talk" ? "conversation" : mode === "writing" ? (writingQuestion === "54" ? "writing_54" : "writing_53") : "public_chat";
   const miniReservation = req.requestId ? await reserveMiniQuota(req.userId, capability, req.requestId) : { ok: false as const, reason: "legacy" as const };
-  if (req.userId && miniReservation.ok === false && !["auth", "legacy", "no_active_plan"].includes(miniReservation.reason)) return { type: "limited", usage: { used: 0, limit: 0, remaining: 0 }, trialExhausted: ["trial_exhausted", "trial_expired", "quota_exhausted"].includes(miniReservation.reason) };
+  if (req.userId && miniReservation.ok === false && !["auth", "legacy", "no_active_plan"].includes(miniReservation.reason)) return { type: "limited", usage: { used: 0, limit: 0, remaining: 0 }, trialExhausted: ["trial_exhausted", "trial_expired", "quota_exhausted"].includes(miniReservation.reason), dailyLimit: miniReservation.reason === "daily_limit" };
 
   const history = mode === "writing" ? [] : sanitizeHistory(req.history);
   const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, mode: storedMode };
