@@ -16,14 +16,15 @@ export async function getCreditState(userId: string | null): Promise<CreditState
   const store = chatStore();
   if (!store) return { freeUsed: 0, freeRemaining: FREE_QUESTIONS, tokenBalance: 0, hasAccess: true };
   const monthStart = startOfTehranMonth();
-  const [{ count }, { data: summary }] = await Promise.all([
+  const [{ count }, { data: summary }, { data: mini }] = await Promise.all([
     store.from("ai_credit_ledger").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("source", "free").eq("service", "chatbot").gte("created_at", monthStart.toISOString()),
     store.rpc("ai_credit_summary", { p_user_id: userId }).maybeSingle(),
+    store.from("ai_credit_subscriptions").select("id").eq("user_id", userId).eq("status", "active").gt("ends_at", new Date().toISOString()).or("public_chat_remaining.gt.0,conversation_remaining.gt.0,writing_53_remaining.gt.0,writing_54_remaining.gt.0").limit(1),
   ]);
   const freeUsed = count ?? 0;
   const typedSummary = summary as CreditSummary | null;
   const tokenBalance = Number(typedSummary?.remaining_tokens ?? 0);
-  return { freeUsed, freeRemaining: Math.max(0, FREE_QUESTIONS - freeUsed), tokenBalance, hasAccess: freeUsed < FREE_QUESTIONS || tokenBalance > 0 };
+  return { freeUsed, freeRemaining: Math.max(0, FREE_QUESTIONS - freeUsed), tokenBalance, hasAccess: freeUsed < FREE_QUESTIONS || tokenBalance > 0 || Boolean(mini?.length) };
 }
 
 export async function recordCreditUsage(input: { userId: string | null; service?: "chatbot" | "translator"; mode: string; model: string; question: string; usage: { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null } | null; ok: boolean }) {

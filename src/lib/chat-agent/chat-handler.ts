@@ -13,6 +13,7 @@ import { chatStore } from "./store";
 import { buildSystemPrompt, focusedPrompt, isLevel, talkPrompt, type Level } from "./system-prompt";
 import type { ChatTurn } from "./types";
 import { findVardastAnswer, isVardastConfigured } from "./vardast";
+import { finishMiniQuota, reserveMiniQuota, validateWriting, type MiniCapability } from "./mini-plus";
 
 export type ChatRequest = {
   sessionId: string;
@@ -27,6 +28,8 @@ export type ChatRequest = {
   mode?: "ask" | "talk" | "grammar" | "writing";
   level?: Level | string;
   topic?: string;
+  requestId?: string;
+  writingQuestion?: "53" | "54";
 };
 
 export type ChatResult =
@@ -66,9 +69,9 @@ async function log(row: { session_id: string; ip_hash: string; user_id: string |
 
 export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const question = req.question?.trim() ?? "";
-  if (!question || question.length > chatConfig.maxQuestionChars) return { type: "invalid" };
-
   const mode: ChatMode = req.mode === "talk" || req.mode === "grammar" || req.mode === "writing" ? req.mode : "ask";
+  const maxQuestionChars = mode === "writing" ? chatConfig.maxWritingChars : chatConfig.maxQuestionChars;
+  if (!question || question.length > maxQuestionChars) return { type: "invalid" };
   const wantsWeb = mode === "ask" && needsWebSearch(question);
   const tryVardast = !wantsWeb && (mode === "ask" || mode === "grammar") && isVardastConfigured();
   if (!tryVardast && !isChatConfigured()) return { type: "not_configured" };
@@ -81,6 +84,11 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   if (usage.remaining <= 0) return { type: "limited", usage };
   const credits = await getCreditState(req.userId);
   if (!credits.hasAccess) return { type: "limited", usage: { used: credits.freeUsed, limit: 3, remaining: 0 } };
+  const writingQuestion = req.writingQuestion === "54" ? "54" : "53";
+  if (mode === "writing" && !validateWriting(question, writingQuestion).accepted) return { type: "invalid" };
+  const capability: MiniCapability = mode === "talk" ? "conversation" : mode === "writing" ? (writingQuestion === "54" ? "writing_54" : "writing_53") : "public_chat";
+  const miniReservation = req.requestId ? await reserveMiniQuota(req.userId, capability, req.requestId) : { ok: false as const, reason: "legacy" as const };
+  if (req.userId && miniReservation.ok === false && !["auth", "legacy", "no_active_plan"].includes(miniReservation.reason)) return { type: "limited", usage: { used: 0, limit: 0, remaining: 0 } };
 
   const history = mode === "writing" ? [] : sanitizeHistory(req.history);
   const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, mode: storedMode };
@@ -107,12 +115,13 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
             recorded = true;
             await recordAiUsage({ mode: storedMode, model: "vardast", usage: null, userId: req.userId, sessionId: req.sessionId });
             await recordCreditUsage({ userId: req.userId, mode, model: "vardast", question, usage: null, ok: true });
+            if (miniReservation.ok) await finishMiniQuota(miniReservation.reservationId, true);
             return;
           }
         }
         const web = wantsWeb ? await searchForChat(question) : null;
         const { sources } = mode === "ask" ? await loadKnowledge() : { sources: [] };
-        const baseSystem = mode === "talk" ? talkPrompt(level, topic, req.locale) : mode === "grammar" || mode === "writing" ? focusedPrompt(mode, req.locale) : buildSystemPrompt(sources, req.contactLine);
+        const baseSystem = mode === "talk" ? talkPrompt(level, topic, req.locale) : mode === "grammar" || mode === "writing" ? focusedPrompt(mode, req.locale, writingQuestion) : buildSystemPrompt(sources, req.contactLine);
         const response = anthropic().messages.stream({
           model,
           max_tokens: mode === "talk" || mode === "grammar" ? chatConfig.maxShortOutputTokens : chatConfig.maxOutputTokens,
@@ -136,6 +145,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         recorded = true;
         await recordAiUsage({ mode: storedMode, model, usage: final.usage, userId: req.userId, sessionId: req.sessionId, ok: final.stop_reason !== "refusal" });
         await recordCreditUsage({ userId: req.userId, mode, model, question, usage: final.usage, ok: final.stop_reason !== "refusal" });
+        if (miniReservation.ok) await finishMiniQuota(miniReservation.reservationId, final.stop_reason !== "refusal");
         if (final.stop_reason === "refusal" && !answer) throw new Error("refusal");
         if (process.env.NODE_ENV !== "production") {
           const u = final.usage;
@@ -147,6 +157,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
         if (!recorded) {
           await recordAiUsage({ mode: storedMode, model, usage: null, userId: req.userId, sessionId: req.sessionId, ok: false });
           await recordCreditUsage({ userId: req.userId, mode, model, question, usage: null, ok: false });
+          if (miniReservation.ok) await finishMiniQuota(miniReservation.reservationId, false);
         }
         if (error instanceof Anthropic.RateLimitError) console.error("[chat-agent] Anthropic rate limit");
         else if (error instanceof Anthropic.AuthenticationError) console.error("[chat-agent] invalid ANTHROPIC_API_KEY");

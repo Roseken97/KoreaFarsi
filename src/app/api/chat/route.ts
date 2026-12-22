@@ -62,7 +62,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  let body: { question?: unknown; history?: unknown; mode?: unknown; level?: unknown; topic?: unknown };
+  let body: { question?: unknown; history?: unknown; mode?: unknown; level?: unknown; topic?: unknown; requestId?: unknown; writingQuestion?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -88,6 +88,8 @@ export async function POST(request: Request) {
       mode: requestedMode,
       level: typeof body.level === "string" ? body.level : undefined,
       topic: typeof body.topic === "string" ? body.topic : undefined,
+      requestId: typeof body.requestId === "string" ? body.requestId : undefined,
+      writingQuestion: body.writingQuestion === "54" ? "54" : "53",
     });
 
     switch (result.type) {

@@ -21,7 +21,10 @@ export const chatConfig = {
   ipSalt: process.env.CHAT_IP_SALT || "koreafarsi-default-salt",
   // Conversation context sent back to the model (older turns are dropped).
   maxHistoryMessages: 10,
+  // TOPIK II practice: Q53 is 200–300 characters and Q54 is 600–700.
+  // Allow a little extra room for a full practice submission and feedback context.
   maxQuestionChars: 1000,
+  maxWritingChars: 1500,
   maxHistoryMessageChars: 4000,
   // PROJECT_BRIEF §4: plan the move to RAG (pgvector) past ~50–100k words.
   ragWarningWords: 50_000,

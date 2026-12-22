@@ -188,6 +188,7 @@ export function ChatBox({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [level, setLevel] = useState<Level>("beginner");
   const [topic, setTopic] = useState(initialTopic);
+  const [writingQuestion, setWritingQuestion] = useState<"53" | "54">("53");
   const [feedback, setFeedback] = useState<
     Record<number, "up" | "down" | null>
   >({});
@@ -262,6 +263,7 @@ export function ChatBox({
 
   const limitReached = status?.remaining === 0;
   const disabled = busy || !status?.configured || limitReached;
+  const maxChars = mode === "writing" ? (writingQuestion === "54" ? 800 : 400) : MAX_CHARS;
   const time = new Intl.DateTimeFormat(fa ? "fa-IR" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -272,8 +274,8 @@ export function ChatBox({
     const onTopic = topic;
     const q = question.trim();
     if (!q || disabled || (talk && !onTopic)) return;
-    if (q.length > MAX_CHARS)
-      return setNotice(fmt(t.tooLong, { n: formatNumber(MAX_CHARS, locale) }));
+    if (q.length > maxChars)
+      return setNotice(fmt(t.tooLong, { n: formatNumber(maxChars, locale) }));
 
     recRef.current?.stop();
     setNotice(null);
@@ -306,6 +308,8 @@ export function ChatBox({
           mode,
           level,
           topic: onTopic,
+          requestId: crypto.randomUUID(),
+          writingQuestion: mode === "writing" ? writingQuestion : undefined,
         }),
       });
 
@@ -809,6 +813,15 @@ export function ChatBox({
 
         {/* Composer: white pill with plus, the text, a mic, and the round purple send button */}
         <div className="sticky bottom-0 z-10 -mx-4 mt-3 bg-gradient-to-t from-[#f6f3fd] from-70% to-transparent px-4 pt-5 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+          {mode === "writing" && (
+            <div className="mb-2 flex gap-2" dir="rtl">
+              {(["53", "54"] as const).map((q) => (
+                <button key={q} type="button" onClick={() => setWritingQuestion(q)} className={`rounded-full px-4 py-2 text-sm font-bold ${writingQuestion === q ? "bg-violet text-white" : "bg-white text-ink ring-1 ring-line"}`}>
+                  سؤال {q} · سقف {q === "53" ? 400 : 800} کاراکتر
+                </button>
+              ))}
+            </div>
+          )}
           <form
             onSubmit={onSubmit}
             dir="ltr"
@@ -840,11 +853,12 @@ export function ChatBox({
               }
               aria-label={t.placeholder}
               rows={1}
-              maxLength={MAX_CHARS + 200}
+              maxLength={maxChars + 200}
               disabled={inputOff}
               dir="auto"
               className="max-h-36 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-[15px] text-[#1e1b4b] outline-none [field-sizing:content] placeholder:text-[#a6a3b8] disabled:opacity-60"
             />
+            {mode === "writing" && <span className="shrink-0 self-end pb-3 text-[11px] text-ink-soft" dir="rtl">{[...input].length}/{maxChars}</span>}
             {canDictate && (
               <button
                 type="button"
