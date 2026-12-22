@@ -26,7 +26,7 @@ export function MiniPlansEditor({ plans }: { plans: Plan[] }) {
       </form>)}
       {!plans.length && <p className="rounded-xl border border-line p-4 text-sm">سه پلن پیدا نشد. مهاجرت و seed پلن‌ها را بررسی کن.</p>}
     </section>
-    <section className="rounded-2xl border border-violet/30 bg-violet/5 p-4"><h2 className="font-bold">انتشار روی سایت و اپ</h2><p className="mt-1 text-sm leading-6 text-ink-soft">بعد از انتشار، پلن‌های ذخیره‌شده برای کاربران نمایش داده می‌شوند. این کار با ویرایش قیمت و سهمیه جداست.</p><button type="button" disabled={busy === "publish" || plans.length !== 3} onClick={() => void publish()} className="mt-3 rounded-full bg-violet px-5 py-2.5 font-semibold text-white disabled:opacity-50">{busy === "publish" ? "در حال انتشار…" : "انتشار پلن‌ها"}</button></section>
+    <section className="rounded-2xl border border-violet/30 bg-violet/5 p-4"><h2 className="font-bold">انتشار روی سایت و اپ</h2><p className="mt-1 text-sm leading-6 text-ink-soft">قبل از انتشار، سیستم بررسی می‌کند نسخهٔ جدید سرویس پرداخت هم فعال باشد. بعد از انتشار، پلن‌های ذخیره‌شده برای کاربران نمایش داده می‌شوند. این کار با ویرایش قیمت و سهمیه جداست.</p><button type="button" disabled={busy === "publish" || plans.length !== 3} onClick={() => void publish()} className="mt-3 rounded-full bg-violet px-5 py-2.5 font-semibold text-white disabled:opacity-50">{busy === "publish" ? "در حال انتشار…" : "انتشار پلن‌ها"}</button></section>
     {message && <p role="status" className="rounded-xl bg-surface p-3 text-sm">{message}</p>}
   </>;
 }

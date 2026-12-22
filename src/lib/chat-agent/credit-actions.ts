@@ -32,6 +32,14 @@ export async function publishMiniPlusPlans() {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
   const store = supabaseAdmin();
   if (!store) return { ok: false, error: "not configured" };
+  try {
+    const paymentBase = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
+    const health = await fetch(`${paymentBase.replace(/\/$/, "")}/health`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    const capability = await health.json() as { miniPlusPlans?: boolean };
+    if (!health.ok || capability.miniPlusPlans !== true) return { ok: false, error: "اول نسخهٔ جدید سرویس پرداخت را منتشر کن؛ هنوز خرید پلن مینی پلاس را پشتیبانی نمی‌کند." };
+  } catch {
+    return { ok: false, error: "سرویس پرداخت در دسترس نیست؛ بعد از انتشار نسخهٔ جدید دوباره تلاش کن." };
+  }
   const { data, error } = await store.from("ai_credit_plans").update({ active: true, published: true, updated_at: new Date().toISOString() }).in("public_code", ["mini-starter", "mini-plus", "mini-pro"]).select("id");
   if (error) return { ok: false, error: error.message };
   if ((data?.length ?? 0) !== 3) return { ok: false, error: "هر سه پلن مینی پلاس باید در دیتابیس باشند." };

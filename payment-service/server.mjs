@@ -107,5 +107,5 @@ async function callback(req, res) {
     return res.writeHead(302, { location: `${appUrl}/shop/payment/failed?reason=licence` }).end();
   }
 }
-const server = http.createServer(async (req, res) => { try { if (req.method === "OPTIONS") return send(res, 204, {}); if (req.method === "GET" && req.url === "/health") return send(res, 200, { ok: true }); if (req.method === "POST" && req.url === "/payments/request") return requestPayment(req, res); if (req.method === "GET" && req.url.startsWith("/payments/callback")) return callback(req, res); return send(res, 404, { error: "not_found" }); } catch (e) { console.error(e); send(res, 500, { error: "internal_error" }); } });
+const server = http.createServer(async (req, res) => { try { if (req.method === "OPTIONS") return send(res, 204, {}); if (req.method === "GET" && req.url === "/health") return send(res, 200, { ok: true, miniPlusPlans: true }); if (req.method === "POST" && req.url === "/payments/request") return requestPayment(req, res); if (req.method === "GET" && req.url.startsWith("/payments/callback")) return callback(req, res); return send(res, 404, { error: "not_found" }); } catch (e) { console.error(e); send(res, 500, { error: "internal_error" }); } });
 server.listen(port, "127.0.0.1", () => console.log(`payment service listening on ${port}`));
