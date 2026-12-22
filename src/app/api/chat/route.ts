@@ -58,7 +58,7 @@ export async function GET(request: Request) {
     getCurrentUser(),
   ]);
   const credits = await getCreditState(user?.id ?? null);
-  return json({ configured: true, ...usage, freeRemaining: credits.freeRemaining, tokenBalance: credits.tokenBalance });
+  return json({ configured: true, ...usage, freeRemaining: credits.freeRemaining, tokenBalance: credits.tokenBalance, miniTrial: credits.miniTrial });
 }
 
 export async function POST(request: Request) {
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       case "invalid":
         return json({ error: "invalid" }, 400);
       case "limited":
-        return json({ error: "limit", ...result.usage }, 429);
+        return json({ error: "limit", ...result.usage, trialExhausted: result.trialExhausted ?? false }, 429);
       case "stream":
         return new Response(result.stream, {
           headers: {

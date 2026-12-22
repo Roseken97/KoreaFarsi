@@ -46,6 +46,7 @@ type Status = {
   limit: number | null;
   freeRemaining: number | null;
   tokenBalance: number | null;
+  miniTrial?: { available: boolean; requiresLogin: boolean; endsAt: string | null; remaining: { publicChat: number; conversation: number; writing53: number; writing54: number } | null };
 };
 
 export type ChatMode = "ask" | "talk" | "grammar" | "writing";
@@ -183,6 +184,7 @@ export function ChatBox({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [trialLimit, setTrialLimit] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -235,6 +237,7 @@ export function ChatBox({
             limit: d.limit ?? null,
             freeRemaining: d.freeRemaining ?? null,
             tokenBalance: d.tokenBalance ?? null,
+            miniTrial: d.miniTrial ?? undefined,
           }),
       )
       .catch(
@@ -279,6 +282,7 @@ export function ChatBox({
 
     recRef.current?.stop();
     setNotice(null);
+    setTrialLimit(false);
     setInput("");
     const history = messages
       .filter((x) => !x.error)
@@ -316,6 +320,7 @@ export function ChatBox({
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
         if (res.status === 429) {
+          if (data.trialExhausted) setTrialLimit(true);
           setStatus((s) =>
             s ? { ...s, remaining: 0, limit: data.limit ?? s.limit } : s,
           );
@@ -904,6 +909,9 @@ export function ChatBox({
               </span>
             )}
           </div>
+          {status?.miniTrial && !status.miniTrial.requiresLogin && status.miniTrial.available && <p className="mt-1 px-3 text-[11px] leading-5 text-[#6b6480]" dir="rtl">تست رایگان یک‌روزه · {formatNumber(mode === "talk" ? (status.miniTrial.remaining?.conversation ?? 2) : mode === "writing" ? (writingQuestion === "54" ? (status.miniTrial.remaining?.writing54 ?? 1) : (status.miniTrial.remaining?.writing53 ?? 1)) : (status.miniTrial.remaining?.publicChat ?? 10), locale)} استفاده در این بخش باقی مانده</p>}
+          {status?.miniTrial?.requiresLogin && <p className="mt-1 px-3 text-[11px] leading-5 text-[#6b6480]" dir="rtl">برای شروع تست رایگان دستیار، <Link href="/auth/login?next=%2Fai-hub" className="font-semibold text-violet underline">وارد حساب شو</Link>.</p>}
+          {trialLimit && <p className="mt-2 rounded-xl bg-[#f3edff] px-3 py-2 text-xs leading-6 text-[#49337d]" dir="rtl">سهمیهٔ این بخش تموم شده. برای ادامه، <Link href="/ai-hub/plans" className="font-bold underline">یکی از پلن‌های دستیار رو ببین</Link>.</p>}
           {notice && <p className="mt-1 px-3 text-xs text-danger">{notice}</p>}
         </div>
       </div>

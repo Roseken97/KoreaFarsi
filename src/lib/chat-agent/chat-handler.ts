@@ -34,7 +34,7 @@ export type ChatRequest = {
 
 export type ChatResult =
   | { type: "stream"; stream: ReadableStream<Uint8Array>; usage: Usage }
-  | { type: "limited"; usage: Usage }
+  | { type: "limited"; usage: Usage; trialExhausted?: boolean }
   | { type: "invalid" }
   | { type: "not_configured" };
 
@@ -88,7 +88,7 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   if (mode === "writing" && !validateWriting(question, writingQuestion).accepted) return { type: "invalid" };
   const capability: MiniCapability = mode === "talk" ? "conversation" : mode === "writing" ? (writingQuestion === "54" ? "writing_54" : "writing_53") : "public_chat";
   const miniReservation = req.requestId ? await reserveMiniQuota(req.userId, capability, req.requestId) : { ok: false as const, reason: "legacy" as const };
-  if (req.userId && miniReservation.ok === false && !["auth", "legacy", "no_active_plan"].includes(miniReservation.reason)) return { type: "limited", usage: { used: 0, limit: 0, remaining: 0 } };
+  if (req.userId && miniReservation.ok === false && !["auth", "legacy", "no_active_plan"].includes(miniReservation.reason)) return { type: "limited", usage: { used: 0, limit: 0, remaining: 0 }, trialExhausted: ["trial_exhausted", "trial_expired", "quota_exhausted"].includes(miniReservation.reason) };
 
   const history = mode === "writing" ? [] : sanitizeHistory(req.history);
   const base = { session_id: req.sessionId, ip_hash: req.ipHash, user_id: req.userId, locale: req.locale, mode: storedMode };

@@ -99,4 +99,4 @@ values
  ('مینی استارتر','Mini Starter',449000,1,30,true,10,'mini-starter','استارتر',false,150,40,4,2),
  ('مینی پلاس','Mini Plus',849000,1,30,true,11,'mini-plus','پلاس',true,150,90,10,5),
  ('مینی پرو','Mini Pro',1290000,1,30,true,12,'mini-pro','پرو',false,150,150,15,10)
-on conflict (public_code) do nothing;
+on conflict (public_code) where public_code is not null do nothing;
