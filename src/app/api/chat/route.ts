@@ -59,9 +59,11 @@ export async function GET(request: Request) {
   ]);
   const credits = await getCreditState(user?.id ?? null);
   const displayedUsage = chatMode === "ask" || chatMode === "grammar"
-    ? { used: credits.dailyPublicChatUsed, limit: 20, remaining: credits.dailyPublicChatRemaining }
+    ? user
+      ? { used: credits.dailyPublicChatUsed, limit: 20, remaining: credits.dailyPublicChatRemaining }
+      : { used: usage.used, limit: usage.limit, remaining: usage.remaining }
     : usage;
-  return json({ configured: true, ...displayedUsage, freeRemaining: credits.freeRemaining, tokenBalance: credits.tokenBalance, miniTrial: credits.miniTrial, dailyPublicChatRemaining: credits.dailyPublicChatRemaining });
+  return json({ configured: true, ...displayedUsage, freeRemaining: credits.freeRemaining, tokenBalance: credits.tokenBalance, miniTrial: credits.miniTrial, dailyPublicChatRemaining: chatMode === "ask" || chatMode === "grammar" ? displayedUsage.remaining : credits.dailyPublicChatRemaining });
 }
 
 export async function POST(request: Request) {

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { chatConfig } from "./config";
+import { PUBLIC_CHAT_DAILY_LIMIT } from "./credits";
 import { chatStore } from "./store";
 
 /**
@@ -32,7 +33,7 @@ const memory = new Map<string, number>(); // key: `${day}|${id}`
 
 export type ChatMode = "ask" | "talk" | "grammar" | "writing" | "coach";
 export type Usage = { used: number; limit: number; remaining: number };
-export const limitFor = (mode: ChatMode) => (mode === "talk" ? chatConfig.talkDailyLimit : mode === "coach" ? chatConfig.coachDailyLimit : chatConfig.dailyLimit);
+export const limitFor = (mode: ChatMode) => mode === "talk" ? chatConfig.talkDailyLimit : mode === "coach" ? chatConfig.coachDailyLimit : mode === "ask" || mode === "grammar" ? PUBLIC_CHAT_DAILY_LIMIT : chatConfig.dailyLimit;
 
 export async function getUsage(sessionId: string, ipHash: string, mode: ChatMode = "ask"): Promise<Usage> {
   const limit = limitFor(mode);

@@ -80,10 +80,10 @@ export async function handleChat(req: ChatRequest): Promise<ChatResult> {
   const level = isLevel(req.level) ? req.level : "beginner";
   const topic = (req.topic ?? "").trim();
   if (mode === "talk" && !topic) return { type: "invalid" };
-  const rateUsage = await getUsage(req.sessionId, req.ipHash, storedMode);
-  if (rateUsage.remaining <= 0) return { type: "limited", usage: rateUsage };
-  const credits = await getCreditState(req.userId);
   const publicChat = mode === "ask" || mode === "grammar";
+  const rateUsage = await getUsage(req.sessionId, req.ipHash, storedMode);
+  if (rateUsage.remaining <= 0 && !(publicChat && req.userId)) return { type: "limited", usage: rateUsage, dailyLimit: publicChat };
+  const credits = await getCreditState(req.userId);
   if (!credits.hasAccess && !publicChat) return { type: "limited", usage: { used: credits.freeUsed, limit: 3, remaining: 0 } };
   const usage: Usage = publicChat
     ? { used: credits.dailyPublicChatUsed, limit: PUBLIC_CHAT_DAILY_LIMIT, remaining: credits.dailyPublicChatRemaining }
