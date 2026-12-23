@@ -30,7 +30,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   `media-src 'self' blob: https://*.supabase.co${mediaHost}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaHost} https://accounts.google.com https://challenges.cloudflare.com https://vercel.live${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${mediaHost} https://accounts.google.com https://challenges.cloudflare.com https://vercel.live https://pay.koreafarsi.ir${isDev ? " ws:" : ""}`,
   "frame-src https://accounts.google.com https://challenges.cloudflare.com https://vercel.live https://www.openstreetmap.org",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
