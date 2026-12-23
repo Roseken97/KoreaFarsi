@@ -47,8 +47,13 @@ export default async function BookstorePage() {
 
   return (
     <div className="max-w-4xl">
-      <MiniPlansStoreSection plans={plans.filter((plan) => Boolean(plan.public_code))} locale={locale} />
-      <BookstoreBrowser items={items} locale={locale} communityHref={community ? channelHref(community) : null} adminPreview={preview} />
+      <BookstoreBrowser
+        items={items}
+        locale={locale}
+        communityHref={community ? channelHref(community) : null}
+        adminPreview={preview}
+        miniPlansSection={<MiniPlansStoreSection plans={plans.filter((plan) => Boolean(plan.public_code))} locale={locale} />}
+      />
     </div>
   );
 }
