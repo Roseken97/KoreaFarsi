@@ -17,18 +17,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BookstorePage() {
   const preview = await isCreator();
-  const [{ locale }, courses, products, purchased, planResult] = await Promise.all([
+  const store = supabaseAdmin();
+  const plansPromise = store
+    ? store.from("ai_credit_plans")
+        .select("id,name,price,duration_days,public_code,recommended,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota")
+        .eq("active", true)
+        .eq("published", true)
+        .not("public_code", "is", null)
+        .order("sort_order")
+        .then(({ data }) => data ?? [])
+    : Promise.resolve([]);
+  const [{ locale }, courses, products, purchased, plans] = await Promise.all([
     getMessages(),
     getCourses(preview),
     getProducts(preview),
     getPurchasedCourses(),
-    supabaseAdmin()?.from("ai_credit_plans")
-      .select("id,name,price,duration_days,public_code,recommended,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota")
-      .eq("active", true).eq("published", true).not("public_code", "is", null).order("sort_order")
-      ?? Promise.resolve({ data: [] as null }),
+    plansPromise,
   ]);
 
-  const plans = (planResult.data ?? []).filter((plan) => Boolean(plan.public_code));
   const ownedIds = new Set(purchased.map((c) => c.id));
   const productById = new Map(products.map((p) => [p.id, p]));
   const items = [
@@ -41,7 +47,7 @@ export default async function BookstorePage() {
 
   return (
     <div className="max-w-4xl">
-      <MiniPlansStoreSection plans={plans} locale={locale} />
+      <MiniPlansStoreSection plans={plans.filter((plan) => Boolean(plan.public_code))} locale={locale} />
       <BookstoreBrowser items={items} locale={locale} communityHref={community ? channelHref(community) : null} adminPreview={preview} />
     </div>
   );
