@@ -111,7 +111,13 @@ async function requestPayment(req, res) {
       });
       const paymentCode = result.data?.paymentCode;
       const paymentUrl = result.data?.url;
-      if (result.status !== 200 || !paymentCode || !paymentUrl) throw new Error(`payping create failed: HTTP ${result.status}`);
+      if (result.status !== 200 || !paymentCode || !paymentUrl) {
+        const provider = result.data && typeof result.data === "object" ? result.data : {};
+        const providerCode = String(provider.errorCode ?? provider.code ?? provider.metaData?.code ?? "").slice(0, 40);
+        const providerMessage = String(provider.message ?? provider.title ?? provider.error ?? provider.detail ?? "").replace(/[\\r\\n]+/g, " ").slice(0, 300);
+        const validationFields = provider.errors && typeof provider.errors === "object" ? Object.keys(provider.errors).slice(0, 10).join(",") : "";
+        throw new Error(`payping create failed: HTTP ${result.status}${providerCode ? ` code=${providerCode}` : ""}${providerMessage ? ` message=${providerMessage}` : ""}${validationFields ? ` fields=${validationFields}` : ""}`);
+      }
       const { error } = await admin.from("payment_orders").update({ authority: String(paymentCode) }).eq("id", order.id).eq("status", "pending");
       if (error) throw error;
       return send(res, 200, { paymentUrl });
