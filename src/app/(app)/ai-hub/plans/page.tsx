@@ -27,13 +27,13 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
     </section>
     {params?.payment === "success" && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">پرداخت تأیید شد و پلنت فعال شد. حالا می‌تونی برگردی و از مینی استفاده کنی.</p>}
     {params?.payment === "failed" && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">پرداخت یا فعال‌سازی کامل نشد. اگر مبلغ از حسابت کم شده، با پشتیبانی تماس بگیر.</p>}
-    {plans?.length ? <section aria-label="پلن‌های دستیار اختصاصی آموزش زبان" className="-mx-4 overflow-x-auto px-4 pb-4 scrollbar-hide snap-x snap-mandatory">
+    {plans?.length ? <section aria-label="پلن‌های دستیار اختصاصی آموزش زبان" className="-mx-4 overflow-x-auto px-4 pb-5 pt-4 scrollbar-hide snap-x snap-mandatory">
       <div className="flex min-w-min items-stretch gap-4">
         {plans.map((p) => {
           const featured = p.recommended;
-          const width = "w-[min(84vw,320px)] shrink-0 snap-center md:w-[calc((100%-2rem)/3)]";
-          const card = <article className={`h-full rounded-[24px] bg-surface p-5 shadow-soft ${featured ? "shadow-[0_12px_36px_rgba(88,91,201,0.16)]" : "border border-line"}`}>
-            <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold">مینی {p.name.replace(/^مینی\s*/u, "")}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
+          const width = "w-[min(92vw,420px)] shrink-0 snap-center md:w-[calc((100%-2rem)/2)]";
+          const card = <article className={`h-full rounded-[24px] bg-surface p-6 shadow-soft ${featured ? "shadow-[0_12px_36px_rgba(88,91,201,0.16)]" : "border border-line"}`}>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><h2 className="min-w-0 text-xl font-bold leading-8">{p.name.startsWith("مینی") ? p.name : `مینی ${p.name}`}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
             <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
             <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
