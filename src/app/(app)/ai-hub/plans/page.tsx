@@ -27,14 +27,27 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
     </section>
     {params?.payment === "success" && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">پرداخت تأیید شد و پلنت فعال شد. حالا می‌تونی برگردی و از مینی استفاده کنی.</p>}
     {params?.payment === "failed" && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">پرداخت یا فعال‌سازی کامل نشد. اگر مبلغ از حسابت کم شده، با پشتیبانی تماس بگیر.</p>}
-    {plans?.length ? <section aria-label="پلن‌های دستیار اختصاصی آموزش زبان" className="grid gap-4 md:grid-cols-3">{plans.map((p) => <article key={p.id} className={`rounded-2xl border bg-surface p-5 shadow-soft ${p.recommended ? "border-violet ring-1 ring-violet/30" : "border-line"}`}>
-      <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold">مینی {p.name.replace(/^مینی\s*/u, "")}</h2>{p.recommended && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
-      <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
-      <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
-      <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
-        <li>تا ۲۰ پیام چت عمومی در روز</li><li>{number(p.conversation_quota)} پیام مکالمهٔ متنی</li><li>{number(p.writing_53_quota)} متن برای سؤال ۵۳</li><li>{number(p.writing_54_quota)} متن برای سؤال ۵۴</li>
-      </ul><MiniPlanPurchaseButton code={p.public_code}/>
-    </article>)}</section> : <p className="rounded-2xl border border-line p-5 text-ink-soft">پلن‌ها هنوز منتشر نشده‌اند. به‌زودی خبرت می‌کنیم.</p>}
+    {plans?.length ? <section aria-label="پلن‌های دستیار اختصاصی آموزش زبان" className="-mx-4 overflow-x-auto px-4 pb-4 scrollbar-hide snap-x snap-mandatory">
+      <div className="flex min-w-min items-stretch gap-4">
+        {plans.map((p) => {
+          const featured = p.recommended;
+          const width = "w-[min(84vw,320px)] shrink-0 snap-center md:w-[calc((100%-2rem)/3)]";
+          const card = <article className={`h-full rounded-[24px] bg-surface p-5 shadow-soft ${featured ? "shadow-[0_12px_36px_rgba(88,91,201,0.16)]" : "border border-line"}`}>
+            <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold">مینی {p.name.replace(/^مینی\s*/u, "")}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
+            <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
+            <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
+            <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
+              <li>تا {number(p.public_chat_quota)} پیام چت عمومی</li><li>{number(p.conversation_quota)} پیام مکالمهٔ متنی</li><li>{number(p.writing_53_quota)} متن برای سؤال ۵۳</li><li>{number(p.writing_54_quota)} متن برای سؤال ۵۴</li>
+            </ul>
+            <MiniPlanPurchaseButton code={p.public_code}/>
+          </article>;
+          return featured
+            ? <div key={p.id} className={`relative ${width} rounded-[27px] bg-gradient-to-br from-pink-400 via-violet-500 to-sky-400 p-[2px]`}><span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-pink-500 via-violet-500 to-blue-500 px-4 py-1 text-[10px] font-bold text-white shadow-sm">پیشنهاد ما برای تو</span>{card}</div>
+            : <div key={p.id} className={width}>{card}</div>;
+        })}
+      </div>
+    </section> : <p className="rounded-2xl border border-line p-5 text-ink-soft">پلن‌ها هنوز منتشر نشده‌اند. به‌زودی خبرت می‌کنیم.</p>}
+    <p className="-mt-4 text-center text-xs text-ink-soft">برای دیدن پلن بعدی، کارت‌ها رو به طرفین بکش.</p>
     <section aria-labelledby="mini-faq" className="space-y-3">
       <h2 id="mini-faq" className="text-xl font-bold">سؤالات متداول</h2>
       <details className="rounded-xl border border-line bg-surface p-4"><summary className="cursor-pointer font-semibold">اعتبار پلن از چه زمانی حساب می‌شود؟</summary><p className="mt-2 text-sm leading-7 text-ink-soft">۳۰ روز از زمانی که پرداخت تأیید و پلن فعال شود. تمدید خودکار نداریم. هر سهمیه فقط برای همان قابلیتی است که روی پلن نوشته شده.</p></details>
