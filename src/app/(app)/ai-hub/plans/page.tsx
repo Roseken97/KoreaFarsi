@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NOINDEX } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "پلن‌های دستیار اختصاصی آموزش زبان", robots: NOINDEX };
+export const metadata: Metadata = { title: "اشتراک دستیار اختصاصی KoreaFarsi", robots: NOINDEX };
 const number = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
 
 export default async function MiniPlansPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -13,10 +13,10 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
   const { data: plans } = await supabaseAdmin()?.from("ai_credit_plans").select("id,name,price,duration_days,public_code,recommended,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota").eq("active", true).eq("published", true).order("sort_order") ?? { data: [] };
   return <main dir="rtl" className="mx-auto min-h-dvh max-w-4xl space-y-6 px-4 py-8">
     <Link href="/ai-hub" className="text-sm text-violet">← برگشت به مینی</Link>
-    <header><h1 className="text-2xl font-bold">پلن‌های دستیار اختصاصی آموزش زبان</h1><p className="mt-2 leading-7 text-ink-soft">با اشتراک مینی، دستیار اختصاصی کوریافارسی برای تمرین و یادگیری زبان کره‌ای در دسترست است. هر پلن ۳۰ روز از زمان فعال‌سازی اعتبار دارد و تمدید خودکار نمی‌شود؛ کیفیت پاسخ‌ها در همهٔ پلن‌ها یکسان است و فقط سهمیه‌ها فرق می‌کنند.</p></header>
+    <header><h1 className="text-2xl font-bold">اشتراک دستیار اختصاصی KoreaFarsi</h1><p className="mt-2 leading-7 text-ink-soft">با اشتراک دستیار اختصاصی KoreaFarsi برای تمرین و یادگیری زبان کره‌ای در دسترست است. هر پلن ۳۰ روز از زمان فعال‌سازی اعتبار دارد و تمدید خودکار نمی‌شود؛ کیفیت پاسخ‌ها در همهٔ پلن‌ها یکسان است و فقط سهمیه‌ها فرق می‌کنند.</p></header>
     <section className="rounded-2xl border border-violet/30 bg-violet/5 p-5"><h2 className="font-bold">اول می‌تونی رایگان امتحانش کنی</h2><p className="mt-2 text-sm leading-7 text-ink-soft">چت عمومی هر روز تا ۲۰ پیام در دسترسه و از سهمیهٔ پلن کم نمی‌شه. با ورود به حسابت، تست یک‌روزهٔ مکالمه و رایتینگ از اولین استفاده شروع می‌شه: ۲ پیام مکالمهٔ متنی، ۱ تصحیح سؤال ۵۳ و ۱ تصحیح سؤال ۵۴. این تست برای هر حساب یک‌بار فعاله.</p></section>
     <section aria-labelledby="mini-capabilities" className="rounded-2xl border border-line bg-surface p-5">
-      <h2 id="mini-capabilities" className="text-lg font-bold">مینی چه کارهایی انجام می‌دهد؟</h2>
+      <h2 id="mini-capabilities" className="text-lg font-bold">دستیار اختصاصی KoreaFarsi چه کارهایی انجام می‌دهد؟</h2>
       <ul className="mt-3 grid gap-2 text-sm leading-7 text-ink-soft sm:grid-cols-2">
         <li>• پاسخ به پرسش‌های عمومی زبان کره‌ای، معنی واژه‌ها و کاربرد جمله‌ها</li>
         <li>• تمرین مکالمهٔ متنی آزاد یا موضوعی به زبان کره‌ای</li>
@@ -27,13 +27,13 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
     </section>
     {params?.payment === "success" && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">پرداخت تأیید شد و پلنت فعال شد. حالا می‌تونی برگردی و از مینی استفاده کنی.</p>}
     {params?.payment === "failed" && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">پرداخت یا فعال‌سازی کامل نشد. اگر مبلغ از حسابت کم شده، با پشتیبانی تماس بگیر.</p>}
-    {plans?.length ? <section aria-label="پلن‌های دستیار اختصاصی آموزش زبان" className="-mx-4 overflow-x-auto px-4 pb-5 pt-4 scrollbar-hide snap-x snap-mandatory">
+    {plans?.length ? <section aria-label="اشتراک دستیار اختصاصی KoreaFarsi" className="-mx-4 overflow-x-auto px-4 pb-5 pt-4 scrollbar-hide snap-x snap-mandatory">
       <div className="flex min-w-min items-stretch gap-4">
         {plans.map((p) => {
           const featured = p.recommended;
           const width = "w-[min(92vw,420px)] shrink-0 snap-center md:w-[calc((100%-2rem)/2)]";
           const card = <article className={`h-full rounded-[24px] bg-surface p-6 shadow-soft ${featured ? "shadow-[0_12px_36px_rgba(88,91,201,0.16)]" : "border border-line"}`}>
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><h2 className="min-w-0 text-xl font-bold leading-8">{p.name.startsWith("مینی") ? p.name : `مینی ${p.name}`}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><h2 className="min-w-0 text-xl font-bold leading-8">{p.name.replace(/^مینی\\s*/u, "")}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
             <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
             <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
