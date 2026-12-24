@@ -22,7 +22,7 @@ export function MiniPlansStoreSection({ plans, locale }: { plans: StoreMiniPlan[
     <section dir={fa ? "rtl" : "ltr"} aria-labelledby="mini-store-plans" className="mb-8 rounded-[28px] border border-line bg-white px-4 py-7 shadow-soft sm:px-7 sm:py-9">
       <header className="mx-auto max-w-2xl text-center">
         <span className="inline-flex rounded-full bg-violet/10 px-3 py-1 text-[11px] font-bold tracking-wide text-violet">{fa ? "دستیار اختصاصی آموزش" : "LEARNING ASSISTANT"}</span>
-        <h2 id="mini-store-plans" className="mt-3 font-display text-2xl font-bold">{fa ? "پلن‌های مینی" : "Mini plans"}</h2>
+        <h2 id="mini-store-plans" className="mt-3 font-display text-2xl font-bold">{fa ? "اشتراک دستیار اختصاصی KoreaFarsi" : "Mini plans"}</h2>
         <p className="mt-2 text-sm leading-6 text-ink-soft">{fa ? "پلن مناسب تمرینت رو انتخاب کن؛ مکالمه و تصحیح رایتینگ با سهمیه‌های جدا." : "Choose a plan for conversation and writing practice, each with its own quota."}</p>
       </header>
 
@@ -34,7 +34,7 @@ export function MiniPlansStoreSection({ plans, locale }: { plans: StoreMiniPlan[
               const width = "w-[min(92vw,420px)] shrink-0 snap-center md:w-[calc((100%-2rem)/2)]";
               const card = (
                 <article className={`h-full rounded-[24px] bg-white p-6 ${featured ? "shadow-[0_12px_36px_rgba(88,91,201,0.16)]" : "border border-slate-200 shadow-[0_8px_24px_rgba(30,41,59,0.06)]"}`}>
-                  <div className="flex items-center gap-2 text-[11px] font-semibold text-ink-soft"><span aria-hidden="true">✦</span>{fa ? "اشتراک دستیار مینی" : "Mini assistant plan"}</div>
+                  <div className="flex items-center gap-2 text-[11px] font-semibold text-ink-soft"><span aria-hidden="true">✦</span>{fa ? "اشتراک دستیار اختصاصی KoreaFarsi" : "KoreaFarsi AI assistant subscription"}</div>
                   <h3 className="mt-3 text-xl font-extrabold leading-8">{plan.name}</h3>
                   <p className="mt-1 text-xs text-ink-soft">{fa ? "۳۰ روز استفاده، بدون تمدید خودکار" : "30 days, no automatic renewal"}</p>
                   <div className="mt-5 flex items-end gap-1.5">
