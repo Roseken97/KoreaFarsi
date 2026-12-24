@@ -33,7 +33,7 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
           const featured = p.recommended;
           const width = "w-[min(92vw,420px)] shrink-0 snap-center md:w-[calc((100%-2rem)/2)]";
           const card = <article className={`h-full rounded-[24px] bg-surface p-6 shadow-soft ${featured ? "shadow-[0_12px_36px_rgba(88,91,201,0.16)]" : "border border-line"}`}>
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><h2 className="min-w-0 text-xl font-bold leading-8">{p.name.replace(/^مینی\\s*/u, "")}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><h2 className="min-w-0 text-xl font-bold leading-8">{p.name.replace(/^مینی\s*/u, "")}</h2>{featured && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
             <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
             <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
