@@ -29,7 +29,7 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
     {params?.payment === "success" && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-800">پرداخت تأیید شد و پلنت فعال شد. حالا می‌تونی برگردی و از مینی استفاده کنی.</p>}
     {params?.payment === "failed" && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-800">پرداخت یا فعال‌سازی کامل نشد. اگر مبلغ از حسابت کم شده، با پشتیبانی تماس بگیر.</p>}
     {plans?.length ? <section aria-label="اشتراک دستیار اختصاصی KoreaFarsi" className="grid gap-4 md:grid-cols-3">{plans.map((p) => <article key={p.id} className={`rounded-2xl border bg-surface p-5 shadow-soft ${p.recommended ? "border-violet ring-1 ring-violet/30" : "border-line"}`}>
-      <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold">مینی {p.name.replace(/^مینی\s*/u, "")}</h2>{p.recommended && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
+      <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold">{p.name.replace(/^مینی\s*/u, "")}</h2>{p.recommended && <span className="shrink-0 rounded-full bg-violet/10 px-2.5 py-1 text-xs font-semibold text-violet">پیشنهادی</span>}</div>
       <p className="mt-3 text-2xl font-bold">{number(Number(p.price))} <span className="text-sm font-normal text-ink-soft">تومان</span></p>
       <p className="mt-1 text-sm text-ink-soft">{number(p.duration_days)} روز · بدون تمدید خودکار</p>
       <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm leading-6">
