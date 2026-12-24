@@ -889,6 +889,7 @@ function PartRow({
         <div className="grid min-w-0 flex-1 gap-1.5 sm:grid-cols-2">
           <input value={part.title} onChange={(e) => onChange({ title: e.target.value })} placeholder="Part title (Persian)" maxLength={120} dir="auto" className={`${inputClass} min-w-0`} aria-label={`Persian title of part ${index + 1}`} />
           <input value={part.title_en ?? ""} onChange={(e) => onChange({ title_en: e.target.value })} placeholder="Part title (English)" maxLength={120} dir="ltr" className={`${inputClass} min-w-0`} aria-label={`English title of part ${index + 1}`} />
+        <textarea value={part.description ?? ""} onChange={(e) => onChange({ description: e.target.value })} placeholder="نکته یا توضیح این بخش (اختیاری)" maxLength={2000} rows={2} dir="auto" className={`${inputClass} min-w-0 sm:col-span-2`} aria-label={`Description of part ${index + 1}`} />
         </div>
         <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move up" className="px-1 text-ink-soft disabled:opacity-30">
           ↑
