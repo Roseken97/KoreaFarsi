@@ -248,6 +248,7 @@ export async function saveLesson(input: LessonInput): Promise<AdminResult> {
         id: p.id || crypto.randomUUID(),
         title: p.title.trim().slice(0, 120),
         title_en: (p.title_en ?? "").trim().slice(0, 120) || null,
+        description: (p.description ?? "").trim().slice(0, 2000) || null,
         file_path: p.file_path,
         duration_seconds: validSeconds(p.duration_seconds),
       })),
