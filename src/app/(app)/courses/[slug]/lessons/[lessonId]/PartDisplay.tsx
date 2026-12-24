@@ -49,6 +49,7 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
         <div className={frame}>
           <Notice>{t.partEmpty}</Notice>
         </div>
+        {part.description?.trim() && <p className="mt-3 rounded-xl bg-sage-soft px-4 py-3 text-sm leading-7 text-ink-soft whitespace-pre-line" dir="auto">{part.description}</p>}
         {next}
       </div>
     );
@@ -98,6 +99,7 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
           {t.partOpen}
         </a>
       )}
+      {part.description?.trim() && <p className="mt-3 rounded-xl bg-sage-soft px-4 py-3 text-sm leading-7 text-ink-soft whitespace-pre-line" dir="auto">{part.description}</p>}
       {kind !== "video" && kind !== "audio" && next}
     </div>
   );
