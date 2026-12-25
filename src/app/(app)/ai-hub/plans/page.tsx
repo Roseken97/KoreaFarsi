@@ -12,7 +12,7 @@ export default async function MiniPlansPage({ searchParams }: { searchParams: Pr
   const params = await searchParams;
   const { data: plans } = await supabaseAdmin()?.from("ai_credit_plans").select("id,name,price,duration_days,public_code,recommended,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota").eq("active", true).eq("published", true).order("sort_order") ?? { data: [] };
   return <main dir="rtl" className="mx-auto min-h-dvh max-w-4xl space-y-6 px-4 py-8">
-    <Link href="/ai-hub" className="text-sm text-violet">← برگشت به مینی</Link>
+    <div className="flex items-center justify-between gap-3"><Link href="/ai-hub" className="text-sm text-violet">← برگشت به مینی</Link><Link href="/ai-hub/profile" className="text-sm font-semibold text-violet">پروفایل اشتراک</Link></div>
     <header><h1 className="text-2xl font-bold">اشتراک دستیار اختصاصی KoreaFarsi</h1><p className="mt-2 leading-7 text-ink-soft">با اشتراک دستیار اختصاصی KoreaFarsi برای تمرین و یادگیری زبان کره‌ای در دسترست است. هر پلن ۳۰ روز از زمان فعال‌سازی اعتبار دارد و تمدید خودکار نمی‌شود؛ کیفیت پاسخ‌ها در همهٔ پلن‌ها یکسان است و فقط سهمیه‌ها فرق می‌کنند.</p></header>
     <section className="rounded-2xl border border-violet/30 bg-violet/5 p-5"><h2 className="font-bold">اول می‌تونی رایگان امتحانش کنی</h2><p className="mt-2 text-sm leading-7 text-ink-soft">چت عمومی هر روز تا ۲۰ پیام در دسترسه و از سهمیهٔ پلن کم نمی‌شه. با ورود به حسابت، تست یک‌روزهٔ مکالمه و رایتینگ از اولین استفاده شروع می‌شه: ۲ پیام مکالمهٔ متنی، ۱ تصحیح سؤال ۵۳ و ۱ تصحیح سؤال ۵۴. این تست برای هر حساب یک‌بار فعاله.</p></section>
     <section aria-labelledby="mini-capabilities" className="rounded-2xl border border-line bg-surface p-5">
