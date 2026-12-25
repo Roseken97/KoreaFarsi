@@ -101,10 +101,11 @@ async function requestPayment(req, res) {
   try {
     if (selectedGateway === "payping") {
       const returnUrl = (process.env.PAYPING_RETURN_URL || "https://pay.koreafarsi.ir/payments/payping/callback").trim();
+      const payerIdentity = String(user.email || user.user_metadata?.phone || "").trim();
       const result = await payping("", {
         amount: amountToman,
         returnUrl,
-        payerIdentity: user.email || String(user.user_metadata?.phone || order.id),
+        ...(payerIdentity ? { payerIdentity } : {}),
         payerName: String(user.user_metadata?.full_name || "").slice(0, 100),
         description,
         clientRefId: order.id,
@@ -197,6 +198,25 @@ async function paypingCallback(req, res) {
     if (verified.status !== 200 && !alreadyVerified) {
       console.error("[payment] PayPing verification pending/failed:", verified.status);
       return res.writeHead(302, { location: `${appUrl}/shop/payment/failed?reason=verification` }).end();
+    }
+    if (verified.status === 200) {
+      const confirmed = verified.data && typeof verified.data === "object" ? verified.data : {};
+      const confirmedCode = String(confirmed.code ?? confirmed.paymentCode ?? "");
+      const matchesOrder =
+        String(confirmed.clientRefId ?? "") === order.id &&
+        confirmedCode === paymentCode &&
+        String(confirmed.paymentRefId ?? "") === paymentRefId &&
+        Number(confirmed.amount) === Number(order.amount_toman);
+      if (!matchesOrder) {
+        console.error("[payment] PayPing verification response did not match order:", {
+          orderId: order.id,
+          hasClientRefId: Boolean(confirmed.clientRefId),
+          hasCode: Boolean(confirmedCode),
+          hasPaymentRefId: Boolean(confirmed.paymentRefId),
+          amountMatches: Number(confirmed.amount) === Number(order.amount_toman),
+        });
+        return res.writeHead(302, { location: `${appUrl}/shop/payment/failed?reason=verification` }).end();
+      }
     }
     refId = String(verified.data?.paymentRefId || paymentRefId);
     const { error } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
