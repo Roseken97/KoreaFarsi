@@ -28,7 +28,7 @@ const COPY = {
     speak: ["مکالمه", "تمرین مکالمه در موقعیت‌های واقعی"],
     listen: ["شنیداری", "تقویت مهارت شنیداری"],
     writing: ["اصلاح رایتینگ", "متنت رو بفرست و نمره و پیشنهاد اصلاح بگیر"],
-    nav: { profile: "حساب من" },
+    nav: { profile: "پروفایل دستیار" },
   },
   en: {
     chat: ["General chat", "Ask the assistant a question"],
@@ -37,7 +37,7 @@ const COPY = {
     speak: ["Conversation", "Practise real-life conversations"],
     listen: ["Listening", "Build your listening skills"],
     writing: ["Writing feedback", "Submit a text for a score and corrections"],
-    nav: { profile: "My account" },
+    nav: { profile: "Assistant profile" },
   },
 } as const;
 
@@ -124,7 +124,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
               <BellIcon width={19} height={19} />
               {unread && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#ff5fb8] shadow-[0_0_6px_#ff5fb8]" />}
             </GlassButton>
-            <GlassButton href="/account" label={c.nav.profile}>
+            <GlassButton href="/ai-hub/profile" label={c.nav.profile}>
               <AccountIcon width={19} height={19} />
             </GlassButton>
             {/* No tab bar in the AI section: this is the way back to the app's home. */}
@@ -215,7 +215,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   );
 }
 
-function GlassButton({ href, label, children }: { href: "/account/help/guide" | "/notifications" | "/account" | "/home"; label: string; children: ReactNode }) {
+function GlassButton({ href, label, children }: { href: "/account/help/guide" | "/notifications" | "/account" | "/ai-hub/profile" | "/home"; label: string; children: ReactNode }) {
   return (
     <Link
       href={href}
