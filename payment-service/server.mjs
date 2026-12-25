@@ -18,8 +18,23 @@ if (selectedGateway === "payping" && !paypingToken) throw new Error("PAYPING_TOK
 if (selectedGateway === "zarinpal" && !merchantId) throw new Error("ZARINPAL_MERCHANT_ID is required when PAYMENT_GATEWAY=zarinpal");
 const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
-const headers = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": process.env.CORS_ORIGIN || "https://koreafarsi.ir", "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, GET, OPTIONS" };
-function send(res, code, value) { res.writeHead(code, headers); res.end(JSON.stringify(value)); }
+const allowedOrigins = new Set([
+  ...(process.env.CORS_ORIGIN || "").split(","),
+  "https://app.koreafarsi.ir",
+  "https://koreafarsi.ir",
+  "https://www.koreafarsi.ir",
+].map((origin) => origin.trim()).filter(Boolean));
+function send(res, code, value, req) {
+  const origin = String(req?.headers?.origin || "");
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-headers": "content-type, authorization",
+    "access-control-allow-methods": "POST, GET, OPTIONS",
+    ...(allowedOrigins.has(origin) ? { "access-control-allow-origin": origin, vary: "Origin" } : {}),
+  };
+  res.writeHead(code, headers);
+  res.end(JSON.stringify(value));
+}
 async function body(req) {
   let raw = "";
   for await (const chunk of req) { raw += chunk; if (raw.length > 20000) throw new Error("body too large"); }
@@ -76,19 +91,19 @@ async function issueLicenceForPayment(order) {
 }
 async function requestPayment(req, res) {
   const user = await userFrom(req);
-  if (!user) return send(res, 401, { error: "login_required" });
+  if (!user) return send(res, 401, { error: "login_required" }, req);
   const { productId, planCode } = await body(req);
   let product = null; let amountToman = 0; let description = ""; let orderMetadata = {};
   if (typeof planCode === "string") {
     const { data, error } = await admin.from("ai_credit_plans").select("id,name,price,duration_days,active,published,public_code").eq("public_code", planCode).maybeSingle();
-    if (error || !data || !data.active || !data.published || data.price <= 0) return send(res, 400, { error: "plan_unavailable" });
+    if (error || !data || !data.active || !data.published || data.price <= 0) return send(res, 400, { error: "plan_unavailable" }, req);
     amountToman = Math.floor(Number(data.price));
     description = `KoreaFarsi Mini Plus: ${data.name}`.slice(0, 250);
     orderMetadata = { kind: "mini_plus", plan_code: data.public_code, plan_name: data.name };
   } else {
-    if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" });
+    if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
     const { data, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
-    if (error || !data || !data.is_available || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" });
+    if (error || !data || !data.is_available || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" }, req);
     product = data; amountToman = Math.floor(Number(data.price));
     description = `KoreaFarsi: ${data.title}`.slice(0, 250);
     orderMetadata = { slug: data.slug, category: data.category };
@@ -97,7 +112,7 @@ async function requestPayment(req, res) {
     user_id: user.id, product_id: product?.id ?? null, amount_toman: amountToman,
     amount_rial: amountToman * 10, gateway: selectedGateway, metadata: orderMetadata,
   }).select("id").single();
-  if (insertError) { console.error("[payment] order create:", insertError.message); return send(res, 500, { error: "order_create_failed" }); }
+  if (insertError) { console.error("[payment] order create:", insertError.message); return send(res, 500, { error: "order_create_failed" }, req); }
   try {
     if (selectedGateway === "payping") {
       const returnUrl = (process.env.PAYPING_RETURN_URL || "https://pay.koreafarsi.ir/payments/payping/callback").trim();
@@ -121,7 +136,7 @@ async function requestPayment(req, res) {
       }
       const { error } = await admin.from("payment_orders").update({ authority: String(paymentCode) }).eq("id", order.id).eq("status", "pending");
       if (error) throw error;
-      return send(res, 200, { paymentUrl });
+      return send(res, 200, { paymentUrl }, req);
     }
     const callbackUrl = process.env.PAYMENT_CALLBACK_URL || "https://pay.koreafarsi.ir/payments/callback";
     const result = await zarin("request", { amount: amountToman * 10, currency: "IRR", description, callback_url: `${callbackUrl}?order_id=${order.id}`, metadata: { email: user.email } });
@@ -129,11 +144,11 @@ async function requestPayment(req, res) {
     if (!authority) throw new Error("gateway did not return authority");
     const { error } = await admin.from("payment_orders").update({ authority }).eq("id", order.id).eq("status", "pending");
     if (error) throw error;
-    return send(res, 200, { paymentUrl: `${zarinStartPay}${authority}` });
+    return send(res, 200, { paymentUrl: `${zarinStartPay}${authority}` }, req);
   } catch (error) {
     console.error("[payment] gateway request:", error.message);
     await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id).eq("status", "pending");
-    return send(res, 502, { error: "gateway_unavailable" });
+    return send(res, 502, { error: "gateway_unavailable" }, req);
   }
 }
 async function completePaidOrder(order, refId, res) {
@@ -231,15 +246,15 @@ async function paypingCallback(req, res) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-    if (req.method === "OPTIONS") return send(res, 204, {});
-    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway });
+    if (req.method === "OPTIONS") return send(res, 204, {}, req);
+    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway }, req);
     if (req.method === "POST" && url.pathname === "/payments/request") return requestPayment(req, res);
     if (url.pathname === "/payments/callback" && req.method === "GET") return zarinpalCallback(req, res);
     if (url.pathname === "/payments/payping/callback") return paypingCallback(req, res);
-    return send(res, 404, { error: "not_found" });
+    return send(res, 404, { error: "not_found" }, req);
   } catch (error) {
     console.error("[payment] request error:", error.message);
-    if (!res.headersSent) send(res, 500, { error: "internal_error" });
+    if (!res.headersSent) send(res, 500, { error: "internal_error" }, req);
   }
 });
 server.listen(port, "127.0.0.1", () => console.log(`payment service listening on ${port}; gateway=${selectedGateway}`));
