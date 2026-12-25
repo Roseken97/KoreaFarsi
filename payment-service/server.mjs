@@ -7,15 +7,18 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const paypingToken = process.env.PAYPING_TOKEN;
 const selectedGateway = (process.env.PAYMENT_GATEWAY || (paypingToken ? "payping" : "zarinpal")).toLowerCase();
 const merchantId = process.env.ZARINPAL_MERCHANT_ID;
+const zibalMerchant = process.env.ZIBAL_MERCHANT;
 const appUrl = (process.env.APP_URL || "https://koreafarsi.ir").replace(/\/$/, "");
 const mode = process.env.ZARINPAL_MODE === "sandbox" ? "sandbox" : "production";
 const zarinApi = mode === "sandbox" ? "https://sandbox.zarinpal.com/pg/v4/payment" : "https://payment.zarinpal.com/pg/v4/payment";
 const zarinStartPay = mode === "sandbox" ? "https://sandbox.zarinpal.com/pg/StartPay/" : "https://www.zarinpal.com/pg/StartPay/";
 const paypingApi = "https://api.payping.ir/v3/pay";
+const zibalApi = "https://gateway.zibal.ir/v1";
 if (!supabaseUrl || !serviceKey) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
-if (!["payping", "zarinpal"].includes(selectedGateway)) throw new Error("PAYMENT_GATEWAY must be payping or zarinpal");
+if (!["payping", "zarinpal", "zibal"].includes(selectedGateway)) throw new Error("PAYMENT_GATEWAY must be payping, zarinpal, or zibal");
 if (selectedGateway === "payping" && !paypingToken) throw new Error("PAYPING_TOKEN is required when PAYMENT_GATEWAY=payping");
 if (selectedGateway === "zarinpal" && !merchantId) throw new Error("ZARINPAL_MERCHANT_ID is required when PAYMENT_GATEWAY=zarinpal");
+if (selectedGateway === "zibal" && !zibalMerchant) throw new Error("ZIBAL_MERCHANT is required when PAYMENT_GATEWAY=zibal");
 const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
 const allowedOrigins = new Set([
@@ -52,6 +55,12 @@ async function zarin(path, payload) {
   const response = await fetch(`${zarinApi}/${path}.json`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ merchant_id: merchantId, ...payload }) });
   if (!response.ok) throw new Error(`gateway http ${response.status}`);
   return response.json();
+}
+async function zibal(path, payload) {
+  const response = await fetch(`${zibalApi}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ merchant: zibalMerchant, ...payload }) });
+  let data = null;
+  try { data = await response.json(); } catch {}
+  return { status: response.status, data };
 }
 async function payping(path, payload) {
   const response = await fetch(`https://api.payping.ir/v3/pay${path}`, {
@@ -138,6 +147,24 @@ async function requestPayment(req, res) {
       if (error) throw error;
       return send(res, 200, { paymentUrl }, req);
     }
+    if (selectedGateway === "zibal") {
+      const callbackUrl = (process.env.ZIBAL_CALLBACK_URL || "https://pay.koreafarsi.ir/payments/zibal/callback").trim();
+      const result = await zibal("request", {
+        amount: amountToman * 10,
+        callbackUrl: `${callbackUrl}?order_id=${encodeURIComponent(order.id)}`,
+        description,
+        orderId: order.id,
+        ...(user.user_metadata?.phone ? { mobile: String(user.user_metadata.phone).replace(/\\D/g, "").slice(-11) } : {}),
+      });
+      const trackId = result.data?.trackId;
+      if (result.status !== 200 || Number(result.data?.result) !== 100 || !trackId) {
+        const msg = String(result.data?.message || "").replace(/[\\r\\n]+/g, " ").slice(0, 240);
+        throw new Error(`zibal create failed: HTTP ${result.status} result=${result.data?.result ?? "unknown"}${msg ? ` message=${msg}` : ""}`);
+      }
+      const { error } = await admin.from("payment_orders").update({ authority: String(trackId) }).eq("id", order.id).eq("status", "pending");
+      if (error) throw error;
+      return send(res, 200, { paymentUrl: `https://gateway.zibal.ir/start/${encodeURIComponent(trackId)}` }, req);
+    }
     const callbackUrl = process.env.PAYMENT_CALLBACK_URL || "https://pay.koreafarsi.ir/payments/callback";
     const result = await zarin("request", { amount: amountToman * 10, currency: "IRR", description, callback_url: `${callbackUrl}?order_id=${order.id}`, metadata: { email: user.email } });
     const authority = result?.data?.authority;
@@ -185,6 +212,37 @@ async function zarinpalCallback(req, res) {
     refId = String(result.data.ref_id || "");
     const { error } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
     if (error) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+    order.status = "paid";
+  }
+  return completePaidOrder(order, refId, res);
+}
+async function zibalCallback(req, res) {
+  if (req.method !== "GET" && req.method !== "POST") return res.writeHead(405, { allow: "GET, POST" }).end();
+  const callback = req.method === "POST" ? await body(req) : Object.fromEntries(new URL(req.url, `http://${req.headers.host}`).searchParams);
+  const orderId = String(callback.order_id || callback.orderId || "");
+  const trackId = String(callback.trackId || "");
+  if (String(callback.success) !== "1" || !trackId || !orderId) return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end();
+  const { data: order } = await admin.from("payment_orders").select("*").eq("id", orderId).eq("authority", trackId).eq("gateway", "zibal").maybeSingle();
+  if (!order) return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end();
+  let refId = order.ref_id || trackId;
+  if (order.status !== "paid") {
+    const verified = await zibal("verify", { trackId: Number(trackId) || trackId });
+    if (verified.status !== 200 || ![100, 201].includes(Number(verified.data?.result))) {
+      console.error("[payment] Zibal verification failed:", verified.status, verified.data?.result);
+      return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed&reason=verification` }).end();
+    }
+    const verifiedOrderId = String(verified.data?.orderId || "");
+    const verifiedAmount = Number(verified.data?.amount);
+    if ((verifiedOrderId && verifiedOrderId !== order.id) || (Number.isFinite(verifiedAmount) && verifiedAmount !== Number(order.amount_rial))) {
+      console.error("[payment] Zibal verification response did not match order:", order.id);
+      return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed&reason=verification` }).end();
+    }
+    refId = String(verified.data?.refNumber || trackId);
+    const { error } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
+    if (error) {
+      const { data: current } = await admin.from("payment_orders").select("status").eq("id", order.id).maybeSingle();
+      if (current?.status !== "paid") return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end();
+    }
     order.status = "paid";
   }
   return completePaidOrder(order, refId, res);
@@ -250,6 +308,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway }, req);
     if (req.method === "POST" && url.pathname === "/payments/request") return requestPayment(req, res);
     if (url.pathname === "/payments/callback" && req.method === "GET") return zarinpalCallback(req, res);
+    if (url.pathname === "/payments/zibal/callback") return zibalCallback(req, res);
     if (url.pathname === "/payments/payping/callback") return paypingCallback(req, res);
     return send(res, 404, { error: "not_found" }, req);
   } catch (error) {
