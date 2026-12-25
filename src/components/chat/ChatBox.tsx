@@ -546,7 +546,7 @@ export function ChatBox({
           <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] rtl:bg-[linear-gradient(260deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)]" />
           <div className="relative flex items-center gap-3 px-4 pt-5">
             {back}
-            <CompanionAvatar size={54} ring />
+            <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={54} ring /></Link>
             <div className="min-w-0 flex-1 text-white">
               <h1 className="truncate font-display text-[19px] leading-tight font-extrabold">
                 {title ?? "KoreaFarsi AI Chat"}
@@ -565,7 +565,7 @@ export function ChatBox({
               </p>
               {subtitle && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
             </div>
-            {menu}
+            {mode === "ask" ? <span className="size-11 shrink-0" aria-hidden="true" /> : menu}
           </div>
         </header>
       )}
