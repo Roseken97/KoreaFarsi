@@ -17,7 +17,7 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
         <span className="shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-teal-deep">{en ? "Paid" : "پرداخت‌شده"}</span>
       </div>
     </div>
-    <div className={`relative border-t-2 border-dashed px-5 py-5 ${assistant ? "border-[#c9b9e8] bg-[#f7f3ff]" : "border-[#efbfd2] bg-[#fff5f8]"}`}>
+    <div className={`relative border-t-2 border-dashed px-5 py-5 before:absolute before:-start-3 before:-top-3 before:size-6 before:rounded-full before:border before:border-line before:bg-white after:absolute after:-end-3 after:-top-3 after:size-6 after:rounded-full after:border after:border-line after:bg-white ${assistant ? "border-[#c9b9e8] bg-[#f7f3ff]" : "border-[#efbfd2] bg-[#fff5f8]"}`}>
     <dl className="grid grid-cols-2 gap-3 text-sm">
       <div><dt className="text-ink-soft">{en ? "Amount" : "مبلغ"}</dt><dd className="mt-1 font-bold">{n.format(receipt.amountToman)} {en ? "Toman" : "تومان"}</dd></div>
       <div><dt className="text-ink-soft">{en ? "Date" : "تاریخ پرداخت"}</dt><dd className="mt-1 font-semibold">{paid}</dd></div>
