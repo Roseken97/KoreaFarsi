@@ -10,9 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** AI Hub → Chat: questions answered from KoreaFarsi's own sources. The free Korean conversation lives under Speaking. */
 export default async function AiHubChatPage() {
+  const { locale } = await getMessages();
   return (
     <div className="animate-fade-up mx-auto max-w-2xl">
-      <ChatBox mode="ask" title="KoreaFarsi AI Chat" />
+      <ChatBox mode="ask" title={locale === "en" ? "General chat" : "چت عمومی"} />
     </div>
   );
 }

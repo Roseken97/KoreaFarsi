@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SKILL_ICONS } from "@/lib/courses/skillIcons";
 import { ChevronIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
 import type { CourseResource, CourseReview } from "@/lib/courses/types";
@@ -60,7 +61,11 @@ export function CourseDetailTabs({
               )}
             </section>
 
-            <section className="mt-4 rounded-[20px] border border-line bg-white p-3.5">
+            {course.skills?.length > 0 && <section className="mt-4 rounded-[20px] border border-line bg-white p-3.5">
+                <h2 className="font-display text-lg font-semibold">{locale === "en" ? "Course features" : "ویژگی‌های دوره"}</h2>
+                <div className="mt-3 grid grid-cols-2 gap-2">{course.skills.map((skill,i)=>{const Icon=SKILL_ICONS[skill.icon];return <div key={i} className="flex items-center gap-2 rounded-[15px] border border-line bg-[#fbfaff] p-2 text-xs"><span className="grid size-8 shrink-0 place-items-center rounded-xl bg-indigo-soft text-indigo-deep">{Icon && <Icon width={17} height={17}/>}</span><span>{locale==="en"?skill.title_en||skill.title:skill.title}</span></div>})}</div>
+              </section>}
+              <section className="mt-4 rounded-[20px] border border-line bg-white p-3.5">
               <h2 className="font-display text-lg font-semibold">{t.detail.resourcesTitle}</h2>
               <ResourcesTab resources={resources} locale={locale} />
             </section>

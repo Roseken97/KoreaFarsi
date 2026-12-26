@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { ArrowForwardIcon, BookmarkIcon, BowlIcon, ChevronIcon, GlobeIcon, LanternIcon, MusicIcon, PodcastMicIcon, SparkleIcon } from "@/components/icons";
@@ -75,6 +76,11 @@ export function KoreaLifeBrowser({ posts, images, videos }: { posts: KoreaLifePo
             </MotionSurface>
           );
         })}
+        <article className="relative flex min-h-[156px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#e9e1f3] bg-[linear-gradient(140deg,#f8e9f1,#e8e1fa)] p-3 shadow-[0_8px_19px_#8c73ae16]" aria-disabled="true">
+          <span className="flex items-start justify-between"><span className="grid size-7 place-items-center rounded-xl bg-white/70 text-indigo-deep"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span className="rounded-full bg-white/70 px-2 py-1 text-[10px] text-ink-soft">{locale === "en" ? "Coming soon" : "به‌زودی"}</span></span>
+          <Image src="/ui-refresh/haru-drama.svg" width={200} height={130} alt="" className="mx-auto h-[70px] w-auto"/>
+          <span><span lang="ko" className="block text-xs text-ink-soft">드라마</span><span className="font-display text-[15px] font-semibold">{locale==="en"?"K-Drama":"کی‌دراما"}</span></span>
+        </article>
       </div>
 
       {filtered.length === 0 ? (
