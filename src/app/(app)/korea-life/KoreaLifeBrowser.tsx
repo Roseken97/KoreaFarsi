@@ -47,42 +47,31 @@ export function KoreaLifeBrowser({ posts, images, videos }: { posts: KoreaLifePo
               href={c === "music" || c === "podcast" || c === "food" || c === "travel" || c === "culture" || c === "life" || c === "story" ? `/korea-life/${c}` : undefined}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
-              className={`card-grain group @container relative flex min-h-48 cursor-pointer flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 transition ${MESH_SHADOW[mesh]} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
+              className={`card-grain group @container relative flex h-[154px] cursor-pointer flex-col justify-between overflow-hidden rounded-[23px] transition ${MESH_SHADOW[mesh]} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
             >
               {photo || video ? <CoverMedia image={photo} video={video} sizes="220px" className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" /> : null}
-              <span className="relative flex items-start justify-between">
-                <span className={`grid size-9 place-items-center rounded-xl bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] ${text}`}>
-                  <Icon width={18} height={18} />
-                </span>
-                <span className={`grid size-9 place-items-center rounded-full bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] transition-transform duration-300 group-hover:translate-x-0.5 ${text} rtl:group-hover:-translate-x-0.5`}>
-                  <ArrowForwardIcon width={16} height={16} />
-                </span>
+              <span className="relative flex h-[98px] flex-col items-center justify-start p-2">
+                <span className={`ms-auto grid size-6 place-items-center rounded-full bg-white/65 ${text}`}><Icon width={14} height={14} /></span>
+                {!photo && !video && <Art className="absolute inset-x-3 bottom-0 mx-auto h-[75px] w-[80%] drop-shadow-[0_8px_12px_rgb(30_35_64/0.16)] transition-transform duration-500 group-hover:-translate-y-1" />}
               </span>
-
-              {!photo && !video && <Art className="relative -mt-3 h-24 w-full drop-shadow-[0_10px_16px_rgb(30_35_64/0.18)] transition-transform duration-500 group-hover:-translate-y-1" />}
-
-              <span className="relative flex items-end justify-between gap-2">
+              <span className="relative flex min-h-[56px] items-center justify-between gap-2 rounded-t-[18px] bg-white/80 px-2.5 py-1.5">
                 <span className="min-w-0">
-                  <span lang="ko" className={`block text-xs leading-none font-semibold tracking-wide ${text} opacity-85`} aria-hidden="true">
-                    {ko}
-                  </span>
-                  <span className={`mt-1.5 block font-display text-base leading-tight font-semibold ${text}`}>{t.categories[c]}</span>
+                  <span className={`block font-display text-[13px] leading-tight font-bold ${text}`}>{t.categories[c]}</span>
+                  <span lang="ko" dir="ltr" className={`mt-1 block text-[9px] leading-none ${text} opacity-75`} aria-hidden="true">{ko}</span>
                 </span>
+                <span className={`grid size-6 shrink-0 place-items-center rounded-full bg-white/75 ${text}`}><ArrowForwardIcon width={14} height={14} /></span>
               </span>
             </MotionSurface>
           );
         })}
-        <MotionSurface href="/korea-life/k-drama" hover={false} className="card-grain group relative flex min-h-48 flex-col justify-between overflow-hidden rounded-hero border border-[#ad527e]/15 bg-gradient-to-br from-[#fcebf4] to-[#efc3dd] p-4 shadow-soft transition">
-          <span className="relative flex items-start justify-between text-[#ad527e]">
-            <span className="grid size-9 place-items-center rounded-xl bg-white/60 shadow-soft"><VideoIcon width={18} height={18} /></span>
-            <span className="grid size-9 place-items-center rounded-full bg-white/60 shadow-soft"><ArrowForwardIcon width={16} height={16} /></span>
+        <MotionSurface href="/korea-life/k-drama" hover={false} className="card-grain group relative flex h-[154px] flex-col justify-between overflow-hidden rounded-[23px] border border-[#ad527e]/15 bg-gradient-to-br from-[#fcebf4] to-[#efc3dd] shadow-soft transition">
+          <span className="relative flex h-[98px] flex-col items-center p-2 text-[#ad527e]">
+            <span className="ms-auto grid size-6 place-items-center rounded-full bg-white/65"><VideoIcon width={14} height={14} /></span>
+            <span aria-hidden="true" className="absolute bottom-1 grid h-[65px] w-[80px] -rotate-6 place-items-center rounded-[18px] border-[5px] border-[#9e638b] bg-[#fff7fb] shadow-[0_8px_14px_#8f527f38] transition-transform group-hover:rotate-0"><VideoIcon width={30} height={30} /></span>
           </span>
-          <span aria-hidden="true" className="relative mx-auto grid h-24 w-28 place-items-center rounded-[28px] border-[7px] border-[#9e638b] bg-[#fff7fb] shadow-[0_12px_20px_#8f527f38] -rotate-6 transition-transform group-hover:rotate-0">
-            <VideoIcon width={42} height={42} className="text-[#ad527e]" />
-          </span>
-          <span className="relative min-w-0 text-ink">
-            <span lang="ko" dir="ltr" className="block text-xs font-semibold">한국 드라마</span>
-            <span className="mt-1.5 block font-display text-base font-semibold">K-Drama</span>
+          <span className="relative flex min-h-[56px] items-center justify-between rounded-t-[18px] bg-white/80 px-2.5 py-1.5 text-ink">
+            <span><span className="block font-display text-[13px] font-bold">K-Drama</span><span lang="ko" dir="ltr" className="mt-1 block text-[9px] opacity-75">한국 드라마</span></span>
+            <span className="grid size-6 place-items-center rounded-full bg-white/75 text-[#ad527e]"><ArrowForwardIcon width={14} height={14} /></span>
           </span>
         </MotionSurface>
       </div>
