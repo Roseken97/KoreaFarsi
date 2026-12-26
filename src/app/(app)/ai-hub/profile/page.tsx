@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AccountIcon, ArrowForwardIcon, SparkleIcon } from "@/components/icons";
+import { ArrowForwardIcon, RobotIcon } from "@/components/icons";
 import { Notice } from "@/components/ui/Notice";
 import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
@@ -73,12 +73,9 @@ export default async function AssistantProfilePage() {
     .order("ends_at", { ascending: true });
   const active = (subscriptions ?? []) as Subscription[];
   const ids = active.map((item) => item.id);
-  const [{ data: reservations }, { data: ledger }] = ids.length
-    ? await Promise.all([
-        store.from("ai_quota_reservations").select("subscription_id,capability,status").in("subscription_id", ids).in("status", ["reserved", "committed"]),
-        store.from("ai_credit_ledger").select("subscription_id,total_tokens").in("subscription_id", ids).eq("source", "subscription"),
-      ])
-    : [{ data: [] as { subscription_id: string; capability: string; status: string }[] }, { data: [] as { subscription_id: string; total_tokens: number | string | null }[] }];
+  const { data: reservations } = ids.length
+    ? await store.from("ai_quota_reservations").select("subscription_id,capability,status").in("subscription_id", ids).in("status", ["reserved", "committed"])
+    : { data: [] as { subscription_id: string; capability: string; status: string }[] };
 
   const consumed = new Map<string, Record<Capability, number>>();
   for (const item of reservations ?? []) {
@@ -88,24 +85,18 @@ export default async function AssistantProfilePage() {
     values[item.capability as Capability] += 1;
     consumed.set(key, values);
   }
-  const tokenTotals = new Map<string, number>();
-  for (const row of ledger ?? []) {
-    const key = row.subscription_id as string;
-    tokenTotals.set(key, (tokenTotals.get(key) ?? 0) + Number(row.total_tokens ?? 0));
-  }
   const profileName = profile.name || profile.user.email || (en ? "Your assistant account" : "حساب دستیار شما");
 
   return <main dir={en ? "ltr" : "rtl"} className="animate-fade-up mx-auto min-h-dvh max-w-2xl space-y-5 px-4 py-6">
     <SubPageHeader title={en ? "Assistant profile" : "پروفایل دستیار"} backHref="/ai-hub" backLabel={en ? "Assistant" : "دستیار"} />
-    <section className="overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#17164a,#39358a_58%,#7156cb)] p-5 text-white shadow-soft">
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15"><AccountIcon width={23} height={23} /></span>
+    <section className="overflow-hidden rounded-[20px] border border-line bg-white p-3 text-ink shadow-soft">
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-violet/10 text-violet"><RobotIcon width={23} height={23} /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-white/70">{en ? "KoreaFarsi personal assistant" : "دستیار اختصاصی KoreaFarsi"}</p>
-          <h2 className="mt-1 truncate text-lg font-bold">{profileName}</h2>
-          {profile.user.email && <p className="mt-1 truncate text-xs text-white/70" dir="ltr">{profile.user.email}</p>}
+          <h2 className="truncate text-sm font-bold">{profileName}</h2>
+          {profile.user.email && <p className="mt-1 truncate text-[11px] text-ink-soft" dir="ltr">{profile.user.email}</p>}
         </div>
-        <SparkleIcon width={20} height={20} className="shrink-0 text-[#ffd88a]" />
+        <span className="shrink-0 text-[11px] text-ink-soft">{en ? "User account" : "حساب کاربری"}</span>
       </div>
     </section>
 
@@ -121,11 +112,10 @@ export default async function AssistantProfilePage() {
 
     {active.map((subscription) => {
       const used = consumed.get(subscription.id) ?? { public_chat: 0, conversation: 0, writing_53: 0, writing_54: 0 };
-      const tokenCount = Math.max(Number(subscription.used_tokens ?? 0), tokenTotals.get(subscription.id) ?? 0);
       const endTime = new Date(subscription.ends_at).getTime();
       const daysLeft = Math.max(0, Math.ceil((endTime - new Date(now).getTime()) / 86_400_000));
       const hasMiniQuotas = subscription.public_chat_remaining !== null;
-      return <section key={subscription.id} className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-soft">
+      return <section key={subscription.id} className="space-y-4 rounded-3xl border border-violet/15 bg-[linear-gradient(125deg,#f3ecfb,#fff)] p-4 shadow-soft">
         <header className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs text-ink-soft">{en ? "Active subscription" : "اشتراک فعال"}</p>
@@ -146,17 +136,15 @@ export default async function AssistantProfilePage() {
 
         {hasMiniQuotas ? <div>
           <h3 className="mb-3 font-bold">{en ? "Questions and requests" : "سهمیهٔ سؤال‌ها و درخواست‌ها"}</h3>
-          <div className="space-y-3">
-            {CAPABILITIES.map(({ key, fa, en: english }) => {
+          <div className="grid grid-cols-2 gap-2">
+            {CAPABILITIES.map(({ key, fa, en: english }, index) => {
               const remaining = Math.max(0, Number(subscription[REMAINING[key]] ?? 0));
               const spent = used[key];
               const total = spent + remaining;
               const percent = total > 0 ? Math.min(100, (spent / total) * 100) : 0;
-              return <div key={key} className="rounded-2xl border border-line p-3">
-                <div className="flex items-start justify-between gap-3 text-sm">
-                  <span className="font-medium">{en ? english : fa}</span>
-                  <span className="shrink-0 text-xs text-ink-soft">{en ? "Remaining" : "مانده"}: <b className="text-ink">{number(remaining)}</b></span>
-                </div>
+              return <div key={key} className={`rounded-[20px] border border-line p-3 shadow-soft ${["bg-[#fff1f7]", "bg-[#f3efff]", "bg-[#fff3ec]", "bg-[#f2f7ff]"][index]}`}>
+                <div className="min-h-10 text-[11px] font-bold text-ink">{en ? english : fa}</div>
+                <div className="mt-1 text-[11px] text-ink-soft">{en ? "Remaining" : "باقی‌مانده"}: <b className="text-base text-violet">{number(remaining)}</b><span>/{number(total)}</span></div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={en ? english : fa} aria-valuemin={0} aria-valuemax={total} aria-valuenow={spent}>
                   <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${percent}%` }} />
                 </div>
@@ -166,13 +154,6 @@ export default async function AssistantProfilePage() {
           </div>
         </div> : <Notice>{en ? "This plan uses a token balance rather than per-feature quotas." : "این اشتراک بر اساس موجودی توکن است و سهمیهٔ جداگانه برای هر قابلیت ندارد."}</Notice>}
 
-        <div className="rounded-2xl bg-cream p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-bold">{en ? "AI tokens used" : "توکن مصرف‌شدهٔ هوش مصنوعی"}</h3>
-            <span className="text-lg font-extrabold text-violet">{number(tokenCount)}</span>
-          </div>
-          <p className="mt-1 text-xs leading-5 text-ink-soft">{en ? "The Mini plan is mainly measured by the remaining requests above; it has no separate fixed token cap." : "سهمیهٔ اصلی پلن مینی با تعداد درخواست‌های باقی‌ماندهٔ بالا سنجیده می‌شود و سقف توکن جداگانه‌ای ندارد."}</p>
-        </div>
       </section>;
     })}
 
