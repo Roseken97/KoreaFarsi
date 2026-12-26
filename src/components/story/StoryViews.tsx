@@ -4,19 +4,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { HaruPage,HaruHero,HaruCategories,HaruShelf,HaruGrid,HaruMedia,HaruShortcut } from "@/components/haru-approved/ApprovedHaru";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useMusic } from "@/components/music/MusicProvider";
 import { PauseGlyph, PlayGlyph, Skip15Glyph } from "@/components/music/icons";
-import { BookmarkI, CcI, ExpandI, HeadphonesI, HeartI, ListI, PencilI, SearchI, TrashI } from "@/components/podcast/icons";
-import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle } from "@/components/podcast/parts";
-import { Avatar } from "@/components/ui/Avatar";
+import { BookmarkI, CcI, ExpandI, HeartI, ListI, PencilI, SearchI, TrashI } from "@/components/podcast/icons";
+import { BackButton, CARD, GRAD, PodScreen } from "@/components/podcast/parts";
+
 import type { AvatarKey } from "@/lib/avatars";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import type { LyricLine } from "@/lib/music/types";
 import { formatTime } from "@/lib/music/lyrics";
-import { STORY_CATEGORIES, pageAt, type StoryBook, type StoryCategory, type StoryPage } from "@/lib/story/types";
-import { ArrowI, ClassicI, FlowerI, GearI, NovelI, OpenBookI, SmileI, WaveI } from "./icons";
+import { pageAt, type StoryBook, type StoryCategory, type StoryPage } from "@/lib/story/types";
+import { ArrowI, GearI, WaveI } from "./icons";
 import { useStory, type ReadTheme } from "./StoryProvider";
 
 /* ---------- helpers ---------- */
@@ -26,17 +27,9 @@ const readHref = (id: string) => `/korea-life/story/read/${id}`;
 export const episodeHref = (id: string) => `/korea-life/story/episode/${id}`;
 /** The Persian (or English) title under the Korean one. */
 const subTitle = (b: StoryBook, l: Locale) => (l === "en" ? b.title_en || b.title_fa : b.title_fa || b.title_en);
-const CAT_ICON: Record<"all" | StoryCategory, ReactNode> = {
-  all: <FlowerI size={24} />,
-  novel: <NovelI size={24} />,
-  short: <OpenBookI size={24} />,
-  classic: <ClassicI size={24} />,
-  kids: <SmileI size={24} />,
-};
 
-function Row({ children }: { children: ReactNode }) {
-  return <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">{children}</div>;
-}
+
+
 
 function useFlash() {
   const [toast, setToast] = useState<string | null>(null);
@@ -75,33 +68,7 @@ function Sheet({ open, onClose, title, dark = false, children }: { open: boolean
 /* ---------- cards ---------- */
 
 /** Reference "Featured" card: portrait cover, Korean title, Persian title, chapter count. */
-function BookCard({ b, width }: { b: StoryBook; width?: number }) {
-  const { m, locale } = useI18n();
-  const s = useStory();
-  const n = s.chaptersOf(b.id).length;
-  return (
-    <Link href={bookHref(b.id)} className={`shrink-0 snap-start overflow-hidden ${CARD} ${width ? "" : "w-full"}`} style={width ? { width } : undefined}>
-      <span className="relative block aspect-[3/4] bg-[linear-gradient(150deg,var(--mu-c),var(--mu-t))]">
-        <CoverMedia image={b.cover_url} video={null} sizes={`${width ?? 180}px`} still />
-        {b.is_new && <span className={`absolute start-2 top-2 rounded-full px-2 py-0.5 text-[10.5px] font-bold text-white ${GRAD}`}>NEW</span>}
-      </span>
-      <span className="block px-2.5 pt-2 pb-2.5 text-center">
-        <span lang="ko" className="block truncate text-[15px] font-extrabold">
-          {b.title}
-        </span>
-        {subTitle(b, locale) && (
-          <span className="block truncate text-[12px] text-ink-soft" dir="auto">
-            {subTitle(b, locale)}
-          </span>
-        )}
-        <span className="mt-1 flex items-center justify-center gap-1 text-[11.5px] text-ink-faint">
-          <HeadphonesI size={13} />
-          {m.story.chapters.replace("{n}", formatNumber(n, locale))}
-        </span>
-      </span>
-    </Link>
-  );
-}
+
 
 /** Animated narration bars (book page, mini bar). */
 function Bars({ active, className = "" }: { active: boolean; className?: string }) {
@@ -117,167 +84,28 @@ function Bars({ active, className = "" }: { active: boolean; className?: string 
 
 /* ---------- home ---------- */
 
-export function StoryHome({ avatar, announcements }: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null }; announcements?: ReactNode }) {
-  const { m, locale } = useI18n();
-  const t = m.story;
-  const s = useStory();
-  const router = useRouter();
-  const [cat, setCat] = useState<"all" | StoryCategory>("all");
-  const [query, setQuery] = useState<string | null>(null);
-  const books = s.books.filter((b) => cat === "all" || b.category === cat);
-  const featured = [...books.filter((b) => b.is_featured), ...books.filter((b) => !b.is_featured)].slice(0, 10);
-  const fresh = [...books].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10);
-  const myBooks = s.favorites.map((id) => s.bookById.get(id)).filter((b): b is StoryBook => !!b);
-  const reading = s.progress.map((p) => ({ p, b: s.bookById.get(p.book_id), c: s.chapterById.get(p.chapter_id) })).filter((x) => x.b && x.c).slice(0, 6);
-  const hero = s.books.find((b) => b.is_featured) ?? s.books[0];
-  const chips = (["all", ...STORY_CATEGORIES] as const).map((k) => ({ key: k, label: t.categories[k], icon: CAT_ICON[k] }));
-  const q = (query ?? "").trim().toLowerCase();
-  const hits = q ? s.books.filter((b) => [b.title, b.title_fa, b.title_en, b.author, b.author_fa].some((x) => x?.toLowerCase().includes(q))) : null;
-
-  return (
-    <PodScreen>
-      <header className="mb-4 flex items-center gap-3">
-        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-b))] p-[3px]">
-          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[20px] font-extrabold">{t.title}</p>
-          <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
-        </div>
-        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
-          <SearchI size={20} />
-        </RoundButton>
-        <BackButton href="/korea-life" label={t.back} />
-      </header>
-
-      {query !== null && (
-        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
-      )}
-
-      {hits ? (
-        hits.length ? (
-          <div className="pastel-cycle grid grid-cols-2 gap-3">
-            {hits.map((b) => (
-              <BookCard key={b.id} b={b} />
-            ))}
-          </div>
-        ) : (
-          <p className="py-10 text-center text-sm text-ink-soft">{t.noResults}</p>
-        )
-      ) : (
-        <>
-          <section className="mb-5">
-            {announcements ?? (
-              <div className="relative h-40 overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-deep),var(--mu-t))] text-white shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-deep)_90%,transparent)]">
-                {hero?.cover_url && (
-                  <span className="absolute inset-y-0 end-0 w-[62%]">
-                    <CoverMedia image={hero.cover_url} video={null} sizes="260px" priority />
-                  </span>
-                )}
-                <span className="absolute inset-0 bg-[linear-gradient(90deg,var(--mu-deep)_38%,transparent)] rtl:bg-[linear-gradient(270deg,var(--mu-deep)_38%,transparent)]" />
-                <span className="absolute inset-y-0 start-0 flex w-[68%] flex-col justify-center gap-2 ps-5">
-                  <span className="font-display text-[25px] leading-tight font-extrabold">{t.heroTitle}</span>
-                  <span className="text-[12.5px] leading-5 text-white/85">{t.heroBody}</span>
-                  {hero && (
-                    <button type="button" onClick={() => router.push(bookHref(hero.id))} className="mt-1 flex w-fit items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-ink">
-                      <PlayGlyph size={13} />
-                      {t.startListening}
-                    </button>
-                  )}
-                </span>
-              </div>
-            )}
-          </section>
-
-          <section className="mb-6">
-            <CategoryChips items={chips} active={cat} onChange={(k) => setCat(k as typeof cat)} />
-          </section>
-
-          {reading.length > 0 && (
-            <section className="mb-7">
-              <SectionTitle icon={<HeadphonesI size={22} />} title={t.continueTitle} />
-              <Row>
-                {reading.map(({ p, b, c }) => {
-                  const frac = c!.duration_seconds ? Math.min(1, p.position / c!.duration_seconds) : 0;
-                  return (
-                    <Link key={p.book_id} href={readHref(p.chapter_id)} className={`flex w-[250px] shrink-0 snap-start items-center gap-3 p-2 ${CARD}`}>
-                      <span className="relative h-[72px] w-[54px] shrink-0 overflow-hidden rounded-[12px] bg-(--mu-c)">
-                        <CoverMedia image={b!.cover_url} video={null} sizes="54px" still />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span lang="ko" className="block truncate text-[14.5px] font-extrabold">
-                          {b!.title}
-                        </span>
-                        <span className="block truncate text-[12px] text-ink-soft">{c!.title_fa || t.chapter.replace("{n}", formatNumber(c!.number, locale))}</span>
-                        <span className="mt-2 block h-1 overflow-hidden rounded-full bg-(--mu-d)">
-                          <span className="block h-full rounded-full bg-(--mu-a)" style={{ width: `${frac * 100}%` }} />
-                        </span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </Row>
-            </section>
-          )}
-
-          {featured.length > 0 && (
-            <section className="mb-7">
-              <SectionTitle icon={<FlameIcon />} title={t.featured} href="/korea-life/story/library" seeAll={t.seeAll} />
-              <Row>
-                {featured.map((b) => (
-                  <BookCard key={b.id} b={b} width={148} />
-                ))}
-              </Row>
-            </section>
-          )}
-
-          {fresh.length > 3 && (
-            <section className="mb-7">
-              <SectionTitle icon={<NovelI size={22} />} title={t.newBooks} href="/korea-life/story/library" seeAll={t.seeAll} />
-              <Row>
-                {fresh.map((b) => (
-                  <BookCard key={b.id} b={b} width={148} />
-                ))}
-              </Row>
-            </section>
-          )}
-
-          <section className="mb-7">
-            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myBooks} />
-            {myBooks.length > 0 ? (
-              <Row>
-                {myBooks.map((b) => (
-                  <BookCard key={b.id} b={b} width={148} />
-                ))}
-              </Row>
-            ) : (
-              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{m.shelves.myEmptyBooks}</p>
-            )}
-          </section>
-
-          <Link href="/korea-life/story/library" className="relative flex h-[110px] items-center gap-4 overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,#3a2a22,#5a3d2c)] px-5 text-white shadow-[0_18px_36px_-18px_rgba(40,20,10,0.8)]">
-            <Shelf books={s.books.slice(0, 6)} mini />
-            <span className="relative min-w-0 flex-1">
-              <span className="block font-display text-[19px] font-extrabold">{t.library}</span>
-              <span className="text-[12.5px] text-white/75">{t.chapters.replace("{n}", formatNumber(s.chapters.length, locale))}</span>
-            </span>
-            <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-white/90 text-ink">
-              <ArrowI size={18} className="rtl:-scale-x-100" />
-            </span>
-          </Link>
-
-          {s.books.length === 0 && <p className={`mt-5 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}
-        </>
-      )}
-    </PodScreen>
-  );
+export function StoryHome({announcements}: {name:string|null;avatar:{name:string|null;email:string|null;avatarKey:AvatarKey|null;customAvatarUrl:string|null};announcements?:ReactNode}){
+ const {m,locale}=useI18n();const t=m.story;const s=useStory();const [cat,setCat]=useState<"all"|StoryCategory>("all");const [query,setQuery]=useState<string|null>(null);
+ const books=s.books.filter(b=>cat==="all"||b.category===cat);
+ const featured=[...books.filter(b=>b.is_featured),...books.filter(b=>!b.is_featured)].slice(0,10);
+ const fresh=[...books].sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,10);
+ const myBooks=s.favorites.map(id=>s.bookById.get(id)).filter((b):b is StoryBook=>!!b);
+ const reading=s.progress.map(p=>({p,b:s.bookById.get(p.book_id),c:s.chapterById.get(p.chapter_id)})).filter(x=>x.b&&x.c).slice(0,6);
+ const q=(query??"").trim().toLowerCase();const hits=q?s.books.filter(b=>[b.title,b.title_fa,b.title_en,b.author,b.author_fa].some(x=>x?.toLowerCase().includes(q))):null;
+ const cards=(items:StoryBook[])=><HaruGrid>{items.map((b,index)=><HaruMedia section="story" key={b.id} href={bookHref(b.id)} title={b.title} subtitle={subTitle(b,locale)||b.author_fa||b.author||b.narrator} image={b.cover_url} index={index}/>)}</HaruGrid>;
+ return <HaruPage section="story" search query={query} onQuery={setQuery}>
+ {hits?(hits.length?cards(hits):<p className="hs-empty">{t.noResults}</p>):<>
+  {announcements??<HaruHero section="story"/>}<HaruCategories section="story" active={cat} onChange={k=>setCat(k as typeof cat)}/>
+  <HaruShelf section="story" index={1} compact href="/korea-life/story/library">{reading.length>0?<HaruGrid>{reading.map(({p,b,c},index)=><HaruMedia section="story" key={p.book_id} href={readHref(p.chapter_id)} title={b!.title} subtitle={c!.title_fa||t.chapter.replace("{n}",formatNumber(c!.number,locale))} image={b!.cover_url} index={index} extra={<span className="absolute inset-x-2 bottom-1 h-1 rounded-full bg-white/80"><span className="block h-full rounded-full bg-violet" style={{width:`${(c!.duration_seconds?Math.min(1,p.position/c!.duration_seconds):0)*100}%`}}/></span>}/>)}</HaruGrid>:undefined}</HaruShelf>
+  <HaruShelf section="story" index={2} href="/korea-life/story/library" empty={t.empty}>{featured.length?cards(featured):undefined}</HaruShelf>
+  <HaruShelf section="story" index={3} compact href="/korea-life/story/library">{fresh.length?cards(fresh):undefined}</HaruShelf>
+  <HaruShelf section="story" index={4} empty={m.shelves.myEmptyBooks}>{myBooks.length?cards(myBooks):undefined}</HaruShelf>
+  <div className="hs-shortcuts"><HaruShortcut section="story" index={0} href="/korea-life/story/library"/></div>
+ </>}
+ </HaruPage>;
 }
 
-const FlameIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12.5 2.5c.6 3.3-1.5 5.1-3 6.8C8 11 7 12.6 7 15a5 5 0 0 0 10 0c0-2-.8-3.4-1.8-4.6-.2 1.3-.9 2.2-1.9 2.6.7-3.4-.2-7.2-.8-10.5z" />
-  </svg>
-);
+
 
 /* ---------- library (reference: books standing on wooden shelves) ---------- */
 
@@ -295,20 +123,7 @@ function Spines({ seed, count }: { seed: number; count: number }) {
   );
 }
 
-function Shelf({ books, mini = false }: { books: StoryBook[]; mini?: boolean }) {
-  if (mini)
-    return (
-      <span className="relative flex h-[66px] items-end gap-1 border-b-4 border-[#2a1b12] pb-0.5" aria-hidden>
-        <Spines seed={2} count={3} />
-        {books.slice(0, 2).map((b) => (
-          <span key={b.id} className="relative h-[60px] w-[44px] overflow-hidden rounded-[4px] shadow-[0_6px_12px_rgba(0,0,0,0.5)]">
-            <CoverMedia image={b.cover_url} video={null} sizes="44px" still />
-          </span>
-        ))}
-      </span>
-    );
-  return null;
-}
+
 
 export function StoryLibrary() {
   const { m, locale } = useI18n();

@@ -13,18 +13,22 @@ export async function Hero({
   placement,
   locale,
   size = "lg",
+  fallbackClassName,
+  heightClassName,
   children,
 }: {
   placement: AnnouncementPlacement;
   locale: Locale;
   size?: "sm" | "md" | "lg";
+  fallbackClassName?: string;
+  heightClassName?: string;
   children?: React.ReactNode;
 }) {
   const announcements = await getActiveAnnouncements(placement);
-  const height = size === "lg" ? "h-48" : size === "md" ? "h-40" : "h-28";
+  const height = heightClassName ?? (size === "lg" ? "h-48" : size === "md" ? "h-40" : "h-28");
 
   if (announcements.length === 0) {
-    return <section className={`relative overflow-hidden rounded-hero bg-gradient-to-br from-blush-soft via-cream to-sage-soft shadow-lift ${height}`}>{children}</section>;
+    return <section className={fallbackClassName ?? `relative overflow-hidden rounded-hero bg-gradient-to-br from-blush-soft via-cream to-sage-soft shadow-lift ${height}`}>{children}</section>;
   }
 
   return <AnnouncementCarousel items={announcements} locale={locale} height={height} />;

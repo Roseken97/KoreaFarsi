@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { ApprovedCourseHeader } from "@/components/courses/ApprovedCourseHeader";
+import "@/components/courses/approved-course-design.css";
 import { getPurchasedCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { localeAlternates, NOINDEX } from "@/lib/seo";
@@ -17,11 +18,10 @@ export default async function CoursesPage() {
   ]);
 
   return (
-    <div className="animate-fade-up">
-      <SubPageHeader title={m.courses.title} backHref="/home" backLabel={m.common.backHome} />
-      <p className="mb-5 text-sm text-ink-soft">{m.courses.subtitle}</p>
+    <div className="kf-course-design"><div className="cl-page">
+      <ApprovedCourseHeader title={m.courses.title} backHref="/home" backLabel={m.common.backHome} />
 
       <MyCoursesView courses={courses} locale={locale} />
-    </div>
+    </div></div>
   );
 }

@@ -2,14 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { AuthHeader } from "@/components/auth/AuthHeader";
-import { AuthBrand } from "@/components/auth/AuthBrand";
-import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
-import { LockIcon, MailIcon } from "@/components/icons";
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
-import { Notice } from "@/components/ui/Notice";
+import { useCallback, useState, type FormEvent } from "react";
+import { ApprovedArrow, ApprovedAuthFrame, ApprovedField } from "@/components/auth/ApprovedAuth";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { validateEmail } from "@/lib/auth/validation";
 import { useI18n } from "@/lib/i18n/client";
@@ -27,7 +22,8 @@ export function LoginForm({
   otherDevice?: boolean;
 }) {
   const router = useRouter();
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const fa = locale !== "en";
   const t = m.auth.login;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +37,7 @@ export function LoginForm({
   );
   const [loading, setLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
+  const resetCaptcha = useCallback(() => setCaptchaToken(""), []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -70,91 +67,23 @@ export function LoginForm({
   }
 
   return (
-    <>
-      <div className="flex flex-1 flex-col px-1 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <AuthBrand />
-        <AuthHeader title={t.title} subtitle={m.auth.login.subtitle} />
-
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
-          {formError && <Notice tone="error">{formError}</Notice>}
-          <div className="flex flex-col gap-3">
-            <Field
-              className="auth-approved-field"
-              showLabel
-              label={m.auth.fields.email}
-              icon={<MailIcon width={18} height={18} />}
-              iconTint="bg-gold-soft text-gold-deep"
-              type="email"
-              placeholder="name@example.com"
-              ltr
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={fieldErrors.email}
-            />
-            <Field
-              className="auth-approved-field"
-              showLabel
-              label={m.auth.fields.password}
-              icon={<LockIcon width={18} height={18} />}
-              iconTint="bg-indigo-soft text-indigo-deep"
-              type="password"
-              placeholder="••••••••"
-              ltr
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-3">
-          <label className="flex cursor-pointer items-center gap-2 px-1 text-sm text-ink-soft select-none">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="size-4 rounded accent-ink"
-            />
-            {t.rememberMe}
-          </label>
-            <Link
-              href="/auth/forgot-password"
-              className="text-sm font-medium text-violet hover:underline"
-            >
-              {t.forgot}
-            </Link>
-          </div>
-            <Button
-              type="submit"
-              variant="navy"
-              loading={loading}
-              className="h-12 w-full"
-            >
-              {t.submit}
-            </Button>
-        </form>
-
-        <OrDivider label={m.auth.orLoginWith} />
-        <div className="flex justify-center">
-          <GoogleButton
-            next={next}
-            remember={remember}
-            onError={setFormError}
-          />
+    <ApprovedAuthFrame>
+      <form className="form" onSubmit={onSubmit} noValidate>
+        {formError && <p className="kf-auth-error" role="alert">{formError}</p>}
+        <ApprovedField kind="email" label={fa ? "آدرس ایمیل" : "Email address"} type="email" placeholder="name@example.com" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} />
+        <ApprovedField kind="password" label={m.auth.fields.password} placeholder="••••••••" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password} />
+        {hasTurnstile && <div className="captcha-row"><Turnstile responsive onToken={setCaptchaToken} onError={resetCaptcha}/></div>}
+        <div className="options">
+          <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)}/>{fa ? "مرا به خاطر بسپار" : t.rememberMe}</label>
+          <Link href="/auth/forgot-password">{fa ? "فراموشی رمز عبور" : t.forgot}</Link>
         </div>
-
-        <p className="pt-6 text-center text-sm text-ink-soft">
-          {t.noAccount}{" "}
-          <Link
-            href={`/auth/signup${next !== "/home" ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className="font-semibold text-violet-deep hover:underline"
-          >
-            {t.signupLink}
-          </Link>
-        </p>
-      </div>
-    </>
+        <button className="primary" type="submit" disabled={loading} aria-busy={loading || undefined}>
+          {loading ? <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label={fa ? "در حال انجام" : "Loading"}/> : <>{fa ? "ورود به حساب" : "Sign in"} <ApprovedArrow/></>}
+        </button>
+        <div className="divider">{fa ? "یا" : "or"}</div>
+        <GoogleButton next={next} remember={remember} onError={setFormError} approved="login"/>
+      </form>
+      <p className="signup">{fa ? "حساب کاربری نداری؟" : t.noAccount}{" "}<Link href={`/auth/signup${next !== "/home" ? `?next=${encodeURIComponent(next)}` : ""}`}>{fa ? "ثبت‌نام" : t.signupLink}</Link></p>
+    </ApprovedAuthFrame>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AiModeSwitch, AiBack } from "@/components/ai-hub/ApprovedAiUi";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LessonPicker, speakKorean } from "@/components/ai-practice/kit";
 import { SpeakingView } from "@/components/speaking/SpeakingView";
@@ -26,7 +27,6 @@ export function LessonConversation({ data }: { data: SpeakData }) {
   const fa = locale !== "en";
   const topic = data.topic;
   const [tab, setTab] = useState<Tab>("dialogue");
-  const [seen, setSeen] = useState<Set<Tab>>(() => new Set<Tab>(["dialogue"]));
   const [playing, setPlaying] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const stop = useRef(false);
@@ -58,7 +58,6 @@ export function LessonConversation({ data }: { data: SpeakData }) {
     name: topic.speakers?.[i]?.name || (i ? "B" : "A"),
     image_url: topic.speakers?.[i]?.image_url || DEFAULT_FACES[i],
   }));
-  const label = fa ? topic.title_fa || topic.title : topic.title;
   const tabs: { id: Tab; label: string; icon: ReactNode; count: number }[] = [
     {
       id: "dialogue",
@@ -85,14 +84,12 @@ export function LessonConversation({ data }: { data: SpeakData }) {
       count: topic.prompts.length,
     },
   ];
-  const step = tabs.findIndex((t) => t.id === tab);
 
   function open(next: Tab) {
     window.speechSynthesis?.cancel();
     stop.current = true;
     setPlaying(null);
     setTab(next);
-    setSeen((s) => new Set(s).add(next));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -125,86 +122,10 @@ export function LessonConversation({ data }: { data: SpeakData }) {
   }
 
   return (
-    <div className="-mx-4 -mt-6 -mb-32 min-h-dvh bg-[#f6f3fd] pb-32">
-      {/* Purple head: title, lesson and the step tracker */}
-      <div className="rounded-b-[30px] bg-[linear-gradient(180deg,#6a35e0_0%,#8f63f5_70%,#a98af7_100%)] px-4 pt-5 pb-5">
-        <Top
-          title={
-            fa
-              ? `تمرین مکالمه درس ${nf.format(topic.topic_no)}`
-              : `Lesson ${topic.topic_no} conversation`
-          }
-          subtitle={
-            fa
-              ? `درس ${nf.format(topic.topic_no)}: ${topic.subtitle_fa || label}`
-              : `Lesson ${topic.topic_no}: ${label}`
-          }
-          fa={fa}
-          action={
-            <button
-              type="button"
-              aria-label={fa ? "درس‌ها" : "Lessons"}
-              aria-expanded={pickerOpen}
-              onClick={() => setPickerOpen((o) => !o)}
-              className={GLASS}
-            >
-              <BookIcon />
-            </button>
-          }
-        />
-        {pickerOpen && (
-          <div className="mt-3">
-            <LessonPicker
-              items={data.topics.map((t) => ({
-                id: t.id,
-                label: `${nf.format(t.topic_no)}. ${fa ? t.title_fa || t.title : t.title}`,
-              }))}
-              activeId={topic.id}
-              base="/ai-hub/speak/lesson"
-            />
-            {data.topics.length < 2 && (
-              <p className="text-center text-[13px] text-white/85">
-                {fa
-                  ? "فعلاً همین یک درس منتشر شده."
-                  : "Only this lesson is published so far."}
-              </p>
-            )}
-          </div>
-        )}
-        <ol
-          dir={fa ? "rtl" : "ltr"}
-          className="mx-auto mt-4 flex max-w-md items-center rounded-full bg-white/95 px-5 py-2.5 shadow-[0_12px_26px_-14px_rgba(40,10,90,0.6)]"
-          aria-label={fa ? "مراحل" : "Steps"}
-        >
-          {tabs.map((t, i) => {
-            const done = seen.has(t.id) && i !== step;
-            const current = i === step;
-            return (
-              <li
-                key={t.id}
-                className={`flex items-center ${i < tabs.length - 1 ? "flex-1" : ""}`}
-              >
-                <button
-                  type="button"
-                  onClick={() => open(t.id)}
-                  aria-label={t.label}
-                  aria-current={current ? "step" : undefined}
-                  className={`grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-bold transition ${current ? "bg-[#7c4dff] text-white ring-4 ring-[#e3d8ff]" : done ? "bg-[#9b6bff] text-white" : "bg-[#efeaf8] text-[#8a86a3]"}`}
-                >
-                  {done ? <TickIcon /> : nf.format(i + 1)}
-                </button>
-                {i < tabs.length - 1 && (
-                  <span
-                    className={`mx-1.5 h-1 flex-1 rounded-full ${seen.has(tabs[i + 1].id) || i < step ? "bg-[#9b6bff]" : "bg-[#efeaf8]"}`}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 pt-4">
+    <div className="mini-cv cv-lesson-page">
+      <div className="cv-top"><AiBack href="/ai-hub/speak" fa={fa}/><div className="cv-title">{fa?"تمرین مکالمه درس":"Lesson conversation"}<small lang="ko" dir="ltr">수업 대화</small></div><button type="button" className="cv-icon" aria-label={fa?"درس‌ها":"Lessons"} aria-expanded={pickerOpen} onClick={()=>setPickerOpen(v=>!v)}><BookIcon/></button></div>
+      {pickerOpen&&<div className="cv-intro-card"><LessonPicker items={data.topics.map(t=>({id:t.id,label:`${nf.format(t.topic_no)}. ${fa?t.title_fa||t.title:t.title}`}))} activeId={topic.id} base="/ai-hub/speak/lesson"/></div>}
+      <div className="flex flex-col gap-3">
         {data.demo && (
           <p className="rounded-2xl bg-[#fff7e6] px-4 py-2.5 text-center text-[13px] leading-6 text-[#7a4b00] ring-1 ring-[#fde7b0]">
             {fa
@@ -214,7 +135,7 @@ export function LessonConversation({ data }: { data: SpeakData }) {
         )}
 
         {/* Video, or the dialogue read aloud */}
-        <section className="relative aspect-video overflow-hidden rounded-[24px] bg-[#2a1760] shadow-[0_18px_34px_-20px_rgba(60,30,140,0.7)]">
+        <section className="cv-lesson-cover relative !p-0 overflow-hidden" style={{height:topic.video_url?"auto":118,aspectRatio:topic.video_url?"16/9":undefined}}>
           {topic.video_url ? (
             <video
               src={topic.video_url}
@@ -285,19 +206,18 @@ export function LessonConversation({ data }: { data: SpeakData }) {
         {/* Tabs */}
         <div
           role="tablist"
-          className="grid grid-cols-4 gap-1 rounded-[22px] bg-white p-1.5 shadow-[0_12px_26px_-18px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]"
+          className="cv-lesson-tabs"
         >
-          {tabs.map((t) => (
+          {tabs.map((t, i) => (
             <button
               key={t.id}
               type="button"
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => open(t.id)}
-              className={`flex flex-col items-center gap-1 rounded-[18px] px-1 py-2.5 text-[12.5px] font-bold transition ${tab === t.id ? "bg-[linear-gradient(160deg,#a57bff,#6a35e0)] text-white shadow-[0_10px_20px_-10px_rgba(106,53,224,0.8)]" : "text-[#4b4866]"}`}
+              className="cv-lesson-tab"
             >
-              {t.icon}
-              {t.label}
+              <span>{i+1}</span><span>{t.label}</span>
             </button>
           ))}
         </div>
@@ -312,16 +232,16 @@ export function LessonConversation({ data }: { data: SpeakData }) {
                   <li
                     key={i}
                     dir="ltr"
-                    className={`flex items-start gap-2 ${right ? "flex-row-reverse" : ""}`}
+                    className={`cv-msg ${right?"cv-msg-user":"cv-msg-bot"}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={sp.image_url ?? DEFAULT_FACES[line.who]}
                       alt={sp.name}
-                      className="size-12 shrink-0 rounded-full object-cover ring-2 ring-white shadow-[0_6px_14px_-8px_rgba(76,45,160,0.6)]"
+                      className="cv-avatar object-cover"
                     />
                     <div
-                      className={`flex max-w-[80%] items-start gap-3 rounded-[22px] px-4 py-3 ring-1 transition ${playing === i ? "bg-[#e3d8ff] ring-[#b9a1fb]" : right ? "bg-white ring-[#efeaf8]" : "bg-[#efe9fd] ring-[#e2d9f8]"} ${right ? "rounded-tr-md" : "rounded-tl-md"}`}
+                      className={`cv-bubble ${right?"cv-user-bubble":"cv-bot-bubble"} flex gap-2`} style={playing===i?{outline:"2px solid #b9a1fb"}:undefined}
                     >
                       <button
                         type="button"
@@ -334,14 +254,14 @@ export function LessonConversation({ data }: { data: SpeakData }) {
                       <div className="min-w-0">
                         <p
                           lang="ko"
-                          className="text-[17px] leading-7 font-bold text-[#1e1b4b]"
+                          className="cv-ko"
                         >
                           {line.ko}
                         </p>
                         {line.fa && (
                           <p
                             dir="rtl"
-                            className="mt-0.5 text-[14px] leading-6 text-[#6b6a80]"
+                            className="cv-trans"
                           >
                             {line.fa}
                           </p>
@@ -369,7 +289,7 @@ export function LessonConversation({ data }: { data: SpeakData }) {
                 <li
                   key={i}
                   dir="ltr"
-                  className="flex items-center gap-3 rounded-[20px] bg-white px-4 py-3 shadow-[0_10px_22px_-18px_rgba(76,45,160,0.5)] ring-1 ring-[#efeaf8]"
+                  className="cv-word-card"
                 >
                   <button
                     type="button"
@@ -411,11 +331,11 @@ export function LessonConversation({ data }: { data: SpeakData }) {
       </div>
 
       {/* Big action: go practise speaking, or (from the practice tab) talk about this lesson with the AI */}
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-2xl bg-gradient-to-t from-[#f6f3fd] from-60% to-transparent px-4 pt-6 pb-[max(env(safe-area-inset-bottom),0.9rem)]">
+      <div className="cv-composer-wrap">
         {tab === "practice" ? (
           <Link
             href={`/ai-hub/speak/free?talk=${encodeURIComponent(`${topic.title} — practise this lesson's dialogue${keywords.length ? ` and these words: ${keywords.map((k) => k.ko).join(", ")}` : ""}`)}`}
-            className={CTA}
+            className="cv-primary"
           >
             <ChatIcon />
             <span className="flex-1 text-center">
@@ -429,7 +349,7 @@ export function LessonConversation({ data }: { data: SpeakData }) {
           <button
             type="button"
             onClick={() => open("practice")}
-            className={CTA}
+            className="cv-primary"
           >
             <MicIcon />
             <span className="flex-1 text-center">
@@ -442,14 +362,13 @@ export function LessonConversation({ data }: { data: SpeakData }) {
           </button>
         )}
       </div>
+      <AiModeSwitch mode="talk" fa={fa}/>
     </div>
   );
 }
 
 const GLASS =
   "grid size-11 shrink-0 place-items-center rounded-full bg-white/18 text-white ring-1 ring-white/30 backdrop-blur-md transition active:scale-95";
-const CTA =
-  "flex h-16 w-full items-center gap-3 rounded-full bg-[linear-gradient(135deg,#9b6bff,#6a35e0)] px-6 text-[17px] font-extrabold text-white shadow-[0_18px_34px_-14px_rgba(106,53,224,0.9)] transition active:scale-[0.98]";
 
 function Top({
   title,
@@ -550,21 +469,7 @@ const BookIcon = () => (
     <path d="M12 6.5v13" />
   </svg>
 );
-const TickIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="3"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-);
+
 const PlayIcon = ({ size = 16 }: { size?: number }) => (
   <svg
     width={size}

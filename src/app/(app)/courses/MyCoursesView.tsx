@@ -1,82 +1,18 @@
 "use client";
-
 import Link from "next/link";
 import type { Course } from "@/lib/courses/types";
 import type { Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
-import { HorizontalScrollCard } from "@/components/shop/HorizontalScrollCard";
-import { HorizontalScrollContainer } from "@/components/shop/HorizontalScrollContainer";
+import { CoverMedia } from "@/components/media/CoverMedia";
+import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
+import "@/components/courses/approved-course-design.css";
 
-interface MyCoursesViewProps {
-  courses: Course[];
-  locale: Locale;
-}
-
-export function MyCoursesView({ courses, locale }: MyCoursesViewProps) {
-  const { m } = useI18n();
-  const tabs = m.bookstore.shop.tabs;
-  // Separate courses by category
-  const fourSkillsCourses = courses.filter((c) => c.category === "four-skills" || !c.category);
-  const specializedCourses = courses.filter((c) => c.category === "specialized");
-
-  if (courses.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="text-ink-soft mb-4">دوره‌ای خریداری نشده است</p>
-        <Link href="/shop/bookstore" className="text-clay-deep font-semibold hover:underline">
-          مرور فروشگاه
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-8 mt-6">
-      {/* Four Skills Courses */}
-      {fourSkillsCourses.length > 0 && (
-        <HorizontalScrollContainer title={tabs.fourSkills}>
-          {fourSkillsCourses.map((course) => (
-            <HorizontalScrollCard
-              key={course.id}
-              title={locale === "en" ? course.title_en || course.title : course.title}
-              description={
-                locale === "en"
-                  ? course.description_en || course.description
-                  : course.description
-              }
-              image={course.cover_image_url}
-              video={course.cover_video_url}
-              category="four-skills"
-              actionLabel={m.bookstore.shop.start}
-              actionHref={`/courses/${course.slug}`}
-              locale={locale}
-            />
-          ))}
-        </HorizontalScrollContainer>
-      )}
-
-      {/* Specialized Courses */}
-      {specializedCourses.length > 0 && (
-        <HorizontalScrollContainer title={tabs.specialized}>
-          {specializedCourses.map((course) => (
-            <HorizontalScrollCard
-              key={course.id}
-              title={locale === "en" ? course.title_en || course.title : course.title}
-              description={
-                locale === "en"
-                  ? course.description_en || course.description
-                  : course.description
-              }
-              image={course.cover_image_url}
-              video={course.cover_video_url}
-              category="specialized"
-              actionLabel={m.bookstore.shop.start}
-              actionHref={`/courses/${course.slug}`}
-              locale={locale}
-            />
-          ))}
-        </HorizontalScrollContainer>
-      )}
-    </div>
-  );
+export function MyCoursesView({courses,locale}:{courses:Course[];locale:Locale}) {
+ const {m}=useI18n();const fa=locale==="fa"; const tabs=m.bookstore.shop.tabs;
+ const groups=[{key:"four",title:tabs.fourSkills,ko:"한국어 4대 기능",courses:courses.filter(c=>c.category!=="specialized")},{key:"special",title:tabs.specialized,ko:"한글 강좌",courses:courses.filter(c=>c.category==="specialized")}];
+ return <div className="kf-course-design">
+ <section className="co-owned-banner"><div><span lang="ko" dir="ltr">내 강좌</span><h2>{fa?"یادگیری رو ادامه بده":"Continue learning"}</h2><p>{fa?"دوره‌هایی که تهیه کردی، اینجا هستن.":"Your purchased courses are here."}</p></div><ApprovedCourseArt name="ownedBanner" className="co-owned-banner-art"/></section>
+ {!courses.length?<div className="kf-owned-empty"><ApprovedCourseArt name="ownedEmpty" className="kf-owned-empty-icon"/><strong>{fa?"هنوز دوره‌ای تهیه نکردی.":"You haven't purchased a course yet."}</strong><p>{fa?"بعد از تأیید خرید، دوره‌ها اینجا قرار می‌گیرن.":"Purchased courses appear here after payment confirmation."}</p><Link className="kf-owned-empty-action" href="/shop/bookstore">{fa?"دیدن فروشگاه":"Visit store"}<ApprovedCourseArt name="ownedArrow"/></Link></div>:
+ groups.filter(g=>g.courses.length>0).map(g=><section className="owned-panel" key={g.key}><div className="owned-heading"><h2>{g.title}</h2></div>{g.courses.map(course=><article className="co-owned-card" key={course.id}><div className="co-owned-art">{course.cover_image_url||course.cover_video_url?<CoverMedia image={course.cover_image_url} video={course.cover_video_url} sizes="140px"/>:<ApprovedCourseArt name="ownedArt"/>}</div><div className="co-owned-copy"><small lang="ko" dir="ltr">{g.ko}</small><h3 dir="auto">{fa?course.title:course.title_en||course.title}</h3>{(fa?course.description:course.description_en||course.description)&&<p className="kf-course-description" dir="auto">{fa?course.description:course.description_en||course.description}</p>}<div className="co-owned-action"><span>{g.title}</span><Link className="co-enter" href={`/courses/${course.slug}`}>{fa?"ورود به دوره":"Open course"}<ApprovedCourseArt name="ownedArrow"/></Link></div></div></article>)}</section>)}
+ </div>;
 }

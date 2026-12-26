@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AiHubPage() {
   const unread = await getUnreadNotificationCount();
   return (
-    <div className="-mx-4 -mt-6 -mb-32 min-h-dvh overflow-hidden bg-[linear-gradient(to_bottom,#f9f6ff,#fff_55%)] pb-32">
+    <div className="min-h-0 bg-white">
       <AiPracticeView unread={unread > 0} />
     </div>
   );

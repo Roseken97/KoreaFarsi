@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { SearchIcon } from "@/components/icons";
-import { Button } from "@/components/ui/Button";
+import { ApprovedArt } from "@/components/approved-dlgn/art";
 import { useI18n } from "@/lib/i18n/client";
 
 const RECENT_KEY = "kf_dictionary_recent";
@@ -21,7 +20,8 @@ function loadRecent(): string[] {
 }
 
 export function DictionarySearch() {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const tr = (fa: string, en: string) => locale === "fa" ? fa : en;
   const t = m.dictionaryPage;
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -60,47 +60,23 @@ export function DictionarySearch() {
   }
 
   return (
-    <div className="mt-6">
-      <form onSubmit={onSubmit} className="flex gap-2">
-        <div className="relative flex-1">
-          <SearchIcon width={18} height={18} className="pointer-events-none absolute inset-y-0 start-4 my-auto text-ink-faint" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.placeholder}
-            dir="auto"
-            className="h-13 w-full rounded-field border border-line bg-surface ps-11 pe-4 text-[15px] text-ink outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
-          />
-        </div>
-        <Button type="submit" className="w-auto! px-6">
-          {t.search}
-        </Button>
-      </form>
-      <p className="mt-2 text-xs text-ink-faint">{t.hint}</p>
-
-      {recent.length > 0 && (
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-ink-soft">{t.recent}</h2>
-            <button onClick={clearRecent} className="text-xs font-medium text-ink-faint hover:text-danger">
-              {t.clear}
-            </button>
-          </div>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {recent.map((word) => (
-              <li key={word}>
-                <button
-                  onClick={() => search(word)}
-                  dir="auto"
-                  className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-sm text-ink transition hover:bg-cream"
-                >
-                  {word}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+    <div className="dict-page dict-useful">
+      <section className="dict-intro">
+        <div className="dict-new-illustration dict-soft-illustration" aria-hidden="true"><div className="dict-intro-glow"/><ApprovedArt name="dictionary0"/></div>
+        <div className="dict-intro-text"><small lang="ko" dir="ltr">한국어 사전</small><h1>{tr("واژهٔ موردنظرت رو جستجو کن","Search for your word")}</h1><p>{tr("دیکشنری کره‌ای و انگلیسی، فقط با یک جستجو.","Korean–English dictionary, one search away.")}</p></div>
+      </section>
+      <section className="dict-useful-search">
+        <form className="dict-search-form" onSubmit={onSubmit}>
+          <label className="dict-search-input"><ApprovedArt name="dictionary1"/><input type="search" dir="auto" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("کلمه رو بنویس…","Type a word…")} aria-label={t.placeholder} autoComplete="off"/></label>
+          <button type="submit" className="dict-button"><span>{t.search}</span><ApprovedArt name="dictionary2"/></button>
+        </form>
+        <p className="dict-short-guide">{tr("واژهٔ کره‌ای یا انگلیسی رو بنویس و روی جستجو بزن. نتیجه در Naver باز می‌شه.","Enter a Korean or English word and tap Search. The result opens on Naver.")}</p>
+      </section>
+      <section className="dict-examples"><div className="dict-section-title"><h2>{tr("با این واژه‌ها امتحان کن","Try these words")}</h2><span className="dict-preview-label" dir="ltr">한국어 · English</span></div>
+        <div className="dict-quick-grid">{["학교", "먹다", "school", "friend"].map((word,i)=><button key={word} className="dict-quick-chip" type="button" dir="ltr" onClick={()=>search(word)}><span lang={i<2?"ko":"en"}>{word}</span><ApprovedArt name="dictionary3"/></button>)}</div>
+      </section>
+      {recent.length > 0 && <section className="dict-recent dict-useful-recent"><div className="dict-section-title"><h2>{t.recent}</h2><button className="dict-clear" onClick={clearRecent} type="button"><ApprovedArt name="dictionary7"/><span>{t.clear}</span></button></div><div className="dict-recent-list">{recent.map(word=><button key={word} className="dict-recent-chip" type="button" dir="auto" onClick={()=>search(word)}><span>{word}</span><ApprovedArt name="dictionary3"/></button>)}</div></section>}
+      <section className="dict-tip-card"><span className="dict-tip-icon" aria-hidden="true"><ApprovedArt name="dictionary8"/></span><div className="dict-tip-copy"><h2>{tr("یه نکته برای جستجوی بهتر","A tip for better searches")}</h2><p>{tr("برای جستجوی فعل، بهتره شکل پایه‌اش رو بنویسی.","For verbs, try searching the dictionary form.")}</p><div className="dict-verb-example" dir="ltr"><span lang="ko">먹었어요</span><span aria-hidden="true">→</span><button type="button" onClick={()=>search("먹다")} lang="ko">먹다</button></div></div></section>
     </div>
   );
 }

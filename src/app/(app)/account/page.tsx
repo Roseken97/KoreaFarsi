@@ -3,26 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import {
-  ChevronIcon,
   BellIcon,
   GuideIcon,
-  BooksStackIcon,
-  ShoppingBagIcon,
   FlameIcon,
-  GlobeIcon,
-  HelpIcon,
   LevelIcon,
-  LibraryIcon,
-  PlannerIcon,
   SettingsIcon,
-  PeopleIcon,
-  ShieldIcon,
-  SparkleIcon,
   StarIcon,
-  TrophyIcon,
 } from "@/components/icons";
 import { HeaderIconLink } from "@/components/shell/PageHeader";
-import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { ApprovedAccountIcon } from "./ApprovedAccountIcon";
+import type { accountArt } from "./approvedAccountArt";
+import "./approved-account.css";
 import { Notice } from "@/components/ui/Notice";
 import { getAdminCandidate } from "@/lib/admin";
 import { formatNumber } from "@/lib/i18n/config";
@@ -55,7 +46,7 @@ export default async function AccountPage() {
   ];
 
   return (
-    <div className="animate-fade-up">
+    <div className="kf-account animate-fade-up">
       {/* Logo at the start; settings sits next to it, the guide at the outer edge — mirrored for Persian and English */}
       <header className="mb-5 flex items-center justify-between gap-3">
         <h1 className="font-display text-lg font-bold text-ink">{t.title}</h1>
@@ -78,53 +69,41 @@ export default async function AccountPage() {
         </div>
       )}
 
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-        <div className="flex min-w-0 flex-col gap-4">
-          <ProfileCard name={profile?.name || (fa ? "کاربر کوریافارسی" : "KoreaFarsi user")} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
-
-          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
-
-          {/* Progress tracking starts with the courses */}
-          <Link href="/courses" className="flex w-full items-center gap-2.5 rounded-full border border-[#f0dfc0] bg-[#fff9ed] px-4 py-2 text-[#a87331] shadow-soft transition active:scale-[0.99]">
-            <RocketGlyph />
-            <span className="flex-1 text-[12.5px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
-            <ChevronIcon width={16} height={16} />
-          </Link>
-
+      <div className="section-content">
+        <ProfileCard name={profile?.name || (fa ? "کاربر کوریافارسی" : "KoreaFarsi user")} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
+        {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
+        <Link href="/courses" className="row progress-banner">
+          <ApprovedAccountIcon name="rocket" /><span className="row-copy"><strong>{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts when courses go live."}</strong></span>
+          <ApprovedAccountIcon name="chevron" className="chev" />
+        </Link>
+        {isAdmin && <section className="acc-admin-wrap">
+          <h2 className="acc-group-label">{fa ? "مدیریت پلتفرم" : "Platform management"}</h2>
+          <div className="pane list-group acc-raised">
+            <AccountRow href="/admin" art="admin" title={t.items.admin.title} body={t.items.admin.body} />
+            <AccountRow href="/admin/users" art="users" title={t.items.usersPanel.title} body={t.items.usersPanel.body} />
+          </div>
+        </section>}
+        <h2 className="acc-group-label">{fa ? "یادگیری و خرید" : "Learning & purchases"}</h2>
+        <div className="pane list-group acc-raised">
+          <AccountRow href="/account/receipts" art="receipts" title={fa ? "رسیدهای خرید" : "Purchase receipts"} body={fa ? "سابقهٔ پرداخت‌ها و رسیدها" : "Payment history and receipts"} />
+          <AccountRow href="/courses" art="courses" title={t.items.courses.title} body={t.items.courses.body} />
+          <AccountRow href="/library" art="library" title={t.items.books.title} body={t.items.books.body} />
+          <AccountRow href="/planner" art="planner" title={t.items.planner.title} body={t.items.planner.body} />
         </div>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <ListGroup>
-            <ListRow href="/account/receipts" Icon={ShoppingBagIcon} title={fa ? "رسیدهای خرید" : "Purchase receipts"} body={fa ? "سابقهٔ پرداخت‌ها و رسیدهای شما" : "Your payment history and receipts"} tone="bg-sage-soft text-teal-deep" />
-            <ListRow href="/courses" Icon={BooksStackIcon} title={t.items.courses.title} body={t.items.courses.body} tone="bg-sage-soft text-teal-deep" />
-            <ListRow href="/library" Icon={LibraryIcon} title={t.items.books.title} body={t.items.books.body} tone="bg-sage-soft text-teal-deep" />
-            <ListRow href="/planner" Icon={PlannerIcon} title={t.items.planner.title} body={t.items.planner.body} tone="bg-sage-soft text-teal-deep" />
-            {isAdmin && <ListRow href="/admin" Icon={ShieldIcon} title={t.items.admin.title} body={t.items.admin.body} tone="bg-violet text-white" />}
-            {isAdmin && <ListRow href="/admin/users" Icon={PeopleIcon} title={t.items.usersPanel.title} body={t.items.usersPanel.body} tone="bg-violet text-white" />}
-          </ListGroup>
-
-          <ListGroup><ListRow href="/account/achievements" Icon={TrophyIcon} title={t.items.achievements.title} body={t.items.achievements.body} tone="bg-violet/10 text-violet" /></ListGroup>
-
-          <ListGroup>
-            <ListRow href="/account/language" Icon={GlobeIcon} title={t.items.language.title} body={t.items.language.body} />
-            <ListRow href="/account/settings" Icon={SettingsIcon} title={t.items.settings.title} body={t.items.settings.body} />
-            <ListRow href="/account/devices" Icon={ShieldIcon} title={t.items.devices.title} body={t.items.devices.body} />
-            <ListRow href="/account/updates" Icon={SparkleIcon} title={t.items.updates.title} body={t.items.updates.body} />
-            <ListRow href="/account/help" Icon={HelpIcon} title={t.items.help.title} body={t.items.help.body} />
-            {profile && <SignOutRow label={t.signOut} />}
-          </ListGroup>
+        <h2 className="acc-group-label">{fa ? "تنظیمات و پشتیبانی" : "Settings & support"}</h2>
+        <div className="pane list-group acc-raised">
+          <AccountRow href="/account/settings" art="settings" title={fa ? "تنظیمات برنامه" : "App settings"} body={fa ? "زبان، اعلان‌ها، ظاهر، حریم خصوصی" : "Language, notifications, appearance, privacy"} />
+          <AccountRow href="/account/devices" art="devices" title={t.items.devices.title} body={t.items.devices.body} />
+          <AccountRow href="/account/updates" art="updates" title={t.items.updates.title} body={t.items.updates.body} />
+          <AccountRow href="/account/help" art="help" title={t.items.help.title} body={t.items.help.body} />
+          {profile && <SignOutRow label={t.signOut} />}
         </div>
       </div>
+
     </div>
   );
 }
 
-function RocketGlyph() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 rtl:-scale-x-100">
-      <path d="M14.5 4.5c2.5-1 4.6-1 5.5-.5.5.9.5 3-.5 5.5-1.2 3-3.8 5.8-7 7.5l-4.5-4.5c1.7-3.2 4.5-5.8 6.5-8z" />
-      <circle cx="15.5" cy="8.5" r="1.6" />
-      <path d="M8 12 5 11.5l2.5-3h3M12 16l.5 3 3-2.5v-3M6.5 16.5 4 20M8.5 18.5 7 21M5.5 14.5 3 16" />
-    </svg>
-  );
+function AccountRow({ href, art, title, body }: { href: string; art: keyof typeof accountArt; title: string; body?: string }) {
+  return <Link href={href} className="row list-row"><ApprovedAccountIcon name={art} /><span className="row-copy"><strong>{title}</strong><small className="quiet">{body}</small></span><ApprovedAccountIcon name="chevron" className="chev" /></Link>;
 }

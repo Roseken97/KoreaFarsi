@@ -39,7 +39,7 @@ export type HubData = {
   saved: number;
 };
 export type SessionData = { ready: boolean; signedIn: boolean; mode: ReviewMode; words: ReviewWord[]; pool: { ko: string; fa: string; collocations: string[] }[] };
-export type WordListItem = { id: string; ko: string; fa: string; pronunciation: string; level: string; box: number; starred: boolean; isNew: boolean; lesson: string; course: string };
+export type WordListItem = { id: string; ko: string; fa: string; pronunciation: string; pos?: string; level: string; box: number; starred: boolean; isNew: boolean; lesson: string; course: string };
 export type ReviewData = {
   ready: boolean;
   signedIn: boolean;

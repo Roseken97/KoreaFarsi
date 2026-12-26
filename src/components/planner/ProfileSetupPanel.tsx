@@ -1,11 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { CheckCircleIcon, ChevronIcon, TargetIcon } from "@/components/icons";
-import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { savePlan } from "@/lib/planner/actions";
 import { TASK_CATEGORIES, type PlanLevel, type TaskCategory } from "@/lib/planner/types";
@@ -13,7 +9,8 @@ import type { Course } from "@/lib/courses/types";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import type { Profile } from "@/lib/profile";
-import { CATEGORY_ICON } from "./categoryIcons";
+import { ApprovedPlannerArt } from "./ApprovedPlannerArtView";
+import type { plannerArt } from "./approvedPlannerArt";
 import { dayOrder } from "./dayOrder";
 
 const DAILY_MINUTES = [5, 10, 15, 30, 45, 60];
@@ -21,7 +18,6 @@ const STUDY_TIMES = ["morning", "noon", "evening", "night", "flexible"] as const
 
 /** Planner carousel page 1: profile header + the 5 questions that compute the plan's pace (sketch request). */
 export function ProfileSetupPanel({
-  profile,
   courses,
   courseMinutes,
 }: {
@@ -69,158 +65,48 @@ export function ProfileSetupPanel({
     router.refresh();
   }
 
-  return (
-    <div className="flex flex-col gap-5 rounded-hero bg-cream/60 p-1">
-      <div className="relative min-h-52 overflow-hidden rounded-hero bg-gradient-to-br from-violet-soft via-surface to-indigo-soft p-5 shadow-soft">
-        <div className="absolute -end-8 -top-10 size-32 rounded-full bg-white/45 blur-2xl" aria-hidden="true" />
-        <div className="relative flex items-center gap-3">
-          <Avatar name={profile?.name} email={profile?.user.email} avatarKey={profile?.avatarKey} size={56} className="shadow-soft" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-lg font-semibold">{profile?.name ?? profile?.user.email ?? "—"}</p>
-            <p className="mt-0.5 text-sm text-ink-soft">{t.title}</p>
-          </div>
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface/80 text-violet-deep shadow-soft" aria-hidden="true">
-            <TargetIcon width={20} height={20} />
-          </span>
-        </div>
-        <div className="relative mt-5 flex items-center justify-between text-xs font-semibold text-ink-soft">
-          <span>{locale === "en" ? "Personalize your plan" : "برنامه‌ات را شخصی‌سازی کن"}</span>
-          <span aria-label={`step ${step + 1} of 5`} className="grid size-8 place-items-center rounded-full bg-white/70 text-violet-deep"><TargetIcon width={16} height={16} /></span>
-        </div>
-        <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/70">
-          <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${((step + 1) / 5) * 100}%` }} />
-        </div>
+  const en = locale === "en";
+  const goals = [
+    ["conversation",en?"Everyday conversation":"مکالمه روزمره"],
+    ["topik",en?"TOPIK (I / II)":"آزمون TOPIK (I / II)"],
+    ["travel",en?"Travel to Korea":"سفر به کره"],
+    ["study-work",en?"Study & work":"تحصیل و کار"],
+    ["balanced",en?"General fluency":"تسلط کلی زبان"],
+  ] as const;
+  const times = { morning:en?"Morning":"صبح", noon:en?"Noon":"ظهر", evening:en?"Evening":"عصر", night:en?"Night":"شب", flexible:en?"Flexible":"فرقی ندارد" };
+  const prompts = [en?"What is your main learning goal?":"هدف اصلی‌ات از یادگیری چیه؟",en?"Which courses would you like to study?":"کدام دوره‌ها رو می‌خوای پیش ببری؟",en?"How much time do you have each day?":"روزانه چقدر زمان داری؟",en?"When is best for you?":"چه زمانی راحت‌تری؟",en?"Which skills do you want to focus on?":"روی کدوم مهارت‌ها تمرکز می‌کنی؟"];
+  const skillTone = ["#e5ecff","#f1e5fb","#fce5df","#e5f6ef"];
+  const skillInk = ["#4c5fb5","#7550aa","#b66d66","#2f856b"];
+  const choice=(key:string,label:string,active:boolean,onClick:()=>void)=><button type="button" className="planner-choice" aria-pressed={active} onClick={onClick} key={key}><span className="radio-dot">✓</span><span>{label}</span></button>;
+
+  return <div className="planner-tab-content">
+    <div className="pane setup-progress">
+      <div className="row"><ApprovedPlannerArt name="setupAvatar" className="avatar plan-avatar"/>
+        <span className="row-copy"><strong>{en?"Let’s build your plan":"بیا برنامه‌ات رو بسازیم"}</strong><small className="quiet">{en?"Five quick questions, tailored to you":"۵ سؤال کوتاه، متناسب با خودت"}</small></span>
+        <ApprovedPlannerArt name="setupTarget" className="leading"/>
       </div>
-
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        {error && <Notice tone="error">{error}</Notice>}
-
-        {/* Q1 */}
-        <div className={`${step === 0 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
-          <div className="mb-4 flex items-center gap-2 text-[17px] font-bold leading-7 text-ink"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-violet-soft text-violet-deep"><TargetIcon width={19} height={19} /></span><span>هدف اصلی‌ات از یادگیری چیست؟</span></div>
-          <div className="grid gap-2">
-            {([
-              ["conversation", "مکالمه روزمره"], ["topik", "آزمون TOPIK (I / II)"], ["travel", "سفر به کره"], ["study-work", "تحصیل و کار"], ["balanced", "تسلط کلی زبان"],
-            ] as const).map(([value, label]) => {
-              const active = goal === value;
-              return <button key={value} type="button" onClick={() => setGoal(value)} aria-pressed={active} className={`flex min-h-14 items-center gap-3 rounded-field border px-4 text-start text-[15px] font-semibold transition ${active ? "border-violet bg-violet-soft text-ink shadow-[0_8px_18px_-12px_rgb(76_95_181/0.8)]" : "border-line/70 bg-cream/60 text-ink-soft hover:bg-surface"}`}><span className={`grid size-7 place-items-center rounded-full border-2 ${active ? "border-violet bg-violet text-white" : "border-line bg-surface text-transparent"}`}>✓</span><span>{label}</span></button>;
-            })}
-          </div>
-        </div>
-
-        {/* Q2 */}
-        <div className={`${step === 1 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold leading-7 text-ink"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold-soft text-gold-deep"><TargetIcon width={15} height={15} /></span><span>{t.coursesLabel}</span></div>
-          {courses.length === 0 ? (
-            <p className="text-sm text-ink-faint">{t.coursesEmpty}</p>
-          ) : (
-            <div className="grid gap-2">
-              {courses.map((c) => {
-                const active = courseIds.includes(c.id);
-                const title = locale === "en" ? c.title_en || c.title : c.title;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => toggle(courseIds, setCourseIds, c.id)}
-                    aria-pressed={active}
-                    className={`flex items-center gap-3 rounded-field border px-3.5 py-3.5 text-start transition ${
-                      active ? "border-violet bg-violet-soft text-ink" : "border-line/70 bg-surface hover:border-violet/50"
-                    }`}
-                  >
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink" dir="auto">
-                      {title}
-                    </span>
-                    {active && <CheckCircleIcon width={18} height={18} className="shrink-0 text-teal-deep" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Q3: realistic daily capacity */}
-        <div className={`${step === 2 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold leading-7 text-ink"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-soft text-indigo-deep"><TargetIcon width={15} height={15} /></span><span>روزانه چقدر زمان داری؟</span></div>
-          <div className="grid grid-cols-4 gap-2">
-            {DAILY_MINUTES.map((minutes) => (
-              <motion.button
-                key={minutes}
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() => setMinutesPerDay(minutes)}
-                aria-pressed={minutesPerDay === minutes}
-                className={`rounded-field border px-2 py-3 text-sm font-semibold transition ${
-                  minutesPerDay === minutes ? "border-violet bg-violet-soft text-violet-deep" : "border-line/70 bg-surface text-ink-soft hover:border-violet/40 hover:text-ink"
-                }`}
-              >
-                {minutes} دقیقه
-              </motion.button>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-ink-soft">حدود {Math.round(weeklyHours * 10) / 10} ساعت در هفته{estimateWeeks ? ` · ${fmt(t.estimate, { weeks: estimateWeeks })}` : ""}</p>
-        </div>
-
-        {/* Q4: preferred time */}
-        <div className={`${step === 3 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold leading-7 text-ink"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-sage-soft text-teal-deep"><TargetIcon width={15} height={15} /></span><span>چه زمانی راحت‌تری؟</span></div>
-          <div className="mb-4 grid grid-cols-3 gap-2">
-            {STUDY_TIMES.map((time) => <button key={time} type="button" onClick={() => setStudyTime(time)} aria-pressed={studyTime === time} className={`min-h-11 rounded-field border px-2 py-2 text-xs font-semibold ${studyTime === time ? "border-violet bg-violet-soft text-violet-deep" : "border-line/70 bg-surface text-ink-soft"}`}>{({ morning: "صبح", noon: "ظهر", evening: "عصر", night: "شب", flexible: "فرقی ندارد" } as const)[time]}</button>)}
-          </div>
-          <p className="mb-3 text-[15px] font-bold text-ink">کدام روزها را مطالعه می‌کنی؟</p>
-          <div className="grid grid-cols-4 gap-2">
-            {dayOrder(locale).map((d) => (
-              <motion.button
-                key={d}
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() => toggle(days, setDays, d)}
-                aria-pressed={days.includes(d)}
-                className={`grid min-h-11 rounded-field border px-2 text-sm font-semibold transition ${
-                  days.includes(d) ? "border-violet bg-violet-soft text-violet-deep" : "border-line/70 bg-surface text-ink-faint hover:border-violet/40"
-                }`}
-              >
-                {m.planner.day[d]}
-              </motion.button>
-            ))}
-          </div>
-        </div>
-
-        {/* Q5 */}
-        <div className={`${step === 4 ? "" : "hidden"} rounded-hero border border-line/70 bg-surface p-5 shadow-soft`}>
-          <div className="mb-3 flex items-center gap-2 text-[15px] font-bold leading-7 text-ink"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-clay-soft text-clay-deep"><TargetIcon width={15} height={15} /></span><span>کدام مهارت‌ها را بیشتر می‌خواهی تمرین کنی؟</span></div>
-          <div className="grid grid-cols-2 gap-2">
-            {TASK_CATEGORIES.map((c) => {
-              const Icon = CATEGORY_ICON[c];
-              const active = categories.includes(c);
-              return (
-                <motion.button
-                  key={c}
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => toggle(categories, setCategories, c)}
-                  aria-pressed={active}
-                  className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-field border px-3 py-3 transition ${
-                    active ? "border-violet bg-violet-soft text-violet-deep" : "border-line/70 bg-surface text-ink-faint hover:border-violet/40"
-                  }`}
-                >
-                  <Icon width={20} height={20} />
-                  <span className="text-xs font-medium">{m.planner.categoryLabel[c]}</span>
-                  {active && <CheckCircleIcon width={14} height={14} />}
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-1 flex items-center gap-3">
-          {step > 0 && <Button type="button" variant="ghost" onClick={() => setStep((current) => current - 1)} className="h-12 min-w-0 flex-1 rounded-full! border border-line bg-surface px-3 text-sm whitespace-nowrap text-ink shadow-soft">بازگشت</Button>}
-          <Button type="submit" loading={loading} className="h-12 min-w-0 flex-1 rounded-full! bg-violet px-3 text-sm whitespace-nowrap text-white shadow-soft">
-            {step < 4 ? "بعدی" : t.submit}
-            {!loading && <ChevronIcon width={18} height={18} className="rotate-180" />}
-          </Button>
-        </div>
-      </form>
+      <div className="progress-label"><span>{en?"Personalize your plan":"شخصی‌سازی برنامه"}</span><span dir="ltr">{step+1} / 5</span></div>
+      <div className="track"><i style={{width:`${(step+1)*20}%`}}/></div>
     </div>
-  );
+    <form onSubmit={onSubmit} noValidate className="planner-tab-content">
+      {error && <Notice tone="error">{error}</Notice>}
+      <div className="planner-step pane">
+        <div className="row question-head"><ApprovedPlannerArt name={`question${step}` as keyof typeof plannerArt} className="leading"/><strong>{prompts[step]}</strong></div>
+        {step===0 && <div className="option-list">{goals.map(([key,label])=>choice(key,label,goal===key,()=>setGoal(key)))}</div>}
+        {step===1 && (courses.length ? <div className="option-list">{courses.map(c=>choice(c.id,en?c.title_en||c.title:c.title,courseIds.includes(c.id),()=>toggle(courseIds,setCourseIds,c.id)))}</div> : <p className="quiet">{t.coursesEmpty}</p>)}
+        {step===2 && <><div className="choice-grid">{DAILY_MINUTES.map(minutes=>choice(String(minutes),`${minutes} ${en?"min":"دقیقه"}`,minutes===minutesPerDay,()=>setMinutesPerDay(minutes)))}</div>
+          <p className="quiet">{en?"Study time per week: ":"حدود "} {Math.round(weeklyHours*10)/10} {en?"hours":"ساعت در هفته"}{estimateWeeks?` · ${fmt(t.estimate,{weeks:estimateWeeks})}`:""}</p></>}
+        {step===3 && <><div className="choice-grid">{STUDY_TIMES.map(time=>choice(time,times[time],studyTime===time,()=>setStudyTime(time)))}</div>
+          <h3 className="subheading">{en?"Which days will you study?":"کدوم روزها مطالعه می‌کنی؟"}</h3>
+          <div className="choice-grid">{dayOrder(locale).map(d=>choice(String(d),m.planner.day[d],days.includes(d),()=>toggle(days,setDays,d)))}</div></>}
+        {step===4 && <div className="two">{TASK_CATEGORIES.map((c,index)=><button key={c} type="button" className="skill-choice" aria-pressed={categories.includes(c)} onClick={()=>toggle(categories,setCategories,c)}>
+          <span className="leading" style={{background:skillTone[index],color:skillInk[index]}}><ApprovedPlannerArt name={`setup${c}` as keyof typeof plannerArt}/></span>
+          <span>{m.planner.categoryLabel[c]}</span><span className="radio-dot">✓</span>
+        </button>)}</div>}
+      </div>
+      <div className="planner-actions">{step>0 && <button type="button" className="action ghost" onClick={()=>setStep(v=>v-1)}>{en?"Back":"بازگشت"}</button>}
+        <button type="submit" className="action" disabled={loading}>{loading?"…":step<4?(en?"Next":"بعدی"):t.submit}<span aria-hidden="true">{en?"→":"←"}</span></button>
+      </div>
+    </form>
+  </div>;
 }

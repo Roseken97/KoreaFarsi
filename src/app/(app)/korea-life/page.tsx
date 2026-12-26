@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { SakuraBranch } from "@/components/brand/SakuraBranch";
-import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
-import { Hero } from "@/components/shell/Hero";
-import { SubPageHeader } from "@/components/shell/SubPageHeader";
+import { HaruMainHeader, HaruMainHero } from "@/components/haru-approved/ApprovedHaru";
+import { AnnouncementCarousel } from "@/components/shell/AnnouncementCarousel";
+import { getActiveAnnouncements } from "@/lib/announcements/queries";
 import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
 import { getKoreaLifePosts } from "@/lib/korealife/queries";
 import { getMusicTracks } from "@/lib/music/queries";
@@ -26,23 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Culture/travel/food articles, following the same list pattern as Courses. */
 export default async function KoreaLifePage() {
   const preview = await isCreator();
-  const [{ m, locale }, posts, images, videos, tracks] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages(), getCardVideos(), getMusicTracks(preview)]);
+  const [{ locale }, posts, images, videos, tracks] = await Promise.all([getMessages(), getKoreaLifePosts(preview), getCardImages(), getCardVideos(), getMusicTracks(preview)]);
   const [podcasts, food, travel, culture, life, story] = await Promise.all([getPodcastData(), getFoodData(), getTravelData(), getCultureData(), getLifeData(), getStoryData()]);
-  const t = m.koreaLife;
-
-  return (
-    <div className="animate-fade-up">
-      <SubPageHeader title={t.title} backHref="/home" backLabel={m.common.backHome} />
-      <p className="mb-5 text-sm text-ink-soft">{t.subtitle}</p>
-
-      <div className="mb-6">
-        <Hero placement="all" locale={locale} size="sm">
-          <SakuraBranch className="absolute -top-3 -end-3 w-32 rtl:-scale-x-100" />
-          <SeoulSkyline className="absolute! inset-x-0 bottom-0 h-16" />
-        </Hero>
-      </div>
-
+  const announcements=await getActiveAnnouncements("all");
+  return (<div><HaruMainHeader/><div className="haru-page">
+      {announcements.length>0?<AnnouncementCarousel items={announcements} locale={locale} height="h-[120px]"/>:<HaruMainHero/>}
       <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} podcastCount={podcasts.shows.length || podcasts.episodes.length} foodCount={food.videos.length} travelCount={travel.videos.length} cultureCount={culture.videos.length} lifeCount={life.videos.length + life.articles.length} storyCount={story.books.length} />
-    </div>
+    </div></div>
   );
 }

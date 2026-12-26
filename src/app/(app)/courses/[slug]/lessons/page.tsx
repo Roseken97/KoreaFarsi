@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LayersIcon } from "@/components/icons";
+import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
+import { ApprovedCourseHeader } from "@/components/courses/ApprovedCourseHeader";
+import "@/components/courses/approved-course-design.css";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -43,23 +45,10 @@ export default async function CourseLessonsPage({ params }: { params: Promise<{ 
   const done = completedCount(units, progress);
 
   return (
-    <div className="animate-fade-up max-w-2xl">
-      <SubPageHeader title={t.lessons.title} backHref={`/courses/${slug}`} backLabel={courseTitle} />
-      <p className="text-sm text-ink-soft">{t.lessons.subtitle}</p>
-      {/* Course name, then the lesson counter: completed first (right in RTL), total after (left in RTL). */}
-      <div className="mt-4 mb-6 flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate font-display text-base font-semibold text-ink" dir="auto">
-          {courseTitle}
-        </p>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm shadow-soft" aria-label={t.lessons.counterLabel}>
-          <LayersIcon width={16} height={16} className="text-ink-faint" />
-          <span className="font-bold text-teal-deep">{formatNumber(done, locale)}</span>
-          <span className="text-ink-faint">/</span>
-          <span className="font-medium text-ink-soft">{formatNumber(total, locale)}</span>
-          <span className="text-xs text-ink-soft">{t.lessons.cards}</span>
-        </span>
-      </div>
-      <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} kindLabels={t.lessons.kinds} labels={t.lessons} unlockAll={outline.preview} />
-    </div>
+    <div className="kf-course-design" data-kf-course-page="course-lessons"><div className="cl-page">
+      <ApprovedCourseHeader title={t.lessons.title} backHref={`/courses/${slug}`} backLabel={courseTitle}/>
+      <div className="ot-course-summary"><div><h2 dir="auto">{courseTitle}</h2><p>{t.lessons.subtitle}</p></div><div className="ot-count" aria-label={t.lessons.counterLabel}><ApprovedCourseArt name="count"/><b dir="ltr">{formatNumber(done,locale)} / {formatNumber(total,locale)}</b><small>{t.lessons.cards}</small></div></div>
+      <LessonList courseSlug={slug} units={units} progress={progress} locale={locale} emptyLabel={t.empty} kindLabels={t.lessons.kinds} labels={t.lessons} unlockAll={outline.preview}/>
+    </div></div>
   );
 }

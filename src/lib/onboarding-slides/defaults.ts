@@ -45,5 +45,5 @@ export const DEFAULT_SLIDES: DefaultSlide[] = [
 ];
 
 export function defaultSlides(locale: Locale): OnboardingSlide[] {
-  return DEFAULT_SLIDES.map((s, i) => ({ key: `default-${i}`, color: s.color, badge: s.badge, image: s.image, ...s[locale] }));
+  return DEFAULT_SLIDES.map((s, i) => ({ key: `default-${i}`, color: s.color, badge: s.badge, image: s.image, approvedArtwork: i, ...s[locale] }));
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { BookG, BulbG, CARD, CheckG, CrossG, Empty, PracticeBanner, PracticeHeader, ProgressCard, PURPLE, SpeakerG, speakKorean, DemoNote } from "@/components/ai-practice/kit";
+import { useMemo, useState, type CSSProperties } from "react";
+import { ApprovedAiArt, AiModeSwitch, AiBack } from "@/components/ai-hub/ApprovedAiUi";
+import { BulbG, CheckG, CrossG, PURPLE, SpeakerG, speakKorean, DemoNote } from "@/components/ai-practice/kit";
 import { useI18n } from "@/lib/i18n/client";
 import { formatNumber } from "@/lib/i18n/config";
 import { saveModeProgress } from "@/lib/ai-modes/actions";
@@ -17,29 +18,24 @@ export function GrammarView({ data }: { data: GrammarData }) {
   const { locale } = useI18n();
   const c = locale === "en" ? COPY.en : COPY.fa;
   const [level, setLevel] = useState<"all" | GrammarLevel>("all");
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(()=>data.points[0]?.id??null);
   const [done, setDone] = useState<Record<string, boolean>>(() => Object.fromEntries(Object.entries(data.done).map(([k, v]) => [k, v.done])));
   const nf = (n: number) => formatNumber(n, locale);
   const levels = useMemo(() => GRAMMAR_LEVELS.filter((l) => data.points.some((p) => p.level === l)), [data.points]);
   const list = data.points.filter((p) => level === "all" || p.level === level);
 
-  if (!data.ready) return <Empty text={c.notReady} />;
-  if (data.points.length === 0) return <Empty text={c.empty} />;
+
   const learned = data.points.filter((p) => done[p.id]).length;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4 pb-10">
-      <PracticeHeader title={c.title} subtitle={c.subtitle} Icon={BookG} back="/ai-hub" backLabel={c.back} />
-      <Link
-        href="/ai-hub/grammar/chat"
-        className="rounded-2xl bg-white px-4 py-3 text-center text-sm font-bold text-violet-800 ring-1 ring-violet-200"
-      >
-        {locale === "en" ? "Ask a grammar question" : "یه سؤال گرامری بپرس"}
-      </Link>
-      {data.demo && <DemoNote locale={locale} />}
-      <PracticeBanner title={c.bannerTitle} body={c.bannerBody} image={data.points[0]?.banner_url ?? null} Icon={BookG} />
-      <ProgressCard left={nf(data.points.length)} right={c.learned.replace("{n}", nf(learned)).replace("{total}", nf(data.points.length))} fraction={learned / data.points.length} />
-
+    <main className="mg-page mg-grammar" style={{"--mg-ac":"#6285cb","--mg-tint":"#eff5ff","--mg-soft":"#e2ebfb"} as CSSProperties}>
+      <header className="mg-header"><AiBack href="/ai-hub" fa={locale!=="en"} className="mg-iconbtn mg-backbtn"/><div className="mg-headcopy"><h1>{locale==="en"?"Grammar":"گرامر"}</h1><small lang="ko" dir="ltr">문법</small></div></header>
+      <section className="mg-hero"><div><span>{c.bannerTitle}</span><p>{locale==="en"?"Read the pattern, review the examples, then try a quick quiz.":"الگو رو بخون، مثال‌ها رو ببین و با یک آزمون کوتاه خودت رو محک بزن."}</p></div><span className="mg-art"><ApprovedAiArt name="mini-grammarArt"/></span></section>
+      <Link href="/ai-hub/grammar/chat" className="mg-askgrammar"><span className="mg-askicon"><ApprovedAiArt name="grammarAsk"/></span><div><strong>{locale==="en"?"Ask a grammar question":"یه سؤال گرامری بپرس"}</strong><small>{locale==="en"?"The assistant explains with simple examples.":"دستیار با مثال ساده توضیح می‌ده."}</small></div><span className="mg-chevron"><ApprovedAiArt name="grammarChevron"/></span></Link>
+      {data.demo&&<DemoNote locale={locale}/>}
+      {(!data.ready||!data.points.length)&&<p className="mg-note">{data.ready?c.empty:c.notReady}</p>}
+      <section className="mg-lesson-progress"><div><b>{c.learned.replace("{n}",nf(learned)).replace("{total}",nf(data.points.length))}</b><small>{locale==="en"?"Learning progress":"پیشرفت یادگیری"}</small></div><div className="mg-progress-ring" style={{"--p":data.points.length?Math.round(learned/data.points.length*100):0} as CSSProperties}><span>{data.points.length?Math.round(learned/data.points.length*100):0}%</span></div></section>
+      <div className="mg-section-label"><strong>{locale==="en"?"Grammar points":"نکته‌های گرامری"}</strong><small>{c.points.replace("{n}",nf(list.length))}</small></div>
       {levels.length > 1 && (
         <nav className="-mx-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none]" aria-label="levels">
           {(["all", ...levels] as const).map((l) => (
@@ -60,7 +56,8 @@ export function GrammarView({ data }: { data: GrammarData }) {
           </li>
         ))}
       </ul>
-    </div>
+      <AiModeSwitch mode="grammar" fa={locale!=="en"}/>
+    </main>
   );
 }
 
@@ -73,19 +70,19 @@ function Point({ g, c, open, onToggle, learned, onLearned }: { g: GrammarPoint; 
   const finished = g.quiz.length > 0 && answered === g.quiz.length;
 
   return (
-    <article className={`overflow-hidden ${CARD} rounded-[24px]`}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-4 text-start">
-        <span lang="ko" className="grid h-14 min-w-14 shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,#f1e9ff,#e5d8ff)] px-3 font-display text-[20px] font-extrabold text-[#4b2fa0]">
+    <article className="mg-point">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="mg-point-head">
+        <span lang="ko" className="mg-pattern" dir="ltr">
           {g.pattern}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-[16px] font-extrabold text-[#1e1b4b]" dir="auto">
+        <span className="mg-point-copy">
+          <strong dir="auto">
             {g.title_fa ?? g.pattern}
-          </span>
+          </strong>
           {g.summary_fa && (
-            <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-5 text-[#6b6a80]" dir="auto">
+            <small dir="auto">
               {g.summary_fa}
-            </span>
+            </small>
           )}
         </span>
         {learned && (
@@ -96,7 +93,7 @@ function Point({ g, c, open, onToggle, learned, onLearned }: { g: GrammarPoint; 
       </button>
 
       {open && (
-        <div className="flex flex-col gap-4 border-t border-[#efeaf8] px-4 py-4">
+        <div className="mg-point-content">
           {g.body_fa && (
             <div className="flex flex-col gap-2 text-[14px] leading-7 text-[#3a3858]" dir="auto">
               {g.body_fa.split(/\n{2,}/).map((para, i) => (
@@ -109,13 +106,13 @@ function Point({ g, c, open, onToggle, learned, onLearned }: { g: GrammarPoint; 
 
           {g.examples.length > 0 && (
             <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#8b4dff]">
+              <p className="mg-inner-title">
                 <BulbG size={16} />
                 {c.examples}
               </p>
               {g.examples.map((ex, i) => (
-                <div key={i} className="flex items-center gap-3 rounded-[16px] bg-[#f6f1ff] px-3 py-3">
-                  <button type="button" aria-label="listen" onClick={() => !speakKorean(ex.ko) && setNotice(c.noVoice)} className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#6a2fd6] shadow-sm">
+                <div key={i} className="mg-example">
+                  <button type="button" aria-label="listen" onClick={() => !speakKorean(ex.ko) && setNotice(c.noVoice)} className="mg-example-audio">
                     <SpeakerG size={18} />
                   </button>
                   <div className="min-w-0 flex-1">
@@ -141,13 +138,13 @@ function Point({ g, c, open, onToggle, learned, onLearned }: { g: GrammarPoint; 
 
           {g.quiz.length > 0 && (
             <div className="flex flex-col gap-3">
-              <p className="text-[13px] font-bold text-[#8b4dff]">{c.quiz}</p>
+              <p className="mg-inner-title">{c.quiz}</p>
               {g.quiz.map((q, qi) => (
                 <div key={qi} className="flex flex-col gap-2">
                   <p className="text-[14.5px] font-bold text-[#1e1b4b]" dir="auto">
                     {qi + 1}. {q.question}
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="mg-quiz-options">
                     {q.options.map((opt, oi) => {
                       const has = picked[qi] !== undefined;
                       const right = has && oi === q.answer;

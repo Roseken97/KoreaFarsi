@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ComponentType, type SVGProps } from "react";
-import { CheckIcon, ChevronIcon, DictionaryIcon, DownloadIcon, HeadphonesIcon, ImageIcon, PencilIcon, PlayIcon, ShieldIcon, TagIcon } from "@/components/icons";
+import { CheckIcon, ChevronIcon, DictionaryIcon, DownloadIcon, HeadphonesIcon, ImageIcon, PencilIcon, PlayIcon, TagIcon } from "@/components/icons";
 import { HangulBreakdown } from "@/components/courses/HangulBreakdown";
 import { HangulChart } from "@/components/courses/HangulChart";
 import { VocabFlashcards } from "@/components/courses/VocabFlashcards";
@@ -16,6 +16,8 @@ import { useI18n } from "@/lib/i18n/client";
 import { playSound } from "@/lib/ui/sound";
 import { TypeIcon } from "@/components/practice/TypeIcon";
 import { EXERCISE_TYPES } from "@/lib/practice/exercises";
+import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
+import { ApprovedLessonVideo } from "@/components/courses/ApprovedLessonVideo";
 import { BookmarkButton } from "./BookmarkButton";
 import { LessonMaterials } from "./LessonMaterials";
 import { PartDisplay } from "./PartDisplay";
@@ -141,7 +143,7 @@ export function LessonView({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="kf-lesson-view">
       {/* Display — content switches to whichever step is active in the path below */}
       {partsMode && <PartDisplay key={activeKey} lessonId={lesson.id} part={lesson.parts[activeIndex]} isLastStep={isLastStep} finished={isLastStep && lastSeen} onFinished={advance} />}
 
@@ -186,17 +188,7 @@ export function LessonView({
           )
         ) : videoUrl ? (
           // Lesson videos are watched in the app only: no download item, no right-click / long-press menu, no picture-in-picture.
-          <video
-            src={videoUrl}
-            controls
-            controlsList="nodownload noremoteplayback"
-            disablePictureInPicture
-            disableRemotePlayback
-            playsInline
-            onContextMenu={(e) => e.preventDefault()}
-            onEnded={advance}
-            className="aspect-video w-full rounded-card bg-ink shadow-soft"
-          />
+          <ApprovedLessonVideo src={videoUrl} onFinished={advance} locale={locale}/>
         ) : (
           <div className="grid aspect-video w-full place-items-center rounded-card bg-cream-deep">
             <Notice tone={videoError === "generic" ? "error" : "info"}>
@@ -228,32 +220,10 @@ export function LessonView({
       )}
 
       {/* Lesson card: which lesson this is, its title and what it teaches */}
-      <section className="rounded-card bg-surface p-4 shadow-soft">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-teal-deep" dir="auto">
-              {[lessonNumber !== null ? fmt(t.overview.lessonLabel, { n: formatNumber(lessonNumber, locale) }) : null, unitTitle].filter(Boolean).join("  ›  ")}
-            </p>
-            {lesson.title_ko ? (
-              <>
-                <h1 lang="ko" className="mt-1 font-display text-xl leading-tight font-bold text-ink">
-                  {lesson.title_ko}
-                </h1>
-                <p className="mt-0.5 text-sm text-ink-soft" dir="auto">
-                  {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
-                </p>
-              </>
-            ) : (
-              <h1 className="mt-1 font-display text-xl leading-tight font-bold text-ink" dir="auto">
-                {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
-              </h1>
-            )}
-            {lesson.duration_minutes > 0 && (
-              <p className="mt-1 text-xs text-ink-faint">{fmt(m.courses.detail.keyInfo.minutes, { n: formatNumber(lesson.duration_minutes, locale) })}</p>
-            )}
-          </div>
-          <BookmarkButton lessonId={lesson.id} initialBookmarked={bookmarked} />
-        </div>
+      <section className="cl-lesson-info"><div><small dir="auto">{[lessonNumber!==null?fmt(t.overview.lessonLabel,{n:formatNumber(lessonNumber,locale)}):null,unitTitle].filter(Boolean).join(" · ")}</small>
+        <h2 dir="auto">{locale==="en"?lesson.title_en||lesson.title:lesson.title}</h2>
+        {lesson.title_ko&&<span lang="ko" dir="ltr">{lesson.title_ko}</span>}
+      </div><div className="kf-bookmark-control"><BookmarkButton lessonId={lesson.id} initialBookmarked={bookmarked}/></div>
         {objectives.length > 0 && (
           <div className="mt-3 rounded-field bg-sage-soft p-3">
             <p className="text-[13px] font-semibold text-ink">{t.overview.objectivesTitle}</p>
@@ -309,62 +279,14 @@ export function LessonView({
         </section>
       )}
 
-      {steps.length > 1 && !exercisesOnly && (
-        <div>
-          <p className="mb-2 text-xs font-semibold text-ink-faint">{t.pathTitle}</p>
-          <div className="flex flex-col gap-3">
-            {steps.map((step, i, arr) => {
-              const locked = i > unlockedIndex;
-              const passed = i < unlockedIndex;
-              const current = i === activeIndex;
-              const unlocked = !locked;
-              const litSegments = passed ? 3 : current ? 1 : 0;
-              return (
-                <div key={step.key} className="relative flex items-center gap-4">
-                  {i < arr.length - 1 && <span className={`absolute start-[7px] top-1/2 -bottom-3 w-px ${passed ? "bg-teal" : "bg-line"}`} aria-hidden="true" />}
-                  <span
-                    className={`relative z-10 size-4 shrink-0 rounded-full border-[3px] bg-surface ${unlocked ? "border-teal" : "border-line"}`}
-                    aria-hidden="true"
-                  />
-                  <button
-                    onClick={() => !locked && setActiveIndex(i)}
-                    disabled={locked}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 text-start shadow-soft transition disabled:cursor-not-allowed disabled:opacity-70"
-                  >
-                    <span
-                      className={`relative -my-1 -ms-5 grid size-14 shrink-0 rotate-[-4deg] place-items-center overflow-hidden rounded-tl-2xl rounded-tr-lg rounded-br-2xl rounded-bl-lg text-white shadow-lift ${
-                        unlocked ? "bg-teal" : "bg-line"
-                      }`}
-                    >
-                      <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
-                      <span className="absolute end-2.5 bottom-2.5 size-1.5 rounded-full bg-white/20" aria-hidden="true" />
-                      <step.Icon width={20} height={20} className="relative rotate-[4deg]" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block truncate text-[15px] font-bold ${unlocked ? "text-ink" : "text-ink-faint"}`} dir="auto">
-                        {step.title}
-                      </span>
-                      <span className="block truncate text-[12px] text-ink-faint" dir="auto">
-                        {step.subtitle}
-                      </span>
-                    </span>
-                    {unlocked ? (
-                      <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
-                        {[0, 1, 2].map((s) => (
-                          <span key={s} className={`h-1.5 w-4 rounded-full ${s < litSegments ? "bg-teal" : "bg-line"}`} />
-                        ))}
-                      </div>
-                    ) : (
-                      <ShieldIcon width={16} height={16} className="shrink-0 text-ink-faint" />
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
+      {steps.length>1&&!exercisesOnly&&<>
+        <div className="cl-path-head"><h3>{t.pathTitle}</h3><span dir="ltr">{formatNumber(isDone?steps.length:Math.min(unlockedIndex+1,steps.length),locale)} / {formatNumber(steps.length,locale)}</span></div>
+        <div className="ot-part-track">{steps.map((step,i)=>{
+          const locked=i>unlockedIndex,passed=i<unlockedIndex,current=i===activeIndex;
+          const state=locked?"locked":current?"current":passed?"done":"open";
+          return <div key={step.key} className={`cl-step-row ot-step-row ${state}`}><span className="ot-step-node" aria-hidden="true"/><button type="button" className="cl-step ot-part-card" onClick={()=>!locked&&setActiveIndex(i)} disabled={locked}><span className="ot-badge ot-part-badge">{step.Icon===PlayIcon?<ApprovedCourseArt name="partVideo"/>:<step.Icon width={20} height={20}/>}</span><span className="ot-copy"><b dir="auto">{step.title}</b><small dir="auto">{step.subtitle}</small></span>{locked?<ApprovedCourseArt name="shield" className="ot-part-lock"/>:<span className="ot-part-progress"><span className="ot-segments" aria-hidden="true">{[0,1,2].map(n=><i key={n} className={n<(passed?3:current?1:0)?"lit":""}/>)}</span></span>}</button></div>;
+        })}</div>
+      </>}
       {lesson.materials.length > 0 && (
         <section>
           <h2 className="mb-2 text-xs font-semibold text-ink-faint">{t.overview.materialsTitle}</h2>
@@ -379,7 +301,7 @@ export function LessonView({
         {done ? t.markNotDone : t.markDone}
       </Button>
 
-      <Button variant="dark" onClick={goNext} loading={going} disabled={!canFinish} data-sound="off">
+      <Button className="cl-primary" variant="primary" onClick={goNext} loading={going} disabled={!canFinish} data-sound="off">
         {nextHref ? t.nextCta : t.finishCta}
         <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
       </Button>

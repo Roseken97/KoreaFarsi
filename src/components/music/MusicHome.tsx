@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { useRouter } from "next/navigation";
+import { HaruPage,HaruHero,HaruCategories,HaruShelf,HaruGrid,HaruMedia,HaruShortcut } from "@/components/haru-approved/ApprovedHaru";
 import type { AvatarKey } from "@/lib/avatars";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useI18n } from "@/lib/i18n/client";
 import type { MusicPlaylist, MusicTrack } from "@/lib/music/types";
 import { useMusic } from "./MusicProvider";
-import { RhythmHalo } from "./RhythmHalo";
-import { AllMusicArt, ArtistArt, GenreArt, HeartGlyph, MoodArt, PlayGlyph, RadioArt } from "./icons";
+import { PlayGlyph } from "./icons";
 
 /** Light lavender-pink page that reaches the edges of the app shell. */
 export function MusicScreen({ children }: { children: ReactNode }) {
@@ -42,68 +42,6 @@ export function SectionTitle({ icon, title, href, seeAll }: { icon: ReactNode; t
         </Link>
       )}
     </div>
-  );
-}
-
-const BarsIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <rect x="3" y="10" width="4" height="11" rx="1.6" />
-    <rect x="10" y="4" width="4" height="17" rx="1.6" />
-    <rect x="17" y="8" width="4" height="13" rx="1.6" />
-  </svg>
-);
-const FlameIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12.5 2.5c.6 3.3-1.5 5.1-3 6.8C8 11 7 12.6 7 15a5 5 0 0 0 10 0c0-2-.8-3.4-1.8-4.6-.2 1.3-.9 2.2-1.9 2.6.7-3.4-.2-7.2-.8-10.5z" />
-  </svg>
-);
-const FolderIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.2h7A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
-  </svg>
-);
-
-/** Banner shown when no "Music" announcement is active. */
-export function MusicBannerFallback() {
-  const { m } = useI18n();
-  const t = m.music.banner;
-  return (
-    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(120deg,#5b3a8f_0%,#a35bb8_55%,#e89ac4_100%)] p-5 text-white">
-      <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-0 size-full opacity-70" aria-hidden="true">
-        <path d="M0 140 C80 90 150 190 240 120 S360 60 400 100" fill="none" stroke="#ffd1ea" strokeWidth="2" opacity=".7" />
-        <path d="M0 155 C90 110 160 200 250 135 S370 80 400 120" fill="none" stroke="#ffffff" strokeWidth="1.2" opacity=".5" />
-        <path d="M0 125 C70 80 140 170 230 105 S350 50 400 85" fill="none" stroke="#f3a6d6" strokeWidth="1" opacity=".6" />
-      </svg>
-      <span className="absolute end-5 top-1/2 grid size-20 -translate-y-1/2 place-items-center rounded-[26px] bg-white/15 shadow-[0_12px_30px_rgba(40,10,80,0.35)] ring-1 ring-white/30 backdrop-blur-md">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
-          <path d="M9 17.5V6.3l10-2v11.2a2.8 2.8 0 1 1-1.6-2.5V7l-6.8 1.4v9.1a2.8 2.8 0 1 1-1.6-2.5z" />
-        </svg>
-      </span>
-      <div className="relative max-w-[62%]">
-        <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold ring-1 ring-white/25">{t.kicker}</span>
-        <p className="mt-2.5 font-display text-[22px] leading-tight font-extrabold">{t.title}</p>
-        <p className="mt-1.5 text-[12.5px] leading-5 text-white/85">{t.body}</p>
-      </div>
-    </div>
-  );
-}
-
-function CategoryTile({ label, art, tint, href, onClick }: { label: string; art: ReactNode; tint: string; href?: string; onClick?: () => void }) {
-  const cls = `flex flex-col items-center justify-center gap-2 rounded-[20px] py-3.5 shadow-[0_10px_22px_-14px_rgba(90,50,140,0.45),inset_0_1px_0_#fff] ring-1 ring-white transition active:scale-95 ${tint}`;
-  const body = (
-    <>
-      {art}
-      <span className="text-[11.5px] font-semibold text-ink">{label}</span>
-    </>
-  );
-  return href ? (
-    <Link href={href} className={cls}>
-      {body}
-    </Link>
-  ) : (
-    <button type="button" onClick={onClick} className={cls}>
-      {body}
-    </button>
   );
 }
 
@@ -166,115 +104,32 @@ export function playlistTitle(p: MusicPlaylist, locale: string) {
   return locale === "en" ? p.title_en || p.title : p.title;
 }
 
-export function MusicHome({
-  name,
-  avatar,
-  banner,
-  autoPlay,
-}: {
-  name: string | null;
-  avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null };
-  banner: ReactNode;
-  autoPlay: string | null;
+export function MusicHome({ banner, autoPlay }: {
+  name:string|null;
+  avatar:{ name:string|null; email:string|null; avatarKey:AvatarKey|null; customAvatarUrl:string|null };
+  banner?:ReactNode;
+  autoPlay:string|null;
 }) {
-  const { m, locale } = useI18n();
-  const t = m.music;
-  const s = useMusic();
-  const all = s.tracks.map((x) => x.id);
-  const flagged = s.tracks.filter((x) => x.is_trending);
-  const trending = (flagged.length ? flagged : s.tracks).slice(0, 12);
-  const mine = s.favorites.map((id) => s.byId.get(id)).filter((x): x is MusicTrack => !!x).slice(0, 12);
-  const songs = (n: number) => t.songs.replace("{n}", String(n));
-  const started = useRef(false);
-
-  // Shared links (?play=id) open that song in the player.
-  useEffect(() => {
-    if (!autoPlay || started.current || !s.byId.has(autoPlay)) return;
-    started.current = true;
-    s.play(autoPlay, all);
-    s.openPlayer(true);
-  }, [autoPlay, all, s]);
-
-  return (
-    <MusicScreen>
-      {/* Greeting */}
-      <header className="mb-5 flex items-center gap-3">
-        <RhythmHalo size={52} ring={3} aura={1.55}>
-          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={52} className="ring-0!" />
-        </RhythmHalo>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[21px] font-extrabold text-ink">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
-          <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
-        </div>
-        <BackButton href="/korea-life" label={t.back} />
-      </header>
-
-      <section className="mb-7">{banner}</section>
-
-      {/* Categories */}
-      <section className="mb-7">
-        <SectionTitle icon={<BarsIcon />} title={t.categoriesTitle} />
-        <div className="grid grid-cols-5 gap-2">
-          <CategoryTile label={t.categories.all} art={<AllMusicArt />} tint="bg-[linear-gradient(160deg,#fff5fa,#ffe8f3)]" href="/korea-life/music/browse?by=all" />
-          <CategoryTile label={t.categories.artist} art={<ArtistArt />} tint="bg-[linear-gradient(160deg,#faf6ff,#efe6ff)]" href="/korea-life/music/browse?by=artist" />
-          <CategoryTile
-            label={t.categories.radio}
-            art={<RadioArt />}
-            tint="bg-[linear-gradient(160deg,#f8f4ff,#ece2ff)]"
-            onClick={() => {
-              if (!all.length) return;
-              s.play(all[Math.floor(Math.random() * all.length)], all, true);
-            }}
-          />
-          <CategoryTile label={t.categories.genre} art={<GenreArt />} tint="bg-[linear-gradient(160deg,#fff7f3,#ffe9e3)]" href="/korea-life/music/browse?by=genre" />
-          <CategoryTile label={t.categories.mood} art={<MoodArt />} tint="bg-[linear-gradient(160deg,#f4fffb,#e3f7f1)]" href="/korea-life/music/browse?by=mood" />
-        </div>
-      </section>
-
-      {s.tracks.length === 0 ? (
-        <p className="rounded-[22px] border border-dashed border-[#e9d7ef] bg-white/70 p-6 text-center text-sm text-ink-soft">{t.empty}</p>
-      ) : (
-        <section className="mb-7">
-          <SectionTitle icon={<FlameIcon />} title={t.trending} href="/korea-life/music/browse?by=all" seeAll={t.seeAll} />
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
-            {trending.map((track) => (
-              <TrackCard key={track.id} track={track} queue={trending.map((x) => x.id)} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="mb-7">
-        <SectionTitle icon={<HeartGlyph size={20} filled />} title={m.shelves.mySongs} href="/korea-life/music/playlist/favorites" seeAll={t.seeAll} />
-        {mine.length > 0 ? (
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
-            {mine.map((track) => (
-              <TrackCard key={track.id} track={track} queue={mine.map((x) => x.id)} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{m.shelves.myEmptySongs}</p>
-        )}
-      </section>
-
-      {/* Playlists */}
-      <section>
-        <SectionTitle icon={<FolderIcon />} title={t.playlists} />
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
-          <PlaylistCard href="/korea-life/music/playlist/favorites" title={t.favorites} count={songs(s.favorites.filter((id) => s.byId.has(id)).length)} cover={null} icon={<HeartGlyph size={22} filled />} />
-          {s.playlists.map((p) => (
-            <PlaylistCard
-              key={p.id}
-              href={`/korea-life/music/playlist/${p.id}`}
-              title={playlistTitle(p, locale)}
-              count={songs(p.track_ids.filter((id) => s.byId.has(id)).length)}
-              cover={p.cover_url}
-              coverVideo={p.cover_video_url}
-              icon={<PlayGlyph size={18} className="translate-x-[1px]" />}
-            />
-          ))}
-        </div>
-      </section>
-    </MusicScreen>
-  );
+  const {m,locale}=useI18n();const t=m.music;const s=useMusic();const router=useRouter();
+  const all=s.tracks.map(x=>x.id);
+  const flagged=s.tracks.filter(x=>x.is_trending);
+  const trending=(flagged.length?flagged:s.tracks).slice(0,12);
+  const mine=s.favorites.map(id=>s.byId.get(id)).filter((x):x is MusicTrack=>!!x).slice(0,12);
+  const started=useRef(false);
+  useEffect(()=>{
+    if(!autoPlay||started.current||!s.byId.has(autoPlay))return;
+    started.current=true;s.play(autoPlay,all);s.openPlayer(true);
+  },[autoPlay,all,s]);
+  const play=(track:MusicTrack,queue:MusicTrack[])=>{if(s.current?.id===track.id)s.openPlayer(true);else s.play(track.id,queue.map(x=>x.id));};
+  const cards=(tracks:MusicTrack[])=><HaruGrid>{tracks.map((track,index)=><HaruMedia section="music" key={track.id} title={track.title} subtitle={track.artist} image={track.cover_url} video={track.cover_video_url} index={index} playing={s.current?.id===track.id&&s.playing} onClick={()=>play(track,tracks)}/>)}</HaruGrid>;
+  return <HaruPage section="music">
+    {banner??<HaruHero section="music" onPlay={all.length?()=>s.play(all[0],all):undefined}/>}
+    <HaruCategories section="music" onChange={k=>{if(k==="radio"){if(all.length)s.play(all[Math.floor(Math.random()*all.length)],all,true);}else router.push(`/korea-life/music/browse?by=${k}`);}}/>
+    <HaruShelf section="music" index={1} href="/korea-life/music/browse?by=all" empty={t.empty}>{trending.length?cards(trending):undefined}</HaruShelf>
+    <HaruShelf section="music" index={2} empty={m.shelves.myEmptySongs}>{mine.length?cards(mine):undefined}</HaruShelf>
+    <HaruShelf section="music" index={3} href="/korea-life/music/playlist/favorites">
+      <HaruShortcut section="music" index={0} href="/korea-life/music/playlist/favorites" full/>
+      {s.playlists.length>0&&<HaruGrid>{s.playlists.map((p,index)=><HaruMedia section="music" key={p.id} href={`/korea-life/music/playlist/${p.id}`} title={playlistTitle(p,locale)} subtitle={t.songs.replace("{n}",String(p.track_ids.filter(id=>s.byId.has(id)).length))} image={p.cover_url} video={p.cover_video_url} index={index}/>)}</HaruGrid>}
+    </HaruShelf>
+  </HaruPage>;
 }

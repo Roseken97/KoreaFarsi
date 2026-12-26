@@ -17,6 +17,7 @@ type GoogleButtonProps = {
   round?: boolean;
   /** Frosted glass pill for placing over a photo. */
   glass?: boolean;
+  approved?: "login" | "signup";
 };
 
 /**
@@ -28,11 +29,12 @@ type GoogleButtonProps = {
  */
 const USE_GSI = process.env.NEXT_PUBLIC_GOOGLE_GSI === "on";
 
-export function GoogleButton({ remember = true, round = false, glass = false, ...props }: GoogleButtonProps) {
-  const redirect = <GoogleRedirectButton {...props} remember={remember} round={round} glass={glass} />;
+export function GoogleButton({ remember = true, round = false, glass = false, approved, ...props }: GoogleButtonProps) {
+  const redirect = <GoogleRedirectButton {...props} remember={remember} round={round} glass={glass} approved={approved} />;
   // The glass variant is always the redirect button: Google's in-page button cannot be styled.
   if (glass || !USE_GSI || !GOOGLE_CLIENT_ID || !isSupabaseConfigured) return redirect;
-  return <GoogleIdentityButton {...props} remember={remember} round={round} fallback={redirect} />;
+  const gsi = <GoogleIdentityButton {...props} remember={remember} round={round} fallback={redirect} />;
+  return approved ? <div className="kf-google-wrapper">{gsi}</div> : gsi;
 }
 
 function GoogleRedirectButton({
@@ -41,8 +43,9 @@ function GoogleRedirectButton({
   onError,
   round = false,
   glass = false,
+  approved,
 }: GoogleButtonProps) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
   const [loading, setLoading] = useState(false);
 
   async function signIn() {
@@ -61,6 +64,8 @@ function GoogleRedirectButton({
       onError(authErrorMessage(m, error));
     }
   }
+
+  if (approved) return <button type="button" className="google" disabled={loading} aria-busy={loading || undefined} onClick={signIn}>{loading ? <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" role="status"/> : <GoogleIcon/>}{locale === "en" ? (approved === "signup" ? "Sign up with Google" : "Sign in with Google") : approved === "signup" ? "ثبت‌نام با گوگل" : "ورود با گوگل"}</button>;
 
   if (round) {
     return (

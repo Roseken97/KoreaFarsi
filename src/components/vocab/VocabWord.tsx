@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { VHead, VIcon, VSound, useVocabLanguage } from "./ApprovedVocabUI";
 import { setVocabStar } from "@/lib/vocab/actions";
 import type { ReviewWord } from "@/lib/vocab/types";
-import { fa, GLASS, GRAD, I, INK, RoundBtn, Say, SOFT, TILE, VocabScreen, WordPicture } from "./ui";
+import { fa, GLASS, I, INK, Say, SOFT, TILE, VocabScreen, WordPicture } from "./ui";
 
 type Tab = "meaning" | "collocations" | "examples";
 const ICONS = [I.book, I.link, I.layers, I.target, I.quote];
@@ -12,55 +13,25 @@ const ICONS = [I.book, I.link, I.layers, I.target, I.quote];
 /** One word: meaning & usage, collocations, example sentences (reference screens "کالوکیشن‌ها" / "جملات نمونه"). */
 export function VocabWord({ w, initialTab }: { w: ReviewWord; initialTab?: string | null }) {
   const c = w.content;
+  const {t}=useVocabLanguage();
   const [tab, setTab] = useState<Tab>(initialTab === "collocations" || initialTab === "examples" ? initialTab : "meaning");
   const [starred, setStarred] = useState(w.starred);
   return (
     <VocabScreen>
-      <header className="flex items-center gap-3">
-        <RoundBtn href="/vocab/words" label="بازگشت"><I.back size={20} /></RoundBtn>
-        <div className="flex-1 text-center">
-          <h1 className="font-display text-[22px] font-extrabold text-white">{tab === "meaning" ? "معنی و کاربرد" : tab === "collocations" ? "کالوکیشن‌ها" : "جملات نمونه"}</h1>
-          <p className="text-[13px] text-white/75" dir="ltr">{tab === "meaning" ? "Meaning & Usage" : tab === "collocations" ? "Collocations" : "Example Sentences"}</p>
-        </div>
-        <RoundBtn
-          label="ذخیره"
-          onClick={() => {
-            setStarred(!starred);
-            void setVocabStar(w.id, !starred);
-          }}
-        >
-          <span className={starred ? "text-[#6d28d9]" : ""}><I.bookmark size={20} filled={starred} /></span>
-        </RoundBtn>
-      </header>
-
-      {/* word hero: word, sound, pronunciation, meaning beside the picture */}
-      <section className={`grid grid-cols-[1fr_1.15fr] items-stretch overflow-hidden ${GLASS} bg-[linear-gradient(120deg,#ffffff,#f1ecff)]`}>
-        <div className="flex flex-col justify-center gap-1 p-4">
-          <div className="flex items-center gap-2" dir="ltr">
-            <span lang="ko" className={`font-display text-[34px] font-black ${INK}`}>{w.ko}</span>
-            <Say text={w.ko} size={34} />
-          </div>
-          {c.pronunciation && <span className={`text-[14px] ${SOFT}`} dir="ltr">{c.pronunciation}</span>}
-          <span className={`text-[15px] font-semibold ${INK}`}>{c.fa}</span>
-        </div>
-        <WordPicture src={c.image_url} className="m-2 min-h-32 rounded-[22px]" />
+      <VHead title={t("جزئیات واژه","Word details")} sub="어휘" back="/vocab/words" right={
+        <button type="button" className="vr-circle" aria-label={t("ذخیره","Save")} aria-pressed={starred} onClick={()=>{setStarred(!starred);void setVocabStar(w.id,!starred)}} style={{color:starred?"#d4a25f":"#a080c9"}}><VIcon name="book"/></button>}/>
+      <section className="vr-card vr-wordhero">
+        <div className="vr-bigword"><b lang="ko">{w.ko}</b><VSound word={w.ko}/></div>
+        {c.pronunciation&&<span className="vr-pron" lang="ko">{c.pronunciation}</span>}
+        <div className="vr-heromeaning"><span lang="ko">{c.pos}</span><strong dir="auto">{c.fa}</strong></div>
       </section>
-
-      <nav className="grid grid-cols-3 gap-2">
-        {([
-          ["meaning", "معنی و کاربرد", I.book],
-          ["collocations", "کالوکیشن‌ها", I.link],
-          ["examples", "جملات نمونه", I.quote],
-        ] as const).map(([k, label, Icon]) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`flex flex-col items-center gap-1.5 rounded-[20px] px-2 py-3 text-[13px] font-semibold transition ${tab === k ? `${GRAD} text-white shadow-[0_12px_24px_-12px_rgba(109,40,217,0.9)]` : `bg-white/85 ring-1 ring-[#ece8fb] ${INK}`}`}>
-            <Icon size={22} />
-            {label}
-          </button>
-        ))}
-      </nav>
+      {c.image_url&&<WordPicture src={c.image_url} className="aspect-video"/>}
+      <div className="vr-tabs">
+        {([["meaning",t("معنی و کاربرد","Meaning")],["collocations",t("ترکیب‌ها","Collocations")],["examples",t("مثال‌ها","Examples")]] as const).map(([k,label])=><button type="button" key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{label}</button>)}
+      </div>
 
       {tab === "meaning" && (
-        <section className={`flex flex-col gap-3 p-5 ${GLASS}`}>
+        <section className="vr-card">
           <Row label="معنی" value={c.fa} />
           {c.pos && <Row label="نوع کلمه" value={c.pos} />}
           {c.level && <Row label="سطح" value={c.level} />}
@@ -134,9 +105,9 @@ export function VocabWord({ w, initialTab }: { w: ReviewWord; initialTab?: strin
 
 function Row({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#f0edfa] pb-2 last:border-0">
+    <div className="vr-detailrow">
       <span className={`text-[13px] ${SOFT}`}>{label}</span>
-      <span className={`text-[15px] font-semibold ${INK}`} dir={ltr ? "ltr" : undefined}>{value}</span>
+      <b dir={ltr ? "ltr" : undefined}>{value}</b>
     </div>
   );
 }

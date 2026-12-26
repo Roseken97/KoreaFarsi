@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, CopyIcon, MailIcon, UserIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon } from "@/components/icons";
+import { ApprovedAccountIcon } from "./ApprovedAccountIcon";
 
 const faNum = (v: string | number) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 
@@ -25,24 +26,24 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   }
 
   return (
-    <section className="grid grid-cols-2 overflow-hidden rounded-[24px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
-      <Cell icon={<UserIcon width={19} height={19} />} label={fa ? "سن" : "Age"}>
-        {age !== null ? <span className="text-[16px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
+    <section className="pane account-details acc-raised">
+      <Cell icon={<ApprovedAccountIcon name="age" />} label={fa ? "سن" : "Age"}>
+        {age !== null ? <span className="font-semibold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
       </Cell>
-      <Cell icon={<PhoneGlyph />} label={fa ? "شماره تماس" : "Phone"}>
+      <Cell icon={<ApprovedAccountIcon name="phone" />} label={fa ? "شماره تماس" : "Phone"}>
         {phone ? (
-          <span dir="ltr" className="text-[15px] font-bold">
+          <span dir="ltr" className="font-semibold">
             {n(phone)}
           </span>
         ) : (
           <Add text={fa ? "افزودن" : "Add"} />
         )}
       </Cell>
-      <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
-        <FitLine text={email || "—"} max={13} className="font-semibold" />
+      <Cell icon={<ApprovedAccountIcon name="email" />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
+        <FitLine text={email || "—"} max={11} className="font-semibold" />
       </Cell>
-      <Cell icon={<IdCardGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
-        <FitLine text={userId} max={12} className="font-semibold" />
+      <Cell icon={<ApprovedAccountIcon name="id" />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
+        <FitLine text={userId} max={11} className="font-semibold" />
       </Cell>
     </section>
   );
@@ -50,45 +51,21 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
 
 function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string; children: ReactNode; copy?: { done: boolean; run: () => void; label: string } }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-2.5 py-2.5 min-[400px]:px-3">
-      <div className="flex items-center gap-1.5">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep [&>svg]:size-[15px]">{icon}</span>
-        <span className="min-w-0 flex-1 text-[13px] leading-5 whitespace-nowrap text-ink">{label}</span>
-        {copy && (
-          <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className={`grid size-6 shrink-0 place-items-center rounded-full transition active:scale-90 ${copy.done ? "bg-teal-mist text-teal-deep" : "text-ink-faint hover:text-ink"}`}>
-            {copy.done ? <CheckIcon width={13} height={13} /> : <CopyIcon width={13} height={13} />}
-          </button>
-        )}
+    <div>
+      <div className="detail-head">{icon}<span>{label}</span></div>
+      <div className="detail-value">
+        {children}
+        {copy && <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className="kf-info-copy">{copy.done ? <CheckIcon width={11} height={11} /> : <CopyIcon width={11} height={11} />}</button>}
       </div>
-      {/* Age and phone sit at the end of the cell (left in Persian); email and ID use the whole cell */}
-      <div className={`min-w-0 text-ink ${copy ? "text-start" : "text-end"}`}>{children}</div>
     </div>
   );
 }
 
 function Add({ text }: { text: string }) {
   return (
-    <Link href="/account/profile" className="text-[14px] font-semibold text-violet-deep">
+    <Link href="/account/profile" className="linklike">
       + {text}
     </Link>
-  );
-}
-
-const svg = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
-function PhoneGlyph() {
-  return (
-    <svg {...svg}>
-      <path d="M5 4.5h3l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5z" />
-    </svg>
-  );
-}
-function IdCardGlyph() {
-  return (
-    <svg {...svg}>
-      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
-      <circle cx="8" cy="11" r="2" />
-      <path d="M5.2 16c.4-1.6 1.4-2.4 2.8-2.4s2.4.8 2.8 2.4M14 10h4.5M14 13h4.5M14 16h3" />
-    </svg>
   );
 }
 

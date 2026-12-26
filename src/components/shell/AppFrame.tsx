@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import "./approved-fonts.css";
+import "./approved-app-shell.css";
 
 /**
  * The app is a phone app on every screen: on tablets and desktops it stays a phone-width column
@@ -11,7 +13,7 @@ import type { ReactNode } from "react";
 export function AppFrame({ children }: { children: ReactNode }) {
   const wide = usePathname().startsWith("/admin");
   return (
-    <div className="min-h-dvh bg-cream-deep">
+    <div className="kf-approved-app-font min-h-dvh bg-cream-deep">
       <div className={`relative mx-auto min-h-dvh w-full bg-white sm:shadow-lift ${wide ? "max-w-5xl" : "max-w-app"}`}>{children}</div>
     </div>
   );

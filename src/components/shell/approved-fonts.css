@@ -1,0 +1,6 @@
+@font-face{font-family:KFApprovedVazir;src:url('/kf-exact/fonts/vazirmatn-500.woff2') format('woff2');font-weight:500;font-display:swap;}
+@font-face{font-family:KFApprovedVazir;src:url('/kf-exact/fonts/vazirmatn-600.woff2') format('woff2');font-weight:600;font-display:swap;}
+@font-face{font-family:KFApprovedVazir;src:url('/kf-exact/fonts/vazirmatn-700.woff2') format('woff2');font-weight:700;font-display:swap;}
+@font-face{font-family:KFApprovedVazir;src:url('/kf-exact/fonts/vazirmatn-800.woff2') format('woff2');font-weight:800;font-display:swap;}
+@font-face{font-family:KFApprovedVazir;src:url('/kf-exact/fonts/vazirmatn-900.woff2') format('woff2');font-weight:900;font-display:swap;}
+html[lang='fa'] .kf-approved-app-font,html[lang='fa'] .kf-approved-app-font [data-kf-font]{--font-sans:KFApprovedVazir,var(--font-vazirmatn),system-ui,sans-serif;--font-display:var(--font-sans);font-family:var(--font-sans)}

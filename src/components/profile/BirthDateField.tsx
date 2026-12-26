@@ -6,8 +6,9 @@ import { JALALI_MONTHS, gregorianToJalali, isoDate, jalaliMonthLength, jalaliToG
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const faNum = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 
-type Tone = "pill" | "site" | "plain";
+type Tone = "pill" | "site" | "plain" | "approved";
 const SELECT: Record<Tone, string> = {
+  approved: "",
   pill: "h-14 rounded-full border border-transparent bg-surface px-3 text-[15px] text-ink shadow-[0_8px_24px_-12px_rgb(41_38_61/0.18)] outline-none focus:border-violet/40 focus:ring-4 focus:ring-violet/10",
   site: "h-12 rounded-2xl border border-white/15 bg-white/[0.06] px-3 text-[15px] text-white outline-none focus:border-[#6FF3EE]/60 [&>option]:text-[#1C1336]",
   plain: "h-13 rounded-field border border-line bg-surface px-3 text-[15px] text-ink outline-none focus:border-violet/50 focus:ring-4 focus:ring-violet/12",
@@ -48,12 +49,12 @@ export function BirthDateField({ value, onChange, fa, label, error, tone = "plai
   const cls = `${SELECT[tone]} min-w-0 ${error ? "!border-danger" : ""}`;
   const n = (x: number) => (fa ? faNum(x) : String(x));
   return (
-    <fieldset className="flex flex-col gap-1.5" aria-describedby={error ? `${id}-e` : undefined}>
-      <legend className={`mb-1.5 text-sm font-medium ${tone === "site" ? "text-[#C9BEE3]" : "text-ink"}`}>
+    <fieldset className={tone === "approved" ? "birth" : "flex flex-col gap-1.5"} aria-describedby={error ? `${id}-e` : undefined}>
+      <legend className={tone === "approved" ? undefined : `mb-1.5 text-sm font-medium ${tone === "site" ? "text-[#C9BEE3]" : "text-ink"}`}>
         {label}
-        {optionalLabel && <span className={`ms-1 text-xs font-normal ${tone === "site" ? "text-[#A99FC4]" : "text-ink-faint"}`}>({optionalLabel})</span>}
+        {optionalLabel && <span className={tone === "approved" ? "optional" : `ms-1 text-xs font-normal ${tone === "site" ? "text-[#A99FC4]" : "text-ink-faint"}`}>({optionalLabel})</span>}
       </legend>
-      <div className="grid grid-cols-[1fr_1.4fr_1.2fr] gap-2">
+      <div dir={tone === "approved" ? (fa ? "rtl" : "ltr") : undefined} className={tone === "approved" ? "selectrow" : "grid grid-cols-[1fr_1.4fr_1.2fr] gap-2"}>
         <select aria-label={fa ? "روز" : "Day"} value={parts.d || ""} onChange={(e) => set({ d: Number(e.target.value) })} className={cls}>
           <option value="">{fa ? "روز" : "Day"}</option>
           {Array.from({ length: days }, (_, i) => i + 1).map((d) => (
