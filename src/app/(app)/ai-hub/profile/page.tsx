@@ -176,6 +176,10 @@ export default async function AssistantProfilePage() {
       </section>;
     })}
 
+    <Link href="/account/receipts" className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold shadow-soft">
+      <span>{en ? "Purchase receipts" : "رسیدهای خرید دستیار"}</span><ArrowForwardIcon width={18} height={18} />
+    </Link>
+
     <div className="grid grid-cols-2 gap-3">
       <Link href="/ai-hub/chat" className="flex items-center justify-center gap-2 rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white">{en ? "Open assistant" : "رفتن به دستیار"}</Link>
       <Link href="/ai-hub/plans" className="flex items-center justify-center gap-2 rounded-full border border-violet/35 px-4 py-3 text-sm font-semibold text-violet">{en ? "View plans" : "مدیریت پلن"}</Link>

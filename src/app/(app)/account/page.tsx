@@ -7,6 +7,7 @@ import {
   BellIcon,
   GuideIcon,
   BooksStackIcon,
+  ShoppingBagIcon,
   FlameIcon,
   GlobeIcon,
   HelpIcon,
@@ -29,6 +30,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { getUnreadNotificationCount } from "@/lib/notifications/queries";
 import { computeStreak, getActivePlan } from "@/lib/planner/queries";
 import { getProfile } from "@/lib/profile";
+import { getMyReceipts } from "@/lib/payments/receipts";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { SignOutRow } from "./SignOutButton";
 import { ProfileInfo } from "./ProfileInfo";
@@ -44,7 +46,7 @@ export default async function AccountPage() {
   const [{ m, locale }, profile, plan] = await Promise.all([getMessages(), getProfile(), getActivePlan()]);
   if (isSupabaseConfigured && !profile) redirect("/auth/login?next=/account");
 
-  const [streak, isAdmin, unreadCount] = await Promise.all([plan ? computeStreak(plan.id) : Promise.resolve(null), getAdminCandidate(), getUnreadNotificationCount()]);
+  const [streak, isAdmin, unreadCount, receipts] = await Promise.all([plan ? computeStreak(plan.id) : Promise.resolve(null), getAdminCandidate(), getUnreadNotificationCount(), profile ? getMyReceipts(1) : Promise.resolve([])]);
   const t = m.account;
   const fa = locale !== "en";
   const stats: { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; tone: string; value: string; soon: boolean }[] = [
@@ -95,6 +97,7 @@ export default async function AccountPage() {
 
         <div className="flex min-w-0 flex-col gap-4">
           <ListGroup>
+            <ListRow href="/account/receipts" Icon={ShoppingBagIcon} title={fa ? "رسیدهای خرید" : "Purchase receipts"} body={fa ? `${formatNumber(receipts.length, locale)} خرید پرداخت‌شده` : `${receipts.length} paid purchase${receipts.length === 1 ? "" : "s"}`} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/courses" Icon={BooksStackIcon} title={t.items.courses.title} body={t.items.courses.body} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/library" Icon={LibraryIcon} title={t.items.books.title} body={t.items.books.body} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/planner" Icon={PlannerIcon} title={t.items.planner.title} body={t.items.planner.body} tone="bg-sage-soft text-teal-deep" />
