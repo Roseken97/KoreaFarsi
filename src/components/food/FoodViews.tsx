@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { HaruPage,HaruHero,HaruCategories,HaruShelf,HaruGrid,HaruMedia,HaruShortcut } from "@/components/haru-approved/ApprovedHaru";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
 import { mostViewedOf, trendingOf } from "@/lib/shelves";
-import { BookmarkI, ListI, MoreI, ShareI, VerifiedI } from "@/components/podcast/icons";
-import { BackButton, CARD, GRAD, PodScreen, SectionTitle, compact } from "@/components/podcast/parts";
-
+import { BookmarkI, ListI, MoreI, SearchI, ShareI, VerifiedI } from "@/components/podcast/icons";
+import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
+import { Avatar } from "@/components/ui/Avatar";
 import type { AvatarKey } from "@/lib/avatars";
 import type { CardImages, CardVideos } from "@/lib/card-images/slots";
 import { addFoodView, getFoodVideoUrl } from "@/lib/food/actions";
@@ -19,7 +18,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { formatTime } from "@/lib/music/lyrics";
 import { useFood } from "./FoodProvider";
-import { BowlI, CakeI, ChefI, EyeI, MukbangI, StoreI, ThumbI, VideoListI } from "./icons";
+import { BowlI, CakeI, ChefI, EyeI, MukbangI, StoreI, TagI, ThumbI, VideoListI } from "./icons";
 
 const vTitle = (v: FoodVideo, l: Locale) => (l === "en" ? v.title_en || v.title : v.title);
 const vDesc = (v: FoodVideo, l: Locale) => (l === "en" ? v.description_en || v.description : v.description);
@@ -92,10 +91,71 @@ function VideoRow({ v }: { v: FoodVideo }) {
 }
 
 /** Default announcement slot while no banner is published in Admin → Announcements. */
-
+function FoodBanner() {
+  const { m } = useI18n();
+  return (
+    <div className="relative h-40 overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] p-5 text-white shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-t)_75%,transparent)]">
+      <span className="absolute -end-6 -top-6 size-32 rounded-full bg-white/15" aria-hidden="true" />
+      <span className="absolute end-5 bottom-4 grid size-14 place-items-center rounded-[20px] bg-white/20 ring-1 ring-white/40 backdrop-blur-md">
+        <BowlI size={30} />
+      </span>
+      <span className="relative flex h-full max-w-[68%] flex-col justify-center gap-1">
+        <span className="font-display text-[22px] leading-tight font-extrabold">{m.food.metaTitle}</span>
+        <span className="text-[13px] text-white/85">{m.food.subtitle}</span>
+      </span>
+    </div>
+  );
+}
 
 /** Big swipeable featured card with "New Video" badge, title and play, dots below (reference hero). */
-
+function HeroCarousel({ videos }: { videos: FoodVideo[] }) {
+  const { m, locale } = useI18n();
+  const router = useRouter();
+  const [at, setAt] = useState(0);
+  const startX = useRef<number | null>(null);
+  const i = Math.min(at, videos.length - 1);
+  const v = videos[i];
+  if (!v) return null;
+  return (
+    <div>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => router.push(videoHref(v.id))}
+        onKeyDown={(e) => e.key === "Enter" && router.push(videoHref(v.id))}
+        onPointerDown={(e) => (startX.current = e.clientX)}
+        onPointerUp={(e) => {
+          if (startX.current === null) return;
+          const dx = e.clientX - startX.current;
+          startX.current = null;
+          const dir = locale === "fa" ? -1 : 1;
+          if (dx < -40) setAt((a) => Math.max(0, Math.min(videos.length - 1, a + dir)));
+          else if (dx > 40) setAt((a) => Math.max(0, Math.min(videos.length - 1, a - dir)));
+        }}
+        className="relative h-40 cursor-pointer touch-pan-y overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-t))] shadow-[0_20px_40px_-20px_color-mix(in_srgb,var(--mu-t)_75%,transparent)] select-none"
+      >
+        <span key={v.id} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
+          <CoverMedia image={v.thumbnail_url} video={null} sizes="420px" priority />
+        </span>
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)]" />
+        <span className="absolute inset-y-0 start-0 flex w-[66%] flex-col justify-center gap-2 ps-5 text-white">
+          {v.is_new && <span className={`w-fit rounded-full px-3 py-1 text-[11.5px] font-bold ${GRAD}`}>{m.food.newVideo}</span>}
+          <span className="line-clamp-3 font-display text-[21px] leading-tight font-extrabold" dir="auto">
+            {vTitle(v, locale)}
+          </span>
+        </span>
+        <span className="absolute end-4 bottom-4 grid size-12 place-items-center rounded-full bg-white/15 text-white ring-2 ring-white backdrop-blur-md">
+          <PlayGlyph size={20} className="translate-x-[1px]" />
+        </span>
+      </div>
+      <div className="mt-2.5 flex justify-center gap-1.5" dir="ltr">
+        {videos.map((x, k) => (
+          <button key={x.id} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-d)"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function TopicCard({ t }: { t: FoodTopic }) {
   const { locale } = useI18n();
@@ -117,27 +177,140 @@ function Row({ children }: { children: ReactNode }) {
 
 /* ---------- home ---------- */
 
-export function FoodHome({ announcements }: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null }; announcements?: ReactNode }) {
-  const {m,locale}=useI18n();const t=m.food;const f=useFood();
-  const [cat,setCat]=useState<"all"|FoodCategory>("all");const [query,setQuery]=useState<string|null>(null);
-  const vids=f.videos.filter(v=>cat==="all"||v.category===cat);
-  const trending=trendingOf(vids);const mine=f.saved.map(id=>f.byId.get(id)).filter((v):v is FoodVideo=>!!v);
-  const q=(query??"").trim().toLowerCase();
-  const hits=q?f.videos.filter(v=>[v.title,v.title_en,...v.tags].some(x=>x?.toLowerCase().includes(q))):null;
-  const cards=(items:FoodVideo[])=><HaruGrid>{items.map((v,index)=><HaruMedia section="food" key={v.id} href={videoHref(v.id)} title={vTitle(v,locale)} subtitle={vDesc(v,locale)} image={v.thumbnail_url} index={index}/>)}</HaruGrid>;
-  return <HaruPage section="food" search query={query} onQuery={setQuery}>
-    {hits?(hits.length?<ul className="pastel-cycle flex flex-col gap-2.5">{hits.map(v=><VideoRow key={v.id} v={v}/>)}</ul>:<p className="hs-empty">{t.noResults}</p>):<>
-      {announcements??<HaruHero section="food"/>}<HaruCategories section="food" active={cat} onChange={k=>setCat(k as typeof cat)}/>
-      <HaruShelf section="food" index={1} href={`/korea-life/food/browse${cat==="all"?"":`?cat=${cat}`}`} empty={t.empty}>{trending.length?cards(trending):undefined}</HaruShelf>
-      <HaruShelf section="food" index={2} compact href="/korea-life/food/browse">{vids.length?cards(mostViewedOf(vids)):undefined}</HaruShelf>
-      <HaruShelf section="food" index={3} empty={f.signedIn?m.shelves.myVideosEmpty:m.shelves.myVideosSignIn}>{mine.length?cards(mine):undefined}</HaruShelf>
-      <div className="hs-shortcuts"><HaruShortcut section="food" index={0} href="/korea-life/food/categories"/><HaruShortcut section="food" index={1} href="/korea-life/food/playlists"/></div>
-      <HaruShelf section="food" index={4} compact>{f.topics.length?<Row>{f.topics.map(tp=><TopicCard key={tp.id} t={tp}/>)}</Row>:undefined}</HaruShelf>
-    </>}
-  </HaruPage>;
+export function FoodHome({ name, avatar, announcements }: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null }; announcements?: ReactNode }) {
+  const { m } = useI18n();
+  const t = m.food;
+  const f = useFood();
+  const [cat, setCat] = useState<"all" | FoodCategory>("all");
+  const [query, setQuery] = useState<string | null>(null);
+  const inCat = (v: FoodVideo) => cat === "all" || v.category === cat;
+  const vids = f.videos.filter(inCat);
+  const flagged = vids.filter((v) => v.is_featured);
+  const hero = (flagged.length ? flagged : vids).slice(0, 5);
+  const trending = trendingOf(vids);
+  const mine = f.saved.map((id) => f.byId.get(id)).filter((v): v is FoodVideo => !!v);
+  const chips = (["all", ...FOOD_CATEGORIES] as const).map((k) => ({ key: k, label: t.categories[k], icon: CAT_ICON[k](24) }));
+  const q = (query ?? "").trim().toLowerCase();
+  const hits = q ? f.videos.filter((v) => [v.title, v.title_en, ...v.tags].some((x) => x?.toLowerCase().includes(q))) : null;
+
+  return (
+    <PodScreen>
+      <header className="mb-4 flex items-center gap-3">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
+          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
+          <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
+        </div>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
+          <SearchI size={20} />
+        </RoundButton>
+        <BackButton href="/korea-life" label={t.back} />
+      </header>
+
+      {query !== null && (
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t.searchPlaceholder}
+          className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)"
+          dir="auto"
+        />
+      )}
+
+      {hits ? (
+        hits.length ? (
+          <ul className="pastel-cycle flex flex-col gap-2.5">
+            {hits.map((v) => (
+              <VideoRow key={v.id} v={v} />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-10 text-center text-sm text-ink-soft">{t.noResults}</p>
+        )
+      ) : (
+        <>
+          <section className="mb-5">{announcements ?? (hero.length > 0 ? <HeroCarousel key={cat} videos={hero} /> : <FoodBanner />)}</section>
+
+          <section className="mb-6">
+            <CategoryChips items={chips} active={cat} onChange={(k) => setCat(k as "all" | FoodCategory)} />
+          </section>
+
+          {trending.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<FlameIcon />} title={m.shelves.trending} href={`/korea-life/food/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
+              <Row>
+                {trending.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          {vids.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<EyeI size={22} />} title={m.shelves.mostViewed} href="/korea-life/food/browse" seeAll={t.seeAll} />
+              <Row>
+                {mostViewedOf(vids).map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myVideos} />
+            {mine.length > 0 ? (
+              <Row>
+                {mine.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{f.signedIn ? m.shelves.myVideosEmpty : m.shelves.myVideosSignIn}</p>
+            )}
+          </section>
+
+          {f.topics.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<TagI size={22} />} title={t.topics} />
+              <Row>
+                {f.topics.map((tp) => (
+                  <TopicCard key={tp.id} t={tp} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="pastel-cycle grid grid-cols-2 gap-3">
+            <Link href="/korea-life/food/categories" className={`flex items-center gap-3 p-3.5 ${CARD}`}>
+              <span className={`grid size-11 place-items-center rounded-2xl text-white ${GRAD}`}>
+                <BowlI size={22} />
+              </span>
+              <span className="text-[14px] font-bold">{t.categoriesTitle}</span>
+            </Link>
+            <Link href="/korea-life/food/playlists" className={`flex items-center gap-3 p-3.5 ${CARD}`}>
+              <span className={`grid size-11 place-items-center rounded-2xl text-white ${GRAD}`}>
+                <ListI size={22} />
+              </span>
+              <span className="text-[14px] font-bold">{t.playlists}</span>
+            </Link>
+          </section>
+
+          {f.videos.length === 0 && <p className={`mt-5 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}
+        </>
+      )}
+    </PodScreen>
+  );
 }
 
-
+const FlameIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.5 2.5c.6 3.3-1.5 5.1-3 6.8C8 11 7 12.6 7 15a5 5 0 0 0 10 0c0-2-.8-3.4-1.8-4.6-.2 1.3-.9 2.2-1.9 2.6.7-3.4-.2-7.2-.8-10.5z" />
+  </svg>
+);
 
 /* ---------- video page ---------- */
 

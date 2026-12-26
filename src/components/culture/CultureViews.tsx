@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { HaruPage,HaruHero,HaruCategories,HaruShelf,HaruGrid,HaruMedia,HaruShortcut } from "@/components/haru-approved/ApprovedHaru";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
 import { mostViewedOf, trendingOf } from "@/lib/shelves";
-import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
-import { BackButton, CARD, GRAD, PodScreen, SectionTitle, compact } from "@/components/podcast/parts";
-
+import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
+import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
+import { Avatar } from "@/components/ui/Avatar";
 import { CommentCard } from "@/components/ui/CommentCard";
 import type { AvatarKey } from "@/lib/avatars";
 import type { CardImages, CardVideos } from "@/lib/card-images/slots";
@@ -21,7 +20,7 @@ import { formatNumber, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { activeLine, formatTime } from "@/lib/music/lyrics";
 import { useCulture } from "./CultureProvider";
-import { BookOpenI, CityI, EyeI, GuideI, HanbokI, LayersI, PalaceI, PaletteI, PlaylistI, RiceBowlI, TranscriptI } from "./icons";
+import { BookOpenI, CityI, EyeI, FlameI, GuideI, HanbokI, LayersI, PalaceI, PaletteI, PlaylistI, RiceBowlI, TranscriptI } from "./icons";
 
 /* ---------- helpers ---------- */
 
@@ -198,37 +197,191 @@ function GuideCta() {
 
 /* ---------- home ---------- */
 
+type Slide = { key: string; image: string | null; badge: string | null; title: string; body: string | null; cta: string; href: string };
 
+function HeroCarousel({ slides }: { slides: Slide[] }) {
+  const { locale } = useI18n();
+  const router = useRouter();
+  const [at, setAt] = useState(0);
+  const startX = useRef<number | null>(null);
+  const i = Math.min(at, slides.length - 1);
+  const s = slides[i];
+  if (!s) return null;
+  return (
+    <div>
+      <div
+        onPointerDown={(e) => (startX.current = e.clientX)}
+        onPointerUp={(e) => {
+          if (startX.current === null) return;
+          const dx = e.clientX - startX.current;
+          startX.current = null;
+          const dir = locale === "fa" ? -1 : 1;
+          if (dx < -40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a + dir)));
+          else if (dx > 40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a - dir)));
+        }}
+        className="relative h-40 touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-t)_80%,transparent)] select-none"
+      >
+        <span key={s.key} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
+          <CoverMedia image={s.image} video={null} sizes="420px" priority />
+        </span>
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--mu-deep)_88%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,color-mix(in_srgb,var(--mu-deep)_88%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)]" />
+        <span className="absolute inset-y-0 start-0 flex w-[70%] flex-col justify-center gap-2 ps-5 text-white">
+          {s.badge && <span className={`w-fit rounded-full px-3 py-1 text-[11.5px] font-bold ${GRAD}`}>{s.badge}</span>}
+          <span className="line-clamp-2 font-display text-[26px] leading-[1.15] font-extrabold" dir="auto">
+            {s.title}
+          </span>
+          {s.body && (
+            <span className="line-clamp-2 text-[12.5px] leading-5 text-white/85" dir="auto">
+              {s.body}
+            </span>
+          )}
+          <button type="button" onClick={() => router.push(s.href)} className="mt-1 flex w-fit items-center gap-1 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-ink">
+            {s.cta}
+            <Chevron size={14} />
+          </button>
+        </span>
+      </div>
+      {slides.length > 1 && (
+        <div className="mt-2.5 flex justify-center gap-1.5" dir="ltr">
+          {slides.map((x, k) => (
+            <button key={x.key} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-d)"}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
+export function CultureHome({
+  name,
+  avatar,
+  announcements,
+  images,
+  videos: cardVideos,
+}: {
+  name: string | null;
+  avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null };
+  announcements?: ReactNode;
+  images: CardImages;
+  videos: CardVideos;
+}) {
+  const { m, locale } = useI18n();
+  const t = m.culture;
+  const c = useCulture();
+  const [cat, setCat] = useState<"all" | CultureCategory>("all");
+  const [query, setQuery] = useState<string | null>(null);
+  const vids = c.videos.filter((v) => cat === "all" || v.category === cat);
+  const featured = trendingOf(vids);
+  const mine = c.saved.map((id) => c.byId.get(id)).filter((v): v is CultureVideo => !!v);
+  const heroVids = c.videos.filter((v) => v.is_featured).slice(0, 4);
+  const slides: Slide[] = [
+    { key: "discover", image: images["culture.heritage"] ?? heroVids[0]?.thumbnail_url ?? c.videos[0]?.thumbnail_url ?? null, badge: t.badge, title: t.heroTitle, body: t.heroBody, cta: t.explore, href: "/korea-life/culture/categories" },
+    ...heroVids.map((v) => ({ key: v.id, image: v.thumbnail_url, badge: v.is_new ? t.newVideo : t.categories[v.category], title: T(v.title, v.title_en, locale), body: T(v.description ?? "", v.description_en, locale) || null, cta: t.play, href: vHref(v.id) })),
+  ];
+  const chips = (["all", ...CULTURE_CATEGORIES] as const).map((k) => ({ key: k, label: t.categories[k], icon: CAT_ICON[k](24) }));
+  const lists = c.playlists.filter((p) => !p.is_guide).slice(0, 3);
+  const q = (query ?? "").trim().toLowerCase();
+  const hits = q ? c.videos.filter((v) => [v.title, v.title_en, ...v.tags].some((x) => x?.toLowerCase().includes(q))) : null;
 
+  return (
+    <PodScreen>
+      <header className="mb-4 flex items-center gap-3">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
+          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
+          <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
+        </div>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
+          <SearchI size={20} />
+        </RoundButton>
+        <BackButton href="/korea-life" label={t.back} />
+      </header>
 
-export function CultureHome({announcements,images,videos:cardVideos}: {name:string|null;avatar:{name:string|null;email:string|null;avatarKey:AvatarKey|null;customAvatarUrl:string|null};announcements?:ReactNode;images:CardImages;videos:CardVideos}) {
-   const {m,locale}=useI18n();const t=m.culture;const c=useCulture();
-   const [cat,setCat]=useState<"all"|CultureCategory>("all");const [query,setQuery]=useState<string|null>(null);
-   const vids=c.videos.filter(v=>cat==="all"||v.category===cat);const featured=trendingOf(vids);
-   const mine=c.saved.map(id=>c.byId.get(id)).filter((v):v is CultureVideo=>!!v);
-   const lists=c.playlists.filter(p=>!p.is_guide).slice(0,3);const guide=c.playlists.find(p=>p.is_guide);
-   const customCategories=CULTURE_CATEGORIES.filter(k=>images[`culture.${k}`]||cardVideos[`culture.${k}`]);
+      {query !== null && (
+        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
+      )}
 
-   const q=(query??"").trim().toLowerCase();const hits=q?c.videos.filter(v=>[v.title,v.title_en,...v.tags].some(x=>x?.toLowerCase().includes(q))):null;
+      {hits ? (
+        hits.length ? (
+          <ul className="pastel-cycle flex flex-col gap-2.5">
+            {hits.map((v) => (
+              <VideoRow key={v.id} v={v} />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-10 text-center text-sm text-ink-soft">{t.noResults}</p>
+        )
+      ) : (
+        <>
+          <section className="mb-5">{announcements ?? <HeroCarousel slides={slides} />}</section>
+          <section className="mb-6">
+            <CategoryChips items={chips} active={cat} onChange={(k) => setCat(k as typeof cat)} />
+          </section>
 
-   const cards=(items:CultureVideo[])=><HaruGrid>{items.map((v,index)=><HaruMedia section="culture" key={v.id} href={vHref(v.id)} title={T(v.title,v.title_en,locale)} subtitle={T(v.description??"",v.description_en,locale)} image={v.thumbnail_url} index={index}/>)}</HaruGrid>;
-   return <HaruPage section="culture" search query={query} onQuery={setQuery}>
-    {hits?(hits.length?<ul className="pastel-cycle flex flex-col gap-2.5">{hits.map(v=><VideoRow key={v.id} v={v}/>)}</ul>:<p className="hs-empty">{t.noResults}</p>):<>
-     {announcements??<HaruHero section="culture" image={images["culture.heritage"]} video={cardVideos["culture.heritage"]}/>}<HaruCategories section="culture" active={cat} onChange={k=>setCat(k as typeof cat)}/>
-     <HaruShelf section="culture" index={1} href={`/korea-life/culture/browse${cat==="all"?"":`?cat=${cat}`}`} empty={t.empty}>{featured.length?cards(featured):undefined}</HaruShelf>
-     <HaruShelf section="culture" index={2} href="/korea-life/culture/browse" compact>{vids.length?cards(mostViewedOf(vids)):undefined}</HaruShelf>
-     <HaruShelf section="culture" index={3} empty={c.signedIn?m.shelves.myVideosEmpty:m.shelves.myVideosSignIn}>{mine.length?cards(mine):undefined}</HaruShelf>
-     <HaruShelf section="culture" index={4} href="/korea-life/culture/categories"><HaruShortcut section="culture" index={0} href="/korea-life/culture/categories" full/>
-       {customCategories.length>0&&<Row>{customCategories.map(k=><CategoryCard key={k} cat={k} image={images[`culture.${k}`]} video={cardVideos[`culture.${k}`]} small/>)}</Row>}
-     </HaruShelf>
+          {featured.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<FlameI />} title={m.shelves.trending} href={`/korea-life/culture/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
+              <Row>
+                {featured.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
 
-     <HaruShelf section="culture" index={5} href="/korea-life/culture/playlists"><HaruShortcut section="culture" index={1} href="/korea-life/culture/playlists" full/>
-      {lists.length>0&&<ul className="pastel-cycle flex flex-col gap-2.5">{lists.map(p=><PlaylistRow key={p.id} id={p.id} title={T(p.title,p.title_en,locale)} subtitle={p.subtitle?T(p.subtitle,p.subtitle_en,locale):null} cover={p.cover_url??c.byId.get(p.video_ids[0]??"")?.thumbnail_url??null} count={p.video_ids.filter(x=>c.byId.has(x)).length}/>)}</ul>}
-     </HaruShelf>
-     {guide&&<Link href={listHref(guide.id)} className="hs-shortcut">{t.guideTitle}</Link>}
-    </>}
-  </HaruPage>;
+          {vids.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<EyeI size={22} />} title={m.shelves.mostViewed} href="/korea-life/culture/browse" seeAll={t.seeAll} />
+              <Row>
+                {mostViewedOf(vids).map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myVideos} />
+            {mine.length > 0 ? (
+              <Row>
+                {mine.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{c.signedIn ? m.shelves.myVideosEmpty : m.shelves.myVideosSignIn}</p>
+            )}
+          </section>
+
+          <section className="mb-7">
+            <SectionTitle icon={<LayersI size={22} />} title={t.categoriesTitle} href="/korea-life/culture/categories" seeAll={t.seeAll} />
+            <Row>
+              {CULTURE_CATEGORIES.map((k) => (
+                <CategoryCard key={k} cat={k} image={images[`culture.${k}`]} video={cardVideos[`culture.${k}`]} small />
+              ))}
+            </Row>
+          </section>
+
+          {lists.length > 0 && (
+            <section className="mb-6">
+              <SectionTitle icon={<PlaylistI size={22} />} title={t.playlists} href="/korea-life/culture/playlists" seeAll={t.seeAll} />
+              <ul className="pastel-cycle flex flex-col gap-2.5">
+                {lists.map((p) => (
+                  <PlaylistRow key={p.id} id={p.id} title={T(p.title, p.title_en, locale)} subtitle={p.subtitle ? T(p.subtitle, p.subtitle_en, locale) : null} cover={p.cover_url ?? c.byId.get(p.video_ids[0] ?? "")?.thumbnail_url ?? null} count={p.video_ids.filter((x) => c.byId.has(x)).length} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <GuideCta />
+
+          {c.videos.length === 0 && <p className={`mt-5 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}
+        </>
+      )}
+    </PodScreen>
+  );
 }
 
 /* ---------- video page ---------- */

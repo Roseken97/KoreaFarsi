@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { HaruPage,HaruHero,HaruCategories,HaruShelf,HaruGrid,HaruMedia,HaruShortcut } from "@/components/haru-approved/ApprovedHaru";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { PlayGlyph } from "@/components/music/icons";
-
+import { EyeI } from "@/components/food/icons";
 import { mostViewedOf, trendingOf } from "@/lib/shelves";
-import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
-import { BackButton, CARD, GRAD, PodScreen, SectionTitle, compact } from "@/components/podcast/parts";
-
+import { BookmarkI, CheckI, HeartI, PlaylistAddI, PlusI, SearchI, ShareI, TrashI, VerifiedI } from "@/components/podcast/icons";
+import { BackButton, CARD, CategoryChips, GRAD, PodScreen, RoundButton, SectionTitle, compact } from "@/components/podcast/parts";
+import { Avatar } from "@/components/ui/Avatar";
 import { CommentCard } from "@/components/ui/CommentCard";
 import type { AvatarKey } from "@/lib/avatars";
 import { formatNumber, type Locale } from "@/lib/i18n/config";
@@ -20,7 +19,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { formatTime } from "@/lib/music/lyrics";
 import { addTravelComment, addTravelView, deleteTravelComment, getTravelVideoUrl, type PlanInput } from "@/lib/travel/actions";
 import { GUIDE_KINDS, TRAVEL_REGIONS, flagOf, type GuideKind, type PlanItem, type TravelComment, type TravelDestination, type TravelGuide, type TravelPlan, type TravelTrip, type TravelVideo } from "@/lib/travel/types";
-import { BagI, CalendarI, CalendarPlusI, CheckBoxI, CoinsI, IdCardI, MapI, PinI, PlaneI } from "./icons";
+import { BagI, BookI, BulbI, CalendarI, CalendarPlusI, CameraI, CheckBoxI, CoinsI, CompassI, IdCardI, MapI, PinI, PlaneI } from "./icons";
 import { useTravel } from "./TravelProvider";
 
 /* ---------- helpers ---------- */
@@ -139,33 +138,222 @@ function DestinationCard({ d, small = false }: { d: TravelDestination; small?: b
 
 /* ---------- home ---------- */
 
+type Slide = { key: string; image: string | null; badge: string | null; title: string; body: string | null; cta: string; href: string };
 
-
-
-
-export function TravelHome({announcements}: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null }; announcements?: ReactNode }) {
-  const {m,locale}=useI18n();const t=m.travel;const tr=useTravel();const router=useRouter();
-  const [cat,setCat]=useState<"all"|TravelVideo["category"]>("all");const [query,setQuery]=useState<string|null>(null);
-  const vids=tr.videos.filter(v=>cat==="all"||v.category===cat);const trending=trendingOf(vids);const mine=tr.saved.map(id=>tr.byId.get(id)).filter((v):v is TravelVideo=>!!v);
-  const popular=tr.destinations.filter(d=>d.is_popular).concat(tr.destinations.filter(d=>!d.is_popular)).slice(0,10);
-  const q=(query??"").trim().toLowerCase();
-  const hits=q?{dest:tr.destinations.filter(d=>[d.name,d.name_en].some(x=>x?.toLowerCase().includes(q))),vids:tr.videos.filter(v=>[v.title,v.title_en,v.place_name,...v.tags].some(x=>x?.toLowerCase().includes(q)))}:null;
-  const cards=(items:TravelVideo[])=><HaruGrid>{items.map((v,index)=><HaruMedia section="travel" key={v.id} href={vHref(v.id)} title={T(v.title,v.title_en,locale)} subtitle={T(v.description??"",v.description_en,locale)} image={v.thumbnail_url} index={index}/>)}</HaruGrid>;
-  return <HaruPage section="travel" search query={query} onQuery={setQuery}>
-    {hits?<>{hits.dest.length>0&&<Row>{hits.dest.map(d=><DestinationCard key={d.id} d={d} small/>)}</Row>}<ul className="pastel-cycle flex flex-col gap-2.5">{hits.vids.map(v=><VideoRow key={v.id} v={v}/>)}</ul>{!hits.dest.length&&!hits.vids.length&&<p className="hs-empty">{t.noResults}</p>}</>:<>
-      {announcements??<HaruHero section="travel"/>}<HaruCategories section="travel" active={cat} onChange={k=>k==="destinations"?router.push("/korea-life/travel/destinations"):setCat(k as typeof cat)}/>
-      <HaruShelf section="travel" index={1} href={`/korea-life/travel/browse${cat==="all"?"":`?cat=${cat}`}`} empty={t.empty}>{trending.length?cards(trending):undefined}</HaruShelf>
-      <HaruShelf section="travel" index={2} href="/korea-life/travel/browse" compact>{vids.length?cards(mostViewedOf(vids)):undefined}</HaruShelf>
-      <HaruShelf section="travel" index={3} empty={tr.signedIn?m.shelves.myVideosEmpty:m.shelves.myVideosSignIn}>{mine.length?cards(mine):undefined}</HaruShelf>
-      <HaruShelf section="travel" index={4} href="/korea-life/travel/destinations" compact>{popular.length?<Row>{popular.map(d=><DestinationCard key={d.id} d={d} small/>)}</Row>:undefined}</HaruShelf>
-      <div className="hs-shortcuts"><HaruShortcut section="travel" index={0} href="/korea-life/travel/guides"/><HaruShortcut section="travel" index={1} href="/korea-life/travel/plans"/></div>
-    </>}
-  </HaruPage>;
+function HeroCarousel({ slides }: { slides: Slide[] }) {
+  const { locale } = useI18n();
+  const router = useRouter();
+  const [at, setAt] = useState(0);
+  const startX = useRef<number | null>(null);
+  const i = Math.min(at, slides.length - 1);
+  const s = slides[i];
+  if (!s) return null;
+  return (
+    <div>
+      <div
+        onPointerDown={(e) => (startX.current = e.clientX)}
+        onPointerUp={(e) => {
+          if (startX.current === null) return;
+          const dx = e.clientX - startX.current;
+          startX.current = null;
+          const dir = locale === "fa" ? -1 : 1;
+          if (dx < -40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a + dir)));
+          else if (dx > 40) setAt((a) => Math.max(0, Math.min(slides.length - 1, a - dir)));
+        }}
+        className="relative h-40 touch-pan-y overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,var(--mu-t),var(--mu-a))] shadow-[0_22px_44px_-22px_color-mix(in_srgb,var(--mu-t)_80%,transparent)] select-none"
+      >
+        <span key={s.key} className="absolute inset-0 animate-[kf-fade-up_0.4s_ease]">
+          <CoverMedia image={s.image} video={null} sizes="420px" priority />
+        </span>
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,color-mix(in_srgb,var(--mu-deep)_85%,transparent)_0%,color-mix(in_srgb,var(--mu-deep)_45%,transparent)_55%,transparent_100%)]" />
+        <span className="absolute inset-y-0 start-0 flex w-[70%] flex-col justify-center gap-2 ps-5 text-white">
+          {s.badge && (
+            <span className={`flex w-fit items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-bold ${GRAD}`}>
+              {s.badge} <PlaneI size={14} />
+            </span>
+          )}
+          <span className="line-clamp-2 font-display text-[26px] leading-[1.15] font-extrabold" dir="auto">
+            {s.title}
+          </span>
+          {s.body && (
+            <span className="line-clamp-2 text-[12.5px] leading-5 text-white/85" dir="auto">
+              {s.body}
+            </span>
+          )}
+          <button type="button" onClick={() => router.push(s.href)} className="mt-1 flex w-fit items-center gap-1 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-ink">
+            {s.cta}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="rtl:-scale-x-100" aria-hidden="true">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </button>
+        </span>
+      </div>
+      {slides.length > 1 && (
+        <div className="mt-2.5 flex justify-center gap-1.5" dir="ltr">
+          {slides.map((x, k) => (
+            <button key={x.key} type="button" aria-label={String(k + 1)} onClick={() => setAt(k)} className={`h-1.5 rounded-full transition-all ${k === i ? "w-5 bg-(--mu-a)" : "w-1.5 bg-(--mu-d)"}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
+export function TravelHome({ name, avatar, announcements }: { name: string | null; avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null }; announcements?: ReactNode }) {
+  const { m, locale } = useI18n();
+  const t = m.travel;
+  const tr = useTravel();
+  const router = useRouter();
+  const [cat, setCat] = useState<"all" | TravelVideo["category"]>("all");
+  const [query, setQuery] = useState<string | null>(null);
+  const vids = tr.videos.filter((v) => cat === "all" || v.category === cat);
+  const trending = trendingOf(vids);
+  const mine = tr.saved.map((id) => tr.byId.get(id)).filter((v): v is TravelVideo => !!v);
+  const popular = tr.destinations.filter((d) => d.is_popular).concat(tr.destinations.filter((d) => !d.is_popular)).slice(0, 10);
+  const featured = tr.videos.filter((v) => v.is_featured).slice(0, 4);
+  const slides: Slide[] = [
+    { key: "explore", image: popular[0]?.image_url ?? featured[0]?.thumbnail_url ?? null, badge: t.newTrip, title: t.heroTitle, body: t.heroBody, cta: t.startExploring, href: "/korea-life/travel/destinations" },
+    ...featured.map((v) => ({ key: v.id, image: v.thumbnail_url, badge: v.is_new ? t.newTrip : null, title: T(v.title, v.title_en, locale), body: T(v.description ?? "", v.description_en, locale) || null, cta: t.play, href: vHref(v.id) })),
+  ];
+  const chips = [
+    { key: "all", label: t.chips.all, icon: <CompassI size={24} /> },
+    { key: "destinations", label: t.chips.destinations, icon: <PinI size={24} /> },
+    { key: "vlogs", label: t.chips.vlogs, icon: <CameraI size={24} /> },
+    { key: "guides", label: t.chips.guides, icon: <BookI size={24} /> },
+    { key: "tips", label: t.chips.tips, icon: <BulbI size={24} /> },
+  ];
+  const q = (query ?? "").trim().toLowerCase();
+  const hits = q
+    ? {
+        dest: tr.destinations.filter((d) => [d.name, d.name_en].some((x) => x?.toLowerCase().includes(q))),
+        vids: tr.videos.filter((v) => [v.title, v.title_en, v.place_name, ...v.tags].some((x) => x?.toLowerCase().includes(q))),
+      }
+    : null;
 
+  return (
+    <PodScreen>
+      <header className="mb-4 flex items-center gap-3">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
+          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
+          <p className="truncate text-[13px] text-ink-soft">{t.subtitle}</p>
+        </div>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
+          <SearchI size={20} />
+        </RoundButton>
+        <BackButton href="/korea-life" label={t.back} />
+      </header>
 
+      {query !== null && (
+        <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)" dir="auto" />
+      )}
 
+      {hits ? (
+        <section className="flex flex-col gap-4">
+          {hits.dest.length > 0 && (
+            <Row>
+              {hits.dest.map((d) => (
+                <DestinationCard key={d.id} d={d} small />
+              ))}
+            </Row>
+          )}
+          <ul className="pastel-cycle flex flex-col gap-2.5">
+            {hits.vids.map((v) => (
+              <VideoRow key={v.id} v={v} />
+            ))}
+          </ul>
+          {!hits.dest.length && !hits.vids.length && <p className="py-10 text-center text-sm text-ink-soft">{t.noResults}</p>}
+        </section>
+      ) : (
+        <>
+          <section className="mb-5">{announcements ?? <HeroCarousel slides={slides} />}</section>
+          <section className="mb-6">
+            <CategoryChips items={chips} active={cat} onChange={(k) => (k === "destinations" ? router.push("/korea-life/travel/destinations") : setCat(k as typeof cat))} />
+          </section>
+
+          {trending.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<FlameIcon />} title={m.shelves.trending} href={`/korea-life/travel/browse${cat === "all" ? "" : `?cat=${cat}`}`} seeAll={t.seeAll} />
+              <Row>
+                {trending.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          {vids.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<EyeI size={22} />} title={m.shelves.mostViewed} href="/korea-life/travel/browse" seeAll={t.seeAll} />
+              <Row>
+                {mostViewedOf(vids).map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myVideos} />
+            {mine.length > 0 ? (
+              <Row>
+                {mine.map((v) => (
+                  <VideoCard key={v.id} v={v} width={148} />
+                ))}
+              </Row>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{tr.signedIn ? m.shelves.myVideosEmpty : m.shelves.myVideosSignIn}</p>
+            )}
+          </section>
+
+          {popular.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<PinI size={22} />} title={t.destinations} href="/korea-life/travel/destinations" seeAll={t.seeAll} />
+              <Row>
+                {popular.map((d) => (
+                  <DestinationCard key={d.id} d={d} small />
+                ))}
+              </Row>
+            </section>
+          )}
+
+          <div className="pastel-cycle">
+            <GuidesBanner />
+            <PlanCta />
+          </div>
+
+          {tr.videos.length === 0 && tr.destinations.length === 0 && <p className={`mt-5 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}
+        </>
+      )}
+    </PodScreen>
+  );
+}
+
+const FlameIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.5 2.5c.6 3.3-1.5 5.1-3 6.8C8 11 7 12.6 7 15a5 5 0 0 0 10 0c0-2-.8-3.4-1.8-4.6-.2 1.3-.9 2.2-1.9 2.6.7-3.4-.2-7.2-.8-10.5z" />
+  </svg>
+);
+
+function GuidesBanner() {
+  const { m } = useI18n();
+  const tr = useTravel();
+  const img = tr.trips[0]?.cover_url ?? tr.guides[0]?.cover_url ?? null;
+  return (
+    <Link href="/korea-life/travel/guides" className="relative mb-4 block h-[128px] overflow-hidden rounded-[26px] bg-[linear-gradient(120deg,var(--mu-deep),var(--mu-t))] text-white shadow-[0_18px_36px_-18px_color-mix(in_srgb,var(--mu-t)_80%,transparent)]">
+      <span className="absolute inset-y-0 end-0 w-1/2 opacity-80">
+        <CoverMedia image={img} video={null} sizes="200px" still />
+      </span>
+      <span className="absolute inset-0 bg-[linear-gradient(90deg,var(--mu-deep)_40%,transparent)] rtl:bg-[linear-gradient(270deg,var(--mu-deep)_40%,transparent)]" />
+      <span className="relative flex h-full flex-col justify-center gap-1 ps-5">
+        <span className="font-display text-[22px] font-extrabold">{m.travel.guidesTitle}</span>
+        <span className="max-w-[60%] text-[12.5px] leading-5 text-white/85">{m.travel.guidesBody}</span>
+      </span>
+    </Link>
+  );
+}
 
 function PlanCta() {
   const { m } = useI18n();

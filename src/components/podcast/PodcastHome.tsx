@@ -3,48 +3,213 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { HaruPage,HaruHero,HaruCategories,HaruShelf,HaruGrid,HaruMedia,HaruShortcut } from "@/components/haru-approved/ApprovedHaru";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useMusic } from "@/components/music/MusicProvider";
 import { PlayGlyph, ShuffleGlyph } from "@/components/music/icons";
-
+import { Avatar } from "@/components/ui/Avatar";
 import type { AvatarKey } from "@/lib/avatars";
 import { formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import type { PodcastEpisode, PodcastShow } from "@/lib/podcast/types";
-import { HeartI, ListI, PencilI, PlusI, TrashI, BookmarkI } from "./icons";
-import { BackButton, CARD, EpisodeRow, GRAD, PodScreen, RoundButton, ShowTile, epTitle, showTitle, totalTime } from "./parts";
+import { BriefcaseI, CapI, FlameI, HangulI, HeartI, LanternI, LayersI, ListI, MicI, PencilI, PlusI, SearchI, StarI, TrashI, BookmarkI } from "./icons";
+import { BackButton, CARD, CategoryChips, EpisodeRow, FeaturedCarousel, GRAD, PodScreen, RoundButton, SectionTitle, ShowTile, epTitle, showTitle, totalTime } from "./parts";
 import { usePodcast } from "./PodcastProvider";
 
+/** Banner shown when no "Podcast" announcement is active. */
+export function PodcastBannerFallback() {
+  const { m } = useI18n();
+  const t = m.podcast.banner;
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(120deg,var(--mu-t)_0%,var(--mu-a)_55%,var(--mu-b)_100%)] p-5 text-white">
+      <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-0 size-full opacity-60" aria-hidden="true">
+        {Array.from({ length: 34 }, (_, i) => {
+          // Whole numbers, so the server and the browser draw identical bars (no hydration mismatch).
+          const h = Math.round(18 + Math.abs(Math.sin(i * 1.3)) * 60);
+          return <rect key={i} x={170 + i * 7} y={100 - Math.round(h / 2)} width="3" height={h} rx="1.5" style={{ fill: "var(--mu-c)" }} opacity={[0.35, 0.5, 0.65][i % 3]} />;
+        })}
+      </svg>
+      <span className="absolute end-5 top-1/2 grid size-20 -translate-y-1/2 place-items-center rounded-[26px] bg-white/15 ring-1 ring-white/30 backdrop-blur-md">
+        <MicI size={38} />
+      </span>
+      <div className="relative max-w-[62%]">
+        <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold ring-1 ring-white/25">{t.kicker}</span>
+        <p className="mt-2.5 font-display text-[22px] leading-tight font-extrabold">{t.title}</p>
+        <p className="mt-1.5 text-[12.5px] leading-5 text-white/85">{t.body}</p>
+      </div>
+    </div>
+  );
+}
+
+const CAT_ICONS: Record<string, ReactNode> = {
+  all: <LayersI size={24} />,
+  education: <CapI size={24} />,
+  language: <HangulI size={24} />,
+  lifestyle: <HeartI size={24} />,
+  culture: <LanternI size={24} />,
+  business: <BriefcaseI size={24} />,
+};
+
 /** Podcast home (reference): greeting, banner, categories, featured shows, trending, latest episodes, playlists. */
-/** Approved HaruKorea podcast shell; the real provider supplies all content and access states. */
-export function PodcastHome({banner,openEpisode}:{name:string|null;avatar:{name:string|null;email:string|null;avatarKey:AvatarKey|null;customAvatarUrl:string|null};banner?:ReactNode;openEpisode:string|null}) {
-  const {m,locale}=useI18n();const t=m.podcast;const p=usePodcast();const router=useRouter();
-  const [cat,setCat]=useState("all");const [query,setQuery]=useState<string|null>(null);const redirected=useRef(false);
-  useEffect(()=>{if(openEpisode&&!redirected.current){redirected.current=true;router.replace(`/korea-life/podcast/episode/${openEpisode}`);}},[openEpisode,router]);
-  const shows=p.shows.filter(s=>cat==="all"||s.category===cat);
-  const flagged=shows.filter(s=>s.is_featured);const featured=(flagged.length?flagged:shows).slice(0,8);
-  const mine=[...new Set([...p.saved,...p.liked])].map(id=>p.byId.get(id)).filter((e):e is PodcastEpisode=>!!e).slice(0,8);
-  const trending=[...shows].sort((a,b)=>sum(p,b.id)-sum(p,a.id)).slice(0,10);
-  const latest=p.episodes.filter(e=>cat==="all"||(e.show_id&&p.showById.get(e.show_id)?.category===cat)).slice(0,6);
-  const q=(query??"").trim().toLowerCase();
-  const hits=q?{shows:p.shows.filter(s=>[s.title,s.title_en,s.host,...s.tags].some(x=>x?.toLowerCase().includes(q))),episodes:p.episodes.filter(e=>[e.title,e.title_en,e.host,...e.tags].some(x=>x?.toLowerCase().includes(q)))}:null;
-  function playShow(show:PodcastShow){const eps=p.episodesOf(show.id).filter(e=>!e.locked&&e.media_type==="audio");if(eps.length)p.playEpisode(eps[0].id,eps.map(e=>e.id));else router.push(`/korea-life/podcast/show/${show.id}`);}
-  const showCards=(items:PodcastShow[],play=false)=><HaruGrid>{items.map((s,index)=><HaruMedia section="podcast" key={s.id} title={showTitle(s,locale)} subtitle={s.host} image={s.cover_url} video={s.cover_video_url} index={index} href={`/korea-life/podcast/show/${s.id}`} onClick={play?()=>playShow(s):undefined}/>)}</HaruGrid>;
-  const episodeRows=(items:PodcastEpisode[])=><ul className="pastel-cycle flex flex-col gap-2.5 mt-[7px]">{items.map(e=><EpisodeRow key={e.id} ep={e} queue={items.map(x=>x.id)} showNumber={false}/>)}</ul>;
-  return <HaruPage section="podcast" search query={query} onQuery={setQuery}>
-    {hits?<>{hits.shows.length>0&&showCards(hits.shows)}{hits.episodes.length>0&&episodeRows(hits.episodes)}{!hits.shows.length&&!hits.episodes.length&&<p className="hs-empty">{t.noResults}</p>}</>:<>
-      {banner??<HaruHero section="podcast"/>}<HaruCategories section="podcast" active={cat} onChange={setCat}/>
-      <HaruShelf section="podcast" index={1} empty={t.empty}>{featured.length?showCards(featured,true):undefined}</HaruShelf>
-      <HaruShelf section="podcast" index={2} compact>{trending.length?showCards(trending):undefined}</HaruShelf>
-      <HaruShelf section="podcast" index={3} compact href="/korea-life/podcast/library">{latest.length?episodeRows(latest):undefined}</HaruShelf>
-      <HaruShelf section="podcast" index={4} empty={m.shelves.myEmptyEpisodes}>{mine.length?episodeRows(mine):undefined}</HaruShelf>
-      <HaruShelf section="podcast" index={5} href="/korea-life/podcast/library">
-        <HaruShortcut section="podcast" index={0} href="/korea-life/podcast/library" full/>
-        {p.playlists.length>0&&<HaruGrid>{p.playlists.map((pl,index)=><HaruMedia section="podcast" key={pl.id} href={`/korea-life/podcast/playlist/${pl.id}`} title={locale==="en"?pl.title_en||pl.title:pl.title} subtitle={formatNumber(pl.episode_ids.length,locale)} image={pl.cover_url} video={pl.cover_video_url} index={index}/>)}</HaruGrid>}
-      </HaruShelf>
-    </>}
-  </HaruPage>;
+export function PodcastHome({
+  name,
+  avatar,
+  banner,
+  openEpisode,
+}: {
+  name: string | null;
+  avatar: { name: string | null; email: string | null; avatarKey: AvatarKey | null; customAvatarUrl: string | null };
+  banner: ReactNode;
+  openEpisode: string | null;
+}) {
+  const { m, locale } = useI18n();
+  const t = m.podcast;
+  const p = usePodcast();
+  const router = useRouter();
+  const [cat, setCat] = useState("all");
+  const [query, setQuery] = useState<string | null>(null);
+  const redirected = useRef(false);
+
+  // Old shared links (?ep=id) open the episode page.
+  useEffect(() => {
+    if (openEpisode && !redirected.current) {
+      redirected.current = true;
+      router.replace(`/korea-life/podcast/episode/${openEpisode}`);
+    }
+  }, [openEpisode, router]);
+
+  const inCat = (s: PodcastShow) => cat === "all" || s.category === cat;
+  const shows = p.shows.filter(inCat);
+  const flagged = shows.filter((s) => s.is_featured);
+  const featured = (flagged.length ? flagged : shows).slice(0, 8);
+  const mine = [...new Set([...p.saved, ...p.liked])].map((id) => p.byId.get(id)).filter((e): e is PodcastEpisode => !!e).slice(0, 8);
+  const trending = [...shows].sort((a, b) => sum(p, b.id) - sum(p, a.id)).slice(0, 10);
+  const latest = p.episodes.filter((e) => cat === "all" || (e.show_id && p.showById.get(e.show_id)?.category === cat)).slice(0, 6);
+  const categories = ["all", "education", "language", "lifestyle", "culture", "business"].map((k) => ({ key: k, label: t.categories[k as keyof typeof t.categories], icon: CAT_ICONS[k] }));
+
+  const q = (query ?? "").trim().toLowerCase();
+  const hits = q
+    ? {
+        shows: p.shows.filter((s) => [s.title, s.title_en, s.host, ...s.tags].some((x) => x?.toLowerCase().includes(q))),
+        episodes: p.episodes.filter((e) => [e.title, e.title_en, e.host, ...e.tags].some((x) => x?.toLowerCase().includes(q))),
+      }
+    : null;
+
+  function playShow(s: PodcastShow) {
+    const eps = p.episodesOf(s.id).filter((e) => !e.locked && e.media_type === "audio");
+    if (eps.length) p.playEpisode(eps[0].id, eps.map((e) => e.id));
+    else router.push(`/korea-life/podcast/show/${s.id}`);
+  }
+
+  return (
+    <PodScreen>
+      <header className="mb-4 flex items-center gap-3">
+        <span className="rounded-full bg-[linear-gradient(140deg,var(--mu-c),var(--mu-c))] p-[3px]">
+          <Avatar name={avatar.name} email={avatar.email} avatarKey={avatar.avatarKey} customAvatarUrl={avatar.customAvatarUrl} size={50} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[20px] font-extrabold">{name ? t.greeting.replace("{name}", name) : t.greetingAnon}</p>
+          <p className="truncate text-[13px] text-ink-soft">{t.discover}</p>
+        </div>
+        <RoundButton label={t.search} onClick={() => setQuery((v) => (v === null ? "" : null))} className={query !== null ? "ring-2 ring-(--mu-c)" : ""}>
+          <SearchI size={20} />
+        </RoundButton>
+        <BackButton href="/korea-life" label={t.back} />
+      </header>
+
+      {query !== null && (
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t.searchPlaceholder}
+          className="mb-4 h-12 w-full rounded-full bg-white px-5 text-[15px] shadow-[0_8px_20px_-14px_color-mix(in_srgb,var(--mu-t)_50%,transparent)] ring-1 ring-(--mu-d) outline-none focus:ring-2 focus:ring-(--mu-c)"
+          dir="auto"
+        />
+      )}
+
+      {hits ? (
+        <section className="flex flex-col gap-4">
+          {hits.shows.length > 0 && (
+            <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+              {hits.shows.map((s) => (
+                <ShowTile key={s.id} show={s} count={p.episodesOf(s.id).length} />
+              ))}
+            </div>
+          )}
+          <ul className="pastel-cycle flex flex-col gap-2.5">
+            {hits.episodes.map((e) => (
+              <EpisodeRow key={e.id} ep={e} queue={hits.episodes.map((x) => x.id)} showNumber={false} />
+            ))}
+          </ul>
+          {!hits.shows.length && !hits.episodes.length && <p className="py-10 text-center text-sm text-ink-soft">{t.noResults}</p>}
+        </section>
+      ) : (
+        <>
+          <section className="mb-6">{banner}</section>
+
+          <section className="mb-6">
+            <SectionTitle icon={<MicI size={26} />} title={t.title} />
+            <CategoryChips items={categories} active={cat} onChange={setCat} />
+          </section>
+
+          {featured.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<StarI size={22} />} title={t.featured} />
+              <FeaturedCarousel key={cat} shows={featured} onPlay={playShow} />
+            </section>
+          )}
+
+          {trending.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<FlameI size={22} />} title={t.trending} />
+              <div className="pastel-cycle -mx-4 flex snap-x gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none]">
+                {trending.map((s) => (
+                  <ShowTile key={s.id} show={s} count={p.episodesOf(s.id).length} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {latest.length > 0 && (
+            <section className="mb-7">
+              <SectionTitle icon={<ListI size={22} />} title={t.latest} href="/korea-life/podcast/library" seeAll={t.library} />
+              <ul className="pastel-cycle flex flex-col gap-2.5">
+                {latest.map((e) => (
+                  <EpisodeRow key={e.id} ep={e} queue={latest.map((x) => x.id)} showNumber={false} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mb-7">
+            <SectionTitle icon={<BookmarkI size={22} />} title={m.shelves.myEpisodes} href="/korea-life/podcast/library" seeAll={t.library} />
+            {mine.length > 0 ? (
+              <ul className="pastel-cycle flex flex-col gap-2.5">
+                {mine.map((e) => (
+                  <EpisodeRow key={e.id} ep={e} queue={mine.map((x) => x.id)} showNumber={false} />
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-2xl bg-white/70 px-4 py-3 text-[13px] text-ink-soft">{m.shelves.myEmptyEpisodes}</p>
+            )}
+          </section>
+
+          {p.playlists.length > 0 && (
+            <section>
+              <SectionTitle title={t.suggested} href="/korea-life/podcast/library" seeAll={t.library} />
+              <ul className="pastel-cycle flex flex-col gap-2.5">
+                {p.playlists.map((pl) => (
+                  <PlaylistRow key={pl.id} href={`/korea-life/podcast/playlist/${pl.id}`} title={locale === "en" ? pl.title_en || pl.title : pl.title} count={pl.episode_ids.length} cover={pl.cover_url} coverVideo={pl.cover_video_url} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {p.shows.length === 0 && p.episodes.length === 0 && <p className={`mt-4 p-8 text-center text-sm text-ink-soft ${CARD}`}>{t.empty}</p>}
+        </>
+      )}
+    </PodScreen>
+  );
 }
 
 function sum(p: ReturnType<typeof usePodcast>, showId: string) {
