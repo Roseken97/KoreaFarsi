@@ -7,7 +7,8 @@ import { StoreCoverVideo } from "./StoreCoverVideo";
 import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
 import { formatNumber, fmt, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
-import { formatAmount } from "@/lib/bookstore/format";
+import { levelBucket } from "@/lib/courses/types";
+import { formatAmount, levelLabel } from "@/lib/bookstore/format";
 import { useCart } from "@/lib/bookstore/cart";
 import type { Format } from "@/lib/bookstore/types";
 
@@ -25,13 +26,13 @@ export function approvedCardStyle(tone:ApprovedCardTone):CSSProperties {
   return {"--approved-cc":cc,"--approved-art1":a1,"--approved-art2":a2,"--approved-ft":ft,"--approved-line":line} as CSSProperties;
 }
 type Props = {
-  title:string;description?:string|null;image?:string|null;video?:string|null;price?:number|null;compareAt?:number|null;
+  title:string;level?:string|null;badge?:string|null;image?:string|null;video?:string|null;price?:number|null;compareAt?:number|null;
   category?: "four-skills"|"specialized";tone?:ApprovedCardTone;isNew?:boolean;hidden?:boolean;
   actionLabel:string; actionHref:string|null; detailHref?:string|null;locale:Locale;
   cart?:{slug:string;format:Format}; medal?:ReactNode; extraActions?:ReactNode;
   koreanLabel?:string; rating?:number|null; ratingCount?:number;
 };
-export function HorizontalScrollCard({title,description,image,video,price,compareAt,category,tone=category??"books",isNew,hidden,
+export function HorizontalScrollCard({title,level,badge,image,video,price,compareAt,category,tone=category??"books",isNew,hidden,
   actionLabel,actionHref,detailHref,locale,cart,medal,extraActions,koreanLabel,rating,ratingCount}:Props) {
   const {m}=useI18n();const t=m.bookstore.shop; const [added,setAdded]=useState(false);
   const {add}=useCart();
@@ -40,6 +41,8 @@ export function HorizontalScrollCard({title,description,image,video,price,compar
   const ko=koreanLabel ?? (tone==="four-skills"?"한국어 4대 기능":tone==="specialized"?"한글 강좌":tone==="books"?"한글 교재":"AI 튜터");
   const detail=detailHref??actionHref;
   const legacyProduct=tone==="four-skills"||tone==="specialized"||tone==="books";
+  const bucket=levelBucket(level??null);
+  const levelTag=badge??(level?(tone==="books"?levelLabel(level,m):bucket?m.courses.levels[bucket]:level):null);
   return <article className={`store-prod approved-store-card kf-vertical-store-card${legacyProduct?" kf-legacy-store-product":""}${legacyProduct&&hidden?" kf-legacy-admin-hidden":""}`} style={approvedCardStyle(tone)}>
     <div className="approved-main">
       <div className="approved-visual" data-cover-video={video&&legacyProduct&&!medal?true:undefined}>
@@ -54,7 +57,7 @@ export function HorizontalScrollCard({title,description,image,video,price,compar
       <div className="approved-info">
         <div className="approved-meta"><small lang="ko" dir="ltr">{ko}</small><span className="approved-rating"><ApprovedCourseArt name="star"/><b>{typeof rating==="number"&&ratingCount?rating.toLocaleString(fa?"fa-IR":"en-US",{maximumFractionDigits:1}):"—"}</b>{ratingCount? <span>({formatNumber(ratingCount,locale)})</span>:null}</span></div>
         <h3 dir="auto">{title}</h3>
-        {description&&<p className="kf-course-description" dir="auto">{description}</p>}
+        {levelTag&&<span className="kf-store-level" dir="auto">{levelTag}</span>}
         {!legacyProduct&&(isNew||hidden)&&<span className="kf-card-status">{hidden?t.hidden:t.new}</span>}
         <div className="approved-price"><strong>{typeof price==="number"?formatAmount(price,locale):"—"} <small>{m.bookstore.currency}</small></strong>{discount>0&&compareAt&&<del>{formatAmount(compareAt,locale)}</del>}</div>
       </div>

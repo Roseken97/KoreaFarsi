@@ -16,6 +16,7 @@ export type ShopItem = {
   tab: ShopTab;
   title: string;
   description: string | null;
+  level?: string | null;
   image: string | null;
   video?: string | null;
   price: number | null;
@@ -68,6 +69,7 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
     tab: course.category === "specialized" ? ("specialized" as const) : ("four-skills" as const),
     title: en ? course.title_en || course.title : course.title,
     description: en ? course.description_en || course.description : course.description,
+    level: course.level,
     image: course.cover_image_url,
     video: course.cover_video_url,
     detailHref: target === "app" ? `/courses/${course.slug}` : product ? `/shop/${product.slug}` : null,
@@ -92,6 +94,7 @@ export function bookItem(product: Product, locale: Locale, target: ShopTarget = 
     tab: "books",
     title: titles(product, locale).primary,
     description: descriptionOf(product, locale),
+    level: product.level,
     image: product.cover_image_url,
     video: product.cover_video_url,
     detailHref: target === "app" && (purchasable || hidden) ? `/bookstore/${product.slug}` : null,

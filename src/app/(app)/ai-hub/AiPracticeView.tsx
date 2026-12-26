@@ -15,7 +15,7 @@ const cards = [
 export function AiPracticeView({ unread = false }: { unread?: boolean }) {
   const {m,locale}=useI18n();
   const en=locale==="en";
-  const botLabels = m.aiPractice.bot;
+  const botLabels = {...m.aiPractice.bot, hello: en ? "Hello! How can I help you?" : "سلام! چه کمکی می‌تونم بهت بکنم؟"};
   const [cue,setCue]=useState<{move:BotReaction;id:number;text:string}|null>(null);
   const point=(card:(typeof cards)[number])=>{
     const text=card.href==="writing"?(en?"Let’s practise writing together!":"بیا با هم نوشتن رو تمرین کنیم!"):
@@ -32,9 +32,9 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
       </div>
     </header>
     <section className="mini-light-hero">
-      <div className="mini-light-heading"><span lang="ko" dir="ltr">안녕하세요!</span><h1>{en?"Hello!":"سلام!"}</h1><p>{en?"I’m KoreaFarsi’s personal assistant. How can I help you?":"من دستیار اختصاصی کوریافارسی‌ام. چه کمکی می‌تونم بهت بکنم؟"}</p></div>
+      <div className="mini-light-heading"><h1>{en?"KoreaFarsi’s personal assistant":"دستیار اختصاصی کوریافارسی"}</h1></div>
       <div className="mini-light-stage"><div className="mini-seoul-skyline" aria-hidden="true"/><div className="mini-light-ring" aria-hidden="true"/><div className="mini-light-orb"><ApprovedAiArt name="hubOrb"/></div>
-        <HubBot labels={botLabels} layout="top" topRoom={84} say={cue?.text??null} reaction={cue} className="kf-night-bot kf-night-bot-original-speech" />
+        <HubBot labels={botLabels} layout="top" topRoom={72} say={cue?.text??null} reaction={cue} className="kf-night-bot kf-night-bot-original-speech kf-compact-speech" />
       </div>
     </section>
     <div className="mini-light-section-title"><h2>{en?"Practise with the assistant":"با دستیار تمرین کن"}</h2><span>{en?"4 activities":"۴ قابلیت"}</span></div>
