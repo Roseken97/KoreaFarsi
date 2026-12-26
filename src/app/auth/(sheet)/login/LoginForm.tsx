@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthHeader } from "@/components/auth/AuthHeader";
+import { AuthBrand } from "@/components/auth/AuthBrand";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { LockIcon, MailIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -70,7 +71,8 @@ export function LoginForm({
 
   return (
     <>
-      <div className="flex flex-1 flex-col rounded-[2rem] bg-white/90 px-6 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur-xl">
+      <div className="flex flex-1 flex-col rounded-[2rem] bg-white/90 px-6 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur-xl">
+        <AuthBrand />
         <AuthHeader title={t.title} />
 
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">

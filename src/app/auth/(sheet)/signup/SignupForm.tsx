@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthHeader } from "@/components/auth/AuthHeader";
+import { AuthBrand } from "@/components/auth/AuthBrand";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { HexHero } from "@/components/auth/HexHero";
 import { StatusScreen } from "@/components/auth/StatusScreen";
@@ -151,7 +152,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
 
   return (
     <>
-      <HexHero tone="rose" image={image} letter="한" className="-mt-6 mb-4" />
+      {image ? <HexHero tone="rose" image={image} letter="한" className="-mt-6 mb-4" /> : <AuthBrand />}
       <AuthHeader title={t.title} />
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
