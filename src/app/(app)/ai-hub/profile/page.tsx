@@ -123,7 +123,7 @@ export default async function AssistantProfilePage() {
       const used = consumed.get(subscription.id) ?? { public_chat: 0, conversation: 0, writing_53: 0, writing_54: 0 };
       const tokenCount = Math.max(Number(subscription.used_tokens ?? 0), tokenTotals.get(subscription.id) ?? 0);
       const endTime = new Date(subscription.ends_at).getTime();
-      const daysLeft = Math.max(0, Math.ceil((endTime - Date.now()) / 86_400_000));
+      const daysLeft = Math.max(0, Math.ceil((endTime - new Date(now).getTime()) / 86_400_000));
       const hasMiniQuotas = subscription.public_chat_remaining !== null;
       return <section key={subscription.id} className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-soft">
         <header className="flex items-start justify-between gap-3">

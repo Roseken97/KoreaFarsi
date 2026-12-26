@@ -10,11 +10,14 @@ export function GuideNudge({ href, label, children }: { href: string; label: str
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    try {
-      setVisible(localStorage.getItem(SEEN_KEY) !== "1");
-    } catch {
-      setVisible(true);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        setVisible(localStorage.getItem(SEEN_KEY) !== "1");
+      } catch {
+        setVisible(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function openGuide() {

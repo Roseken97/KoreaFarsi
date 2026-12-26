@@ -75,11 +75,11 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
                       {slide.badge}
                     </span>
                   )}
-                  <h2 className="mt-4 text-[30px] leading-[1.3] font-bold text-ink">
+                  <h2 className="mt-4 whitespace-nowrap text-[clamp(18px,5.2vw,25px)] leading-[1.3] font-bold text-ink">
                     {slide.title}
                     {slide.accent && (
                       <>
-                        <br />
+                        {" "}
                         <span style={{ color: c.accent }}>{slide.accent}</span>
                       </>
                     )}
