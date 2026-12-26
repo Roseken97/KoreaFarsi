@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { GoogleIcon } from "@/components/icons";
-import { Button } from "@/components/ui/Button";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { useI18n } from "@/lib/i18n/client";
 import { createClient, setRememberMe } from "@/lib/supabase/client";
@@ -97,10 +96,9 @@ function GoogleRedirectButton({
   }
 
   return (
-    <Button type="button" variant="secondary" loading={loading} onClick={signIn}>
-      <GoogleIcon />
-      {m.auth.google}
-    </Button>
+    <button type="button" onClick={signIn} disabled={loading} aria-busy={loading || undefined} className="inline-flex h-[47px] w-full items-center justify-center gap-2.5 rounded-[15px] border border-[#e6e4ef] bg-white px-5 text-[13px] font-bold text-[#474660] transition hover:bg-[#faf9fd] active:scale-[0.99] disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">
+      {loading ? <span className="size-5 animate-spin rounded-full border-2 border-ink-faint border-t-transparent" aria-hidden="true" /> : <><GoogleIcon width={20} height={20} />{m.auth.google}</>}
+    </button>
   );
 }
 
