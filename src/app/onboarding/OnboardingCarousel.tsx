@@ -1,6 +1,7 @@
 "use client";
 
 import { CoverMedia } from "@/components/media/CoverMedia";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowForwardIcon } from "@/components/icons";
@@ -68,35 +69,23 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
                 className="relative flex h-full w-full shrink-0 snap-start flex-col"
                 style={{ background: `linear-gradient(to bottom, ${c.tint} 0%, #ffffff 62%)` }}
               >
-                {/* the text rises in again each time its slide becomes the current one */}
-                <div className={`px-7 pt-[calc(env(safe-area-inset-top)+4.75rem)] ${i === index ? "kf-stagger" : "opacity-0"}`}>
-                  {slide.badge && (
-                    <span lang="ko" className="inline-flex rounded-full bg-white/80 px-3.5 py-1 text-sm font-bold shadow-[0_6px_16px_-10px_rgb(30_35_64/0.35)]" style={{ color: c.accent }}>
-                      {slide.badge}
-                    </span>
-                  )}
-                  <h2 className="mt-4 whitespace-nowrap text-[clamp(18px,5.2vw,25px)] leading-[1.3] font-bold text-ink">
-                    {slide.title}
-                    {slide.accent && (
-                      <>
-                        {" "}
-                        <span style={{ color: c.accent }}>{slide.accent}</span>
-                      </>
-                    )}
-                  </h2>
-                  {slide.body && <p className="mt-3 max-w-[22rem] text-[15px] leading-7 text-ink-soft">{slide.body}</p>}
-                  <span aria-hidden="true" className="mt-5 block h-1 w-9 rounded-full" style={{ background: c.accent }} />
-                </div>
-
-                <div className="relative mt-6 flex-1" aria-hidden="true">
+                <div className="relative mt-[calc(env(safe-area-inset-top)+6.2rem)] h-[45%] shrink-0" aria-hidden="true">
                   {slide.image || slide.video ? (
-                    // the photo dissolves into the tint above instead of starting on a hard edge
-                    <div className="absolute inset-0" style={{ maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" }}>
+                    <div className="absolute inset-0">
                       <CoverMedia image={slide.image} video={slide.video} sizes="(min-width: 768px) 420px, 100vw" priority={i === 0} />
                     </div>
+                  ) : slide.key.startsWith("default-") ? (
+                    <Image src={`/onboarding/approved/scene-${i + 1}.png`} alt="" fill sizes="(min-width: 768px) 420px, 100vw" priority={i === 0} className="object-contain" />
                   ) : (
                     <SlideArt index={i} base={c.base} />
                   )}
+                </div>
+                <div className={`relative mx-auto mt-3 max-w-[370px] px-5 text-center ${i === index ? "kf-stagger" : "opacity-0"}`}>
+                  {slide.badge && <span lang="ko" dir="ltr" className="inline-flex rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-bold" style={{ color: c.accent }}>{slide.badge}</span>}
+                  <h2 className="mt-3 whitespace-nowrap text-[clamp(18px,5.2vw,24px)] leading-[1.35] font-extrabold text-ink">
+                    {slide.title}{slide.accent && <> <span style={{ color: c.accent }}>{slide.accent}</span></>}
+                  </h2>
+                  {slide.body && <p className="mx-auto mt-2 max-w-[22rem] text-[13px] leading-6 text-ink-soft">{slide.body}</p>}
                 </div>
               </section>
             );
@@ -112,14 +101,20 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
           </button>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-white/85 to-white px-6 pt-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <div className="pointer-events-auto flex flex-col items-center gap-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-white/90 to-white px-6 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+          <div className="pointer-events-auto flex flex-col items-center gap-3">
+            <div className="flex gap-2" role="tablist">
+              {slides.map((s, i) => (
+                <button key={s.key} role="tab" aria-selected={i === index} aria-label={fmt(t.slideLabel, { n: i + 1, total: slides.length })} onClick={() => goTo(i)} className={`h-1.5 rounded-full transition-all ${i === index ? "w-5" : "w-1.5 bg-line"}`} style={i === index ? { background: current.accent } : undefined} />
+              ))}
+            </div>
             <button
               onClick={isLast ? () => leave("/auth/signup") : () => goTo(index + 1)}
-              className="relative flex h-14 w-full items-center justify-center rounded-full bg-white text-[15px] font-semibold text-ink shadow-[0_14px_32px_-14px_rgb(30_35_64/0.35)] transition active:scale-[0.98]"
+              className="relative flex h-14 w-full items-center justify-center rounded-full text-[15px] font-bold text-white shadow-[0_14px_25px_-10px_rgb(80_43_38/0.4)] transition active:scale-[0.98]"
+              style={{ background: ["#bd654d", "#4b6bc4", "#8459c6", "#b84e69"][index] ?? current.accent }}
             >
               {isLast ? t.getStarted : t.next}
-              <ArrowForwardIcon width={20} height={20} className="absolute end-6 transition-colors" style={{ color: current.accent }} />
+              <span className="absolute end-2 grid size-9 place-items-center rounded-full bg-white/20"><ArrowForwardIcon width={20} height={20} /></span>
             </button>
             <p className="text-sm text-ink-soft">
               {t.haveAccount}{" "}
@@ -127,19 +122,6 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
                 {t.loginLink}
               </button>
             </p>
-            <div className="flex gap-2" role="tablist">
-              {slides.map((s, i) => (
-                <button
-                  key={s.key}
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={fmt(t.slideLabel, { n: i + 1, total: slides.length })}
-                  onClick={() => goTo(i)}
-                  className={`h-2 rounded-full transition-all ${i === index ? "w-6" : "w-2 bg-line"}`}
-                  style={i === index ? { background: current.accent } : undefined}
-                />
-              ))}
-            </div>
           </div>
         </div>
       </div>
