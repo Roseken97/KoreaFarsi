@@ -21,7 +21,7 @@ import {
   StarIcon,
   TrophyIcon,
 } from "@/components/icons";
-import { HeaderIconLink, PageHeader } from "@/components/shell/PageHeader";
+import { HeaderIconLink } from "@/components/shell/PageHeader";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { getAdminCandidate } from "@/lib/admin";
@@ -57,9 +57,9 @@ export default async function AccountPage() {
   return (
     <div className="animate-fade-up">
       {/* Logo at the start; settings sits next to it, the guide at the outer edge — mirrored for Persian and English */}
-      <PageHeader
-        actions={
-          <>
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <h1 className="font-display text-lg font-bold text-ink">{t.title}</h1>
+        <div className="flex items-center gap-2">
             <HeaderIconLink href="/account/settings" label={t.settings}>
               <SettingsIcon width={20} height={20} />
             </HeaderIconLink>
@@ -69,9 +69,8 @@ export default async function AccountPage() {
             <HeaderIconLink href="/account/help/guide" label={m.guide.helpRow.title}>
               <GuideIcon width={20} height={20} />
             </HeaderIconLink>
-          </>
-        }
-      />
+        </div>
+      </header>
 
       {!isSupabaseConfigured && (
         <div className="mb-6">
@@ -81,12 +80,12 @@ export default async function AccountPage() {
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
         <div className="flex min-w-0 flex-col gap-4">
-          <ProfileCard name={profile?.name || t.title} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
+          <ProfileCard name={profile?.name || (fa ? "کاربر کوریافارسی" : "KoreaFarsi user")} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
 
           {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
 
           {/* Progress tracking starts with the courses */}
-          <Link href="/courses" className="mx-auto flex w-[92%] items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#8f6af5,#6a46d8)] px-4 py-2 text-white shadow-[0_10px_22px_-14px_rgba(106,70,216,0.8)] transition active:scale-[0.99]">
+          <Link href="/courses" className="flex w-full items-center gap-2.5 rounded-full border border-[#f0dfc0] bg-[#fff9ed] px-4 py-2 text-[#a87331] shadow-soft transition active:scale-[0.99]">
             <RocketGlyph />
             <span className="flex-1 text-[12.5px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
             <ChevronIcon width={16} height={16} />
@@ -100,10 +99,11 @@ export default async function AccountPage() {
             <ListRow href="/courses" Icon={BooksStackIcon} title={t.items.courses.title} body={t.items.courses.body} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/library" Icon={LibraryIcon} title={t.items.books.title} body={t.items.books.body} tone="bg-sage-soft text-teal-deep" />
             <ListRow href="/planner" Icon={PlannerIcon} title={t.items.planner.title} body={t.items.planner.body} tone="bg-sage-soft text-teal-deep" />
-            <ListRow href="/account/achievements" Icon={TrophyIcon} title={t.items.achievements.title} body={t.items.achievements.body} tone="bg-sage-soft text-teal-deep" />
             {isAdmin && <ListRow href="/admin" Icon={ShieldIcon} title={t.items.admin.title} body={t.items.admin.body} tone="bg-violet text-white" />}
             {isAdmin && <ListRow href="/admin/users" Icon={PeopleIcon} title={t.items.usersPanel.title} body={t.items.usersPanel.body} tone="bg-violet text-white" />}
           </ListGroup>
+
+          <ListGroup><ListRow href="/account/achievements" Icon={TrophyIcon} title={t.items.achievements.title} body={t.items.achievements.body} tone="bg-violet/10 text-violet" /></ListGroup>
 
           <ListGroup>
             <ListRow href="/account/language" Icon={GlobeIcon} title={t.items.language.title} body={t.items.language.body} />
