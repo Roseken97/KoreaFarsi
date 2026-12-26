@@ -319,28 +319,21 @@ export function LessonView({
               const current = i === activeIndex;
               const unlocked = !locked;
               const litSegments = passed ? 3 : current ? 1 : 0;
-              const tones = [
-                {solid:"bg-indigo",ring:"border-indigo"},
-                {solid:"bg-clay",ring:"border-clay"},
-                {solid:"bg-teal",ring:"border-teal"},
-                {solid:"bg-sky",ring:"border-sky"},
-                {solid:"bg-gold",ring:"border-gold"}
-              ]; const tone = tones[i % tones.length];
               return (
                 <div key={step.key} className="relative flex items-center gap-4">
-                  {i < arr.length - 1 && <span className={`absolute start-[7px] top-1/2 -bottom-3 w-px border-s border-dashed ${passed ? tone.ring : "border-line"}`} aria-hidden="true" />}
+                  {i < arr.length - 1 && <span className={`absolute start-[7px] top-1/2 -bottom-3 w-px ${passed ? "bg-teal" : "bg-line"}`} aria-hidden="true" />}
                   <span
-                    className={`relative z-10 size-4 shrink-0 rounded-full border-[3px] bg-surface ${unlocked ? tone.ring : "border-line"}`}
+                    className={`relative z-10 size-4 shrink-0 rounded-full border-[3px] bg-surface ${unlocked ? "border-teal" : "border-line"}`}
                     aria-hidden="true"
                   />
                   <button
                     onClick={() => !locked && setActiveIndex(i)}
                     disabled={locked}
-                    className="flex min-h-[60px] min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-line/60 bg-surface py-2 pe-3 ps-2.5 text-start shadow-soft transition disabled:cursor-not-allowed disabled:opacity-70"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 text-start shadow-soft transition disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     <span
-                      className={`relative -my-1 -ms-5 grid size-[46px] shrink-0 rotate-[-4deg] place-items-center overflow-hidden rounded-tl-2xl rounded-tr-lg rounded-br-2xl rounded-bl-lg text-white shadow-lift ${
-                        unlocked ? tone.solid : "bg-line"
+                      className={`relative -my-1 -ms-5 grid size-14 shrink-0 rotate-[-4deg] place-items-center overflow-hidden rounded-tl-2xl rounded-tr-lg rounded-br-2xl rounded-bl-lg text-white shadow-lift ${
+                        unlocked ? "bg-teal" : "bg-line"
                       }`}
                     >
                       <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
@@ -358,7 +351,7 @@ export function LessonView({
                     {unlocked ? (
                       <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
                         {[0, 1, 2].map((s) => (
-                          <span key={s} className={`h-1.5 w-4 rounded-full ${s < litSegments ? tone.solid : "bg-line"}`} />
+                          <span key={s} className={`h-1.5 w-4 rounded-full ${s < litSegments ? "bg-teal" : "bg-line"}`} />
                         ))}
                       </div>
                     ) : (

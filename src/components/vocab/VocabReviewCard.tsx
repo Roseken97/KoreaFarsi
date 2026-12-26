@@ -14,16 +14,17 @@ export async function VocabReviewCard({ locale }: { locale: string }) {
         ? fa ? `امروز مروری نمانده · ${n(d.total)} لغت در برنامه` : `Nothing due today · ${n(d.total)} words`
         : fa ? "لغت‌های درس‌هایی که تمام می‌کنی اینجا مرور می‌شوند" : "Words from the lessons you finish are reviewed here";
   return (
-    <Link href="/vocab" className="group relative flex min-h-[105px] items-center justify-between gap-3 overflow-hidden rounded-hero border border-[#eceaf2] bg-white px-4 py-3 text-ink shadow-[0_12px_30px_#2e315115] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">
-      <span className="relative flex min-w-0 flex-col gap-1">
-        <span lang="ko" dir="ltr" className="text-xs font-semibold tracking-wide text-violet">어휘 복습</span>
-        <span className="font-display text-[18px] leading-tight font-bold">{fa ? "مرور لغات" : "Vocabulary review"}</span>
-        <span className="text-[13px] leading-5 text-ink-soft">{line}</span>
-        {d.signedIn && d.due > 0 && <span className="mt-1 w-fit rounded-full bg-violet-soft px-3 py-1 text-[12px] font-bold text-violet-deep">{fa ? "شروع مرور" : "Start"}</span>}
-      </span>
-      <span aria-hidden="true" className="relative grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-[#f0eefa] shadow-[0_8px_18px_#7562aa20] rotate-[-8deg]">
-        <span className="absolute -end-3 -top-2 grid size-14 place-items-center rounded-xl border border-white bg-[#e6f8f3] text-xl text-[#4b9986] shadow-[0_7px_15px_#4b998622] rotate-[16deg]">책</span>
-        <span className="text-2xl font-bold text-violet">가</span>
+    <Link href="/vocab" className="group relative block h-36 overflow-hidden rounded-hero shadow-[0_18px_36px_-20px_rgba(76,52,170,0.7)]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/vocab/seoul-blossom.webp" alt="" className="absolute inset-0 size-full object-cover object-[30%_40%] transition-transform duration-700 group-hover:scale-105" />
+      <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(40,20,110,0.78)_0%,rgba(80,50,170,0.45)_55%,transparent_100%)] rtl:bg-[linear-gradient(270deg,rgba(40,20,110,0.78)_0%,rgba(80,50,170,0.45)_55%,transparent_100%)]" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/vocab/robot.webp" alt="" className="absolute end-2 -bottom-1 w-32 drop-shadow-[0_10px_16px_rgba(30,10,80,0.5)]" />
+      <span className="relative flex h-full max-w-[64%] flex-col justify-center gap-1 px-5 text-white">
+        <span lang="ko" className="text-xs font-semibold tracking-wide opacity-85">어휘 복습</span>
+        <span className="font-display text-[20px] leading-tight font-extrabold">{fa ? "مرور لغات" : "Vocabulary review"}</span>
+        <span className="text-[13px] leading-5 opacity-90">{line}</span>
+        {d.signedIn && d.due > 0 && <span className="mt-1 w-fit rounded-full bg-white px-3 py-1 text-[12px] font-bold text-[#6d28d9]">{fa ? "شروع مرور" : "Start"}</span>}
       </span>
     </Link>
   );

@@ -66,7 +66,7 @@ export function LessonList({
           <section key={unit.id} className="relative">
             {/* The timeline: one line down the start edge, through every node of this unit and on to the next one. */}
             {(isOpen || !isLastUnit) && unit.lessons.length + (isLastUnit ? 0 : 1) > 0 && (
-              <span className={`absolute start-[17px] top-5 border-s-2 border-dashed border-line ${isLastUnit ? "bottom-10" : "-bottom-6"}`} aria-hidden="true" />
+              <span className={`absolute start-[17px] top-5 w-0.5 rounded-full bg-line ${isLastUnit ? "bottom-10" : "-bottom-6"}`} aria-hidden="true" />
             )}
 
             <div className="relative flex items-center gap-3">
@@ -102,7 +102,7 @@ export function LessonList({
                   const kind = lesson.kind ? LESSON_KIND_STYLES[lesson.kind] : null;
                   const tone = kind?.tone ?? LESSON_TONE_CYCLE[((number ?? 1) - 1) % LESSON_TONE_CYCLE.length];
                   const BadgeIcon = kind?.icon ?? Icon;
-                  const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2 pe-4 ps-2.5 shadow-soft";
+                  const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 shadow-soft";
                   const content = (
                     <>
                       <span

@@ -14,12 +14,11 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
    * start and the label used as the placeholder (kept for screen readers).
    */
   icon?: ReactNode;
-  showLabel?: boolean;
   /** Tailwind classes for the icon badge, e.g. "bg-coral-soft text-coral". */
   iconTint?: string;
 };
 
-export function Field({ label, error, ltr, icon, showLabel = false, iconTint = "", type = "text", className = "", placeholder, ...props }: FieldProps) {
+export function Field({ label, error, ltr, icon, iconTint = "", type = "text", className = "", placeholder, ...props }: FieldProps) {
   const id = useId();
   const { m, dir } = useI18n();
   const [revealed, setRevealed] = useState(false);
@@ -27,7 +26,7 @@ export function Field({ label, error, ltr, icon, showLabel = false, iconTint = "
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className={icon && !showLabel ? "sr-only" : "text-sm font-medium text-ink"}>
+      <label htmlFor={id} className={icon ? "sr-only" : "text-sm font-medium text-ink"}>
         {label}
       </label>
       {/* dir on the wrapper so the eye button and padding follow the input's direction */}
@@ -44,7 +43,7 @@ export function Field({ label, error, ltr, icon, showLabel = false, iconTint = "
           id={id}
           type={isPassword && revealed ? "text" : type}
           dir={ltr && icon ? "ltr" : undefined}
-          placeholder={icon ? (placeholder ?? label) : placeholder}
+          placeholder={icon ? label : placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className={

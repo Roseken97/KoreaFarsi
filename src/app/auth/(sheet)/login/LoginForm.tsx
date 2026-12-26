@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthHeader } from "@/components/auth/AuthHeader";
-import { AuthBrand } from "@/components/auth/AuthBrand";
 import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { LockIcon, MailIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -71,22 +70,18 @@ export function LoginForm({
 
   return (
     <>
-      <div className="flex flex-1 flex-col px-1 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <AuthBrand />
-        <AuthHeader title={t.title} subtitle={m.auth.login.subtitle} />
+      <div className="flex flex-1 flex-col rounded-[2rem] bg-white/90 px-6 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-soft backdrop-blur-xl">
+        <AuthHeader title={t.title} />
 
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
           {formError && <Notice tone="error">{formError}</Notice>}
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-2 shadow-[0_18px_40px_-22px_rgb(30_35_64/0.35)]">
             <Field
-              className="auth-approved-field"
-              showLabel
               label={m.auth.fields.email}
               icon={<MailIcon width={18} height={18} />}
               iconTint="bg-gold-soft text-gold-deep"
               type="email"
-              placeholder="name@example.com"
               ltr
               autoComplete="email"
               inputMode="email"
@@ -95,13 +90,10 @@ export function LoginForm({
               error={fieldErrors.email}
             />
             <Field
-              className="auth-approved-field"
-              showLabel
               label={m.auth.fields.password}
               icon={<LockIcon width={18} height={18} />}
               iconTint="bg-indigo-soft text-indigo-deep"
               type="password"
-              placeholder="••••••••"
               ltr
               autoComplete="current-password"
               value={password}
@@ -109,7 +101,6 @@ export function LoginForm({
               error={fieldErrors.password}
             />
           </div>
-          <div className="flex items-center justify-between gap-3">
           <label className="flex cursor-pointer items-center gap-2 px-1 text-sm text-ink-soft select-none">
             <input
               type="checkbox"
@@ -119,21 +110,22 @@ export function LoginForm({
             />
             {t.rememberMe}
           </label>
+          <div className="mt-1 flex items-center justify-between gap-4">
             <Link
               href="/auth/forgot-password"
               className="text-sm font-medium text-violet hover:underline"
             >
               {t.forgot}
             </Link>
-          </div>
             <Button
               type="submit"
               variant="navy"
               loading={loading}
-              className="h-12 w-full"
+              className="h-12 w-auto! shrink-0 px-8"
             >
               {t.submit}
             </Button>
+          </div>
         </form>
 
         <OrDivider label={m.auth.orLoginWith} />
@@ -142,10 +134,11 @@ export function LoginForm({
             next={next}
             remember={remember}
             onError={setFormError}
+            round
           />
         </div>
 
-        <p className="pt-6 text-center text-sm text-ink-soft">
+        <p className="mt-auto pt-8 text-center text-sm text-ink-soft">
           {t.noAccount}{" "}
           <Link
             href={`/auth/signup${next !== "/home" ? `?next=${encodeURIComponent(next)}` : ""}`}

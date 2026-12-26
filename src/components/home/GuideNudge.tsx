@@ -11,10 +11,8 @@ export function GuideNudge({ href, label, children }: { href: string; label: str
 
   useEffect(() => {
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from browser-only storage
       setVisible(localStorage.getItem(SEEN_KEY) !== "1");
     } catch {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- storage unavailable; show the same default
       setVisible(true);
     }
   }, []);

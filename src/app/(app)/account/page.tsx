@@ -9,6 +9,7 @@ import {
   BooksStackIcon,
   ShoppingBagIcon,
   FlameIcon,
+  GlobeIcon,
   HelpIcon,
   LevelIcon,
   LibraryIcon,
@@ -85,9 +86,9 @@ export default async function AccountPage() {
           {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
 
           {/* Progress tracking starts with the courses */}
-          <Link href="/courses" className="mx-auto flex w-[92%] items-center gap-2.5 rounded-full border border-[#f1e4c9] bg-[#fff8e8] px-3 py-1.5 text-gold-deep shadow-[0_5px_16px_#c79e4a12] transition active:scale-[0.99]">
+          <Link href="/courses" className="mx-auto flex w-[92%] items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#8f6af5,#6a46d8)] px-4 py-2 text-white shadow-[0_10px_22px_-14px_rgba(106,70,216,0.8)] transition active:scale-[0.99]">
             <RocketGlyph />
-            <span className="flex-1 text-[11px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
+            <span className="flex-1 text-[12.5px] font-semibold">{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts once the courses are live."}</span>
             <ChevronIcon width={16} height={16} />
           </Link>
 
@@ -96,15 +97,16 @@ export default async function AccountPage() {
         <div className="flex min-w-0 flex-col gap-4">
           <ListGroup>
             <ListRow href="/account/receipts" Icon={ShoppingBagIcon} title={fa ? "رسیدهای خرید" : "Purchase receipts"} body={fa ? "سابقهٔ پرداخت‌ها و رسیدهای شما" : "Your payment history and receipts"} tone="bg-sage-soft text-teal-deep" />
-            <ListRow href="/courses" Icon={BooksStackIcon} title={t.items.courses.title} body={t.items.courses.body} tone="bg-violet-soft text-violet-deep" />
-            <ListRow href="/library" Icon={LibraryIcon} title={t.items.books.title} body={t.items.books.body} tone="bg-clay-soft text-clay-deep" />
-            <ListRow href="/planner" Icon={PlannerIcon} title={t.items.planner.title} body={t.items.planner.body} tone="bg-gold-soft text-gold-deep" />
-            <ListRow href="/account/achievements" Icon={TrophyIcon} title={t.items.achievements.title} body={t.items.achievements.body} tone="bg-indigo-soft text-indigo-deep" />
+            <ListRow href="/courses" Icon={BooksStackIcon} title={t.items.courses.title} body={t.items.courses.body} tone="bg-sage-soft text-teal-deep" />
+            <ListRow href="/library" Icon={LibraryIcon} title={t.items.books.title} body={t.items.books.body} tone="bg-sage-soft text-teal-deep" />
+            <ListRow href="/planner" Icon={PlannerIcon} title={t.items.planner.title} body={t.items.planner.body} tone="bg-sage-soft text-teal-deep" />
+            <ListRow href="/account/achievements" Icon={TrophyIcon} title={t.items.achievements.title} body={t.items.achievements.body} tone="bg-sage-soft text-teal-deep" />
             {isAdmin && <ListRow href="/admin" Icon={ShieldIcon} title={t.items.admin.title} body={t.items.admin.body} tone="bg-violet text-white" />}
             {isAdmin && <ListRow href="/admin/users" Icon={PeopleIcon} title={t.items.usersPanel.title} body={t.items.usersPanel.body} tone="bg-violet text-white" />}
           </ListGroup>
 
           <ListGroup>
+            <ListRow href="/account/language" Icon={GlobeIcon} title={t.items.language.title} body={t.items.language.body} />
             <ListRow href="/account/settings" Icon={SettingsIcon} title={t.items.settings.title} body={t.items.settings.body} />
             <ListRow href="/account/devices" Icon={ShieldIcon} title={t.items.devices.title} body={t.items.devices.body} />
             <ListRow href="/account/updates" Icon={SparkleIcon} title={t.items.updates.title} body={t.items.updates.body} />

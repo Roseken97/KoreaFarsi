@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { SeoulSkyline } from "@/components/brand/SeoulSkyline";
-import { Logo } from "@/components/brand/Logo";
 import { Hero } from "@/components/shell/Hero";
 import {
   ArrowForwardIcon,
@@ -109,7 +108,6 @@ export default async function HomePage() {
           <SakuraBranch className="absolute -top-2 -end-2 w-40 rtl:-scale-x-100" />
           <SeoulSkyline className="absolute! inset-x-0 bottom-0 h-24" />
           <div className="relative p-6">
-            <span className="mb-1 inline-flex scale-75 origin-right"><Logo size={24} /></span>
             <p className="max-w-[14rem] font-display text-2xl leading-snug font-semibold text-ink">
               {t.hero.message}
             </p>

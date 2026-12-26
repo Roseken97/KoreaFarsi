@@ -3,8 +3,6 @@ import type { PlannerTask } from "@/lib/planner/types";
 import type { Messages } from "@/lib/i18n/config";
 import { CATEGORY_ICON, CATEGORY_COLOR } from "./categoryIcons";
 
-const TINT = {watch:"bg-sky-soft",review:"bg-sage-soft",practice:"bg-clay-soft",speak:"bg-indigo-soft"} as const;
-
 const HOURS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
 
 /** Seven day timeline with compact activity cards, matching the planner specification. */
@@ -27,7 +25,7 @@ export function WeekOverview({ days, byDate, m }: { days: Date[]; byDate: Record
               const tasks = byDate[toDateKey(day)] ?? [];
               return <div key={toDateKey(day)} className="relative border-s border-line/60">
                 {HOURS.map((hour) => <div key={hour} className="h-16 border-b border-line/50" />)}
-                <div className="absolute inset-x-1 top-0">{tasks.map((task, index) => { const Icon = CATEGORY_ICON[task.category]; const color = CATEGORY_COLOR[task.category]; return <div key={task.id} className={`absolute inset-x-0.5 min-h-12 rounded-xl border border-white/90 p-1.5 shadow-[0_3px_8px_#1e234016,inset_0_1px_1px_#fff] ${TINT[task.category]} ${task.is_done ? "opacity-55" : ""}`} style={{ top: Math.min(index * 64, (HOURS.length - 2) * 64) }}><div className={`flex items-center gap-1 text-[10px] font-bold ${color.text}`}><Icon width={13} height={13} /><span className="truncate">{m.planner.categoryLabel[task.category]}</span></div><p className="mt-0.5 text-[10px] text-ink-soft">{task.minutes} دقیقه</p></div>; })}</div>
+                <div className="absolute inset-x-1 top-0">{tasks.map((task, index) => { const Icon = CATEGORY_ICON[task.category]; const color = CATEGORY_COLOR[task.category]; return <div key={task.id} className={`absolute inset-x-0.5 min-h-12 rounded-xl border border-white/80 bg-violet-soft p-1.5 shadow-sm ${task.is_done ? "opacity-55" : ""}`} style={{ top: Math.min(index * 64, (HOURS.length - 2) * 64) }}><div className={`flex items-center gap-1 text-[10px] font-bold ${color.text}`}><Icon width={13} height={13} /><span className="truncate">{m.planner.categoryLabel[task.category]}</span></div><p className="mt-0.5 text-[10px] text-ink-soft">{task.minutes} دقیقه</p></div>; })}</div>
               </div>;
             })}
           </div>

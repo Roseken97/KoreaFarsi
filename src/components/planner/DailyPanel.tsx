@@ -13,7 +13,7 @@ export function DailyPanel({ tasks, stripItems, m, accent }: { tasks: PlannerTas
     <div className="flex flex-col gap-5">
       <CalendarStrip items={stripItems} />
 
-      <div className="flex items-center gap-4 rounded-[22px] border border-[#eee6f8] bg-surface p-4 shadow-[0_8px_24px_#9e7eda1b]">
+      <div className="flex items-center gap-4 rounded-card bg-surface p-4 shadow-soft">
         <ProgressRing pct={pct} accent={accent} size={88} />
         <div>
           <p className="font-display text-lg font-semibold">{t.today.title}</p>
@@ -22,11 +22,11 @@ export function DailyPanel({ tasks, stripItems, m, accent }: { tasks: PlannerTas
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-[20px] border border-[#e9e3f7] bg-white p-4 shadow-[0_7px_21px_#ad8ee326,inset_0_1px_0_#fff]">
+        <div className="rounded-card bg-violet-soft p-4">
           <p className="text-xs text-ink-soft">فعالیت‌های امروز</p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{tasks.length}</p>
         </div>
-        <div className="rounded-[20px] border border-[#dcefe8] bg-white p-4 shadow-[0_7px_21px_#7dcab326,inset_0_1px_0_#fff]">
+        <div className="rounded-card bg-sage-soft p-4">
           <p className="text-xs text-ink-soft">زمان مطالعه</p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{tasks.reduce((sum, task) => sum + task.minutes, 0)} <span className="text-sm font-medium">دقیقه</span></p>
         </div>

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -75,12 +74,12 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
   return (
     <div className="animate-fade-up max-w-3xl">
       <PageHeader />
-      <div className="mb-4 flex items-center justify-between rounded-[24px] border border-[#f1e7db] bg-[linear-gradient(125deg,#fff8ee,#faf6ff)] p-3.5 shadow-[0_7px_19px_#9c7bc011]">
+      <div className="mb-4 flex items-center justify-between rounded-hero bg-gradient-to-l from-clay-soft via-violet-soft to-gold-soft p-5 shadow-soft">
         <div>
-          <p lang="ko" className="text-[11px] font-semibold text-gold-deep">학습 계획</p><h1 className="font-display text-2xl font-bold text-ink">{locale === "en" ? "Planner" : "برنامه‌ریز"}</h1>
+          <h1 className="font-display text-3xl font-black text-ink">برنامه‌ریز</h1>
           <p className="mt-1 text-sm text-ink-soft">برنامه‌ی مطالعه‌ای متناسب با زمان و هدف واقعی تو</p>
         </div>
-        <div className="grid shrink-0 justify-items-center"><Image src="/ui-refresh/planner.svg" alt="" width={135} height={104} className="h-20 w-auto"/><span className="text-[10px] text-ink-soft">{theme.label}</span></div>
+        <span className="rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-soft">{theme.label}</span>
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>

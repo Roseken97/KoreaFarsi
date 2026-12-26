@@ -16,31 +16,31 @@ type DefaultSlide = {
 export const DEFAULT_SLIDES: DefaultSlide[] = [
   {
     color: "peach",
-    badge: "한국어 전문 강좌",
+    badge: "안녕",
     image: null,
-    fa: { title: "کره‌ای رو", accent: "اصولی یاد بگیر", body: "با دوره‌های تخصصی کوریافارسی، قدم‌به‌قدم از الفبا تا مهارت‌های زبان پیش برو." },
-    en: { title: "Learn Korean", accent: "step by step", body: "Build your skills from Hangul onward with KoreaFarsi’s specialized courses." },
+    fa: { title: "سفری تازه", accent: "در انتظار توست", body: "زبان کره‌ای را با مسیری یاد بگیر که برای فارسی‌زبان‌ها طراحی شده است." },
+    en: { title: "A new journey", accent: "awaits you", body: "Learn Korean with a path designed for Persian speakers." },
   },
   {
     color: "sky",
-    badge: "교재 및 학습 자료",
+    badge: "책",
     image: null,
-    fa: { title: "هر روز،", accent: "یک قدم جلوتر", body: "با کتاب‌ها، دیکشنری و مرور واژگان، یادگیری رو به بخشی از روزت تبدیل کن." },
-    en: { title: "Every day,", accent: "one step further", body: "Make learning part of your day with books, a dictionary and vocabulary review." },
+    fa: { title: "به روش خودت", accent: "یاد بگیر", body: "کتاب‌ها، دوره‌ها و منابعی متناسب با سطح و سرعت تو." },
+    en: { title: "Learn", accent: "your way", body: "Books, courses and materials that fit your level and your pace." },
   },
   {
     color: "lavender",
-    badge: "한국어 전문 AI 튜터",
+    badge: "연습",
     image: null,
-    fa: { title: "دستیار،", accent: "همراه یادگیری تو", body: "سؤال‌هات رو بپرس، مکالمه تمرین کن و برای بهتر نوشتن از دستیار کمک بگیر." },
-    en: { title: "Assistant,", accent: "your learning companion", body: "Ask questions, practice conversation and get help improving your Korean writing." },
+    fa: { title: "تمرین واقعی،", accent: "پیشرفت واقعی", body: "آنچه یاد می‌گیری را تمرین کن و پیشرفتت را ببین." },
+    en: { title: "Real practice,", accent: "real progress", body: "Practise what you learn and see how far you've come." },
   },
   {
     color: "rose",
-    badge: "하루코리아",
+    badge: "함께",
     image: null,
-    fa: { title: "کره رو", accent: "بیشتر بشناس", body: "با موسیقی و فرهنگ کره‌ای، دنیای زبان کره‌ای رو فراتر از درس تجربه کن." },
-    en: { title: "Discover Korea", accent: "beyond the lessons", body: "Explore Korean music and culture alongside your language learning." },
+    fa: { title: "بخشی از یک", accent: "داستان بزرگ‌تر باش", body: "به جمع رو به رشد فارسی‌زبان‌هایی بپیوند که کره‌ای یاد می‌گیرند." },
+    en: { title: "Be part of", accent: "a bigger story", body: "Join a growing community of Persian-speaking Korean learners." },
   },
 ];
 

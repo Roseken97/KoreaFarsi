@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +17,7 @@ import { SLIDE_COLORS, type OnboardingSlide } from "@/lib/onboarding-slides/type
  */
 export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
   const router = useRouter();
-  const { m, locale } = useI18n();
+  const { m } = useI18n();
   const t = m.onboarding;
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const [index, setIndex] = useState(0);
@@ -66,37 +65,37 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
                 data-index={i}
                 aria-roledescription="slide"
                 aria-label={fmt(t.slideLabel, { n: i + 1, total: slides.length })}
-                className="relative flex h-full w-full shrink-0 snap-start flex-col pb-[max(9.0rem,calc(env(safe-area-inset-bottom)+8.0rem))]"
+                className="relative flex h-full w-full shrink-0 snap-start flex-col"
                 style={{ background: `linear-gradient(to bottom, ${c.tint} 0%, #ffffff 62%)` }}
               >
                 {/* the text rises in again each time its slide becomes the current one */}
-                <div className={`order-2 px-5 pt-1 text-center ${i === index ? "kf-stagger" : "opacity-0"}`}>
+                <div className={`px-7 pt-[calc(env(safe-area-inset-top)+4.75rem)] ${i === index ? "kf-stagger" : "opacity-0"}`}>
                   {slide.badge && (
-                    <span lang="ko" className="inline-flex text-xs font-semibold" style={{ color: c.accent }}>
+                    <span lang="ko" className="inline-flex rounded-full bg-white/80 px-3.5 py-1 text-sm font-bold shadow-[0_6px_16px_-10px_rgb(30_35_64/0.35)]" style={{ color: c.accent }}>
                       {slide.badge}
                     </span>
                   )}
-                  <h2 className="mt-2 text-[clamp(19px,5.6vw,25px)] leading-[1.45] font-bold text-ink">
+                  <h2 className="mt-4 text-[30px] leading-[1.3] font-bold text-ink">
                     {slide.title}
                     {slide.accent && (
                       <>
-                        {" "}
+                        <br />
                         <span style={{ color: c.accent }}>{slide.accent}</span>
                       </>
                     )}
                   </h2>
-                  {slide.body && <p className="mx-auto mt-2 max-w-[22rem] text-[13px] leading-6 text-ink-soft">{slide.body}</p>}
-                  <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-9 rounded-full" style={{ background: c.accent }} />
+                  {slide.body && <p className="mt-3 max-w-[22rem] text-[15px] leading-7 text-ink-soft">{slide.body}</p>}
+                  <span aria-hidden="true" className="mt-5 block h-1 w-9 rounded-full" style={{ background: c.accent }} />
                 </div>
 
-                <div className="relative order-1 mt-[calc(env(safe-area-inset-top)+3.6rem)] min-h-0 flex-1" aria-hidden="true">
+                <div className="relative mt-6 flex-1" aria-hidden="true">
                   {slide.image || slide.video ? (
                     // the photo dissolves into the tint above instead of starting on a hard edge
                     <div className="absolute inset-0" style={{ maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" }}>
                       <CoverMedia image={slide.image} video={slide.video} sizes="(min-width: 768px) 420px, 100vw" priority={i === 0} />
                     </div>
                   ) : (
-                    <SlideArt index={i} base={c.base} locale={locale} />
+                    <SlideArt index={i} base={c.base} />
                   )}
                 </div>
               </section>
@@ -107,20 +106,20 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
         {!isLast && (
           <button
             onClick={() => leave("/auth/welcome")}
-            className="absolute end-5 top-[calc(env(safe-area-inset-top)+1.25rem)] rounded-full border border-white bg-white/90 px-4 py-1.5 text-sm font-medium text-ink shadow-[0_6px_16px_-10px_rgb(30_35_64/0.35)] backdrop-blur"
+            className="absolute end-5 top-[calc(env(safe-area-inset-top)+1.25rem)] rounded-full bg-white/80 px-4 py-1.5 text-sm font-medium text-ink shadow-[0_6px_16px_-10px_rgb(30_35_64/0.35)] backdrop-blur"
           >
             {t.skip}
           </button>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-white/90 to-white px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <div className="pointer-events-auto flex flex-col items-center gap-3">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-white/85 to-white px-6 pt-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="pointer-events-auto flex flex-col items-center gap-4">
             <button
               onClick={isLast ? () => leave("/auth/signup") : () => goTo(index + 1)}
-              className="relative flex h-12 w-full max-w-[260px] items-center justify-center rounded-full text-[15px] font-semibold text-white shadow-[0_8px_17px_#62529625] transition active:scale-[0.98]" style={{background:`linear-gradient(115deg,${current.accent}cc,${current.accent})`}} data-approved="true"
+              className="relative flex h-14 w-full items-center justify-center rounded-full bg-white text-[15px] font-semibold text-ink shadow-[0_14px_32px_-14px_rgb(30_35_64/0.35)] transition active:scale-[0.98]"
             >
               {isLast ? t.getStarted : t.next}
-              <ArrowForwardIcon width={20} height={20} className="absolute end-6 transition-colors" style={{ color: "#fff" }} />
+              <ArrowForwardIcon width={20} height={20} className="absolute end-6 transition-colors" style={{ color: current.accent }} />
             </button>
             <p className="text-sm text-ink-soft">
               {t.haveAccount}{" "}
@@ -149,8 +148,7 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
 }
 
 /** Stand-in until a photo is uploaded in /admin/onboarding: the slide's soft-3D scene, tinted by its color. */
-function SlideArt({ index, base, locale }: { index: number; base: string; locale: string }) {
-  if (index < 4) return <Image src={`/ui-refresh/kf-onboard-${locale === "en" ? "en" : "fa"}-${index}.webp`} alt="" fill sizes="(min-width:768px) 420px,100vw" className="object-contain" priority={index===0}/>;
+function SlideArt({ index, base }: { index: number; base: string }) {
   const Scene = ONBOARDING_SCENES[index % ONBOARDING_SCENES.length];
   return (
     <div className="absolute inset-x-0 top-0 bottom-36 flex items-start justify-center px-4">

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { ChevronIcon, CloseIcon, SearchIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 import { CartLink } from "./CartLink";
@@ -53,7 +54,11 @@ export function BookstoreHeader({
             className="h-10 w-full rounded-full border border-line bg-surface ps-10 pe-4 text-sm outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
           />
         </div>
-      ) : <span className="flex-1" aria-hidden="true" />}
+      ) : (
+        <Link href="/home" className="mx-auto" aria-label="KoreaFarsi">
+          <Logo size={32} />
+        </Link>
+      )}
 
       {canSearch && (
         <button

@@ -12,9 +12,9 @@ const base =
 // look, flipping to an inset pair (pressed into the page) on :active.
 const variants: Record<Variant, string> = {
   primary:
-    "rounded-full bg-violet text-white " +
-    "shadow-[0_10px_22px_rgb(76_95_181_/_0.24)] " +
-    "hover:bg-violet-deep active:scale-[0.98]",
+    "bg-ink text-white " +
+    "shadow-[6px_6px_14px_rgb(30_35_64_/_0.25),-6px_-6px_14px_rgb(255_255_255_/_0.5)] " +
+    "hover:bg-violet-deep active:scale-[0.98] active:shadow-[inset_4px_4px_10px_rgb(0_0_0_/_0.3),inset_-4px_-4px_10px_rgb(255_255_255_/_0.15)]",
   secondary:
     "border-2 border-teal bg-surface text-teal-deep " +
     "shadow-[6px_6px_14px_rgb(30_35_64_/_0.12),-6px_-6px_14px_rgb(255_255_255_/_0.9)] " +
@@ -23,7 +23,7 @@ const variants: Record<Variant, string> = {
   // Auth screens: solid brand violet, matching the periwinkle panel above the form.
   dark: "bg-violet text-white shadow-[0_14px_28px_-12px_rgb(76_95_181/0.65)] hover:bg-violet-deep active:scale-[0.98]",
   // Sign-in screens (soft-3D reference): a deep navy pill.
-  navy: "rounded-full! bg-violet text-white shadow-[0_14px_28px_-12px_rgb(76_95_181/0.5)] hover:bg-violet-deep active:scale-[0.98]",
+  navy: "rounded-full! bg-ink text-white shadow-[0_14px_28px_-12px_rgb(30_35_64/0.6)] hover:bg-ink/90 active:scale-[0.98]",
 };
 
 export function Button({

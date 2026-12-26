@@ -85,36 +85,6 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Approved authentication form: visible labels and compact outlined fields. */
-.auth-approved-field label {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip: auto;
-  clip-path: none;
-  white-space: normal;
-  padding-inline: 3px;
-  color: #454860;
-  font-size: 12px;
-  font-weight: 700;
-}
-.auth-approved-field input {
-  height: 52px;
-  border-color: #e8e6ef;
-  border-radius: 15px;
-  box-shadow: 0 5px 17px #26214605;
-}
-.auth-approved-field input:focus {
-  border-color: #a4b6f3;
-  box-shadow: 0 0 0 3px #4c5fb513;
-}
-.auth-approved-field [aria-hidden="true"] {
-  width: 33px;
-  height: 33px;
-  border-radius: 11px;
-}
-
 /* Admin pages on the website host: the sidebar (SiteAdminNav) replaces the app's per-section tab strips. */
 [data-site-admin] [data-section-nav] {
   display: none;

@@ -513,7 +513,7 @@ export function ChatBox({
               <h1 className="truncate font-display text-[21px] leading-tight font-extrabold">
                 {title ?? (fa ? "مکالمه آزاد" : "Free talk")}
               </h1>
-              <p className="mt-0.5 text-[12px] text-ink-soft" dir="ltr">
+              <p className="mt-0.5 text-[13px] text-white/85" dir="ltr">
                 {subtitle ?? "Free Talk with AI"}
               </p>
             </div>
@@ -535,7 +535,7 @@ export function ChatBox({
         </header>
       ) : (
         /* Chat banner: Namsan tower and blossoms under a purple wash, with the robot, the chat's name and its state */
-        <header className="relative h-[90px] shrink-0 overflow-hidden">
+        <header className="relative h-[136px] shrink-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/vocab/seoul-blossom.webp"
@@ -543,15 +543,15 @@ export function ChatBox({
             aria-hidden="true"
             className="absolute inset-0 size-full object-cover object-[50%_30%]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(239,232,253,.95),rgba(245,239,254,.78),rgba(246,239,253,.64))]" />
+          <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] rtl:bg-[linear-gradient(260deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)]" />
           <div className="relative flex items-center gap-3 px-4 pt-5">
             {back}
-            <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={38} ring /></Link>
-            <div className="min-w-0 flex-1 text-ink">
+            <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={54} ring /></Link>
+            <div className="min-w-0 flex-1 text-white">
               <h1 className="truncate font-display text-[19px] leading-tight font-extrabold">
                 {title ?? "KoreaFarsi AI Chat"}
               </h1>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-soft">
+              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-white/85">
                 <span
                   className={`size-2.5 rounded-full ${online ? "bg-[#4ade80]" : "bg-white/50"}`}
                 />
@@ -563,7 +563,7 @@ export function ChatBox({
                     ? "آفلاین"
                     : "Offline"}
               </p>
-              {subtitle && <p className="mt-0.5 text-[11px] text-ink-soft">{subtitle}</p>}
+              {subtitle && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
             </div>
             {mode === "ask" ? <span className="size-11 shrink-0" aria-hidden="true" /> : menu}
           </div>
@@ -572,7 +572,7 @@ export function ChatBox({
 
       {/* The sheet the conversation sits on */}
       <div
-        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : "-mt-1 rounded-t-[23px] bg-[#f6f3fd] pt-4"}`}
+        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : "-mt-7 rounded-t-[30px] bg-[#f6f3fd] pt-5"}`}
       >
         <div className="flex flex-1 flex-col gap-5" aria-live="polite">
           {talk && (
@@ -678,15 +678,15 @@ export function ChatBox({
 
           {mode === "ask" && messages.length === 0 && (
             <AnswerRow>
-              <p className="font-medium">{fa ? "سلام! من دستیار اختصاصی کوریافارسی‌ام. چه کمکی می‌تونم بهت بکنم؟" : "Hello! I’m KoreaFarsi’s personal assistant. How can I help?"}</p>
+              <p className="font-medium">{t.welcome}</p>
               {online && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-col gap-2">
                   {chips.map(({ Icon, label }) => (
                     <button
                       key={label}
                       type="button"
-                      onClick={() => {setInput(label); inputRef.current?.focus();}}
-                      className="flex items-center gap-1 rounded-full bg-[#f6f3fd] px-2.5 py-1.5 text-start text-[11px] font-semibold text-[#1e1b4b] ring-1 ring-[#ece6fb] transition active:scale-[0.98]"
+                      onClick={() => ask(label)}
+                      className="flex items-center gap-2.5 rounded-2xl bg-[#f6f3fd] px-4 py-3 text-start text-[14px] font-semibold text-[#1e1b4b] ring-1 ring-[#ece6fb] transition active:scale-[0.98]"
                     >
                       <span className="text-[#8b5cf6]">
                         <Icon size={18} />
@@ -843,7 +843,7 @@ export function ChatBox({
               title={t.newChat}
               onClick={newChat}
               disabled={busy || messages.length === 0}
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f3eefc] text-[#1e1b4b] transition active:scale-95 disabled:opacity-60"
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f3eefc] text-[#1e1b4b] transition active:scale-95 disabled:opacity-60"
             >
               <PlusI size={24} />
             </button>
@@ -885,14 +885,11 @@ export function ChatBox({
               type="submit"
               disabled={disabled || !input.trim()}
               aria-label={t.send}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#9b6bff,#6a35e0)] text-white shadow-[0_10px_22px_-8px_rgba(106,53,224,0.85)] transition active:scale-95 disabled:opacity-45"
+              className="grid size-14 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#9b6bff,#6a35e0)] text-white shadow-[0_10px_22px_-8px_rgba(106,53,224,0.85)] transition active:scale-95 disabled:opacity-45"
             >
               <PlaneI size={24} />
             </button>
           </form>
-          <nav aria-label={fa ? "حالت دستیار" : "Assistant modes"} className="mt-2 grid grid-cols-4 gap-1 rounded-[16px] border border-[#ede8f8] bg-white p-1">
-            {([{key:"ask",href:"/ai-hub/chat",fa:"چت",en:"Chat"},{key:"writing",href:"/ai-hub/writing",fa:"رایتینگ",en:"Writing"},{key:"grammar",href:"/ai-hub/grammar",fa:"گرامر",en:"Grammar"},{key:"talk",href:"/ai-hub/speak",fa:"مکالمه",en:"Talk"}] as const).map(item=><Link key={item.key} href={item.href} aria-current={mode===item.key?"page":undefined} className={`rounded-xl py-2 text-center text-[11px] font-semibold ${mode===item.key?"bg-violet-soft text-violet-deep":"text-ink-soft"}`}>{fa?item.fa:item.en}</Link>)}
-          </nav>
           <p className="mt-2 px-3 text-center text-[11px] leading-5 text-[#77718d]">{talk ? (fa ? "ترجمه‌ها با هوش مصنوعی است." : "Translations are generated by AI.") : t.disclaimer}</p>
           {mode !== "ask" && mode !== "grammar" && status?.miniTrial?.requiresLogin && <p className="mt-1 px-3 text-[11px] leading-5 text-[#6b6480]" dir="rtl">برای شروع تست رایگان دستیار، <Link href="/auth/login?next=%2Fai-hub" className="font-semibold text-violet underline">وارد حساب شو</Link>.</p>}
           {dailyChatLimit && <p className="mt-2 rounded-xl bg-[#f3edff] px-3 py-2 text-xs leading-6 text-[#49337d]" dir="rtl">سقف امروزت، یعنی ۲۰ پیام چت عمومی، پر شده. فردا دوباره می‌تونی از چت عمومی استفاده کنی.</p>}
@@ -1215,12 +1212,12 @@ function CompanionAvatar({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/ui-refresh/KF-Mini-Soft-Avatar.svg"
+      src="/companion/ai-chat.webp"
       alt=""
       aria-hidden="true"
       width={size}
       height={size}
-      className={`shrink-0 rounded-full bg-[#f3eefc] object-contain ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.6)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}
+      className={`shrink-0 rounded-full bg-[#1a0a3a] object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.6)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}
       style={{ width: size, height: size }}
     />
   );

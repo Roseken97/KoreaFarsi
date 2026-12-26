@@ -25,7 +25,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   }
 
   return (
-    <section className="grid grid-cols-2 overflow-hidden [&>*:nth-child(2)>div>span:first-child]:bg-sage-soft [&>*:nth-child(2)>div>span:first-child]:text-teal-deep [&>*:nth-child(3)>div>span:first-child]:bg-blush-soft [&>*:nth-child(3)>div>span:first-child]:text-blush [&>*:nth-child(4)>div>span:first-child]:bg-gold-soft [&>*:nth-child(4)>div>span:first-child]:text-gold-deep rounded-[24px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
+    <section className="grid grid-cols-2 overflow-hidden rounded-[24px] bg-surface px-1 shadow-soft [&>*:nth-child(2n)]:border-s [&>*:nth-child(2n)]:border-line/70 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-line/70">
       <Cell icon={<UserIcon width={19} height={19} />} label={fa ? "سن" : "Age"}>
         {age !== null ? <span className="text-[16px] font-bold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
       </Cell>
@@ -41,7 +41,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
       <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
         <FitLine text={email || "—"} max={13} className="font-semibold" />
       </Cell>
-      <Cell icon={<IdentityGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
+      <Cell icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
         <FitLine text={userId} max={12} className="font-semibold" />
       </Cell>
     </section>
@@ -52,7 +52,7 @@ function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string;
   return (
     <div className="flex min-w-0 flex-col gap-1 px-2.5 py-2.5 min-[400px]:px-3">
       <div className="flex items-center gap-1.5">
-        <span className="grid size-7 shrink-0 place-items-center rounded-[10px] bg-indigo-soft text-violet-deep [&>svg]:size-[15px]">{icon}</span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-soft text-violet-deep [&>svg]:size-[15px]">{icon}</span>
         <span className="min-w-0 flex-1 text-[13px] leading-5 whitespace-nowrap text-ink">{label}</span>
         {copy && (
           <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className={`grid size-6 shrink-0 place-items-center rounded-full transition active:scale-90 ${copy.done ? "bg-teal-mist text-teal-deep" : "text-ink-faint hover:text-ink"}`}>
@@ -82,10 +82,11 @@ function PhoneGlyph() {
     </svg>
   );
 }
-function IdentityGlyph() {
+function KeyGlyph() {
   return (
     <svg {...svg}>
-      <rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16q3-4 6 0m3-6h3m-3 4h3"/>
+      <circle cx="8" cy="15" r="3.8" />
+      <path d="m10.8 12.3 8.2-8.2M16.5 6.6l2.5 2.5M14 9.1l2 2" />
     </svg>
   );
 }

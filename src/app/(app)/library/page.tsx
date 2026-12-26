@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LibraryCard } from "@/components/library/LibraryCard";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { BooksStackIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
 import { getMyLibrary } from "@/lib/library/queries";
 import { getMessages } from "@/lib/i18n/server";
@@ -21,22 +21,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LibraryPage() {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/library");
 
-  const [{ m, locale }, entries] = await Promise.all([getMessages(), getMyLibrary()]);
+  const [{ m }, entries] = await Promise.all([getMessages(), getMyLibrary()]);
   const t = m.library;
 
   return (
     <div className="animate-fade-up">
       <PageHeader />
-      <section className="flex items-center justify-between gap-2 rounded-[24px] border border-[#e9e3f2] bg-[linear-gradient(125deg,#f9f4fe,#fff8f9)] px-4 py-3">
-        <div className="min-w-0"><span lang="ko" className="text-xs text-indigo-deep">나의 서재</span><h1 className="mt-1 font-display text-2xl font-bold">{t.title}</h1><p className="mt-1 text-xs text-ink-soft">{locale === "en" ? "My purchased books" : "کتاب‌های خریداری‌شدهٔ من"}</p></div>
-        <Image src="/ui-refresh/library.svg" width={170} height={140} alt="" className="h-[105px] w-auto shrink-0" />
-      </section>
+      <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
+      <p className="mt-1 text-sm text-ink-soft">{t.subtitle}</p>
 
       {entries.length === 0 ? (
         <div className="mt-10 flex flex-col items-center text-center">
-          <Image src="/ui-refresh/library-empty.svg" width={170} height={142} alt="" className="h-[144px] w-auto" />
-          <p className="mt-4 font-medium text-ink">{locale === "en" ? t.empty : "کتابخونه هنوز خالیه"}</p>
-          <p className="mt-1 max-w-xs text-sm text-ink-soft">{locale === "en" ? t.emptyHint : "کتاب‌هایی که تهیه می‌کنی، بعد از تأیید خرید اینجا قرار می‌گیرن."}</p>
+          <span className="grid size-16 place-items-center rounded-3xl bg-sage-soft text-teal-deep">
+            <BooksStackIcon width={30} height={30} />
+          </span>
+          <p className="mt-4 font-medium text-ink">{t.empty}</p>
+          <p className="mt-1 max-w-xs text-sm text-ink-soft">{t.emptyHint}</p>
           <ButtonLink href="/shop/bookstore" variant="secondary" className="mt-6 w-auto! px-8">
             {t.browseCta}
           </ButtonLink>

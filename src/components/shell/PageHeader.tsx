@@ -1,10 +1,21 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
 
-/** Action icons on section pages; the approved layout reserves the wordmark for Home and auth. */
+/**
+ * Screen header: action icons at the start, logo at the end (logo alone at the start when there are no actions).
+ * The app is phone-width on every device, so the logo always shows.
+ */
 export function PageHeader({ actions }: { actions?: ReactNode }) {
-  if (!actions) return null;
-  return <header className="mb-6 flex items-center gap-2">{actions}</header>;
+  return (
+    // With actions: the icons sit at the start (right in Persian) and the logo at the end; without, the logo leads.
+    <header className="mb-6 flex items-center justify-between gap-4">
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      <Link href="/home" aria-label="KoreaFarsi">
+        <Logo size={34} />
+      </Link>
+    </header>
+  );
 }
 
 export function HeaderIconLink({ href, label, children, badge = false }: { href: string; label: string; children: ReactNode; badge?: boolean }) {
