@@ -92,6 +92,7 @@ export function VerifyDeviceForm({
 
   const support = (
     <p className="mt-4 flex justify-center gap-4 text-sm font-semibold">
+      <Link href="/account/help/tickets" className="text-violet-deep hover:underline">{m.devices.page.title.startsWith("ل") ? "تیکت پشتیبانی" : "Support ticket"}</Link>
       {CONTACT.telegram && (
         <a href={CONTACT_LINKS.telegram(CONTACT.telegram)} target="_blank" rel="noreferrer" className="text-violet-deep hover:underline">
           Telegram
