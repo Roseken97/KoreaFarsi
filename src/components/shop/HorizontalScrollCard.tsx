@@ -46,58 +46,31 @@ export function HorizontalScrollCard({
   const categoryLabel = category === "specialized" ? t.categories.specialized : category === "four-skills" ? t.categories.fourSkills : null;
 
   return (
-    <div className={`relative flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft transition hover:shadow-lift ${hidden ? "outline-2 -outline-offset-2 outline-dashed outline-ink/40" : ""}`}>
-      {image || video ? (
-        <div className="relative h-28 w-full overflow-hidden bg-cream-deep">
-          <CoverMedia image={image} video={video} sizes="176px" />
+    <article className={`relative flex w-[min(82vw,285px)] shrink-0 snap-start flex-col overflow-hidden rounded-[25px] border border-line bg-white shadow-soft transition hover:shadow-lift ${hidden ? "outline-2 -outline-offset-2 outline-dashed outline-ink/40" : ""}`}>
+      <div className="grid min-h-[132px] grid-cols-[minmax(0,1fr)_106px]">
+        <div className="col-start-1 row-start-1 flex min-w-0 flex-col justify-center gap-1 p-3">
+          {categoryLabel && <span className="self-start text-[10px] font-bold text-violet-deep">{categoryLabel}</span>}
+          <h3 className="line-clamp-2 text-[13px] leading-[1.55] font-extrabold text-ink" dir="auto">{title}</h3>
+          {description && <p className="line-clamp-2 text-[10.5px] leading-[1.6] text-ink-soft" dir="auto">{description}</p>}
+          {hasPrice && <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-start">
+            <strong className="text-[13px] text-ink">{formatPrice(price, locale, m)}</strong>
+            {discount > 0 && <small className="text-[10px] text-ink-soft line-through">{formatAmount(compareAt!, locale)}</small>}
+          </div>}
         </div>
-      ) : (
-        <div className="h-28 w-full bg-gradient-to-br from-blush-soft to-sage-soft" />
-      )}
-
-      {(isNew || discount > 0 || hidden) && (
-        <div className="absolute start-2 top-2 flex gap-1.5">
-          {hidden && <span className="rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.hidden}</span>}
-          {isNew && <span className="rounded-full bg-clay-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.new}</span>}
-          {discount > 0 && (
-            <span className="rounded-full bg-gold-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{fmt(t.off, { n: formatNumber(discount, locale) })}</span>
-          )}
-        </div>
-      )}
-
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        {categoryLabel && (
-          <span className="inline-block self-start rounded-full bg-cream-deep px-2 py-0.5 text-[10px] font-semibold text-ink-faint">{categoryLabel}</span>
-        )}
-        <h3 className="line-clamp-2 text-[13px] leading-snug font-semibold text-ink" dir="auto">
-          {title}
-        </h3>
-        {description && (
-          <p className="line-clamp-2 text-[11px] leading-4 text-ink-soft" dir="auto">
-            {description}
-          </p>
-        )}
-
-        <div className="mt-auto flex flex-col gap-2">
-          {hasPrice && (
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[13px] font-bold text-ink">
-                {formatPrice(price, locale, m)}
-              </span>
-              {discount > 0 && <span className="text-[11px] text-ink-soft line-through">{formatAmount(compareAt!, locale)}</span>}
-            </div>
-          )}
-          {actionHref ? (
-            <ButtonLink href={actionHref} className="h-9! w-full! text-[13px]">
-              {actionLabel}
-            </ButtonLink>
-          ) : (
-            <span aria-disabled="true" className="block w-full cursor-not-allowed rounded-full bg-line py-2 text-center text-[13px] font-medium text-ink-faint">
-              {actionLabel}
-            </span>
-          )}
+        <div className="relative col-start-2 row-start-1 overflow-hidden bg-gradient-to-br from-blush-soft to-sage-soft">
+          {image || video ? <CoverMedia image={image} video={video} sizes="106px" className="object-cover" /> : <div className="absolute inset-0 grid place-items-center text-3xl text-violet/40">✦</div>}
+          <svg aria-hidden="true" className="absolute inset-y-0 -start-px h-full w-[37px] text-white" viewBox="0 0 37 132" preserveAspectRatio="none"><path d="M0 0H37C8 25 8 107 37 132H0Z" fill="currentColor" /></svg>
         </div>
       </div>
-    </div>
+      {(isNew || discount > 0 || hidden) && <div className="absolute start-2 top-2 flex gap-1.5">
+        {hidden && <span className="rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.hidden}</span>}
+        {isNew && <span className="rounded-full bg-clay-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{t.new}</span>}
+        {discount > 0 && <span className="rounded-full bg-gold-deep px-1.5 py-0.5 text-[10px] font-semibold text-white">{fmt(t.off, { n: formatNumber(discount, locale) })}</span>}
+      </div>}
+      <div className="mt-auto bg-violet/5 p-2.5">
+        {actionHref ? <ButtonLink href={actionHref} className="h-9! w-full! rounded-full! text-[12px]">{actionLabel}</ButtonLink> :
+          <span aria-disabled="true" className="block w-full cursor-not-allowed rounded-full bg-line py-2 text-center text-[12px] font-medium text-ink-faint">{actionLabel}</span>}
+      </div>
+    </article>
   );
 }
