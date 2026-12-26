@@ -10,6 +10,7 @@ export type Receipt = {
   gateway: string;
   reference: string | null;
   paidAt: string;
+  licenceCode: string | null;
 };
 
 const columns = "id,product_id,amount_toman,gateway,ref_id,paid_at,created_at,metadata";
@@ -24,6 +25,11 @@ async function mapReceipts(rows: PaymentRow[]): Promise<Receipt[]> {
     : { data: [], error: null };
   if (error) console.error("[receipts] products:", error.message);
   const names = new Map((products ?? []).map((p) => [p.id as string, { title: p.title as string, category: p.category as string }]));
+  const orderIds = rows.map((row) => row.id);
+  const { data: licences } = orderIds.length
+    ? await store.from("licences").select("payment_order_id,code,status").in("payment_order_id", orderIds).eq("status", "active")
+    : { data: [] as { payment_order_id: string; code: string; status: string }[] };
+  const licenceByOrder = new Map((licences ?? []).map((licence) => [licence.payment_order_id as string, licence.code as string]));
   return rows.map((row) => {
     const product = row.product_id ? names.get(row.product_id) : null;
     const assistant = row.metadata?.kind === "mini_plus";
@@ -35,6 +41,7 @@ async function mapReceipts(rows: PaymentRow[]): Promise<Receipt[]> {
       gateway: row.gateway,
       reference: row.ref_id,
       paidAt: row.paid_at || row.created_at,
+      licenceCode: row.metadata?.category === "course" ? licenceByOrder.get(row.id) ?? null : null,
     };
   });
 }

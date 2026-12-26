@@ -97,7 +97,7 @@ function GoogleRedirectButton({
   }
 
   return (
-    <Button type="button" variant="secondary" loading={loading} onClick={signIn}>
+    <Button type="button" loading={loading} onClick={signIn} className="h-[47px]! rounded-[15px]! border border-[#e6e4ef]! bg-white! text-[#474660]! shadow-none hover:bg-[#faf9fd]!">
       <GoogleIcon />
       {m.auth.google}
     </Button>
