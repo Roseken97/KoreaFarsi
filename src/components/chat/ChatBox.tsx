@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { SparkleIcon } from "@/components/icons";
+import { PencilIcon, SparkleIcon } from "@/components/icons";
 import {
   BackI,
   BookI,
@@ -437,7 +437,7 @@ export function ChatBox({
         aria-label={talk ? (fa ? "تنظیمات" : "Settings") : fa ? "منو" : "Menu"}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((o) => !o)}
-        className={GLASS}
+        className={talk || mode === "ask" ? GLASS : "grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink shadow-soft"}
       >
         {talk ? <SlidersI size={22} /> : <MenuI size={22} />}
       </button>
@@ -489,7 +489,7 @@ export function ChatBox({
   );
 
   const back = (
-    <Link href={backHref} aria-label={fa ? "بازگشت" : "Back"} className={GLASS}>
+    <Link href={backHref} aria-label={fa ? "بازگشت" : "Back"} className={talk || mode === "ask" ? GLASS : "grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink shadow-soft"}>
       <span className="rtl:rotate-180">
         <BackI size={22} />
       </span>
@@ -498,7 +498,7 @@ export function ChatBox({
 
   return (
     // Full-bleed under the shell's padding so the banner reaches the screen edges.
-    <div className={`-mb-32 flex min-h-dvh flex-col bg-[#f6f3fd] ${mode === "ask" ? "-mt-2 overflow-hidden rounded-[26px]" : "-mx-4 -mt-6"}`}>
+    <div className={`-mb-32 flex min-h-dvh flex-col ${talk || mode === "ask" ? "bg-[#f6f3fd]" : "bg-white"} ${mode === "ask" ? "-mt-2 overflow-hidden rounded-[26px]" : "-mx-4 -mt-6"}`}>
       {talk ? (
         /* Conversation banner: blossoms over Seoul with the robot, the title and subtitle, settings and an online pill */
         <header className="relative h-[290px] shrink-0 overflow-hidden">
@@ -538,24 +538,24 @@ export function ChatBox({
         </header>
       ) : (
         /* Chat banner: Namsan tower and blossoms under a purple wash, with the robot, the chat's name and its state */
-        <header className={`relative shrink-0 overflow-hidden ${mode === "ask" ? "h-[78px]" : "h-[136px]"}`}>
+        <header className={`relative shrink-0 overflow-hidden ${mode === "ask" || mode === "writing" || mode === "grammar" ? "h-[78px]" : "h-[136px]"} ${mode === "writing" || mode === "grammar" ? "bg-white" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/vocab/seoul-blossom.webp"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 size-full object-cover object-[50%_30%]"
+            className={`absolute inset-0 size-full object-cover object-[50%_30%] ${mode === "writing" || mode === "grammar" ? "hidden" : ""}`}
           />
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] rtl:bg-[linear-gradient(260deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)]" />
+          <div className={`absolute inset-0 bg-[linear-gradient(100deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] rtl:bg-[linear-gradient(260deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] ${mode === "writing" || mode === "grammar" ? "hidden" : ""}`} />
           <div className="relative flex items-center gap-3 px-4 pt-5">
             {back}
-            {mode !== "ask" && <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={54} ring /></Link>}
-            <div className="min-w-0 flex-1 text-white">
+            <div className={`min-w-0 flex-1 ${mode === "writing" || mode === "grammar" ? "text-ink" : "text-white"}`}>
               <h1 className="truncate text-center font-display text-[16px] leading-tight font-extrabold">
                 {title ?? "KoreaFarsi AI Chat"}
               </h1>
-              <p className="mt-0.5 flex items-center justify-center gap-1.5 text-[11px] text-white/85">
+              <p className={`mt-0.5 flex items-center justify-center gap-1.5 text-[11px] ${mode === "writing" || mode === "grammar" ? "text-ink-soft" : "text-white/85"}`}>
                 {mode === "ask" ? (fa ? "چت عمومی" : "General chat") : <>
+                {mode === "writing" || mode === "grammar" ? (mode === "writing" ? fa ? "رایتینگ" : "Writing" : fa ? "گرامر" : "Grammar") : <>
                 <span
                   className={`size-2.5 rounded-full ${online ? "bg-[#4ade80]" : "bg-white/50"}`}
                 />
@@ -565,18 +565,18 @@ export function ChatBox({
                     : "Online"
                   : fa
                     ? "آفلاین"
-                    : "Offline"}</>}
+                    : "Offline"}</>}</>}
               </p>
-              {subtitle && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
+              {subtitle && mode !== "writing" && mode !== "grammar" && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
             </div>
-            {mode === "ask" ? <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={40} ring /></Link> : menu}
+            {mode === "ask" ? <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={40} ring /></Link> : <div className="flex items-center gap-2">{mode === "writing" || mode === "grammar" ? <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"}><CompanionAvatar size={38} /></Link> : null}{menu}</div>}
           </div>
         </header>
       )}
 
       {/* The sheet the conversation sits on */}
       <div
-        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : mode === "ask" ? "-mt-1 rounded-t-[22px] bg-[#f8f6fc] pt-5" : "-mt-7 rounded-t-[30px] bg-[#f6f3fd] pt-5"}`}
+        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : mode === "ask" ? "-mt-1 rounded-t-[22px] bg-[#f8f6fc] pt-5" : mode === "writing" || mode === "grammar" ? "bg-white pt-3" : "-mt-7 rounded-t-[30px] bg-[#f6f3fd] pt-5"}`}
       >
         <div className="flex flex-1 flex-col gap-5" aria-live="polite">
           {talk && (
@@ -692,6 +692,12 @@ export function ChatBox({
               </div>
             </section>
           )}
+          {(mode === "writing" || mode === "grammar") && messages.length === 0 && <section className="rounded-[22px] border border-[#f5e1e9] bg-[linear-gradient(120deg,#fff,#fff1f5)] p-4 shadow-soft">
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-[#c8788a] shadow-soft"><PencilIcon width={26} height={26} /></span>
+              <div><h2 className="text-[15px] font-bold text-ink">{mode === "writing" ? fa ? "با خیال راحت بنویس" : "Write with confidence" : fa ? "گرامر رو با دستیار یاد بگیر" : "Learn grammar with your assistant"}</h2><p className="mt-1 text-[11px] leading-5 text-ink-soft">{subtitle}</p></div>
+            </div>
+          </section>}
 
           {messages.map((msg, i) => {
             const streaming = busy && i === lastIndex;
@@ -816,11 +822,11 @@ export function ChatBox({
         </div>
 
         {/* Composer: white pill with plus, the text, a mic, and the round purple send button */}
-        <div className="sticky bottom-0 z-10 -mx-4 mt-3 bg-gradient-to-t from-[#f6f3fd] from-70% to-transparent px-4 pt-5 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <div className={`sticky bottom-0 z-10 -mx-4 mt-3 px-4 pt-5 pb-[max(env(safe-area-inset-bottom),0.75rem)] ${mode === "writing" || mode === "grammar" ? "bg-gradient-to-t from-white from-70% to-transparent" : "bg-gradient-to-t from-[#f6f3fd] from-70% to-transparent"}`}>
           {mode === "writing" && (
             <div className="mb-2 flex gap-2" dir="rtl">
               {(["53", "54"] as const).map((q) => (
-                <button key={q} type="button" onClick={() => setWritingQuestion(q)} className={`rounded-full px-4 py-2 text-sm font-bold ${writingQuestion === q ? "bg-violet text-white" : "bg-white text-ink ring-1 ring-line"}`}>
+                <button key={q} type="button" onClick={() => setWritingQuestion(q)} className={`flex-1 rounded-full border px-3 py-2 text-[11px] font-bold ${writingQuestion === q ? "border-[#ecc5d1] bg-[#fff1f5] text-[#c8788a]" : "border-line bg-white text-ink-soft"}`}>
                   سؤال {q} · سقف {q === "53" ? 400 : 800} کاراکتر
                 </button>
               ))}
@@ -884,10 +890,10 @@ export function ChatBox({
               <PlaneI size={24} />
             </button>
           </form>
-          {mode === "ask" && <nav aria-label={fa ? "بخش‌های دستیار" : "Assistant modes"} className="mt-2 grid grid-cols-4 gap-1 rounded-full border border-line bg-white p-1 text-center text-[10px] font-semibold text-ink-soft">
-            <Link href="/ai-hub/chat" aria-current="page" className="rounded-full bg-violet/10 px-1 py-2 text-violet">{fa ? "چت" : "Chat"}</Link>
-            <Link href="/ai-hub/writing" className="rounded-full px-1 py-2">{fa ? "رایتینگ" : "Writing"}</Link>
-            <Link href="/ai-hub/grammar" className="rounded-full px-1 py-2">{fa ? "گرامر" : "Grammar"}</Link>
+          {(mode === "ask" || mode === "writing" || mode === "grammar") && <nav aria-label={fa ? "بخش‌های دستیار" : "Assistant modes"} className="mt-2 grid grid-cols-4 gap-1 rounded-full border border-line bg-white p-1 text-center text-[10px] font-semibold text-ink-soft">
+            <Link href="/ai-hub/chat" aria-current={mode === "ask" ? "page" : undefined} className={`rounded-full px-1 py-2 ${mode === "ask" ? "bg-violet/10 text-violet" : ""}`}>{fa ? "چت" : "Chat"}</Link>
+            <Link href="/ai-hub/writing" aria-current={mode === "writing" ? "page" : undefined} className={`rounded-full px-1 py-2 ${mode === "writing" ? "bg-[#fff1f5] text-[#c8788a]" : ""}`}>{fa ? "رایتینگ" : "Writing"}</Link>
+            <Link href="/ai-hub/grammar" aria-current={mode === "grammar" ? "page" : undefined} className={`rounded-full px-1 py-2 ${mode === "grammar" ? "bg-violet/10 text-violet" : ""}`}>{fa ? "گرامر" : "Grammar"}</Link>
             <Link href="/ai-hub/speak" className="rounded-full px-1 py-2">{fa ? "مکالمه" : "Conversation"}</Link>
           </nav>}
           <p className="mt-2 px-3 text-center text-[11px] leading-5 text-[#77718d]">{talk ? (fa ? "ترجمه‌ها با هوش مصنوعی است." : "Translations are generated by AI.") : t.disclaimer}</p>
