@@ -418,6 +418,9 @@ export function ChatBox({
     { Icon: ChatBubbleI, label: t.suggestions[0] },
     { Icon: BookI, label: t.suggestions[1] },
     { Icon: LayersI, label: t.suggestions[2] },
+    { Icon: BookI, label: t.suggestions[3] },
+    { Icon: LayersI, label: t.suggestions[4] },
+    { Icon: ChatBubbleI, label: t.suggestions[5] },
   ].filter((c) => c.label);
   const online = status?.configured && !limitReached;
   const inputOff = !status?.configured || limitReached || (talk && !topic);
@@ -495,7 +498,7 @@ export function ChatBox({
 
   return (
     // Full-bleed under the shell's padding so the banner reaches the screen edges.
-    <div className="-mx-4 -mt-6 -mb-32 flex min-h-dvh flex-col bg-[#f6f3fd]">
+    <div className={`-mb-32 flex min-h-dvh flex-col bg-[#f6f3fd] ${mode === "ask" ? "-mt-2 overflow-hidden rounded-[26px]" : "-mx-4 -mt-6"}`}>
       {talk ? (
         /* Conversation banner: blossoms over Seoul with the robot, the title and subtitle, settings and an online pill */
         <header className="relative h-[290px] shrink-0 overflow-hidden">
@@ -535,7 +538,7 @@ export function ChatBox({
         </header>
       ) : (
         /* Chat banner: Namsan tower and blossoms under a purple wash, with the robot, the chat's name and its state */
-        <header className="relative h-[136px] shrink-0 overflow-hidden">
+        <header className={`relative shrink-0 overflow-hidden ${mode === "ask" ? "h-[78px]" : "h-[136px]"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/vocab/seoul-blossom.webp"
@@ -546,12 +549,13 @@ export function ChatBox({
           <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] rtl:bg-[linear-gradient(260deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)]" />
           <div className="relative flex items-center gap-3 px-4 pt-5">
             {back}
-            <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={54} ring /></Link>
+            {mode !== "ask" && <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={54} ring /></Link>}
             <div className="min-w-0 flex-1 text-white">
-              <h1 className="truncate font-display text-[19px] leading-tight font-extrabold">
+              <h1 className="truncate text-center font-display text-[16px] leading-tight font-extrabold">
                 {title ?? "KoreaFarsi AI Chat"}
               </h1>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-white/85">
+              <p className="mt-0.5 flex items-center justify-center gap-1.5 text-[11px] text-white/85">
+                {mode === "ask" ? (fa ? "چت عمومی" : "General chat") : <>
                 <span
                   className={`size-2.5 rounded-full ${online ? "bg-[#4ade80]" : "bg-white/50"}`}
                 />
@@ -561,18 +565,18 @@ export function ChatBox({
                     : "Online"
                   : fa
                     ? "آفلاین"
-                    : "Offline"}
+                    : "Offline"}</>}
               </p>
               {subtitle && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
             </div>
-            {mode === "ask" ? <span className="size-11 shrink-0" aria-hidden="true" /> : menu}
+            {mode === "ask" ? <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={40} ring /></Link> : menu}
           </div>
         </header>
       )}
 
       {/* The sheet the conversation sits on */}
       <div
-        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : "-mt-7 rounded-t-[30px] bg-[#f6f3fd] pt-5"}`}
+        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : mode === "ask" ? "-mt-1 rounded-t-[22px] bg-[#f8f6fc] pt-5" : "-mt-7 rounded-t-[30px] bg-[#f6f3fd] pt-5"}`}
       >
         <div className="flex flex-1 flex-col gap-5" aria-live="polite">
           {talk && (
@@ -677,26 +681,16 @@ export function ChatBox({
           )}
 
           {mode === "ask" && messages.length === 0 && (
-            <AnswerRow>
-              <p className="font-medium">{t.welcome}</p>
-              {online && (
-                <div className="mt-3 flex flex-col gap-2">
-                  {chips.map(({ Icon, label }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => ask(label)}
-                      className="flex items-center gap-2.5 rounded-2xl bg-[#f6f3fd] px-4 py-3 text-start text-[14px] font-semibold text-[#1e1b4b] ring-1 ring-[#ece6fb] transition active:scale-[0.98]"
-                    >
-                      <span className="text-[#8b5cf6]">
-                        <Icon size={18} />
-                      </span>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </AnswerRow>
+            <section className="flex min-h-[min(60dvh,520px)] flex-col items-center justify-center text-center">
+              <div className="relative"><CompanionAvatar size={82} /><SparkleIcon width={17} height={17} className="absolute -start-5 top-1 text-[#e2a958]" /></div>
+              <p lang="ko" dir="ltr" className="mt-5 text-[12px] font-semibold text-violet">안녕하세요!</p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-ink">{fa ? "سلام!" : "Hello!"}</h2>
+              <p className="mt-2 max-w-xs text-[13px] leading-6 text-ink-soft">{fa ? "من دستیار اختصاصی کوریافارسی‌ام. چه کمکی می‌تونم بهت بکنم؟" : "I’m KoreaFarsi’s dedicated assistant. How can I help?"}</p>
+              <p className="mt-5 text-[11px] text-ink-soft">{fa ? "برای شروع، بپرس یا انتخاب کن" : "Ask a question or choose a topic"}</p>
+              <div className="mt-2 flex max-w-[330px] flex-wrap justify-center gap-2">
+                {chips.map(({ Icon, label }, index) => <button key={label} type="button" onClick={() => ask(label)} disabled={!online} className={`inline-flex items-center gap-1 rounded-full border border-violet/10 px-2.5 py-1.5 text-[10px] font-semibold text-ink-soft transition hover:bg-white disabled:opacity-60 ${["bg-violet/10", "bg-teal/10", "bg-blush-soft"][index % 3]}`}><Icon size={13} />{label}</button>)}
+              </div>
+            </section>
           )}
 
           {messages.map((msg, i) => {
@@ -890,6 +884,12 @@ export function ChatBox({
               <PlaneI size={24} />
             </button>
           </form>
+          {mode === "ask" && <nav aria-label={fa ? "بخش‌های دستیار" : "Assistant modes"} className="mt-2 grid grid-cols-4 gap-1 rounded-full border border-line bg-white p-1 text-center text-[10px] font-semibold text-ink-soft">
+            <Link href="/ai-hub/chat" aria-current="page" className="rounded-full bg-violet/10 px-1 py-2 text-violet">{fa ? "چت" : "Chat"}</Link>
+            <Link href="/ai-hub/writing" className="rounded-full px-1 py-2">{fa ? "رایتینگ" : "Writing"}</Link>
+            <Link href="/ai-hub/grammar" className="rounded-full px-1 py-2">{fa ? "گرامر" : "Grammar"}</Link>
+            <Link href="/ai-hub/speak" className="rounded-full px-1 py-2">{fa ? "مکالمه" : "Conversation"}</Link>
+          </nav>}
           <p className="mt-2 px-3 text-center text-[11px] leading-5 text-[#77718d]">{talk ? (fa ? "ترجمه‌ها با هوش مصنوعی است." : "Translations are generated by AI.") : t.disclaimer}</p>
           {mode !== "ask" && mode !== "grammar" && status?.miniTrial?.requiresLogin && <p className="mt-1 px-3 text-[11px] leading-5 text-[#6b6480]" dir="rtl">برای شروع تست رایگان دستیار، <Link href="/auth/login?next=%2Fai-hub" className="font-semibold text-violet underline">وارد حساب شو</Link>.</p>}
           {dailyChatLimit && <p className="mt-2 rounded-xl bg-[#f3edff] px-3 py-2 text-xs leading-6 text-[#49337d]" dir="rtl">سقف امروزت، یعنی ۲۰ پیام چت عمومی، پر شده. فردا دوباره می‌تونی از چت عمومی استفاده کنی.</p>}
@@ -1212,12 +1212,12 @@ function CompanionAvatar({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/companion/ai-chat.webp"
+      src="/ai-hub/approved-mini-avatar.svg"
       alt=""
       aria-hidden="true"
       width={size}
       height={size}
-      className={`shrink-0 rounded-full bg-[#1a0a3a] object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.6)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}
+      className={`shrink-0 rounded-full bg-[#f7efff] object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.3)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.25)]"}`}
       style={{ width: size, height: size }}
     />
   );
