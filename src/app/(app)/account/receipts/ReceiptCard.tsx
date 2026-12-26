@@ -6,15 +6,19 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
   const n = new Intl.NumberFormat(en ? "en-US" : "fa-IR");
   const paid = new Intl.DateTimeFormat(en ? "en-US" : "fa-IR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(receipt.paidAt));
   const gateway = ({ zibal: en ? "Zibal" : "زیبال", zarinpal: en ? "Zarinpal" : "زرین‌پال", payping: en ? "PayPing" : "پی‌پینگ" } as Record<string, string>)[receipt.gateway] || receipt.gateway;
-  return <article className="rounded-3xl border border-line bg-surface p-5 shadow-soft">
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <p className="text-xs text-ink-soft">{en ? "KoreaFarsi purchase receipt" : "رسید خرید کوریافارسی"}</p>
-        <h2 className="mt-1 text-lg font-bold">{receipt.title}</h2>
+  const assistant = receipt.category === "assistant";
+  return <article className={`overflow-hidden rounded-[26px] border shadow-[0_16px_38px_#2e31511f] ${assistant ? "border-[#dfd6f1]" : "border-[#f2dbe4]"}`}>
+    <div className={`relative px-5 py-5 ${assistant ? "bg-[linear-gradient(135deg,#dcd4f8,#f5edff)]" : "bg-[linear-gradient(135deg,#fbd4e4,#fff0f5)]"}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold text-ink-soft">{en ? "KoreaFarsi purchase receipt" : "رسید خرید کوریافارسی"}</p>
+          <h2 className="mt-2 text-lg font-bold text-ink">{receipt.title}</h2>
+        </div>
+        <span className="shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-teal-deep">{en ? "Paid" : "پرداخت‌شده"}</span>
       </div>
-      <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{en ? "Paid" : "پرداخت‌شده"}</span>
     </div>
-    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm">
+    <div className={`relative border-t-2 border-dashed px-5 py-5 ${assistant ? "border-[#c9b9e8] bg-[#f7f3ff]" : "border-[#efbfd2] bg-[#fff5f8]"}`}>
+    <dl className="grid grid-cols-2 gap-3 text-sm">
       <div><dt className="text-ink-soft">{en ? "Amount" : "مبلغ"}</dt><dd className="mt-1 font-bold">{n.format(receipt.amountToman)} {en ? "Toman" : "تومان"}</dd></div>
       <div><dt className="text-ink-soft">{en ? "Date" : "تاریخ پرداخت"}</dt><dd className="mt-1 font-semibold">{paid}</dd></div>
       {detailed && <>
@@ -23,6 +27,7 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
         <div className="col-span-2"><dt className="text-ink-soft">{en ? "Order number" : "شناسه سفارش"}</dt><dd dir="ltr" className="mt-1 break-all text-end font-semibold">{receipt.id}</dd></div>
       </>}
     </dl>
-    {!detailed && <Link href={`/account/receipts/${receipt.id}`} className="mt-4 inline-flex rounded-full border border-violet/35 px-4 py-2 text-sm font-semibold text-violet">{en ? "View receipt" : "مشاهدهٔ رسید"}</Link>}
+    {!detailed && <Link href={`/account/receipts/${receipt.id}`} className="mt-4 inline-flex rounded-full border border-violet/35 bg-white px-4 py-2 text-sm font-semibold text-violet">{en ? "View receipt" : "مشاهدهٔ رسید"}</Link>}
+    </div>
   </article>;
 }
