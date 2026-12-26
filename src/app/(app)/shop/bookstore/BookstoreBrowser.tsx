@@ -23,15 +23,14 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
 
   return (
     <div className="animate-fade-up">
-      <BookstoreHeader backHref="/home" />
+      <BookstoreHeader backHref="/home" title={t.title} />
 
-      <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-sm text-ink-soft">{t.tagline}</p>
+      <p lang="ko" dir="ltr" className="text-[11px] font-semibold text-[#ad527e]">코리아파르시 상점</p>
+      <h1 className="mt-1 font-display text-xl font-bold text-ink">{locale === "fa" ? "فروشگاه کوریافارسی" : "KoreaFarsi Shop"}</h1>
+      <p className="mt-1 text-xs text-ink-soft">{t.tagline}</p>
       {adminPreview && <p className="mt-3 rounded-field border border-dashed border-ink/30 bg-cream-deep px-3 py-2 text-[13px] leading-6 text-ink-soft">{t.adminNote}</p>}
 
       <BookstoreHero kicker={t.hero.kicker} title={t.hero.title} cta={t.hero.cta} />
-
-      {miniPlansSection}
 
       <div id="catalog" className="relative mt-6 scroll-mt-6">
         <SearchIcon width={18} height={18} className="pointer-events-none absolute inset-y-0 start-4 my-auto text-ink-faint" />
@@ -79,6 +78,8 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
           </section>
         ))
       )}
+
+      {miniPlansSection}
 
       <CommunityBanner href={communityHref} />
     </div>
