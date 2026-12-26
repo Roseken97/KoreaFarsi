@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { PaymentGatewayPicker, usePaymentGateways } from "@/components/payments/PaymentGatewayPicker";
 import { requestManualMiniPlanPurchase } from "@/lib/chat-agent/credit-actions";
 
 type PaymentResponse = { paymentUrl?: string; error?: string };
@@ -8,8 +9,10 @@ type PaymentResponse = { paymentUrl?: string; error?: string };
 export function MiniPlanPurchaseButton({ code }: { code: string }) {
   const [busy, setBusy] = useState<"online" | "manual" | null>(null);
   const [message, setMessage] = useState("");
+  const { gateways, gateway, setGateway } = usePaymentGateways();
 
   async function pay() {
+    if (!gateway) return;
     setBusy("online");
     setMessage("");
     try {
@@ -26,7 +29,7 @@ export function MiniPlanPurchaseButton({ code }: { code: string }) {
         response = await fetch(`${base}/payments/request`, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-          body: JSON.stringify({ planCode: code }),
+          body: JSON.stringify({ planCode: code, gateway }),
         });
       } catch {
         setMessage("ارتباط مرورگر با سرویس پرداخت برقرار نشد. صفحه را تازه‌سازی کن و دوباره امتحان کن.");
@@ -43,7 +46,7 @@ export function MiniPlanPurchaseButton({ code }: { code: string }) {
           : response.status === 400
             ? "این پلن فعلاً برای خرید در دسترس نیست."
             : response.status === 502
-              ? "پی‌پینگ به درخواست پرداخت پاسخ معتبر نداد. کمی بعد دوباره امتحان کن."
+              ? "درگاه انتخاب‌شده به درخواست پرداخت پاسخ معتبر نداد. کمی بعد دوباره امتحان کن."
               : `درخواست پرداخت ناموفق بود (${detail}).`;
         setMessage(userMessage);
         setBusy(null);
@@ -76,7 +79,8 @@ export function MiniPlanPurchaseButton({ code }: { code: string }) {
   }
 
   return <div className="mt-4 space-y-2">
-    <button type="button" onClick={() => void pay()} disabled={busy !== null} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : "پرداخت آنلاین"}</button>
+    <PaymentGatewayPicker gateways={gateways} gateway={gateway} onChange={setGateway} />
+    <button type="button" onClick={() => void pay()} disabled={busy !== null || !gateway} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : !gateway ? "در حال بررسی درگاه…" : "پرداخت آنلاین"}</button>
     <button type="button" onClick={() => void manual()} disabled={busy !== null} className="w-full rounded-full border border-violet/40 px-4 py-3 text-sm font-semibold text-violet disabled:opacity-60">{busy === "manual" ? "در حال ثبت درخواست…" : "درخواست پرداخت دستی"}</button>
     {message && <p role="status" className="rounded-xl bg-cream px-3 py-2 text-xs leading-5 text-ink-soft">{message}</p>}
   </div>;

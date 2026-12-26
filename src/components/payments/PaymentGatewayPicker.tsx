@@ -1,0 +1,39 @@
+"use client";
+import { useEffect, useState } from "react";
+
+export type PaymentGateway = "zibal" | "zarinpal";
+const labels: Record<PaymentGateway, string> = { zibal: "زیبال", zarinpal: "زرین‌پال" };
+const allowed = (value: string): value is PaymentGateway => value === "zibal" || value === "zarinpal";
+
+export function usePaymentGateways() {
+  const [gateways, setGateways] = useState<PaymentGateway[]>([]);
+  const [gateway, setGateway] = useState<PaymentGateway | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const base = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
+    fetch(`${base}/health`, { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((health: { availableGateways?: string[]; gateway?: string } | null) => {
+        if (!health || controller.signal.aborted) return;
+        // An older payment service only reports its single active gateway.
+        const names = Array.isArray(health.availableGateways) ? health.availableGateways : [health.gateway || ""];
+        const available = names.filter(allowed);
+        setGateways(available);
+        setGateway((current) => current && available.includes(current) ? current : available.includes("zibal") ? "zibal" : available[0] || null);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  return { gateways, gateway, setGateway };
+}
+
+export function PaymentGatewayPicker({ gateways, gateway, onChange }: { gateways: PaymentGateway[]; gateway: PaymentGateway | null; onChange: (gateway: PaymentGateway) => void }) {
+  if (gateways.length < 2) return null;
+  return <fieldset className="mb-3 space-y-2">
+    <legend className="mb-2 text-sm font-semibold">انتخاب درگاه پرداخت</legend>
+    {gateways.map((option) => <label key={option} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line px-4 py-3 text-sm">
+      <input type="radio" name="payment-gateway" value={option} checked={gateway === option} onChange={() => onChange(option)} className="accent-violet" />
+      {labels[option]}
+    </label>)}
+  </fieldset>;
+}

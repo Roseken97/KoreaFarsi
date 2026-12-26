@@ -19,6 +19,7 @@ if (!["payping", "zarinpal", "zibal"].includes(selectedGateway)) throw new Error
 if (selectedGateway === "payping" && !paypingToken) throw new Error("PAYPING_TOKEN is required when PAYMENT_GATEWAY=payping");
 if (selectedGateway === "zarinpal" && !merchantId) throw new Error("ZARINPAL_MERCHANT_ID is required when PAYMENT_GATEWAY=zarinpal");
 if (selectedGateway === "zibal" && !zibalMerchant) throw new Error("ZIBAL_MERCHANT is required when PAYMENT_GATEWAY=zibal");
+const availableGateways = ["zibal", "zarinpal"].filter((gateway) => gateway === "zibal" ? Boolean(zibalMerchant) : Boolean(merchantId));
 const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
 const allowedOrigins = new Set([
@@ -101,7 +102,9 @@ async function issueLicenceForPayment(order) {
 async function requestPayment(req, res) {
   const user = await userFrom(req);
   if (!user) return send(res, 401, { error: "login_required" }, req);
-  const { productId, planCode } = await body(req);
+  const { productId, planCode, gateway: requestedGateway } = await body(req);
+  const gateway = requestedGateway == null ? selectedGateway : requestedGateway;
+  if (!["zibal", "zarinpal", "payping"].includes(gateway) || (gateway === "zibal" && !zibalMerchant) || (gateway === "zarinpal" && !merchantId) || (gateway === "payping" && !paypingToken)) return send(res, 400, { error: "gateway_unavailable" }, req);
   let product = null; let amountToman = 0; let description = ""; let orderMetadata = {};
   if (typeof planCode === "string") {
     const { data, error } = await admin.from("ai_credit_plans").select("id,name,price,duration_days,active,published,public_code").eq("public_code", planCode).maybeSingle();
@@ -119,11 +122,11 @@ async function requestPayment(req, res) {
   }
   const { data: order, error: insertError } = await admin.from("payment_orders").insert({
     user_id: user.id, product_id: product?.id ?? null, amount_toman: amountToman,
-    amount_rial: amountToman * 10, gateway: selectedGateway, metadata: orderMetadata,
+    amount_rial: amountToman * 10, gateway, metadata: orderMetadata,
   }).select("id").single();
   if (insertError) { console.error("[payment] order create:", insertError.message); return send(res, 500, { error: "order_create_failed" }, req); }
   try {
-    if (selectedGateway === "payping") {
+    if (gateway === "payping") {
       const returnUrl = (process.env.PAYPING_RETURN_URL || "https://pay.koreafarsi.ir/payments/payping/callback").trim();
       const payerIdentity = String(user.email || user.user_metadata?.phone || "").trim();
       const result = await payping("", {
@@ -147,7 +150,7 @@ async function requestPayment(req, res) {
       if (error) throw error;
       return send(res, 200, { paymentUrl }, req);
     }
-    if (selectedGateway === "zibal") {
+    if (gateway === "zibal") {
       const callbackUrl = (process.env.ZIBAL_CALLBACK_URL || "https://pay.koreafarsi.ir/payments/zibal/callback").trim();
       const result = await zibal("request", {
         amount: amountToman * 10,
@@ -305,7 +308,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     if (req.method === "OPTIONS") return send(res, 204, {}, req);
-    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway }, req);
+    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway, availableGateways }, req);
     if (req.method === "POST" && url.pathname === "/payments/request") return requestPayment(req, res);
     if (url.pathname === "/payments/callback" && req.method === "GET") return zarinpalCallback(req, res);
     if (url.pathname === "/payments/zibal/callback") return zibalCallback(req, res);
