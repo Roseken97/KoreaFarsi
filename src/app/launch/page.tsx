@@ -4,31 +4,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { hasOnboarded } from "@/lib/onboarding";
+import "./intro.css";
 
-/**
- * The film's background gradient, redrawn in CSS so the page around the film matches it. The film is always
- * 100dvh tall and centred, so stops are in dvh. Keep in sync with scripts/splash_gradient.py.
- */
-const SPLASH_BG = [
-  "radial-gradient(45dvh circle at 50% 45%, rgb(255 249 242 / 0.85) 0, rgb(255 249 242 / 0.6) 18dvh, rgb(255 249 242 / 0.2) 33.75dvh, rgb(255 249 242 / 0) 45dvh)",
-  "radial-gradient(55dvh circle at 50% 100%, rgb(242 199 209 / 0.45) 0, rgb(242 199 209 / 0.2) 27.5dvh, rgb(242 199 209 / 0) 55dvh)",
-  "linear-gradient(#fff9f2 0%, #f8dde3 55%, #f3e7d7 100%)",
-].join(", ");
-/** If the film hasn't started by then (slow network, autoplay blocked), show the finished logo instead. */
-const STALL_MS = 3000;
-/** How long the still logo stays before moving on. */
-const STILL_MS = 2200;
-/** Leave no matter what (the film runs 6s). */
-const MAX_MS = 12000;
+const INITIAL_STALL_MS = 850;
+const BUFFER_STALL_MS = 1000;
+const FALLBACK_HOLD_MS = 1250;
+const FINISH_HOLD_MS = 250;
+const CRISP_END_SECONDS = 1.15;
+const MAX_MS = 8500;
 
-/**
- * Splash: the logo intro film with its sound, then first-run → onboarding, otherwise → home.
- * This is the PWA's start_url — installed-app opens land here, not on the public marketing page at "/".
- * Browsers block autoplay with sound until the user has interacted, so when the unmuted play is
- * refused the film plays muted and a small button offers the sound. When even muted playback is
- * refused (iOS Low Power Mode, data saver) or the film is slow to arrive, the finished logo shows as
- * a still for a moment instead of a blank screen.
- */
 export default function SplashPage() {
   const router = useRouter();
   const { m } = useI18n();
@@ -40,38 +24,91 @@ export default function SplashPage() {
     const target = hasOnboarded() ? "/home" : "/onboarding";
     router.prefetch(target);
     const el = video.current;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let settled = false;
-
-    const leave = () => router.replace(target);
-    const showStill = () => {
-      if (settled) return;
-      settled = true;
+    let disposed = false;
+    let finished = false;
+    let navigated = false;
+    let stall: ReturnType<typeof setTimeout>;
+    let hold: ReturnType<typeof setTimeout>;
+    const leave = () => {
+      if (disposed || navigated) return;
+      navigated = true;
+      router.replace(target);
+    };
+    const finish = (holdMs: number) => {
+      if (disposed || finished) return;
+      finished = true;
+      clearTimeout(stall);
       el?.pause();
       setStill(true);
-      timers.push(setTimeout(leave, STILL_MS));
+      hold = setTimeout(leave, holdMs);
+    };
+    const fallback = () => finish(FALLBACK_HOLD_MS);
+    const onEnded = () => finish(FINISH_HOLD_MS);
+    // Keep the original soundtrack/animation playback; the last second settles on the
+    // brand artwork itself, avoiding compression ringing on the logo's final hold.
+    const onTimeUpdate = () => {
+      if (el && Number.isFinite(el.duration) && el.duration - el.currentTime <= CRISP_END_SECONDS) {
+        setStill(true);
+      }
     };
     const onPlaying = () => clearTimeout(stall);
-    const stall = setTimeout(showStill, STALL_MS);
-    timers.push(stall, setTimeout(leave, MAX_MS));
-
-    // With <source> children, a load failure fires on the last source, not on the video.
-    const lastSource = el?.querySelector("source:last-of-type");
-    if (el) {
-      el.addEventListener("playing", onPlaying);
-      el.addEventListener("ended", leave);
-      lastSource?.addEventListener("error", showStill);
-      el.play().catch(() => {
+    const onWaiting = () => {
+      if (finished) return;
+      clearTimeout(stall);
+      stall = setTimeout(fallback, BUFFER_STALL_MS);
+    };
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const skipFilm = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      connection?.saveData === true || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
+    const play = async () => {
+      if (!el || finished || disposed) return;
+      try {
+        await el.play();
+      } catch {
+        if (finished || disposed) return;
         el.muted = true;
         setMuted(true);
-        el.play().catch(showStill);
-      });
+        try { await el.play(); } catch { fallback(); }
+      }
+    };
+    let triedMp4 = false;
+    const onError = () => {
+      if (finished || disposed || !el) return;
+      if (!triedMp4) {
+        triedMp4 = true;
+        el.src = "/splash/logo-intro.mp4";
+        void play();
+      } else {
+        fallback();
+      }
+    };
+    const hardLimit = setTimeout(leave, MAX_MS);
+    if (!el || skipFilm) {
+      fallback();
+    } else {
+      el.addEventListener("playing", onPlaying);
+      el.addEventListener("waiting", onWaiting);
+      el.addEventListener("ended", onEnded);
+      el.addEventListener("timeupdate", onTimeUpdate);
+      el.addEventListener("error", onError);
+      stall = setTimeout(fallback, INITIAL_STALL_MS);
+      triedMp4 = !el.canPlayType('video/webm; codecs="vp9, opus"');
+      el.src = triedMp4 ? "/splash/logo-intro.mp4" : "/splash/logo-intro.webm";
+      void play();
     }
     return () => {
-      timers.forEach(clearTimeout);
+      disposed = true;
+      clearTimeout(stall);
+      clearTimeout(hold);
+      clearTimeout(hardLimit);
       el?.removeEventListener("playing", onPlaying);
-      el?.removeEventListener("ended", leave);
-      lastSource?.removeEventListener("error", showStill);
+      el?.removeEventListener("waiting", onWaiting);
+      el?.removeEventListener("ended", onEnded);
+      el?.removeEventListener("timeupdate", onTimeUpdate);
+      el?.removeEventListener("error", onError);
+      el?.pause();
+      el?.removeAttribute("src");
+      el?.load();
     };
   }, [router]);
 
@@ -82,41 +119,18 @@ export default function SplashPage() {
   }
 
   return (
-    <div className="relative grid h-dvh place-items-center overflow-hidden" style={{ background: SPLASH_BG }}>
+    <div className="kf-launch" data-still={still}>
       <h1 className="sr-only">KoreaFarsi</h1>
-      <p className="sr-only" role="status">
-        {m.splash.loading}
-      </p>
-      <video
-        ref={video}
-        poster="/splash/logo-intro-poster.jpg"
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-        className="h-dvh w-full max-w-[min(100%,calc(100dvh*9/16))] object-cover"
-        // On wide screens the film is a column; softening its sides hides any seam with the CSS gradient.
-        style={{ maskImage: "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)" }}
-      >
-        {/* WebM is half the size; Safari takes the MP4. */}
-        <source src="/splash/logo-intro.webm" type="video/webm" />
-        <source src="/splash/logo-intro.mp4" type="video/mp4" />
-      </video>
-      {still && (
-        // eslint-disable-next-line @next/next/no-img-element -- a fixed-size local still; next/image adds nothing here
-        <img
-          src="/splash/logo-still.jpg"
-          alt=""
-          className="absolute inset-0 mx-auto h-dvh w-full max-w-[min(100%,calc(100dvh*9/16))] object-cover"
-          style={{ maskImage: "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)" }}
-        />
-      )}
+      <p className="sr-only" role="status">{m.splash.loading}</p>
+      <video ref={video} playsInline preload="none" aria-hidden="true" className="kf-launch-film" />
+      <div className="kf-launch-finish" aria-hidden="true">
+        {/* Original transparent brand artwork, not a compressed frame from the film. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- local, fixed aspect ratio, eager splash artwork */}
+        <img src="/brand/logo-512.png" alt="" width={512} height={512} fetchPriority="high" decoding="async" className="kf-launch-logo" />
+      </div>
       {muted && !still && (
-        <button
-          type="button"
-          onClick={unmute}
-          aria-label={m.splash.sound}
-          className="absolute end-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] grid size-11 place-items-center rounded-full bg-white/70 text-ink shadow-soft backdrop-blur"
-        >
+        <button type="button" onClick={unmute} aria-label={m.splash.sound}
+          className="absolute end-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] grid size-11 place-items-center rounded-full bg-white/70 text-ink shadow-soft backdrop-blur">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
             <path d="m16 9.5 5 5M21 9.5l-5 5" />

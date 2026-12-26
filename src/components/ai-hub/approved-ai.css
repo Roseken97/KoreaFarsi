@@ -956,3 +956,59 @@ html[dir=rtl] .mp-identity-clean .mp-id-copy p{text-align:right}
 .mini-cv .cv-lesson-tabs button[aria-selected=true]{background:#f1e5fc;color:#976fbe;font-weight:750}
 .mini-light-robot{--robot:url('/ai-hub/exact/css-c392b3f92100a4.webp')}
 .mg-page .mg-progress-ring{background:conic-gradient(#82a2e3 calc(var(--p,0)*1%),#edf1f8 0)}
+
+/* Rose's revised AI Hub: bring back the original night-Seoul palette, retain the approved compact four-card grid. */
+.kf-night-shell{margin:-18px -17px -100px;padding:17px 17px max(24px,env(safe-area-inset-bottom));min-height:100dvh;background:linear-gradient(to bottom,#000731,#060a2c 60%,#04071f);overflow:hidden}
+.kf-night-hub{color:#fff;gap:12px}
+.kf-night-hub .mini-profile-entry.mini-profile-icon-btn,.kf-night-hub .mini-profile-actions a{background:linear-gradient(160deg,#ffffff22,#ffffff0a);border-color:#ffffff30;color:#fff;box-shadow:inset 0 1px 0 #ffffff22}
+.kf-night-hub .mini-profile-bar svg{color:#fff;stroke:currentColor}
+.kf-night-hub .mini-light-heading>span{color:#d8b8ff}
+.kf-night-hub .mini-light-heading h1{color:#fff}
+.kf-night-hub .mini-light-heading p{color:#e1dcf0}
+.kf-night-hub .mini-light-hero{min-height:0;padding:1px 0 0}
+.kf-night-hub .mini-light-stage{height:clamp(300px,38dvh,350px);width:100%;max-width:440px;margin-top:3px;overflow:visible}
+.kf-night-hub .mini-light-stage:before{inset:0 -17px;background:radial-gradient(ellipse at 68% 58%,#513fa04d,transparent 71%)}
+.kf-night-hub .mini-seoul-skyline{--city:url(/ai-hub/seoul-night.webp);inset:9px -45px 0;opacity:.9;filter:saturate(1.05) brightness(1.04);mask-image:linear-gradient(to bottom,transparent 0%,black 30%,black 79%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 30%,black 79%,transparent 100%)}
+.kf-night-hub .mini-light-ring{display:none}
+.kf-night-hub .mini-light-orb{display:none}
+.kf-night-bot{height:100%;width:100%;z-index:1;align-self:stretch}
+.kf-night-hub .mini-light-section-title h2{color:#fff}
+.kf-night-hub .mini-light-section-title>span{color:#c8b7eb}
+.kf-night-hub .mini-light-card{isolation:isolate;border-color:color-mix(in srgb,var(--mc) 72%,#ffffff24);background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--mc) 82%,#fff),transparent 80%),linear-gradient(145deg,color-mix(in srgb,var(--mc) 70%,#432d74),color-mix(in srgb,var(--mc) 37%,#101138));box-shadow:0 4px 14px color-mix(in srgb,var(--mc) 32%,transparent),inset 0 1px 0 #ffffff22;padding-bottom:24px}
+.kf-night-hub .mini-light-card strong,.kf-night-hub .mini-light-card-top small{color:#fff}
+.kf-night-hub .mini-light-desc{color:#fff;opacity:.94}
+.kf-night-hub .mini-light-arrow{background:#ffffff26;color:white;border-color:#fff5}
+.kf-night-hub .mini-light-card[data-kf-locked]{filter:grayscale(.25) brightness(.87)}
+.kf-night-hub .mini-light-card[data-kf-locked] .mini-light-arrow{visibility:hidden}
+@media(max-width:350px){.kf-night-shell{margin:-14px -12px -91px;padding:13px 12px max(24px,env(safe-area-inset-bottom))}.kf-night-hub .mini-light-stage{height:300px}}
+
+/* General chat only: original assistant portrait and compact original banner palette. */
+.cv-curved-chat{background:linear-gradient(170deg,#eee7fa,#f8f5fc 62%)}
+.cv-curved-chat .cv-restored-banner{background:linear-gradient(260deg,rgba(76,40,170,.95) 0%,rgba(110,70,210,.82) 45%,rgba(150,110,230,.35) 100%),url('/vocab/seoul-blossom.webp') center 30%/cover}
+html[dir=ltr] .cv-curved-chat .cv-restored-banner{background:linear-gradient(100deg,rgba(76,40,170,.95) 0%,rgba(110,70,210,.82) 45%,rgba(150,110,230,.35) 100%),url('/vocab/seoul-blossom.webp') center 30%/cover}
+.cv-curved-chat .cv-restored-banner .cv-original-head{height:74px;padding:10px 12px 12px;gap:10px}
+.cv-curved-chat .cv-restored-banner .cv-original-title{gap:2px;text-align:start}
+.cv-curved-chat .cv-restored-banner .cv-original-title h1{font-size:14px;text-align:start!important;direction:inherit}
+.cv-restored-profile{width:46px;height:46px;border-radius:50%;border:2px solid #fff9;box-shadow:0 4px 12px #29145385;display:block;flex:none;overflow:hidden;background:#1a0a3a}
+.cv-restored-profile img{width:100%;height:100%;object-fit:cover}
+.cv-curved-chat .cv-restored-banner .cv-original-title p{display:flex;align-items:center;gap:7px;color:#fff;font-size:10px}
+.cv-restored-status{display:inline-flex;align-items:center;gap:3px;font-size:9px;white-space:nowrap;color:#f5ebff}
+.cv-restored-status i{width:6px;height:6px;border-radius:50%;background:#c9b8e3}
+.cv-restored-status[data-online=true] i{background:#75e5a7}
+.cv-curved-chat .cv-robot-avatar{background-image:url('/companion/ai-chat.webp');background-size:cover!important;background-color:#1a0a3a}
+.cv-curved-chat .cv-welcome-mini-art{border-radius:50%;background:#21113d;border:2px solid #fff;overflow:hidden;box-shadow:0 5px 16px #9268d45c}
+.cv-curved-chat .cv-welcome-mini-art img{width:100%;height:100%;object-fit:cover}
+.cv-curved-chat .cv-welcome-ko{color:#5d38aa}
+.cv-curved-chat .cv-small-heading{color:#58406e}
+.cv-curved-chat .cv-welcome-copy p{color:#514363}
+.cv-curved-chat .cv-quick-0,.cv-curved-chat .cv-quick-5{--chip-bg:#dfd1f6;--chip-fg:#50318c;--chip-border:#c9b5ed}
+.cv-curved-chat .cv-quick-1,.cv-curved-chat .cv-quick-4{--chip-bg:#c9efeb;--chip-fg:#256d68;--chip-border:#a9dcd5}
+.cv-curved-chat .cv-quick-2,.cv-curved-chat .cv-quick-3{--chip-bg:#f8ccdd;--chip-fg:#963f6b;--chip-border:#ecafc8}
+.cv-curved-chat .cv-send,.cv-curved-chat .cv-composer .cv-send{background:linear-gradient(140deg,#a784eb,#7651cf);box-shadow:0 4px 12px #895ed473}
+.cv-curved-chat .cv-composer .cv-send:disabled{opacity:.76}
+.cv-curved-chat .cv-user-bubble{background:#e2d3f9;border-color:#cdb7ed}
+.cv-curved-chat .kf-mode-switch .kf-mode-chat{--mode-c:#5f3aa5;--mode-bg:#e1d3f6;--mode-border:#ccb6ed}
+@media(max-width:350px){.cv-curved-chat .cv-restored-banner .cv-original-head{height:68px;gap:7px;padding:8px 9px 10px}.cv-restored-profile{width:39px;height:39px}.cv-curved-chat .cv-restored-banner .cv-original-title h1{font-size:12px}}
+/* Locked controls still have their original access guard and lock marker; keep the marker out of the copy. */
+.kf-night-hub .mini-light-card[data-kf-locked]::after{inset-inline-start:auto;inset-inline-end:10px;bottom:10px;width:25px;height:25px;background-size:13px}
+.kf-night-hub .mini-light-card[data-kf-locked] .mini-light-desc{padding-inline-end:30px}

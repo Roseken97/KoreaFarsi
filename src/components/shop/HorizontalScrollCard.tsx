@@ -39,19 +39,23 @@ export function HorizontalScrollCard({title,description,image,video,price,compar
   const discount=typeof price==="number"&&compareAt&&compareAt>price?Math.round((1-price/compareAt)*100):0;
   const ko=koreanLabel ?? (tone==="four-skills"?"한국어 4대 기능":tone==="specialized"?"한글 강좌":tone==="books"?"한글 교재":"AI 튜터");
   const detail=detailHref??actionHref;
-  return <article className="store-prod approved-store-card" style={approvedCardStyle(tone)}>
+  const legacyProduct=tone==="four-skills"||tone==="specialized"||tone==="books";
+  return <article className={`store-prod approved-store-card kf-vertical-store-card${legacyProduct?" kf-legacy-store-product":""}${legacyProduct&&hidden?" kf-legacy-admin-hidden":""}`} style={approvedCardStyle(tone)}>
     <div className="approved-main">
-      <div className="approved-visual" data-cover-video={video&&!medal?true:undefined}>
-        {medal??(image?<div className="kf-course-media"><CoverMedia image={image} sizes="106px" alt={title}/></div>:<ApprovedCourseArt name={tone==="books"?"bookLane":"courseArt"} className="store-course-svg"/>)}
+      <div className="approved-visual" data-cover-video={video&&legacyProduct&&!medal?true:undefined}>
+        {medal??(image?<div className="kf-course-media"><CoverMedia image={image} sizes={legacyProduct?"180px":"106px"} alt={title}/></div>:<ApprovedCourseArt name={tone==="books"?"bookLane":"courseArt"} className="store-course-svg"/>)}
         {!medal&&<StoreCoverVideo src={video} kind={tone==="four-skills"||tone==="specialized"||tone==="books"?tone:"assistant"} locale={locale}/>}
-        <ApprovedCourseArt name="curve"/>
-        {discount>0&&<span className="approved-discount">{fmt(t.off,{n:formatNumber(discount,locale)})}</span>}
+        {legacyProduct?<div className="kf-product-badges">
+          {discount>0&&<span className="approved-discount">{fmt(t.off,{n:formatNumber(discount,locale)})}</span>}
+          {isNew&&<span className="kf-card-status">{t.new}</span>}
+          {hidden&&<span className="kf-card-status kf-card-status-hidden">{t.hidden}</span>}
+        </div>:discount>0&&<span className="approved-discount">{fmt(t.off,{n:formatNumber(discount,locale)})}</span>}
       </div>
       <div className="approved-info">
         <div className="approved-meta"><small lang="ko" dir="ltr">{ko}</small><span className="approved-rating"><ApprovedCourseArt name="star"/><b>{typeof rating==="number"&&ratingCount?rating.toLocaleString(fa?"fa-IR":"en-US",{maximumFractionDigits:1}):"—"}</b>{ratingCount? <span>({formatNumber(ratingCount,locale)})</span>:null}</span></div>
         <h3 dir="auto">{title}</h3>
         {description&&<p className="kf-course-description" dir="auto">{description}</p>}
-        {(isNew||hidden)&&<span className="kf-card-status">{hidden?t.hidden:t.new}</span>}
+        {!legacyProduct&&(isNew||hidden)&&<span className="kf-card-status">{hidden?t.hidden:t.new}</span>}
         <div className="approved-price"><strong>{typeof price==="number"?formatAmount(price,locale):"—"} <small>{m.bookstore.currency}</small></strong>{discount>0&&compareAt&&<del>{formatAmount(compareAt,locale)}</del>}</div>
       </div>
     </div>

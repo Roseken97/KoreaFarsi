@@ -73,7 +73,7 @@ html[dir=ltr] .haru-wide .haru-card-text strong{text-align:left}
 .haru-wide .haru-card-text strong{font-size:16px}
 }
 .haru-page{gap:10px}
-.haru-hero{min-height:120px;padding:13px 15px 20px;border-radius:22px}
+.haru-hero{min-height:112px;padding:13px 15px 20px;border-radius:22px}
 .haru-hero h1{font-size:21px;margin:3px 0 1px}
 .haru-hero p{font-size:11px}
 .haru-city{height:46px}
@@ -100,7 +100,7 @@ html[dir=ltr] .haru-wide .haru-card-text strong{text-align:left}
 html[dir=rtl] .haru-card[data-route="/korea-life/story"] .haru-card-text strong{text-align:right}
 .haru-empty{padding:9px;font-size:10px}
 @media(max-width:370px){
-.haru-hero{min-height:110px;padding:10px 11px 20px}
+.haru-hero{min-height:112px;padding:10px 11px 20px}
 .haru-hero h1{font-size:19px}
 .haru-hero p{font-size:10px}
 .haru-card{min-height:141px;border-radius:17px}
@@ -259,3 +259,13 @@ html[dir=ltr] .haru-main-back svg{transform:rotate(180deg)}
 .hs-media-action{position:relative}
 .hs-media-link{display:block;color:inherit;text-decoration:none}
 .hs-media-action>.hs-play{bottom:auto;top:calc(5px + 87px - 24px - 5px);inset-inline-end:10px;border:0}
+
+/* Restore original NEXTPURE card mesh colors; retain the new card geometry. */
+.haru-grid .haru-card[data-route="/korea-life/music"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(212 201 225 / 0.5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / 0.2), transparent 60%), linear-gradient(135deg, #cbf2e8, #aaeedd);}
+.haru-grid .haru-card[data-route="/korea-life/podcast"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(248 212 166 / 0.5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(209 182 231 / 0.4), transparent 60%), linear-gradient(135deg, #fbc6c3, #f8a8a8);}
+.haru-grid .haru-card[data-route="/korea-life/food"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(248 212 166 / 0.5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(209 182 231 / 0.4), transparent 60%), linear-gradient(135deg, #fbc6c3, #f8a8a8);}
+.haru-grid .haru-card[data-route="/korea-life/travel"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(245 214 222 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / 0.3), transparent 60%), linear-gradient(135deg, #d1b6e7, #ae8ad2);}
+.haru-grid .haru-card[data-route="/korea-life/culture"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(209 182 231 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(203 242 232 / 0.35), transparent 60%), linear-gradient(135deg, #a4b6f3, #7690ea);}
+.haru-grid .haru-card[data-route="/korea-life/life"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(245 214 222 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(203 242 232 / 0.4), transparent 60%), linear-gradient(135deg, #fbe4c6, #f8d4a6);}
+.haru-grid .haru-card[data-route="/korea-life/story"]{background-image:radial-gradient(120% 100% at 0% 0%, rgb(209 182 231 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(203 242 232 / 0.35), transparent 60%), linear-gradient(135deg, #a4b6f3, #7690ea);}
+.haru-grid .haru-card[data-route="/korea-life/k-drama"]{background-image:radial-gradient(ellipse at 0% 0%,#ffe4d5a0,transparent 58%),linear-gradient(135deg,#f3c3dc,#e3a8ce);}

@@ -1,0 +1,28 @@
+/* Original five clay/soft-3D icons, restrained at the existing 24px footprint.
+   Active state changes color only; no scaling, pop-up, or displacement. */
+#kf-approved-nav.kf-compact-nav .kf-approved-nav-item .kf-approved-nav-svg {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  transform: none;
+  filter: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+#kf-approved-nav.kf-compact-nav .kf-approved-nav-item .kf-approved-nav-svg svg {
+  display:block;
+  width:24px;
+  height:24px;
+}
+#kf-approved-nav.kf-compact-nav .kf-approved-nav-item .kf-nav-label {
+  color: #656878;
+  font-weight: 650;
+}
+#kf-approved-nav.kf-compact-nav .kf-approved-nav-item[aria-current="page"]::after {
+  width:4px;
+  height:4px;
+  background:currentColor;
+  opacity:1;
+  border-radius:50%;
+}

@@ -66,7 +66,7 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <Hero placement="home" locale={locale} fallbackClassName="hero" heightClassName="kf-home-hero-carousel h-[142px] max-[350px]:h-[128px]">
+      <Hero placement="home" locale={locale} fallbackClassName="hero" heightClassName="kf-home-hero-carousel h-48">
         <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: homeArt.branch + homeArt.sky }} />
         <div className="hero-copy">
           <span className="home-only-brand" dir="ltr">

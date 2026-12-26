@@ -29,7 +29,7 @@ export default async function KoreaLifePage() {
   const [podcasts, food, travel, culture, life, story] = await Promise.all([getPodcastData(), getFoodData(), getTravelData(), getCultureData(), getLifeData(), getStoryData()]);
   const announcements=await getActiveAnnouncements("all");
   return (<div><HaruMainHeader/><div className="haru-page">
-      {announcements.length>0?<AnnouncementCarousel items={announcements} locale={locale} height="h-[120px]"/>:<HaruMainHero/>}
+      {announcements.length>0?<AnnouncementCarousel items={announcements} locale={locale} height="h-28"/>:<HaruMainHero/>}
       <KoreaLifeBrowser posts={posts} images={images} videos={videos} musicCount={tracks.length} podcastCount={podcasts.shows.length || podcasts.episodes.length} foodCount={food.videos.length} travelCount={travel.videos.length} cultureCount={culture.videos.length} lifeCount={life.videos.length + life.articles.length} storyCount={story.books.length} />
     </div></div>
   );

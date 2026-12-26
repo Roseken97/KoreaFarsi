@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/lib/i18n/client";
 import { NAV_ITEMS, isActive } from "./nav-items";
-import { approvedNavArt, approvedNavColors } from "./approved-nav-art";
+import { NAV_PALETTE, NavIcon3D } from "./NavIcon3D";
 import "@/components/home/approved-home.css";
+import "./compact-nav.css";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -18,15 +19,15 @@ export function BottomNav() {
 
   return (
     <div className="kf-approved-nav-shell">
-      <nav id="kf-approved-nav" aria-label={m.nav.label} className="kf-approved-nav">
+      <nav id="kf-approved-nav" aria-label={m.nav.label} className="kf-approved-nav kf-compact-nav">
         {NAV_ITEMS.map(({ href, labelKey }) => {
           const active = isActive(pathname, href);
           return (
             <Link key={href} href={href} prefetch={href === "/planner" ? false : undefined}
               aria-current={active ? "page" : undefined}
               className={`kf-approved-nav-item ${labelKey}`}
-              style={{ color: active ? approvedNavColors[labelKey] : "#737589" }}>
-              <span className="kf-approved-nav-svg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: approvedNavArt[labelKey] }} />
+              style={{ color: active ? NAV_PALETTE[labelKey].deep : "#737589" }}>
+              <span className="kf-approved-nav-svg" aria-hidden="true"><NavIcon3D name={labelKey} active={active} size={24} compact /></span>
               <span className="kf-nav-label">{m.nav[labelKey]}</span>
             </Link>
           );

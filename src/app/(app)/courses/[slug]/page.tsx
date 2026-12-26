@@ -2,7 +2,7 @@ import { courseMinutes } from "@/lib/courses/duration";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShieldIcon } from "@/components/icons";
-import { CoverMedia } from "@/components/media/CoverMedia";
+import { CourseIntroHero } from "@/components/courses/CourseIntroHero";
 import { ApprovedCourseHeader } from "@/components/courses/ApprovedCourseHeader";
 import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
 import "@/components/courses/approved-course-design.css";
@@ -38,7 +38,6 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const total = lessonCount(units);
   const totalMinutes = courseMinutes(units.flatMap((u) => u.lessons));
   const levelLabel = course.level ? t.levels[levelBucket(course.level) ?? "beginner"] || course.level : null;
-  const hasCover = Boolean(course.cover_image_url || course.cover_video_url);
 
   let resources: Awaited<ReturnType<typeof getCourseResources>> = [];
   let reviews: Awaited<ReturnType<typeof getCourseReviews>> = [];
@@ -53,10 +52,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   return (
     <div className="kf-course-design" data-kf-course-page="course-detail"><div className="cl-page">
       <ApprovedCourseHeader title={t.title} backHref="/courses" backLabel={t.title}/>
-      <div className="cl-cover co-detail-hero">
-        <div className="co-hero-art">{hasCover?<CoverMedia image={course.cover_image_url} video={course.cover_video_url} sizes="160px" priority/>:<ApprovedCourseArt name="detailArt"/>}</div>
-        <div className="co-detail-title"><small lang="ko" dir="ltr">{course.category==="specialized"?"한글 강좌":"한국어 강좌"}</small><h2 dir="auto">{title}</h2>{levelLabel&&<span className="co-level">{levelLabel}</span>}</div>
-      </div>
+      <CourseIntroHero title={title} koreanLabel={course.category==="specialized"?"한글 강좌":"한국어 강좌"} levelLabel={levelLabel} image={course.cover_image_url} video={course.cover_video_url}/>
       <div className="cl-facts">
         <KeyInfo icon={<ApprovedCourseArt name="factsLessons"/>} value={formatNumber(total, locale)} label={t.detail.keyInfo.lessons}/>
         <KeyInfo icon={<ApprovedCourseArt name="factsLevel"/>} value={levelLabel??"—"} label={t.detail.keyInfo.level}/>

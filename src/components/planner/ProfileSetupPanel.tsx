@@ -90,7 +90,7 @@ export function ProfileSetupPanel({
     </div>
     <form onSubmit={onSubmit} noValidate className="planner-tab-content">
       {error && <Notice tone="error">{error}</Notice>}
-      <div className="planner-step pane">
+      <div className="planner-step pane" data-step={step}>
         <div className="row question-head"><ApprovedPlannerArt name={`question${step}` as keyof typeof plannerArt} className="leading"/><strong>{prompts[step]}</strong></div>
         {step===0 && <div className="option-list">{goals.map(([key,label])=>choice(key,label,goal===key,()=>setGoal(key)))}</div>}
         {step===1 && (courses.length ? <div className="option-list">{courses.map(c=>choice(c.id,en?c.title_en||c.title:c.title,courseIds.includes(c.id),()=>toggle(courseIds,setCourseIds,c.id)))}</div> : <p className="quiet">{t.coursesEmpty}</p>)}

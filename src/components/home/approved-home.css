@@ -11,7 +11,7 @@
 #home-view .tools{display: flex; gap: 6px;}
 #home-view .iconbtn{background: rgb(255, 255, 255); display: grid; place-items: center; position: relative; border: 1px solid rgb(234, 232, 241); box-shadow: rgba(37, 38, 68, 0.043) 0px 3px 9px; width: 34px; height: 34px; border-radius: 12px; flex: 0 0 auto;}
 #home-view .iconbtn svg{width: 17px; height: 17px; stroke: rgb(105, 107, 129);}
-#home-view .hero{height: 142px; position: relative; border-radius: 24px; overflow: hidden; isolation: isolate; background: radial-gradient(at 6% 8%, rgb(250, 211, 221), transparent 60%), radial-gradient(at 90% 100%, rgb(201, 239, 224), transparent 46%), linear-gradient(135deg, rgb(255, 240, 233), rgb(255, 253, 245) 70%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: rgba(148, 106, 144, 0.19) 0px 7px 20px;}
+#home-view .hero{height: 192px; position: relative; border-radius: 24px; overflow: hidden; isolation: isolate; background: radial-gradient(at 6% 8%, rgb(250, 211, 221), transparent 60%), radial-gradient(at 90% 100%, rgb(201, 239, 224), transparent 46%), linear-gradient(135deg, rgb(255, 240, 233), rgb(255, 253, 245) 70%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: rgba(148, 106, 144, 0.19) 0px 7px 20px;}
 #home-view .hero::after{content: ""; position: absolute; inset: 0px; pointer-events: none; background: linear-gradient(90deg, transparent 35%, rgba(255, 255, 255, 0.467) 95%); z-index: -1;}
 #home-view .hero-copy{position: relative; z-index: 2; padding: 24px 19px;}
 #home-view .hero-copy h1{font-size: 23px; line-height: 1.42; font-weight: 870; max-width: 220px; letter-spacing: -0.65px; margin: 0px 0px 5px;}
@@ -84,7 +84,7 @@ html[dir="ltr"] #home-view .greeting strong{font-size: 15px;}
 #home-view .greeting small{font-size: 10px;}
 #home-view .iconbtn{width: 30px; height: 30px;}
 #home-view .tools{gap: 4px;}
-#home-view .hero{height: 128px; border-radius: 21px;}
+#home-view .hero{height: 192px; border-radius: 21px;}
 #home-view .hero-copy{padding: 20px 13px;}
 #home-view .hero-copy h1{font-size: 20px;}
 #home-view .hero-branch{width: 115px;}
@@ -242,3 +242,10 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 
 .kf-approved-nav-shell{z-index:40;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .kf-approved-nav-item:not([aria-current="page"]) .kf-approved-nav-svg{color:#454752}
+
+/* Restore original NEXTPURE card mesh colors; retain the new card geometry. */
+#home-view .main-card.courses{background-image:radial-gradient(120% 100% at 0% 0%, rgb(209 182 231 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(203 242 232 / 0.35), transparent 60%), linear-gradient(135deg, #a4b6f3, #7690ea);}
+#home-view .main-card.shop{background-image:radial-gradient(120% 100% at 0% 0%, rgb(248 212 166 / 0.5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(209 182 231 / 0.4), transparent 60%), linear-gradient(135deg, #fbc6c3, #f8a8a8);}
+#home-view .main-card.ai{background-image:radial-gradient(120% 100% at 0% 0%, rgb(245 214 222 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / 0.3), transparent 60%), linear-gradient(135deg, #d1b6e7, #ae8ad2);}
+#home-view .main-card.life{background-image:radial-gradient(120% 100% at 0% 0%, rgb(212 201 225 / 0.5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / 0.2), transparent 60%), linear-gradient(135deg, #cbf2e8, #aaeedd);}
+#home-view .main-card::after{background:none;}

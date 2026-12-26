@@ -265,3 +265,222 @@
 [dir=ltr] .kf-planner .pl-trend-bars{direction:ltr}
 .kf-planner{display:flex;flex-direction:column;gap:14px}
 .kf-planner .kf-planner-carousel{display:flex;flex-direction:column;gap:12px}
+
+/* Restore the original KoreaFarsi planner palette (9e69abba), without changing
+   the approved layout or three-dimensional artwork. Large surfaces are
+   predominantly white; the original clay tint is only a faint accent. */
+.kf-planner {
+  --accent: var(--color-violet);
+  --tint: var(--color-violet-soft);
+}
+.kf-planner .section-hero {
+  background: linear-gradient(270deg,
+    color-mix(in srgb, var(--color-clay-soft) 26%, white),
+    color-mix(in srgb, var(--color-violet-soft) 72%, white) 48%,
+    color-mix(in srgb, var(--color-gold-soft) 48%, white));
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--color-violet) 9%, transparent);
+}
+.kf-planner .subko { color: var(--color-violet-deep); }
+.kf-planner .planner-tabs {
+  background: color-mix(in srgb, var(--color-violet-soft) 28%, white);
+  border-color: var(--color-line);
+}
+.kf-planner .planner-tabs .chip { color: var(--color-ink-soft); }
+.kf-planner .planner-tabs .chip[aria-selected=true] {
+  color: var(--color-violet-deep);
+  background: var(--color-violet-soft);
+}
+.kf-planner .pl-ringcard, .kf-planner .pl-progresscard, .kf-planner .pane {
+  border-color: var(--color-line);
+  box-shadow: 0 2px 2px #4c5fb50a, 0 7px 17px #4c5fb510,
+    0 0 15px #e6eafb33, inset 0 1px 0 white;
+}
+.kf-planner .setup-progress {
+  background: radial-gradient(ellipse at 98% 4%, #e6eafb66 0, transparent 34%), white;
+}
+.kf-planner .pl-ringcard {
+  background: radial-gradient(ellipse at 92% 10%, #e6eafb55, transparent 43%), white;
+}
+.kf-planner .planner-choice, .kf-planner .skill-choice {
+  border-color: var(--color-line);
+  box-shadow: 0 2px 5px #4c5fb509;
+}
+.kf-planner .planner-choice[aria-pressed=true],
+.kf-planner .skill-choice[aria-pressed=true] {
+  background: radial-gradient(ellipse at 100% 50%, var(--color-violet-soft), transparent 32%), white;
+  border-color: color-mix(in srgb, var(--color-violet) 38%, white);
+  box-shadow: 0 3px 10px #4c5fb517;
+  color: var(--color-violet-deep);
+}
+.kf-planner .planner-choice[aria-pressed=true] .radio-dot,
+.kf-planner .skill-choice[aria-pressed=true] .radio-dot {
+  background: var(--color-violet);
+  border-color: var(--color-violet);
+}
+.kf-planner .planner-actions .action:not(.ghost) {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--color-violet) 78%, white), var(--color-violet));
+  border-color: var(--color-violet);
+}
+.kf-planner .planner-actions .ghost {
+  background: white;
+  color: var(--color-violet-deep);
+  border-color: var(--color-line);
+}
+.kf-planner .track i {
+  background: linear-gradient(90deg, var(--color-indigo), var(--color-violet));
+}
+.kf-planner .pl-day {
+  border-color: var(--color-line);
+  color: var(--color-ink-soft);
+}
+.kf-planner .pl-day[aria-pressed=true] {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-violet) 78%, white), var(--color-violet));
+  border-color: var(--color-violet);
+}
+.kf-planner .pl-week-scroll, .kf-planner .pl-week-head,
+.kf-planner .pl-week-head b, .kf-planner .pl-week-col,
+.kf-planner .pl-hour, .kf-planner .pl-week-time>span {
+  border-color: var(--color-line);
+}
+.kf-planner .pl-week-head {
+  background: color-mix(in srgb, var(--color-violet-soft) 16%, white);
+}
+.kf-planner .pl-week-head b,
+.kf-planner .pl-week-col:nth-child(4) .pl-week-head b {
+  background: linear-gradient(145deg, white, color-mix(in srgb, var(--color-violet-soft) 43%, white));
+  color: var(--color-violet-deep);
+  border-color: var(--color-line);
+  box-shadow: 0 2px 3px #4c5fb516;
+}
+.kf-planner .pl-week-col[data-today=true] .pl-week-head b {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-violet) 78%, white), var(--color-violet));
+  color: white;
+  border-color: var(--color-violet);
+  box-shadow: 0 3px 6px #4c5fb52b;
+}
+
+/* Setup questionnaire only: subtle colored paper, dimensional white choices,
+   and five calm question accents. The rest of the planner is unchanged. */
+.kf-planner .planner-step {
+  --q-ink: #4c5fb5;
+  --q-tint: #e6eafb;
+  padding: 12px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 2px 3px #1e234008, 0 9px 22px #1e23400a, inset 0 1px 0 white;
+}
+.kf-planner .planner-step[data-step="1"] { --q-ink:#9a6418; --q-tint:#fdf1df; }
+.kf-planner .planner-step[data-step="2"] { --q-ink:#7550aa; --q-tint:#f0e7f9; }
+.kf-planner .planner-step[data-step="3"] { --q-ink:#1f7a66; --q-tint:#e6f8f3; }
+.kf-planner .planner-step[data-step="4"] { --q-ink:#b24e58; --q-tint:#fde4e4; }
+.kf-planner .planner-step .question-head {
+  min-height: 65px;
+  padding: 10px 12px;
+  gap: 12px;
+  margin-bottom: 13px;
+  border: 1px solid color-mix(in srgb,var(--q-tint) 62%,white);
+  border-radius: 19px;
+  background: radial-gradient(ellipse at 98% 20%,color-mix(in srgb,var(--q-tint) 70%,white),transparent 65%),
+    linear-gradient(145deg,white,color-mix(in srgb,var(--q-tint) 28%,white));
+  box-shadow: 0 3px 8px color-mix(in srgb,var(--q-ink) 8%,transparent),inset 0 1px 0 white;
+}
+.kf-planner .planner-step .question-head .leading {
+  width: 43px;
+  height: 43px;
+  color: var(--q-ink);
+  background: linear-gradient(145deg,white,var(--q-tint));
+  border: 1px solid white;
+  border-radius: 14px;
+  box-shadow: 0 3px 7px color-mix(in srgb,var(--q-ink) 14%,transparent);
+}
+.kf-planner .planner-step .question-head .leading svg { width:27px;height:27px; }
+.kf-planner .planner-step .question-head strong { color:var(--ink);font-weight:750;line-height:1.75; }
+.kf-planner .planner-step .option-list,
+.kf-planner .planner-step .choice-grid { gap:9px; }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice) {
+  --o-ink:var(--q-ink);
+  --o-tint:var(--q-tint);
+  position:relative;
+  isolation:isolate;
+  border:1px solid color-mix(in srgb,var(--o-ink) 13%,white);
+  border-radius:17px;
+  color:var(--color-ink-soft);
+  background:linear-gradient(145deg,white 56%,color-mix(in srgb,var(--o-tint) 30%,white));
+  box-shadow:0 2px 0 color-mix(in srgb,var(--o-ink) 7%,white),
+    0 4px 10px color-mix(in srgb,var(--o-ink) 8%,transparent),inset 0 1px 0 white;
+  transition:border-color .15s,background .15s,box-shadow .15s,transform .15s;
+}
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):nth-child(5n+1) { --o-ink:#4c5fb5; --o-tint:#e6eafb; }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):nth-child(5n+2) { --o-ink:#7550aa; --o-tint:#f0e7f9; }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):nth-child(5n+3) { --o-ink:#1f7a66; --o-tint:#e6f8f3; }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):nth-child(5n+4) { --o-ink:#9a6418; --o-tint:#fdf1df; }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):nth-child(5n+5) { --o-ink:#b24e58; --o-tint:#fde4e4; }
+.kf-planner .planner-step .option-list .planner-choice {
+  min-height:48px;
+  padding:9px 12px 9px;
+  padding-inline-start:18px;
+  gap:10px;
+}
+.kf-planner .planner-step .option-list .planner-choice:before {
+  content:"";
+  position:absolute;
+  inset-inline-start:5px;
+  top:12px;
+  bottom:12px;
+  width:3px;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--o-ink) 35%,white);
+}
+.kf-planner .planner-step .option-list .radio-dot {
+  order:2;
+  margin-inline-start:auto;
+}
+.kf-planner .planner-step .radio-dot {
+  width:20px;
+  height:20px;
+  border-color:color-mix(in srgb,var(--o-ink) 24%,white);
+  box-shadow:inset 0 1px 2px #1e23400a;
+}
+.kf-planner .planner-step :is(.planner-choice,.skill-choice)[aria-pressed=true] {
+  border-color:color-mix(in srgb,var(--o-ink) 47%,white);
+  color:var(--o-ink);
+  background:linear-gradient(145deg,white,color-mix(in srgb,var(--o-tint) 78%,white));
+  box-shadow:0 2px 0 color-mix(in srgb,var(--o-ink) 12%,white),
+    0 5px 13px color-mix(in srgb,var(--o-ink) 14%,transparent),inset 0 1px 0 white;
+}
+.kf-planner .planner-step .option-list .planner-choice[aria-pressed=true]:before { background:var(--o-ink); }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice)[aria-pressed=true] .radio-dot {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--o-ink) 76%,white),var(--o-ink));
+  border-color:var(--o-ink);
+  box-shadow:0 2px 4px color-mix(in srgb,var(--o-ink) 25%,transparent);
+}
+.kf-planner .planner-step .choice-grid .planner-choice {
+  min-height:47px;
+  padding:7px 4px;
+  justify-content:center;
+  text-align:center;
+}
+.kf-planner .planner-step .skill-choice {
+  min-height:115px;
+  padding:12px 8px 10px;
+  gap:7px;
+}
+.kf-planner .planner-step .skill-choice .leading {
+  width:42px;height:42px;
+  border-radius:14px;
+  box-shadow:0 3px 7px color-mix(in srgb,var(--o-ink) 13%,transparent),inset 0 1px 0 white;
+}
+.kf-planner .planner-step .skill-choice .leading svg { width:25px;height:25px; }
+.kf-planner .planner-step .skill-choice .radio-dot { width:18px;height:18px; }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):active { transform:translateY(1px); }
+.kf-planner .planner-step :is(.planner-choice,.skill-choice):focus-visible {
+  outline:2px solid var(--o-ink);
+  outline-offset:3px;
+}
+.kf-planner .planner-step > .subheading { margin:15px 3px 10px; }
+.kf-planner .planner-step > p.quiet { margin:12px 4px 2px; }
+@media(max-width:370px) {
+  .kf-planner .planner-step { padding:10px; }
+  .kf-planner .planner-step .question-head { padding:9px;gap:8px; }
+  .kf-planner .planner-step .question-head .leading { width:38px;height:38px; }
+}
