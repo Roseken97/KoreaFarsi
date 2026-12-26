@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import type { BotReaction } from "@/components/ai-hub/bot/engine";
-import { BellIcon, GuideIcon, PencilIcon, RobotIcon, SparkleIcon } from "@/components/icons";
+import { BellIcon, GuideIcon, PencilIcon, RobotIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
 type ModeKey = "chat" | "grammar" | "shadow" | "speak" | "listen";
@@ -107,9 +107,6 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
               <BellIcon width={19} height={19} />
               {unread && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#ff5fb8] shadow-[0_0_6px_#ff5fb8]" />}
             </GlassButton>
-            <GlassButton href="/ai-hub/profile" label={c.nav.profile}>
-              <RobotIcon width={19} height={19} />
-            </GlassButton>
             {/* No tab bar in the AI section: this is the way back to the app's home. */}
             <GlassButton href="/home" label={en ? "Back" : "بازگشت"}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -117,22 +114,23 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
               </svg>
             </GlassButton>
           </div>
+          <GlassButton href="/ai-hub/profile" label={c.nav.profile}><RobotIcon width={19} height={19} /></GlassButton>
         </header>
 
-        <div className="relative z-10 mt-3 text-center">
-          <h1 className="relative inline-block font-display text-[30px] font-bold tracking-tight text-ink" dir="auto">
-            {t.hub.title}
-            <SparkleIcon width={16} height={16} className="absolute -top-1.5 -end-5 text-violet" aria-hidden="true" />
-          </h1>
-          <p className="mt-0.5 text-[14px] text-ink-soft">{t.hub.subtitle}</p>
+        <div className="relative z-10 mt-2 text-center">
+          <p lang="ko" dir="ltr" className="text-[12px] font-semibold text-violet">안녕하세요!</p>
+          <h1 className="mt-1 font-display text-[27px] font-extrabold text-ink">{en ? "Hello!" : "سلام!"}</h1>
+          <p className="mt-1 text-[12px] text-ink-soft">{en ? "I’m KoreaFarsi’s dedicated assistant. How can I help?" : "من دستیار اختصاصی کوریافارسی‌ام. چه کمکی می‌تونم بهت بکنم؟"}</p>
         </div>
 
         <HubBot
           labels={t.bot}
+          state="idle"
+          topRoom={0}
           layout="top"
           say={cue ? t.bot.modes[cue.key as keyof typeof t.bot.modes] : null}
           reaction={cue ? { move: MODE_MOVES[cue.key], id: cue.id } : null}
-          className="relative mx-auto h-[clamp(270px,36dvh,320px)] w-full max-w-[440px]"
+          className="relative mx-auto h-[clamp(245px,32dvh,300px)] w-full max-w-[440px]"
         />
       </section>
 
@@ -143,7 +141,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}
           onFocus={() => point("chat")}
-          className={`relative flex h-[156px] flex-col justify-between overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
+          className={`relative flex h-[138px] flex-col justify-between overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
         >
           <ChatArt className="absolute end-1 top-1 h-12 w-14" />
           <div className="min-w-0 flex-1">
@@ -155,7 +153,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
 
         <Link
           href="/ai-hub/writing"
-          className="relative flex h-[156px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] p-3 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
+          className="relative flex h-[138px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] p-3 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
         >
           <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
           <span className="absolute end-3 top-2 grid size-11 rotate-[-8deg] place-items-center rounded-2xl bg-gradient-to-br from-white to-[#e9bee3] text-[#ad527e] shadow-[0_8px_15px_#ad527e35]" aria-hidden="true"><PencilIcon width={25} height={25} /></span>
@@ -174,7 +172,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                 href={`/ai-hub/${key}`}
                 onPointerEnter={() => point(key)}
                 onFocus={() => point(key)}
-                className={`relative flex h-[156px] flex-col overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
+                className={`relative flex h-[138px] flex-col overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
               >
                 <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
                 <ModeArt mode={key} className="absolute end-1 top-0 h-14 w-[70px]" />
