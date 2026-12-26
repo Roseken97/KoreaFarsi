@@ -16,9 +16,10 @@ export type Licence = {
   platform_mode: PlatformMode;
   issued_at: string;
   activated_at: string | null;
+  product_id: string | null;
 };
 
-const LICENCE_COLUMNS = "id, user_id, code, holder_name, status, max_devices, platform_mode, issued_at, activated_at";
+const LICENCE_COLUMNS = "id, user_id, product_id, code, holder_name, status, max_devices, platform_mode, issued_at, activated_at";
 
 const toLicence = (row: unknown): Licence => {
   const l = row as Licence;
@@ -29,7 +30,7 @@ const toLicence = (row: unknown): Licence => {
 export async function getMyLicence(): Promise<Licence | null> {
   if (!isSupabaseConfigured) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("licences").select(LICENCE_COLUMNS).neq("status", "replaced").maybeSingle();
+  const { data } = await supabase.from("licences").select(LICENCE_COLUMNS).neq("status", "replaced").order("issued_at", { ascending: false }).limit(1).maybeSingle();
   return data ? toLicence(data) : null;
 }
 
@@ -47,9 +48,12 @@ export async function issueLicence(
     issuedBy,
     maxDevices,
     platformMode,
-  }: { userId: string; holderName: string; purchaseRequestId?: string | null; issuedBy: string; maxDevices?: MaxDevices; platformMode?: PlatformMode },
+    productId,
+  }: { userId: string; holderName: string; purchaseRequestId?: string | null; issuedBy: string; maxDevices?: MaxDevices; platformMode?: PlatformMode; productId?: string | null },
 ): Promise<{ licence: Licence; created: boolean } | null> {
-  const { data: existing } = await admin.from("licences").select(LICENCE_COLUMNS).eq("user_id", userId).neq("status", "replaced").maybeSingle();
+  let existingQuery = admin.from("licences").select(LICENCE_COLUMNS).eq("user_id", userId).neq("status", "replaced");
+  existingQuery = productId ? existingQuery.eq("product_id", productId) : existingQuery.is("product_id", null);
+  const { data: existing } = await existingQuery.order("issued_at", { ascending: false }).limit(1).maybeSingle();
   if (existing) return { licence: toLicence(existing), created: false };
 
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -57,6 +61,7 @@ export async function issueLicence(
       .from("licences")
       .insert({
         user_id: userId,
+        product_id: productId ?? null,
         code: generateLicenceCode(),
         holder_name: holderName.trim().slice(0, 120) || "-",
         purchase_request_id: purchaseRequestId ?? null,
@@ -76,7 +81,9 @@ export async function issueLicence(
       console.error("[licences] issue:", error?.message);
       return null;
     }
-    const { data: raced } = await admin.from("licences").select(LICENCE_COLUMNS).eq("user_id", userId).neq("status", "replaced").maybeSingle();
+    let racedQuery = admin.from("licences").select(LICENCE_COLUMNS).eq("user_id", userId).neq("status", "replaced");
+    racedQuery = productId ? racedQuery.eq("product_id", productId) : racedQuery.is("product_id", null);
+    const { data: raced } = await racedQuery.order("issued_at", { ascending: false }).limit(1).maybeSingle();
     if (raced) return { licence: toLicence(raced), created: false };
   }
   return null;

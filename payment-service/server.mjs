@@ -78,7 +78,10 @@ function newLicenceCode() {
   return `KF-${part()}-${part()}-${part()}`;
 }
 async function issueLicenceForPayment(order) {
-  const { data: existing } = await admin.from("licences").select("id, code").eq("user_id", order.user_id).neq("status", "replaced").maybeSingle();
+  // A licence belongs to the purchased product, not just the account. This
+  // prevents a previous course's code from being reused as the licence for a
+  // different course.
+  const { data: existing } = await admin.from("licences").select("id, code").eq("user_id", order.user_id).eq("product_id", order.product_id).neq("status", "replaced").maybeSingle();
   if (existing) return existing;
   const [{ data: profile }, { data: authUser }] = await Promise.all([
     admin.from("profiles").select("name").eq("id", order.user_id).maybeSingle(),
@@ -87,10 +90,10 @@ async function issueLicenceForPayment(order) {
   const holder = String(profile?.name || authUser?.user?.user_metadata?.full_name || authUser?.user?.email || "KoreaFarsi user").trim().slice(0, 120) || "KoreaFarsi user";
   for (let attempt = 0; attempt < 4; attempt++) {
     const code = newLicenceCode();
-    const { data, error } = await admin.from("licences").insert({ user_id: order.user_id, code, holder_name: holder, status: "active", max_devices: 2, platform_mode: "any", payment_order_id: order.id }).select("id, code").maybeSingle();
+    const { data, error } = await admin.from("licences").insert({ user_id: order.user_id, product_id: order.product_id, code, holder_name: holder, status: "active", max_devices: 2, platform_mode: "any", payment_order_id: order.id }).select("id, code").maybeSingle();
     if (data) { await admin.from("account_devices").delete().eq("user_id", order.user_id); return data; }
     if (error?.code === "23505") {
-      const { data: raced } = await admin.from("licences").select("id, code").eq("user_id", order.user_id).neq("status", "replaced").maybeSingle();
+      const { data: raced } = await admin.from("licences").select("id, code").eq("user_id", order.user_id).eq("product_id", order.product_id).neq("status", "replaced").maybeSingle();
       if (raced) return raced;
       continue;
     }

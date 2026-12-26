@@ -33,7 +33,7 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
   // The approval action is safe to retry, but a completed/cancelled request must
   // not issue a second grant or send duplicate licence messages.
   if (request.status === "done") {
-    const { data: existing } = await admin.from("licences").select("code").eq("user_id", request.user_id).neq("status", "replaced").maybeSingle();
+    const { data: existing } = await admin.from("licences").select("code").eq("user_id", request.user_id).neq("status", "replaced").order("issued_at", { ascending: false }).limit(1).maybeSingle();
     return { ok: true, licenceCode: existing?.code ?? null };
   }
   if (request.status === "cancelled") return { ok: false, error: "generic" };
@@ -68,13 +68,20 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
     );
   }
 
-  const issued = await issueLicence(admin, {
-    userId: request.user_id,
-    holderName: request.name,
-    purchaseRequestId: request.id,
-    issuedBy: adminUser.id,
-  });
-  if (!issued) return { ok: false, error: "generic" };
+  const issuedLicences = [];
+  for (const product of products ?? []) {
+    const issued = await issueLicence(admin, {
+      userId: request.user_id,
+      holderName: request.name,
+      purchaseRequestId: request.id,
+      issuedBy: adminUser.id,
+      productId: product.id,
+    });
+    if (!issued) return { ok: false, error: "generic" };
+    if (issued.created) issuedLicences.push(issued.licence);
+  }
+  if (issuedLicences.length === 0) return { ok: false, error: "generic" };
+  const issued = { licence: issuedLicences[0], created: true };
 
   // Send the licence code and activation steps to the buyer as an in-app ticket.
   // openTicketForUser also creates the user's notification, so the buyer sees it
