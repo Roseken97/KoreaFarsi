@@ -190,31 +190,33 @@ async function completePaidOrder(order, refId, res) {
   const { error: libraryError } = await admin.from("user_library").upsert({ user_id: order.user_id, product_id: order.product_id, source: "purchase_request" }, { onConflict: "user_id,product_id" });
   if (libraryError) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
   try {
-    const licence = await issueLicenceForPayment(order);
-    return res.writeHead(302, { location: `${appUrl}/shop/payment/success?ref=${encodeURIComponent(refId)}&licence=${encodeURIComponent(licence.code)}` }).end();
+    await issueLicenceForPayment(order);
+    return res.writeHead(302, { location: `${appUrl}/account/receipts/${encodeURIComponent(order.id)}` }).end();
   } catch (error) {
     console.error("[payment] licence issue:", error.message);
     return res.writeHead(302, { location: `${appUrl}/shop/payment/failed?reason=licence` }).end();
   }
 }
+function failedLocation(order) { return order?.metadata?.kind === "mini_plus" ? `${appUrl}/ai-hub/plans?payment=failed` : `${appUrl}/shop/payment/failed`; }
 async function zarinpalCallback(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const authority = url.searchParams.get("Authority");
   const status = url.searchParams.get("Status");
   const orderId = url.searchParams.get("order_id");
-  if (!authority || status !== "OK") return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  if (!authority || !orderId) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
   const { data: order } = await admin.from("payment_orders").select("*").eq("id", orderId).eq("authority", authority).eq("gateway", "zarinpal").maybeSingle();
   if (!order) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  if (status !== "OK") return res.writeHead(302, { location: failedLocation(order) }).end();
   let refId = order.ref_id || "";
   if (order.status !== "paid") {
     const result = await zarin("verify", { amount: order.amount_rial, authority });
     if (![100, 101].includes(result?.data?.code)) {
       await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id).eq("status", "pending");
-      return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+      return res.writeHead(302, { location: failedLocation(order) }).end();
     }
     refId = String(result.data.ref_id || "");
     const { error } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
-    if (error) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+    if (error) return res.writeHead(302, { location: failedLocation(order) }).end();
     order.status = "paid";
   }
   return completePaidOrder(order, refId, res);
@@ -224,27 +226,28 @@ async function zibalCallback(req, res) {
   const callback = req.method === "POST" ? await body(req) : Object.fromEntries(new URL(req.url, `http://${req.headers.host}`).searchParams);
   const orderId = String(callback.order_id || callback.orderId || "");
   const trackId = String(callback.trackId || "");
-  if (String(callback.success) !== "1" || !trackId || !orderId) return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end();
+  if (!trackId || !orderId) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
   const { data: order } = await admin.from("payment_orders").select("*").eq("id", orderId).eq("authority", trackId).eq("gateway", "zibal").maybeSingle();
-  if (!order) return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end();
+  if (!order) return res.writeHead(302, { location: `${appUrl}/shop/payment/failed` }).end();
+  if (String(callback.success) !== "1") return res.writeHead(302, { location: failedLocation(order) }).end();
   let refId = order.ref_id || trackId;
   if (order.status !== "paid") {
     const verified = await zibal("verify", { trackId: Number(trackId) || trackId });
     if (verified.status !== 200 || ![100, 201].includes(Number(verified.data?.result))) {
       console.error("[payment] Zibal verification failed:", verified.status, verified.data?.result);
-      return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed&reason=verification` }).end();
+      return res.writeHead(302, { location: failedLocation(order) }).end();
     }
     const verifiedOrderId = String(verified.data?.orderId || "");
     const verifiedAmount = Number(verified.data?.amount);
     if ((verifiedOrderId && verifiedOrderId !== order.id) || (Number.isFinite(verifiedAmount) && verifiedAmount !== Number(order.amount_rial))) {
       console.error("[payment] Zibal verification response did not match order:", order.id);
-      return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed&reason=verification` }).end();
+      return res.writeHead(302, { location: failedLocation(order) }).end();
     }
     refId = String(verified.data?.refNumber || trackId);
     const { error } = await admin.from("payment_orders").update({ status: "paid", ref_id: refId, paid_at: new Date().toISOString() }).eq("id", order.id).eq("status", "pending");
     if (error) {
       const { data: current } = await admin.from("payment_orders").select("status").eq("id", order.id).maybeSingle();
-      if (current?.status !== "paid") return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end();
+      if (current?.status !== "paid") return res.writeHead(302, { location: failedLocation(order) }).end();
     }
     order.status = "paid";
   }
