@@ -62,21 +62,21 @@ export function DictionarySearch() {
   return (
     <div className="mt-6">
       <form onSubmit={onSubmit} className="flex gap-2">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <SearchIcon width={18} height={18} className="pointer-events-none absolute inset-y-0 start-4 my-auto text-ink-faint" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.placeholder}
             dir="auto"
-            className="h-13 w-full rounded-field border border-line bg-surface ps-11 pe-4 text-[15px] text-ink outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
+            className="h-13 w-full rounded-[15px] border border-line bg-surface ps-11 pe-4 text-[15px] text-ink outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
           />
         </div>
-        <Button type="submit" className="w-auto! px-6">
+        <Button type="submit" className="w-auto! rounded-[15px]! px-4">
           {t.search}
         </Button>
       </form>
-      <p className="mt-2 text-xs text-ink-faint">{t.hint}</p>
+      <p className="mt-3 rounded-2xl border border-[#e7efec] bg-[#f7fcfa] p-3 text-xs leading-6 text-ink-soft">{t.hint}</p>
 
       {recent.length > 0 && (
         <div className="mt-6">

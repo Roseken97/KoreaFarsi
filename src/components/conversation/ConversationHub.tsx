@@ -18,7 +18,7 @@ export function ConversationHub({ hub, fa }: { hub: Hub; fa: boolean }) {
   return (
     <div className="-mx-4 -mt-6 -mb-32 min-h-dvh bg-[#f6f3fd] pb-10">
       {/* Banner */}
-      <header className="relative h-[330px] overflow-hidden">
+      <header className="relative h-[265px] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/vocab/seoul-blossom.webp"
@@ -26,7 +26,7 @@ export function ConversationHub({ hub, fa }: { hub: Hub; fa: boolean }) {
           aria-hidden="true"
           className="absolute inset-0 size-full object-cover object-[60%_40%]"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(84,48,180,0.9)_0%,rgba(120,80,215,0.45)_45%,rgba(246,243,253,0)_80%,#f6f3fd_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(239,231,253,.95)_0%,rgba(241,234,254,.78)_45%,rgba(246,243,253,.5)_80%,#f6f3fd_100%)]" />
         <div className="relative flex items-start gap-3 px-4 pt-5">
           <Link
             href="/ai-hub"
@@ -47,11 +47,11 @@ export function ConversationHub({ hub, fa }: { hub: Hub; fa: boolean }) {
               <path d={fa ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
             </svg>
           </Link>
-          <div className="min-w-0 flex-1 text-center text-white">
+          <div className="min-w-0 flex-1 text-center text-ink">
             <h1 className="font-display text-[24px] leading-tight font-extrabold">
               {fa ? "مکالمه" : "Conversation"}
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-white/85" dir="ltr">
+            <p className="mt-0.5 text-[13px] text-ink-soft" dir="ltr">
               Conversation Hub
             </p>
           </div>
@@ -63,9 +63,9 @@ export function ConversationHub({ hub, fa }: { hub: Hub; fa: boolean }) {
         >
           <div
             dir={fa ? "rtl" : "ltr"}
-            className="relative mb-14 text-start text-white"
+            className="relative mb-14 text-start text-ink"
           >
-            <p className="font-display text-[22px] leading-[1.55] font-extrabold drop-shadow-[0_2px_8px_rgba(40,10,90,0.5)]">
+            <p className="font-display text-[20px] leading-[1.55] font-bold">
               {fa ? (
                 <>
                   صحبت کن،
@@ -97,10 +97,10 @@ export function ConversationHub({ hub, fa }: { hub: Hub; fa: boolean }) {
             </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/vocab/robot.webp"
+              src="/ui-refresh/KF-Mini-Soft-Avatar.svg"
               alt=""
               aria-hidden="true"
-              className="h-[190px] w-auto drop-shadow-[0_18px_24px_rgba(60,30,140,0.4)]"
+              className="h-[145px] w-auto drop-shadow-[0_18px_24px_rgba(60,30,140,0.4)]"
             />
           </div>
         </div>

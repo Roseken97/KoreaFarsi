@@ -11,6 +11,7 @@ export function NotificationsList({ notifications, locale }: { notifications: Ap
   const { m } = useI18n();
   const t = m.notifications;
   const [items, setItems] = useState(notifications);
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const hasUnread = items.some((n) => !n.is_read);
 
   async function markAll() {
@@ -24,13 +25,17 @@ export function NotificationsList({ notifications, locale }: { notifications: Ap
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-line bg-white p-1.5 text-xs font-bold">
+        <button type="button" aria-pressed={!unreadOnly} onClick={()=>setUnreadOnly(false)} className={`rounded-xl py-2 ${!unreadOnly?"bg-violet-soft text-violet-deep":"text-ink-soft"}`}>{locale==="en"?"All":"همه"}</button>
+        <button type="button" aria-pressed={unreadOnly} onClick={()=>setUnreadOnly(true)} className={`rounded-xl py-2 ${unreadOnly?"bg-violet-soft text-violet-deep":"text-ink-soft"}`}>{locale==="en"?"Unread":"خوانده‌نشده"}</button>
+      </div>
       {hasUnread && (
         <button onClick={markAll} className="self-end text-sm font-semibold text-teal-deep">
           {t.markAllRead}
         </button>
       )}
       <ul className="flex flex-col gap-2">
-        {items.map((n) => (
+        {(unreadOnly ? items.filter(n=>!n.is_read) : items).map((n) => (
           <NotificationRow key={n.id} notification={n} locale={locale} onRead={(id) => setItems((prev) => prev.map((x) => (x.id === id ? { ...x, is_read: true } : x)))} />
         ))}
       </ul>
@@ -52,8 +57,8 @@ function NotificationRow({ notification, locale, onRead }: { notification: AppNo
   }
 
   const content = (
-    <div className={`flex items-start gap-3 rounded-card border p-3.5 ${notification.is_read ? "border-line bg-surface" : "border-teal/30 bg-sage-soft"}`}>
-      {!notification.is_read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-teal" aria-hidden="true" />}
+    <div className={`flex items-start gap-3 rounded-[20px] border p-3.5 shadow-[0_7px_16px_#6252960b] ${notification.is_read ? "border-line bg-surface" : "border-[#e8e0f6] bg-[#fbf9ff]"}`}>
+      <span className="relative grid size-9 shrink-0 place-items-center rounded-[12px] bg-gold-soft text-gold-deep"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12q2 2 4 0"/></svg>{!notification.is_read && <span className="absolute -end-0.5 -top-0.5 size-2 rounded-full bg-violet ring-2 ring-white"/>}</span>
       <div className="min-w-0 flex-1">
         <p className={`text-sm ${notification.is_read ? "font-medium text-ink-soft" : "font-semibold text-ink"}`} dir="auto">
           {title}

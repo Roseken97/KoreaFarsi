@@ -24,7 +24,7 @@ const CATEGORY_STYLE: Record<KoreaLifeCategory, { mesh: MeshColor; text: string;
   story: { mesh: "violet", text: "text-ink", labelText: "text-violet-deep", Icon: BookmarkIcon, Art: StoryArt, ko: "이야기" },
 };
 
-export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCount, foodCount, travelCount, cultureCount, lifeCount, storyCount }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos; musicCount: number; podcastCount: number; foodCount: number; travelCount: number; cultureCount: number; lifeCount: number; storyCount: number }) {
+export function KoreaLifeBrowser({ posts, images, videos }: { posts: KoreaLifePost[]; images: CardImages; videos: CardVideos; musicCount: number; podcastCount: number; foodCount: number; travelCount: number; cultureCount: number; lifeCount: number; storyCount: number }) {
   const { m, locale } = useI18n();
   const router = useRouter();
   const t = m.koreaLife;
@@ -34,13 +34,12 @@ export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCou
   return (
     <div>
       {/* Sections as cards (Home-style color tiles) instead of a tab strip */}
-      <div className="mb-6 grid grid-cols-2 gap-4">
-        {CATEGORIES.map((c, i) => {
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        {CATEGORIES.map((c) => {
           const { mesh, text, Icon, Art, ko } = CATEGORY_STYLE[c];
-          const wide = i === CATEGORIES.length - 1 && CATEGORIES.length % 2 === 1;
+          const wide = false;
           const selected = active === c;
           // Music, Podcast, Food and Travel open their own sections; the other cards filter the articles below.
-          const count = c === "music" ? musicCount : c === "podcast" ? podcastCount : c === "food" ? foodCount : c === "travel" ? travelCount : c === "culture" ? cultureCount : c === "life" ? lifeCount : c === "story" ? storyCount : posts.filter((p) => p.category === c).length;
           const photo = images[`koreaLife.${c}`];
           const video = videos[`koreaLife.${c}`];
           return (
@@ -50,28 +49,28 @@ export function KoreaLifeBrowser({ posts, images, videos, musicCount, podcastCou
               href={c === "music" || c === "podcast" || c === "food" || c === "travel" || c === "culture" || c === "life" || c === "story" ? `/korea-life/${c}` : undefined}
               hover={false}
               style={{ backgroundImage: MESH[mesh] }}
-              className={`card-grain group @container relative flex min-h-52 cursor-pointer flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-hero p-4 transition ${MESH_SHADOW[mesh]} ${wide ? "col-span-2 min-h-44" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
+              className={`card-grain group @container relative flex min-h-[156px] cursor-pointer flex-col justify-between ${photo || video ? "gap-5" : "gap-1"} overflow-hidden rounded-[22px] p-3 transition ${MESH_SHADOW[mesh]} ${wide ? "col-span-2 min-h-44" : ""} ${selected ? "ring-2 ring-violet ring-offset-2 ring-offset-cream" : ""}`}
             >
               {photo || video ? <CoverMedia image={photo} video={video} sizes={wide ? "440px" : "220px"} className="object-cover [mask-image:linear-gradient(to_bottom,black_40%,transparent_82%)]" /> : null}
               <span className="relative flex items-start justify-between">
-                <span className={`grid size-9 place-items-center rounded-xl bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] ${text}`}>
+                <span className={`grid size-7 place-items-center rounded-xl bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] ${text}`}>
                   <Icon width={18} height={18} />
                 </span>
-                <span className={`grid size-9 place-items-center rounded-full bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] transition-transform duration-300 group-hover:translate-x-0.5 ${text} rtl:group-hover:-translate-x-0.5`}>
+                <span className={`grid size-7 place-items-center rounded-full bg-white/55 shadow-[0_6px_14px_-8px_rgb(30_35_64/0.35)] transition-transform duration-300 group-hover:translate-x-0.5 ${text} rtl:group-hover:-translate-x-0.5`}>
                   <ArrowForwardIcon width={16} height={16} />
                 </span>
               </span>
 
-              {!photo && !video && <Art className={`relative -mt-3 h-24 drop-shadow-[0_10px_16px_rgb(30_35_64/0.18)] transition-transform duration-500 group-hover:-translate-y-1 ${wide ? "mx-auto w-3/5" : "w-full"}`} />}
+              {!photo && !video && <Art className={`relative -mt-1 h-[68px] drop-shadow-[0_10px_16px_rgb(30_35_64/0.18)] transition-transform duration-500 group-hover:-translate-y-1 ${wide ? "mx-auto w-3/5" : "w-full"}`} />}
 
               <span className="relative flex items-end justify-between gap-2">
                 <span className="min-w-0">
                   <span lang="ko" className={`block text-xs leading-none font-semibold tracking-wide ${text} opacity-85`} aria-hidden="true">
                     {ko}
                   </span>
-                  <span className={`mt-1.5 block font-display text-base leading-tight font-semibold ${text}`}>{t.categories[c]}</span>
+                  <span className={`mt-1 block font-display text-[15px] leading-tight font-semibold ${text}`}>{t.categories[c]}</span>
                 </span>
-                <span className={`shrink-0 rounded-full bg-white/55 px-2.5 py-0.5 text-xs font-semibold ${text}`}>{count}</span>
+
               </span>
             </MotionSurface>
           );

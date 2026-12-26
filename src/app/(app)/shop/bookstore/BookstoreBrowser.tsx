@@ -31,8 +31,6 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
 
       <BookstoreHero kicker={t.hero.kicker} title={t.hero.title} cta={t.hero.cta} />
 
-      {miniPlansSection}
-
       <div id="catalog" className="relative mt-6 scroll-mt-6">
         <SearchIcon width={18} height={18} className="pointer-events-none absolute inset-y-0 start-4 my-auto text-ink-faint" />
         <input
@@ -45,18 +43,20 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
         />
       </div>
 
+      {miniPlansSection}
+
       {searching && lanes.length === 0 ? (
         <p className="mt-8 rounded-card border border-dashed border-line p-8 text-center text-sm text-ink-soft">{t.noResults}</p>
       ) : (
         lanes.map((lane) => (
-          <section key={lane.key} className="mt-8">
+          <section key={lane.key} className="mt-5">
             {lane.items.length === 0 ? (
               <div className="space-y-3">
                 <h2 className="font-display text-xl font-semibold text-ink" dir="auto">{t.tabs[lane.label]}</h2>
                 <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.laneEmpty}</p>
               </div>
             ) : (
-              <HorizontalScrollContainer title={t.tabs[lane.label]}>
+              <HorizontalScrollContainer title={t.tabs[lane.label]} appStyle>
                 {lane.items.map((item) => (
                   <HorizontalScrollCard
                     key={item.id}
@@ -72,6 +72,8 @@ export function BookstoreBrowser({ items, locale, communityHref, adminPreview = 
                     actionLabel={t[item.action]}
                     actionHref={item.href}
                     locale={locale}
+                    appStyle
+                    actionText={item.action === "buy" ? (locale === "en" ? "Buy course" : "خرید دوره") : item.tab === "books" && item.action === "view" ? (locale === "en" ? "View book" : "مشاهدهٔ کتاب") : undefined}
                   />
                 ))}
               </HorizontalScrollContainer>

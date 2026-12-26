@@ -55,7 +55,7 @@ export default async function GuidePage() {
       {/* Quick start */}
       <section
         style={{ backgroundImage: MESH.gold }}
-        className={`card-grain overflow-hidden rounded-hero p-5 ${MESH_SHADOW.gold}`}
+        className={`card-grain overflow-hidden rounded-[24px] p-4 ${MESH_SHADOW.gold}`}
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold text-ink">{t.quickStart.title}</h2>
@@ -74,7 +74,7 @@ export default async function GuidePage() {
       </section>
 
       {/* Sections of the app */}
-      <h2 className="mt-8 mb-3 font-display text-lg font-semibold">{t.topicsTitle}</h2>
+      <h2 className="mt-5 mb-3 font-display text-lg font-semibold">{t.topicsTitle}</h2>
       <div className="space-y-3">
         {TOPICS.map(({ key, Icon, tone }) => {
           const topic = t.topics[key];
@@ -83,7 +83,7 @@ export default async function GuidePage() {
               key={key}
               summary={
                 <>
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone}`}>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-[13px] shadow-[inset_0_1px_1px_#fff,0_4px_9px_#33284a12] ${tone}`}>
                     <Icon width={20} height={20} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ export default async function GuidePage() {
       </div>
 
       {/* FAQ */}
-      <h2 className="mt-8 mb-3 font-display text-lg font-semibold">{t.faqTitle}</h2>
+      <h2 className="mt-5 mb-3 font-display text-lg font-semibold">{t.faqTitle}</h2>
       <div className="space-y-3">
         {t.faq.map((item, i) => (
           <Expandable key={i} summary={<span className="flex-1 font-medium text-ink">{item.q}</span>}>
@@ -125,7 +125,7 @@ export default async function GuidePage() {
       {/* Still stuck */}
       <section
         style={{ backgroundImage: MESH.mint }}
-        className={`card-grain mt-8 overflow-hidden rounded-hero p-5 ${MESH_SHADOW.mint}`}
+        className={`card-grain mt-8 overflow-hidden rounded-[24px] p-4 ${MESH_SHADOW.mint}`}
       >
         <div className="flex items-center gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface/80 text-teal-deep shadow-soft">

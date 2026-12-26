@@ -47,12 +47,12 @@ export function CourseDetailTabs({
       </div>
 
       {tab === "overview" && (
-        <div className="mt-5 flex max-h-[min(42rem,calc(100dvh-16rem))] min-h-[18rem] flex-col overflow-hidden rounded-card bg-surface shadow-soft">
+        <div className="mt-5 flex max-h-[min(42rem,calc(100dvh-16rem))] min-h-[18rem] flex-col overflow-hidden rounded-[24px] border border-line bg-surface shadow-[0_8px_24px_#7562aa12]">
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
-            <section>
+            <section className="rounded-[20px] border border-[#e8e3f2] bg-[#fdfbff] p-3.5">
               <h2 className="font-display text-lg font-semibold">{t.detail.about}</h2>
               {description ? (
-                <p className="mt-3 whitespace-pre-wrap text-[15px] leading-8 text-ink-soft" dir="auto">
+                <p className="mt-2 whitespace-pre-wrap text-[14px] leading-8 text-ink-soft" dir="auto">
                   {description}
                 </p>
               ) : (
@@ -60,7 +60,7 @@ export function CourseDetailTabs({
               )}
             </section>
 
-            <section className="mt-7">
+            <section className="mt-4 rounded-[20px] border border-line bg-white p-3.5">
               <h2 className="font-display text-lg font-semibold">{t.detail.resourcesTitle}</h2>
               <ResourcesTab resources={resources} locale={locale} />
             </section>

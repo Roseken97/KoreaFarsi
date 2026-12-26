@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LibraryCard } from "@/components/library/LibraryCard";
@@ -20,22 +21,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LibraryPage() {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/library");
 
-  const [{ m }, entries] = await Promise.all([getMessages(), getMyLibrary()]);
+  const [{ m, locale }, entries] = await Promise.all([getMessages(), getMyLibrary()]);
   const t = m.library;
 
   return (
     <div className="animate-fade-up">
       <PageHeader />
-      <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-sm text-ink-soft">{t.subtitle}</p>
+      <section className="flex items-center justify-between gap-2 rounded-[24px] border border-[#e9e3f2] bg-[linear-gradient(125deg,#f9f4fe,#fff8f9)] px-4 py-3">
+        <div className="min-w-0"><span lang="ko" className="text-xs text-indigo-deep">나의 서재</span><h1 className="mt-1 font-display text-2xl font-bold">{t.title}</h1><p className="mt-1 text-xs text-ink-soft">{locale === "en" ? "My purchased books" : "کتاب‌های خریداری‌شدهٔ من"}</p></div>
+        <Image src="/ui-refresh/library.svg" width={170} height={140} alt="" className="h-[105px] w-auto shrink-0" />
+      </section>
 
       {entries.length === 0 ? (
         <div className="mt-10 flex flex-col items-center text-center">
-          <span className="grid size-24 place-items-center rounded-[28px] bg-[radial-gradient(circle_at_30%_20%,#fff,#e6eafb_70%,#dce4f7)] text-violet shadow-[0_16px_30px_#6577c328,inset_0_2px_3px_#fff]" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="58" height="58" fill="none"><path d="M7 17a5 5 0 0 1 5-5h15l6 7h19a5 5 0 0 1 5 5v25a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6V17Z" fill="#ffffff99" stroke="#9caeec" strokeWidth="2"/><path d="M7 29h50v20a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6V29Z" fill="#bfd0f488" stroke="#9caeec" strokeWidth="2"/></svg>
-          </span>
-          <p className="mt-4 font-medium text-ink">{t.empty}</p>
-          <p className="mt-1 max-w-xs text-sm text-ink-soft">{t.emptyHint}</p>
+          <Image src="/ui-refresh/library-empty.svg" width={170} height={142} alt="" className="h-[144px] w-auto" />
+          <p className="mt-4 font-medium text-ink">{locale === "en" ? t.empty : "کتابخونه هنوز خالیه"}</p>
+          <p className="mt-1 max-w-xs text-sm text-ink-soft">{locale === "en" ? t.emptyHint : "کتاب‌هایی که تهیه می‌کنی، بعد از تأیید خرید اینجا قرار می‌گیرن."}</p>
           <ButtonLink href="/shop/bookstore" variant="secondary" className="mt-6 w-auto! px-8">
             {t.browseCta}
           </ButtonLink>

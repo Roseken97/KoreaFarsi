@@ -24,11 +24,11 @@ export function BottomNav() {
                 prefetch={href === "/planner" ? false : undefined}
                 aria-current={active ? "page" : undefined}
                 className="relative flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
-                style={{ color: active ? approvedNavColors[labelKey] : "#737589" }}
+                style={{ color: "#454752" }}
               >
-                <span className="grid size-6 place-items-center" aria-hidden="true" dangerouslySetInnerHTML={{ __html: approvedNavArt[labelKey] }} />
+                <span className="grid size-6 place-items-center" style={{ color: active ? approvedNavColors[labelKey] : "#454752" }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: approvedNavArt[labelKey] }} />
                 <span className="whitespace-nowrap">{m.nav[labelKey]}</span>
-                <span aria-hidden="true" className={`absolute -bottom-1 h-[3px] w-[13px] rounded-full bg-[#9caeec] ${active ? "" : "invisible"}`} />
+                <span aria-hidden="true" className={`absolute -bottom-1 size-1 rounded-full ${active ? "" : "invisible"}`} style={{ backgroundColor: approvedNavColors[labelKey] }} />
               </Link>
             </li>
           );
