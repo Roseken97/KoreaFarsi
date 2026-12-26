@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DailyPanel } from "@/components/planner/DailyPanel";
@@ -69,17 +70,18 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
   const tab: PlannerTab = !plan ? "profile" : (requestedTab ?? "daily");
   const theme = seasonalTheme();
 
-  const labels = m.planner.tabs;
+  const labels = locale === "fa" ? { profile: "تنظیم برنامه", daily: "روزانه", weekly: "هفتگی", progress: "پیشرفت" } : m.planner.tabs;
 
   return (
     <div className="animate-fade-up max-w-3xl">
       <PageHeader />
-      <div className="mb-4 flex items-center justify-between rounded-hero bg-gradient-to-l from-clay-soft via-violet-soft to-gold-soft p-5 shadow-soft">
-        <div>
-          <h1 className="font-display text-3xl font-black text-ink">برنامه‌ریز</h1>
-          <p className="mt-1 text-sm text-ink-soft">برنامه‌ی مطالعه‌ای متناسب با زمان و هدف واقعی تو</p>
+      <div className="mb-4 flex min-h-32 items-center justify-between overflow-hidden rounded-hero bg-gradient-to-l from-[#f7e4f2] via-[#f2e7fb] to-[#fce9e8] p-4 shadow-soft">
+        <div className="relative z-10 min-w-0 flex-1">
+          <p lang="ko" dir="ltr" className="text-[10px] font-semibold text-violet">학습 계획</p>
+          <h1 className="mt-1 font-display text-xl font-extrabold text-ink">{locale === "en" ? "Planner" : "برنامه‌ریز"}</h1>
+          <p className="mt-1 text-[12px] leading-5 text-ink-soft">{locale === "en" ? "A study plan for your real time and goals" : "برنامه‌ای متناسب با وقت و هدف واقعی تو"}</p>
         </div>
-        <span className="rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-soft">{theme.label}</span>
+        <Image src="/planner/approved-calendar.svg" alt="" width={130} height={105} className="-ms-1 w-[130px] shrink-0" />
       </div>
 
       <PlannerCarousel active={tab} labels={labels}>
