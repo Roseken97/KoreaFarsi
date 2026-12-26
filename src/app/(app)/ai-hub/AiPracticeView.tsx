@@ -143,7 +143,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}
           onFocus={() => point("chat")}
-          className={`relative flex h-[138px] flex-col justify-between overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
+          className={`relative flex h-[156px] flex-col justify-between overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
         >
           <ChatArt className="absolute end-1 top-1 h-12 w-14" />
           <div className="min-w-0 flex-1">
@@ -155,7 +155,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
 
         <Link
           href="/ai-hub/writing"
-          className="relative flex h-[138px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] p-3 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
+          className="relative flex h-[156px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] p-3 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
         >
           <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
           <span className="absolute end-3 top-2 text-3xl" aria-hidden="true">✍️</span>
@@ -174,7 +174,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                 href={`/ai-hub/${key}`}
                 onPointerEnter={() => point(key)}
                 onFocus={() => point(key)}
-                className={`relative flex h-[138px] flex-col overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
+                className={`relative flex h-[156px] flex-col overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
               >
                 <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
                 <ModeArt mode={key} className="absolute end-1 top-0 h-14 w-[70px]" />

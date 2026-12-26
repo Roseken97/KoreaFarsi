@@ -256,8 +256,8 @@ export const fa: Messages = {
     orSignupWith: "یا با این ثبت‌نام کن:",
     login: {
       metaTitle: "ورود",
-      title: "خوش برگشتی!",
-      subtitle: "وارد شو و ادامه‌ش بدیم.",
+      title: "به کوریافارسی خوش اومدی!",
+      subtitle: "برای ادامه یادگیری وارد حساب کاربری‌ات شو.",
       rememberMe: "منو یادت بمونه",
       forgot: "رمزت یادت رفته؟",
       submit: "ورود",

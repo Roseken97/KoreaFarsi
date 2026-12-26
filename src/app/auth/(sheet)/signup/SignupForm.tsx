@@ -159,6 +159,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
         <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
         {formError && <Notice tone="error">{formError}</Notice>}
         <Field
+          className="auth-approved-field"
           label={m.auth.fields.fullName}
           icon={<UserIcon width={18} height={18} />}
           iconTint="bg-gold-soft text-gold-deep"
@@ -168,6 +169,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
           error={fieldErrors.name}
         />
         <Field
+          className="auth-approved-field"
           label={m.auth.fields.email}
           icon={<MailIcon width={18} height={18} />}
           iconTint="bg-sage-soft text-teal-deep"
@@ -180,6 +182,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
           error={fieldErrors.email}
         />
         <Field
+          className="auth-approved-field"
           label={fa ? "شماره تماس (اختیاری)" : "Phone number (optional)"}
           icon={<PhoneGlyph />}
           iconTint="bg-coral-soft text-coral"
@@ -193,6 +196,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
         />
         <BirthDateField tone="pill" fa={fa} label={fa ? "تاریخ تولد" : "Birth date"} optionalLabel={fa ? "اختیاری" : "optional"} value={birth} onChange={setBirth} error={fieldErrors.birth} />
         <Field
+          className="auth-approved-field"
           label={m.auth.fields.password}
           icon={<LockIcon width={18} height={18} />}
           iconTint="bg-indigo-soft text-indigo-deep"

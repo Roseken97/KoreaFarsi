@@ -43,7 +43,7 @@ export function Field({ label, error, ltr, icon, iconTint = "", type = "text", c
           id={id}
           type={isPassword && revealed ? "text" : type}
           dir={ltr && icon ? "ltr" : undefined}
-          placeholder={icon ? label : placeholder}
+          placeholder={icon ? (placeholder ?? label) : placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className={
