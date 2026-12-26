@@ -92,6 +92,7 @@ html {
   height: auto;
   overflow: visible;
   clip: auto;
+  clip-path: none;
   white-space: normal;
   padding-inline: 3px;
   color: #454860;

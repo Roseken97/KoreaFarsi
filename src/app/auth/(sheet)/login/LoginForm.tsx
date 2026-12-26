@@ -81,6 +81,7 @@ export function LoginForm({
           <div className="flex flex-col gap-3">
             <Field
               className="auth-approved-field"
+              showLabel
               label={m.auth.fields.email}
               icon={<MailIcon width={18} height={18} />}
               iconTint="bg-gold-soft text-gold-deep"
@@ -95,6 +96,7 @@ export function LoginForm({
             />
             <Field
               className="auth-approved-field"
+              showLabel
               label={m.auth.fields.password}
               icon={<LockIcon width={18} height={18} />}
               iconTint="bg-indigo-soft text-indigo-deep"

@@ -181,7 +181,6 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                 <p className="mt-12 text-[16px] font-bold text-ink">{c[key][0]}</p>
                 <p dir="auto" className="mt-1 text-[11px] leading-4 text-ink-soft">{c[key][1]}</p>
                 <Arrow className="mt-auto size-6" />
-                <Wave color={th.wave} />
               </Link>
             );
           })}
@@ -215,18 +214,6 @@ function Arrow({ className = "" }: { className?: string }) {
         <path d="m9 5 7 7-7 7" />
       </svg>
     </span>
-  );
-}
-
-/** Soft layered waves along the bottom of a tile. */
-function Wave({ color }: { color: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 200 70" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[70px] w-full">
-      <path d="M0 50 C 50 30, 90 62, 140 38 S 190 20, 200 26 L200 70 L0 70Z" fill={color} opacity=".14" />
-      <path d="M0 58 C 60 40, 110 70, 160 46 S 195 40, 200 42 L200 70 L0 70Z" fill={color} opacity=".12" />
-      <path d="M0 44 C 50 26, 100 58, 150 32 S 192 18, 200 22" fill="none" stroke={color} strokeOpacity=".35" strokeWidth="1" />
-      <path d="M0 52 C 55 36, 105 64, 155 40 S 194 30, 200 32" fill="none" stroke={color} strokeOpacity=".22" strokeWidth="1" />
-    </svg>
   );
 }
 
