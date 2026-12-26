@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import type { BotReaction } from "@/components/ai-hub/bot/engine";
-import { LogoMark } from "@/components/brand/Logo";
 import { AccountIcon, BellIcon, GuideIcon, SparkleIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -44,13 +43,13 @@ const COPY = {
 /** Each card's tint for the dark glass look: gradient fill, border + glow, and the wave/illustration colour. */
 const THEME: Record<ModeKey, { bg: string; ring: string; wave: string }> = {
   chat: {
-    bg: "bg-[linear-gradient(100deg,rgba(236,72,153,.45),rgba(150,45,140,.38)_55%,rgba(60,24,90,.6))]",
-    ring: "border-[#ff8ad8]/45 shadow-[0_0_24px_-6px_rgba(236,72,153,.55),inset_0_1px_0_rgba(255,255,255,.18)]",
+    bg: "bg-[linear-gradient(100deg,#fbe8f3,#f3e6f5)]",
+    ring: "border-[#ead1e7] shadow-[0_10px_24px_#7550aa20]",
     wave: "#ff6fc4",
   },
   grammar: {
-    bg: "bg-[linear-gradient(160deg,rgba(60,110,240,.5),rgba(30,60,160,.4)_55%,rgba(14,26,80,.65))]",
-    ring: "border-[#6f9bff]/45 shadow-[0_0_22px_-8px_rgba(80,130,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
+    bg: "bg-[linear-gradient(160deg,#e9eefe,#f3efff)]",
+    ring: "border-[#dce4f7] shadow-[0_10px_24px_#6577c320]",
     wave: "#5b8cff",
   },
   shadow: {
@@ -59,8 +58,8 @@ const THEME: Record<ModeKey, { bg: string; ring: string; wave: string }> = {
     wave: "#3fd8c4",
   },
   speak: {
-    bg: "bg-[linear-gradient(160deg,rgba(140,80,230,.5),rgba(84,44,160,.42)_55%,rgba(34,18,80,.65))]",
-    ring: "border-[#b48cff]/45 shadow-[0_0_22px_-8px_rgba(150,95,255,.6),inset_0_1px_0_rgba(255,255,255,.16)]",
+    bg: "bg-[linear-gradient(160deg,#f0e9fa,#e6eafb)]",
+    ring: "border-[#e1d5f1] shadow-[0_10px_24px_#7550aa20]",
     wave: "#a67bff",
   },
   listen: {
@@ -85,8 +84,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
 
   return (
     <div className="relative mx-auto w-full max-w-2xl pb-10">
-      {/* Night scene: the sky colour of the picture fills above it; the picture sits behind the robot's feet. */}
-      <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,#000731,#000638_45%,#060a2c)] pb-10">
+      <section className="relative overflow-hidden bg-[radial-gradient(circle_at_50%_30%,#e8e1fb,#f9f6ff_62%,#fff)] pb-10">
         <Image
           src="/ai-hub/seoul-night.webp"
           width={1400}
@@ -95,27 +93,12 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           loading="eager"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute top-[150px] left-1/2 w-[160%] max-w-none -translate-x-1/2 select-none sm:top-[120px] sm:w-[120%]"
-          // Soft edges all round so the picture melts into the page instead of ending on a line.
-          style={{
-            maskImage: "linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent 96%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)",
-            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent 96%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)",
-            maskComposite: "intersect",
-            WebkitMaskComposite: "source-in",
-          }}
+          className="pointer-events-none absolute top-[150px] left-1/2 w-[160%] max-w-none -translate-x-1/2 opacity-25 select-none sm:top-[120px] sm:w-[120%]"
+          style={{ maskImage: "linear-gradient(to bottom, transparent, #000 25%, #000 65%, transparent 98%)" }}
         />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#060a2c]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-white" />
 
         <header className="relative z-10 flex items-center justify-between px-4 pt-5" dir="ltr">
-          <span className="flex items-center gap-2">
-            <LogoMark size={36} />
-            <span className="flex flex-col leading-tight text-white">
-              <span className="text-[15px] font-bold">
-                KoreaFarsi<sup className="text-[8px]">®</sup>
-              </span>
-              <span className="text-[11px] text-white/70">{t.hub.brand}</span>
-            </span>
-          </span>
           <div className="flex items-center gap-2">
             <GlassButton href="/account/help/guide" label={m.guide.helpRow.title}>
               <GuideIcon width={19} height={19} />
@@ -137,11 +120,11 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         </header>
 
         <div className="relative z-10 mt-3 text-center">
-          <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-white" dir="auto">
+          <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-ink" dir="auto">
             {t.hub.title}
-            <SparkleIcon width={16} height={16} className="absolute -top-1.5 -end-5 text-[#ffd2f0]" aria-hidden="true" />
+            <SparkleIcon width={16} height={16} className="absolute -top-1.5 -end-5 text-violet" aria-hidden="true" />
           </h1>
-          <p className="mt-0.5 text-[14px] text-white/80">{t.hub.subtitle}</p>
+          <p className="mt-0.5 text-[14px] text-ink-soft">{t.hub.subtitle}</p>
         </div>
 
         <HubBot
@@ -154,7 +137,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
       </section>
 
       <div className="relative z-10 -mt-4 space-y-3 px-4">
-        <Link href="/ai-hub/plans" className="flex items-center justify-between rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15">
+        <Link href="/ai-hub/plans" className="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink backdrop-blur-md transition hover:bg-violet-soft">
           <span>{en ? "Mini Plus plans" : "پلن‌های مینی پلاس"}</span><span aria-hidden="true">←</span>
         </Link>
         <Link
@@ -165,23 +148,24 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         >
           <Arrow className="size-11" />
           <div className="min-w-0 flex-1">
-            <p className="text-[20px] font-extrabold text-white">{c.chat[0]}</p>
-            <p className="mt-1 text-[13px] text-white/80">{c.chat[1]}</p>
+            <p className="text-[20px] font-extrabold text-ink">{c.chat[0]}</p>
+            <p className="mt-1 text-[13px] text-ink-soft">{c.chat[1]}</p>
           </div>
-          <span aria-hidden="true" className="h-14 w-px shrink-0 bg-white/25" />
+          <span aria-hidden="true" className="h-14 w-px shrink-0 bg-violet/20" />
           <ChatArt className="h-[84px] w-[104px] shrink-0" />
         </Link>
 
         <Link
           href="/ai-hub/writing"
-          className="relative flex h-[84px] items-center gap-3 overflow-hidden rounded-[24px] border border-[#ffc0d9]/45 bg-[linear-gradient(100deg,rgba(239,120,170,.45),rgba(108,45,120,.5))] px-4 shadow-[0_0_22px_-8px_rgba(255,120,190,.5)] backdrop-blur-md transition active:scale-[.98]"
+          className="relative flex h-[84px] items-center gap-3 overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] px-4 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
         >
           <Arrow className="size-10" />
           <div className="min-w-0 flex-1">
-            <p className="text-[19px] font-extrabold text-white">{c.writing[0]}</p>
-            <p className="mt-1 text-[12px] text-white/80">{c.writing[1]}</p>
+            <p className="text-[19px] font-extrabold text-ink">{c.writing[0]}</p>
+            <p className="mt-1 text-[12px] text-ink-soft">{c.writing[1]}</p>
           </div>
-          <span className="text-3xl text-white/80" aria-hidden="true">✍️</span>
+          <span className="rounded-full bg-white px-2 py-1 text-[10px] font-bold text-violet-deep">PRO</span>
+          <span className="text-3xl text-ink-soft" aria-hidden="true">✍️</span>
         </Link>
 
         <div className="grid grid-cols-2 gap-3">
@@ -197,10 +181,10 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
               >
                 {/* Physical layout like the design: title on the left, the object on the right. */}
                 <div dir="ltr" className="flex items-start justify-between gap-1">
-                  <p className="pt-2 text-[18px] font-extrabold text-white">{c[key][0]}</p>
+                  <p className="pt-2 text-[18px] font-extrabold text-ink">{c[key][0]} <span className="rounded-full bg-white px-2 py-1 align-middle text-[10px] font-bold text-violet-deep">PRO</span></p>
                   <ModeArt mode={key} className="-me-1 -mt-1 h-[64px] w-[84px] shrink-0" />
                 </div>
-                <p dir="auto" className="mt-1 text-left text-[12px] leading-5 text-white/80">{c[key][1]}</p>
+                <p dir="auto" className="mt-1 text-left text-[12px] leading-5 text-ink-soft">{c[key][1]}</p>
                 <div dir="ltr" className="relative z-10 mt-auto">
                   <Arrow className="size-9" />
                 </div>
@@ -220,7 +204,7 @@ function GlassButton({ href, label, children }: { href: "/account/help/guide" | 
     <Link
       href={href}
       aria-label={label}
-      className="relative grid size-10 place-items-center rounded-[13px] border border-white/12 bg-[linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.15)] backdrop-blur-md transition hover:bg-white/15"
+      className="relative grid size-10 place-items-center rounded-[13px] border border-line bg-white text-ink shadow-soft backdrop-blur-md transition hover:bg-violet-soft"
     >
       {children}
     </Link>
@@ -230,7 +214,7 @@ function GlassButton({ href, label, children }: { href: "/account/help/guide" | 
 /** Round frosted button with a ">" chevron, as in the design. */
 function Arrow({ className = "" }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full border border-white/20 bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.2)] ${className}`}>
+    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full border border-line bg-white text-ink shadow-soft ${className}`}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="m9 5 7 7-7 7" />
       </svg>
