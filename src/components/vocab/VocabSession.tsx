@@ -147,16 +147,14 @@ function Flash({ w, starred, onStar, onPrev, onNext }: { w: ReviewWord; starred:
               <I.star size={26} filled={starred} />
             </button>
           </div>
-          <div className="flex items-center gap-3" dir="ltr">
-            <p lang="ko" className={`font-display text-[52px] leading-none font-black ${INK}`}>{w.ko}</p>
-            <Say text={w.ko} />
+          <div className="flex w-full items-center justify-between gap-3">
+            <p className={`min-w-0 flex-1 text-[14px] ${SOFT}`} dir="ltr">{c.pronunciation ?? ""}{c.romanization ? ` · ${c.romanization}` : ""}</p>
+            <div className="flex shrink-0 items-center gap-2" dir="ltr"><p lang="ko" className={`font-display text-[clamp(34px,10vw,52px)] leading-none font-black ${INK}`}>{w.ko}</p><Say text={w.ko} /></div>
           </div>
-          {c.pronunciation && <p className={`text-[15px] ${SOFT}`} dir="ltr">{c.pronunciation}{c.romanization ? ` · ${c.romanization}` : ""}</p>}
           <WordPicture src={c.image_url} className="aspect-[16/9] w-full" />
           {back ? (
-            <div className="flex w-full flex-col items-center gap-2 text-center">
-              <p className={`text-[19px] font-bold ${INK}`}>{c.fa}</p>
-              {c.pos && <p className={`text-[13px] ${SOFT}`}>{c.pos}</p>}
+            <div className="flex w-full flex-col gap-2">
+              <div className="flex items-start justify-between gap-2"><p className={`text-[19px] font-bold ${INK}`}>{c.fa}</p>{c.pos && <p className={`text-[13px] ${SOFT}`} dir="auto">{c.pos}</p>}</div>
               {c.forms.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-2">
                   {c.forms.map((f, i) => <span key={i} className="rounded-full bg-[#f3f0ff] px-3 py-1 text-[13px]"><span className={SOFT}>{f.label}: </span><b lang="ko">{f.ko}</b></span>)}

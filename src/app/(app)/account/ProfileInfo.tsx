@@ -41,7 +41,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
       <Cell icon={<MailIcon width={19} height={19} />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
         <FitLine text={email || "—"} max={13} className="font-semibold" />
       </Cell>
-      <Cell icon={<KeyGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
+      <Cell icon={<IdCardGlyph />} label={fa ? "شناسه کاربری" : "User ID"} copy={{ done: copied === "id", run: () => copy("id", userId), label: fa ? "کپی شناسه" : "Copy user ID" }}>
         <FitLine text={userId} max={12} className="font-semibold" />
       </Cell>
     </section>
@@ -82,11 +82,12 @@ function PhoneGlyph() {
     </svg>
   );
 }
-function KeyGlyph() {
+function IdCardGlyph() {
   return (
     <svg {...svg}>
-      <circle cx="8" cy="15" r="3.8" />
-      <path d="m10.8 12.3 8.2-8.2M16.5 6.6l2.5 2.5M14 9.1l2 2" />
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <circle cx="8" cy="11" r="2" />
+      <path d="M5.2 16c.4-1.6 1.4-2.4 2.8-2.4s2.4.8 2.8 2.4M14 10h4.5M14 13h4.5M14 16h3" />
     </svg>
   );
 }
