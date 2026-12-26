@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { HubBot } from "@/components/ai-hub/bot/HubBot";
 import type { BotReaction } from "@/components/ai-hub/bot/engine";
-import { AccountIcon, BellIcon, GuideIcon, SparkleIcon } from "@/components/icons";
+import { BellIcon, GuideIcon, PencilIcon, RobotIcon, SparkleIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n/client";
 
 type ModeKey = "chat" | "grammar" | "shadow" | "speak" | "listen";
@@ -108,7 +108,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
               {unread && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#ff5fb8] shadow-[0_0_6px_#ff5fb8]" />}
             </GlassButton>
             <GlassButton href="/ai-hub/profile" label={c.nav.profile}>
-              <AccountIcon width={19} height={19} />
+              <RobotIcon width={19} height={19} />
             </GlassButton>
             {/* No tab bar in the AI section: this is the way back to the app's home. */}
             <GlassButton href="/home" label={en ? "Back" : "بازگشت"}>
@@ -158,7 +158,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           className="relative flex h-[156px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] p-3 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
         >
           <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
-          <span className="absolute end-3 top-2 text-3xl" aria-hidden="true">✍️</span>
+          <span className="absolute end-3 top-2 grid size-11 rotate-[-8deg] place-items-center rounded-2xl bg-gradient-to-br from-white to-[#e9bee3] text-[#ad527e] shadow-[0_8px_15px_#ad527e35]" aria-hidden="true"><PencilIcon width={25} height={25} /></span>
           <div className="min-w-0 flex-1">
             <p className="mt-12 text-[16px] font-bold text-ink">{c.writing[0]}</p>
             <p className="mt-1 text-[11px] leading-4 text-ink-soft">{c.writing[1]}</p>
@@ -185,9 +185,6 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
             );
           })}
         </div>
-        <Link href="/ai-hub/plans" className="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:bg-violet-soft">
-          <span>{en ? "Assistant plans" : "پلن‌های دستیار"}</span><span aria-hidden="true">←</span>
-        </Link>
       </div>
 
     </div>

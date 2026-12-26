@@ -1240,7 +1240,7 @@ export const en = {
     title: "Chat with KoreaFarsi",
     subtitle: "Answers from KoreaFarsi's own sources",
     welcome:
-      "Hi! I’m Mini, KoreaFarsi’s dedicated assistant. How can I help?",
+      "Hi! I’m KoreaFarsi’s dedicated assistant. How can I help?",
     suggestionsLabel: "Try asking",
     suggestions: [
       "What is KoreaFarsi?",
