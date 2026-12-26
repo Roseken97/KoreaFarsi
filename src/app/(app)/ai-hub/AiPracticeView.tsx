@@ -84,7 +84,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
 
   return (
     <div className="relative mx-auto w-full max-w-2xl pb-10">
-      <section className="relative overflow-hidden bg-[radial-gradient(circle_at_50%_30%,#e8e1fb,#f9f6ff_62%,#fff)] pb-10">
+      <section className="relative overflow-hidden bg-[radial-gradient(circle_at_50%_30%,#e8e1fb,#f9f6ff_62%,#fff)] pb-3">
         <Image
           src="/ai-hub/seoul-night.webp"
           width={1400}
@@ -120,7 +120,7 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
         </header>
 
         <div className="relative z-10 mt-3 text-center">
-          <h1 className="relative inline-block font-display text-[34px] font-black tracking-tight text-ink" dir="auto">
+          <h1 className="relative inline-block font-display text-[30px] font-bold tracking-tight text-ink" dir="auto">
             {t.hub.title}
             <SparkleIcon width={16} height={16} className="absolute -top-1.5 -end-5 text-violet" aria-hidden="true" />
           </h1>
@@ -132,43 +132,40 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
           layout="top"
           say={cue ? t.bot.modes[cue.key as keyof typeof t.bot.modes] : null}
           reaction={cue ? { move: MODE_MOVES[cue.key], id: cue.id } : null}
-          className="relative mx-auto h-[clamp(300px,42dvh,390px)] w-full max-w-[440px]"
+          className="relative mx-auto h-[clamp(270px,36dvh,320px)] w-full max-w-[440px]"
         />
       </section>
 
-      <div className="relative z-10 -mt-4 space-y-3 px-4">
-        <Link href="/ai-hub/plans" className="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink backdrop-blur-md transition hover:bg-violet-soft">
-          <span>{en ? "Mini Plus plans" : "پلن‌های مینی پلاس"}</span><span aria-hidden="true">←</span>
-        </Link>
+      <div className="relative z-10 space-y-3 px-4">
+        <h2 className="text-right text-lg font-bold text-ink">{en ? "Practice with your assistant" : "با دستیار تمرین کن"}</h2>
+        <div className="grid grid-cols-2 gap-3">
         <Link
           href="/ai-hub/chat"
           onPointerEnter={() => point("chat")}
           onFocus={() => point("chat")}
-          className={`relative flex h-[108px] items-center gap-3 overflow-hidden rounded-[26px] border px-4 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
+          className={`relative flex h-[138px] flex-col justify-between overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.98] ${THEME.chat.bg} ${THEME.chat.ring}`}
         >
-          <Arrow className="size-11" />
+          <ChatArt className="absolute end-1 top-1 h-12 w-14" />
           <div className="min-w-0 flex-1">
-            <p className="text-[20px] font-extrabold text-ink">{c.chat[0]}</p>
-            <p className="mt-1 text-[13px] text-ink-soft">{c.chat[1]}</p>
+            <p className="mt-12 text-[16px] font-bold text-ink">{c.chat[0]}</p>
+            <p className="mt-1 text-[11px] leading-4 text-ink-soft">{c.chat[1]}</p>
           </div>
-          <span aria-hidden="true" className="h-14 w-px shrink-0 bg-violet/20" />
-          <ChatArt className="h-[84px] w-[104px] shrink-0" />
+          <Arrow className="size-6" />
         </Link>
 
         <Link
           href="/ai-hub/writing"
-          className="relative flex h-[84px] items-center gap-3 overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] px-4 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
+          className="relative flex h-[138px] flex-col justify-between overflow-hidden rounded-[24px] border border-[#e8d2e8] bg-[linear-gradient(100deg,#fce7f1,#f3e8fb)] p-3 shadow-[0_10px_24px_#7550aa20] backdrop-blur-md transition active:scale-[.98]"
         >
-          <Arrow className="size-10" />
+          <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
+          <span className="absolute end-3 top-2 text-3xl" aria-hidden="true">✍️</span>
           <div className="min-w-0 flex-1">
-            <p className="text-[19px] font-extrabold text-ink">{c.writing[0]}</p>
-            <p className="mt-1 text-[12px] text-ink-soft">{c.writing[1]}</p>
+            <p className="mt-12 text-[16px] font-bold text-ink">{c.writing[0]}</p>
+            <p className="mt-1 text-[11px] leading-4 text-ink-soft">{c.writing[1]}</p>
           </div>
-          <span className="rounded-full bg-white px-2 py-1 text-[10px] font-bold text-violet-deep">PRO</span>
-          <span className="text-3xl text-ink-soft" aria-hidden="true">✍️</span>
+          <Arrow className="size-6" />
         </Link>
 
-        <div className="grid grid-cols-2 gap-3">
           {(["grammar", "speak"] as const).map((key) => {
             const th = THEME[key];
             return (
@@ -177,22 +174,21 @@ export function AiPracticeView({ unread = false }: { unread?: boolean }) {
                 href={`/ai-hub/${key}`}
                 onPointerEnter={() => point(key)}
                 onFocus={() => point(key)}
-                className={`relative flex h-[178px] flex-col overflow-hidden rounded-[24px] border p-3.5 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
+                className={`relative flex h-[138px] flex-col overflow-hidden rounded-[24px] border p-3 backdrop-blur-md transition active:scale-[.97] ${th.bg} ${th.ring}`}
               >
-                {/* Physical layout like the design: title on the left, the object on the right. */}
-                <div dir="ltr" className="flex items-start justify-between gap-1">
-                  <p className="pt-2 text-[18px] font-extrabold text-ink">{c[key][0]} <span className="rounded-full bg-white px-2 py-1 align-middle text-[10px] font-bold text-violet-deep">PRO</span></p>
-                  <ModeArt mode={key} className="-me-1 -mt-1 h-[64px] w-[84px] shrink-0" />
-                </div>
-                <p dir="auto" className="mt-1 text-left text-[12px] leading-5 text-ink-soft">{c[key][1]}</p>
-                <div dir="ltr" className="relative z-10 mt-auto">
-                  <Arrow className="size-9" />
-                </div>
+                <span className="absolute start-3 top-3 rounded-full bg-[#fff4d9] px-2 py-1 text-[10px] font-bold text-gold-deep">✦ PRO</span>
+                <ModeArt mode={key} className="absolute end-1 top-0 h-14 w-[70px]" />
+                <p className="mt-12 text-[16px] font-bold text-ink">{c[key][0]}</p>
+                <p dir="auto" className="mt-1 text-[11px] leading-4 text-ink-soft">{c[key][1]}</p>
+                <Arrow className="mt-auto size-6" />
                 <Wave color={th.wave} />
               </Link>
             );
           })}
         </div>
+        <Link href="/ai-hub/plans" className="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:bg-violet-soft">
+          <span>{en ? "Assistant plans" : "پلن‌های دستیار"}</span><span aria-hidden="true">←</span>
+        </Link>
       </div>
 
     </div>
