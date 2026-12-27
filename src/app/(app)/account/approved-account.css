@@ -188,3 +188,10 @@
 .kf-account .detail-value>span:first-child{min-width:0;flex:1}
 .kf-account .kf-info-copy{display:grid;place-items:center;flex:none;width:15px;height:15px;color:#87788f}
 .kf-account[dir=ltr] .chev svg,[dir=ltr] .kf-account .chev svg{transform:scaleX(-1)}
+
+/* Profile stats: keep the three tiles white; only their glyphs carry color. */
+.kf-account .profile-pane .stats>div,
+.kf-account .profile-pane .stats>div:nth-child(n){background:#fff!important;}
+.kf-account .profile-pane .stats>div:nth-child(1) .leading{color:#2a9c82!important;}
+.kf-account .profile-pane .stats>div:nth-child(2) .leading{color:#c84b60!important;}
+.kf-account .profile-pane .stats>div:nth-child(3) .leading{color:#e85a5a!important;}
