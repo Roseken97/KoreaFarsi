@@ -11,7 +11,7 @@ begin
     raise exception 'A replaced licence cannot be restored';
   end if;
   if old.status = 'burned' and new.status <> 'burned' then
-    if new.status <> 'replaced' or current_setting('app.manual_licence_reissue', true) <> 'on' then
+    if new.status <> 'replaced' or current_setting('app.manual_licence_reissue', true) is distinct from 'on' then
       raise exception 'A burned licence cannot be restored';
     end if;
   end if;
