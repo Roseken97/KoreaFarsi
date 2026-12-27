@@ -5,7 +5,7 @@
  */
 export function AuthBackdrop() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-white" aria-hidden="true">
+    <div data-kf-old-auth-backdrop className="pointer-events-none absolute inset-0 overflow-hidden bg-white" aria-hidden="true">
       <span className="absolute -end-24 -top-24 size-72 rounded-full bg-[#d1b6e7] opacity-45 blur-3xl" />
       <span className="absolute -start-28 top-1/3 size-64 rounded-full bg-[#cbf2e8] opacity-50 blur-3xl" />
       <span className="absolute -bottom-24 -start-16 size-80 rounded-full bg-[#f5d6de] opacity-60 blur-3xl" />

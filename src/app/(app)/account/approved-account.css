@@ -1,0 +1,197 @@
+/* Exact approved reference CSS, scoped to this page. */
+.kf-account .avatar{background:linear-gradient(145deg,#fff4ef,#f5cbdc);border:2px solid #fff;box-shadow:0 3px 10px #d595b32b;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;flex:none}
+.kf-account .avatar svg{width:22px;height:22px;stroke:#8f5b78}
+@media(max-width:370px){
+.kf-account .avatar{width:39px;height:39px}
+}
+.kf-account .section-content{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
+.kf-account .pane{padding:13px 14px;background:#fff;border:1px solid #eae7ef;border-radius:21px;box-shadow:0 5px 17px #3031550a;min-width:0}
+.kf-account .pane h2,.kf-account .pane h3{font-size:16px;margin:0 0 7px;font-weight:800}
+.kf-account .pane h4{font-size:14px;margin:0 0 5px}
+.kf-account .pane p{margin:4px 0;font-size:12px;line-height:1.7}
+.kf-account .quiet{color:var(--soft);font-size:12px;font-weight:500;line-height:1.65}
+.kf-account .row{display:flex;align-items:center;gap:10px;min-width:0;text-align:start}
+.kf-account .row-copy{flex:1;min-width:0;display:block}
+.kf-account .row-copy strong,.kf-account .row strong{font-size:13px;line-height:1.5;display:block;font-weight:800}
+.kf-account .row-copy small,.kf-account .row small{font-size:11px;display:block;margin-top:2px;line-height:1.55}
+.kf-account .leading{width:37px;height:37px;background:var(--tint);color:var(--accent);border-radius:12px;display:grid;place-items:center;flex:none}
+.kf-account .leading svg{width:20px;height:20px;display:block;stroke:currentColor}
+.kf-account .chev{width:18px;height:18px;flex:none;color:#aaa7b7;display:grid;place-items:center}
+.kf-account .chev svg{width:15px;height:15px}
+.kf-account .list-row{width:100%;padding:11px 2px;background:none;border:0;text-align:start;min-height:58px}
+.kf-account .list-row+.list-row{border-top:1px solid #efedf3}
+.kf-account .list-row .row-copy small:empty{display:none}
+.kf-account .list-group{padding:4px 12px}
+.kf-account .list-row .leading{width:36px;height:36px}
+.kf-account .list-row .leading svg{width:19px;height:19px}
+.kf-account .action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;border-radius:15px;padding:9px 16px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 85%,#fff),var(--accent));color:#fff;font-size:13px;font-weight:750;border:1px solid color-mix(in srgb,var(--accent) 90%,white);box-shadow:0 5px 13px color-mix(in srgb,var(--accent) 23%,transparent);text-align:center;white-space:nowrap;text-decoration:none;cursor:pointer}
+.kf-account .action svg{width:17px;height:17px;flex:none}
+.kf-account .action.small-action{min-height:34px;padding:6px 10px;font-size:11px;border-radius:12px}
+.kf-account .action.small-action svg{width:14px;height:14px}
+.kf-account .action:active{transform:scale(.98)}
+.kf-account .action[disabled]{opacity:.6;cursor:default}
+.kf-account .profile-pane{padding:14px 12px;border-radius:22px}
+.kf-account .account-avatar{width:52px;height:52px;background:linear-gradient(145deg,#f5e9fc,#d8c3ea);color:#7550aa;box-shadow:none}
+.kf-account .account-avatar svg{stroke:currentColor;width:25px;height:25px}
+.kf-account .profile-pane .action{font-size:10px}
+.kf-account .profile-pane .row-copy strong{font-size:15px}
+.kf-account .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;padding-top:11px;border-top:1px solid #efedf4;text-align:center}
+.kf-account .stats>div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.kf-account .stats>div+div{border-inline-start:1px solid #efedf4}
+.kf-account .stats .leading{width:33px;height:33px;border-radius:11px}
+.kf-account .stats .leading svg{width:18px;height:18px}
+.kf-account .stats strong{font-size:18px;line-height:1.3}
+.kf-account .stats small{font-size:11px}
+.kf-account .account-details{padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
+.kf-account .account-details>div{padding:11px}
+.kf-account .account-details>div:nth-child(even){border-inline-start:1px solid #efedf4}
+.kf-account .account-details>div:nth-child(n+3){border-top:1px solid #efedf4}
+.kf-account .detail-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650}
+.kf-account .detail-head .leading{width:26px;height:26px;border-radius:9px}
+.kf-account .detail-head .leading svg{width:15px;height:15px}
+.kf-account .detail-value{font-size:12px;color:var(--soft);margin-top:5px;text-align:end}
+.kf-account .linklike{background:none;padding:0;color:var(--accent);font-size:12px;font-weight:750}
+.kf-account .progress-banner{border:1px solid #e2d5f4;border-radius:16px;background:linear-gradient(115deg,#f6effe,#e9dcfa);color:#63429a;min-height:56px;padding:9px 12px;text-align:start}
+@media(max-width:370px){
+.kf-account .section-content{gap:12px}
+.kf-account .pane{border-radius:18px;padding:11px}
+.kf-account .leading{width:33px;height:33px}
+.kf-account .row{gap:8px}
+.kf-account .row-copy strong,.kf-account .row strong{font-size:12px}
+.kf-account .row-copy small,.kf-account .row small{font-size:10px}
+.kf-account .account-details{padding:0}
+.kf-account .account-details>div{padding:9px}
+.kf-account .detail-head{font-size:10px}
+.kf-account .profile-pane .row-copy strong{font-size:13px}
+.kf-account .profile-pane .action{font-size:10px;padding:5px 7px}
+}
+.kf-account .section-content{gap:13px}
+.kf-account .acc-demo{font-size:10px;color:#a08da4;text-align:center;margin-top:-3px}
+.kf-account .acc-raised{border:1px solid #ebdfef;background:white;border-radius:22px;box-shadow:0 2px 1px #b49bcc17,0 6px 15px #ae8dc322,0 0 12px #e6d9f43b,inset 0 1px 0 white}
+.kf-account .profile-pane{background:radial-gradient(ellipse at 98% 0%,#f2e7fb 0,transparent 37%),white;padding:15px 13px 12px}
+.kf-account .account-avatar{width:53px;height:53px;border:2px solid #fff;background:linear-gradient(140deg,#fbf3ff,#e1cdf6);box-shadow:0 2px 7px #b79bdc55,0 0 0 1px #e0cdef}
+.kf-account .profile-pane .row-copy strong{font-size:14px;font-weight:800}
+.kf-account .profile-pane .row-copy small{font-size:10px}
+.kf-account .profile-pane .small-action{background:linear-gradient(135deg,#d2b2ee,#ae8bd6);color:#fff;border:1px solid #c9a7e7;border-radius:18px;padding:7px 9px;white-space:nowrap;box-shadow:0 3px 6px #aa86d635;font-size:10px;display:flex;align-items:center;gap:4px}
+.kf-account .stats{gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid #eee4ef}
+.kf-account .stats>div{border:1px solid #eae3f0;border-radius:15px;padding:6px 3px 7px;background:white;box-shadow:0 2px 5px #ad94c21c;display:flex;flex-direction:column;align-items:center;gap:0}
+.kf-account .stats>div:nth-child(1){border-color:#d7eee4;background:radial-gradient(ellipse at 50% 8%,#e6f7ee,transparent 52%),white}
+.kf-account .stats>div:nth-child(2){border-color:#f0dcea;background:radial-gradient(ellipse at 50% 8%,#fce9f2,transparent 52%),white}
+.kf-account .stats>div:nth-child(3){border-color:#f1e0cf;background:radial-gradient(ellipse at 50% 8%,#fff0df,transparent 52%),white}
+.kf-account .stats .leading{width:38px;height:34px;background:none!important;box-shadow:none;padding:0}
+.kf-account .stats .leading svg{width:36px;height:36px;overflow:visible}
+.kf-account .stats .quiet{font-size:10px;font-weight:650;color:#82748c}
+.kf-account .stats strong{font-size:16px;line-height:1.2;color:#52435c}
+.kf-account .account-details{padding:0;overflow:hidden}
+.kf-account .account-details>div{min-height:74px;padding:11px 12px}
+.kf-account .account-details .detail-head{font-size:11px;gap:5px;font-weight:650;color:#54495e}
+.kf-account .detail-head .leading{width:29px;height:29px;background:none!important;box-shadow:none}
+.kf-account .detail-head .leading svg{width:27px;height:27px;overflow:visible}
+.kf-account .detail-value .linklike{color:#9873c0;font-size:11px;font-weight:650}
+.kf-account .progress-banner{border:1px solid #e2d0eb;background:linear-gradient(125deg,#fff,#f5eafa);border-radius:20px;color:#8e66ac;padding:8px 11px;box-shadow:0 3px 8px #b399cc25}
+.kf-account .progress-banner .row-copy strong{font-size:11px;color:#80599f;font-weight:700}
+.kf-account .progress-banner .leading{width:32px;height:32px;border-radius:12px;background:white!important}
+.kf-account .list-group{padding:5px 9px;overflow:visible;border-radius:21px}
+.kf-account .list-row{gap:11px;padding:9px 5px;min-height:55px;position:relative;background:transparent;border-bottom:1px solid #f0e9f1;border-radius:0;box-shadow:none}
+.kf-account .list-row:last-child{border-bottom:0}
+.kf-account .list-row .leading{flex-basis:40px;width:40px;height:40px;border-radius:14px;background:radial-gradient(ellipse at 50% 60%,var(--row-light),#fff 77%)!important;box-shadow:none;display:grid;place-items:center}
+.kf-account .list-row .leading svg{width:37px;height:37px;overflow:visible}
+.kf-account .list-row .row-copy strong{font-size:12px;font-weight:750;color:#4f435b}
+.kf-account .list-row .row-copy .quiet{font-size:10px;line-height:1.55;color:#998a9f}
+.kf-account .list-row .chev{color:#b4a1bf;background:none}
+.kf-account .list-row[data-to="signout"] .row-copy strong{color:#b96b80}
+@media(max-width:370px){
+.kf-account .profile-pane{padding:12px 9px}
+.kf-account .account-avatar{width:43px;height:43px}
+.kf-account .profile-pane .row-copy strong{font-size:12px}
+.kf-account .profile-pane .small-action{padding:6px 7px}
+.kf-account .account-details>div{padding:8px 9px}
+.kf-account .list-row{gap:8px}
+}
+.kf-account .acc-demo{font-size:10px;color:#aca2b2;text-align:center;margin:0 0 0}
+.kf-account .acc-raised{border:1px solid #eeebf1;border-radius:22px;background:#fff;box-shadow:0 4px 12px #9b8aa21c,0 1px 2px #ad9eb211}
+.kf-account .profile-pane{background:#fff;padding:13px 15px 11px}
+.kf-account .account-avatar{width:54px;height:54px;background:#f8f6fb;border:3px solid white;box-shadow:0 0 0 1px #e4d9ef;color:#9c85b7}
+.kf-account .profile-pane .row-copy strong{font-size:15px;color:#3c3246;font-weight:800}
+.kf-account .profile-pane .small-action{background:#f4edf9;color:#8f6bb0;border:1px solid #e6d9ef;box-shadow:0 2px 6px #b6a0cf20;font-weight:650}
+.kf-account .stats{gap:0;padding-top:10px;margin-top:12px;border-top:1px solid #eeebf1}
+.kf-account .stats>div,.kf-account .stats>div:nth-child(n){border:0;background:#fff;border-radius:0;padding:0 4px;box-shadow:none}
+.kf-account .stats>div+div{border-inline-start:1px solid #eeebf1}
+.kf-account .stats .leading{width:29px;height:29px;background:none!important;box-shadow:none}
+.kf-account .stats .leading svg{width:27px;height:27px;stroke:none}
+.kf-account .stats .quiet{font-size:11px;color:#777082;font-weight:550}
+.kf-account .stats strong{font-size:16px;line-height:1.55;color:#473d50}
+.kf-account .account-details>div{min-height:67px;padding:10px 12px}
+.kf-account .account-details .detail-head{font-size:11px;font-weight:600;color:#4e4656}
+.kf-account .detail-head .leading{width:28px;height:28px}
+.kf-account .detail-head .leading svg{width:27px;height:27px;stroke:none}
+.kf-account .progress-banner{background:white;border:1px solid #e8dfef;box-shadow:0 3px 8px #b29bc314;color:#8d6eac;border-radius:18px;padding:7px 10px}
+.kf-account .progress-banner .row-copy strong{color:#81708e;font-weight:600;font-size:11px}
+.kf-account .progress-banner .leading{width:30px;height:30px;background:none!important}
+.kf-account .progress-banner .leading svg{width:30px;height:30px}
+.kf-account .list-group{padding:3px 10px;border-radius:18px}
+.kf-account .list-row{gap:10px;min-height:54px;padding:8px 4px;border-bottom:1px solid #eeebf1;}
+.kf-account .list-row:last-child{border-bottom:0}
+.kf-account .list-row .leading{width:36px;height:36px;flex-basis:36px;border-radius:10px;background:none!important;box-shadow:none}
+.kf-account .list-row .leading svg{width:35px;height:35px;overflow:visible;stroke:none}
+.kf-account .list-row .row-copy strong{color:#4a4353;font-size:12px;font-weight:650}
+.kf-account .list-row .row-copy .quiet{color:#8e8798;font-size:10px;font-weight:500}
+.kf-account .list-row[data-to="signout"] .row-copy strong{color:#ae7890}
+.kf-account .list-row .chev{color:#b5a8bf}
+@media(max-width:370px){
+.kf-account .profile-pane{padding:11px 9px}
+.kf-account .account-avatar{width:44px;height:44px}
+.kf-account .profile-pane .row-copy strong{font-size:12px}
+.kf-account .detail-head .leading{width:25px;height:25px}
+}
+.kf-account .account-details{border-radius:20px;box-shadow:0 4px 12px #9b8aa216,0 1px 2px #ad9eb211}
+.kf-account .account-details>div{
+  min-height:59px;padding:8px 11px;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:20px 17px;
+  column-gap:7px;row-gap:2px;align-content:center;align-items:center;
+}
+.kf-account .account-details .detail-head{display:contents}
+.kf-account .account-details .detail-head .leading{grid-column:1;grid-row:1/3;align-self:center;width:30px;height:30px}
+.kf-account .account-details .detail-head .leading svg{width:29px;height:29px}
+.kf-account .account-details .detail-head>span:not(.leading){grid-column:2;grid-row:1;min-width:0;font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#54495e;line-height:20px}
+.kf-account .account-details .detail-value{grid-column:2;grid-row:2;margin:0;text-align:start;min-width:0;font-size:11px;color:#87788f;line-height:17px}
+.kf-account .detail-value .linklike{font-size:10px;font-weight:650;line-height:17px}
+.kf-account .acc-group-label{font-size:11px;color:#9a8da4;line-height:1.55;font-weight:650;margin:1px 5px -5px}
+.kf-account .list-group{padding:3px 9px;border-radius:18px}
+.kf-account .list-row{gap:9px;min-height:51px;padding:7px 4px}
+.kf-account .list-row[data-to="signout"]{border-top:1px solid #f1e8ed}
+@media(max-width:370px){
+.kf-account .account-details>div{grid-template-columns:26px minmax(0,1fr);padding:7px 8px;column-gap:5px;min-height:54px}
+.kf-account .detail-head .leading svg{width:25px;height:25px}
+}
+.kf-account .acc-role-demo{display:flex;align-items:center;justify-content:space-between;font-size:10px;padding:0 3px;color:#a49aaa}
+.kf-account .acc-role-toggle{display:flex;gap:3px;padding:3px;background:#f7f3fa;border:1px solid #eae2ef;border-radius:20px}
+.kf-account .acc-role-toggle button{padding:4px 12px;font-size:10px;font-weight:650;line-height:1.55;border:0;border-radius:14px;background:none;color:#9e8ca9}
+.kf-account .acc-role-toggle button[aria-pressed=true]{background:white;color:#9873c0;box-shadow:0 2px 6px #b69ccb25}
+.kf-account .profile-pane .small-action{background:linear-gradient(135deg,#7c4dff,#5b2fd6);color:#fff;border:0;box-shadow:0 4px 9px #5b2fd630}
+.kf-account .account-avatar{border:3px solid white;box-shadow:0 0 0 1.5px #4c5fb533;background:#f8f8fc;color:#4c5fb5}
+.kf-account .stats>div:nth-child(1) .leading{color:#2a9c82}
+.kf-account .stats>div:nth-child(2) .leading{color:#c84b60}
+.kf-account .stats>div:nth-child(3) .leading{color:#e85a5a}
+.kf-account .acc-admin-wrap{display:flex;flex-direction:column;gap:8px}
+.kf-account .acc-admin-wrap[hidden]{display:none}
+.kf-account .acc-admin-wrap .list-group{border-color:#e5e0f3;box-shadow:0 4px 12px #9f8ac725}
+.kf-account .acc-admin-wrap .acc-group-label{margin-bottom:0;color:#8976a5}
+.kf-account .progress-banner{min-height:35px;height:35px;padding:3px 9px;border-radius:14px;border:1px solid #f0dfc4;background:linear-gradient(105deg,#fffcf6,#fff2df);box-shadow:0 2px 5px #c99a3e18}
+.kf-account .progress-banner .row-copy strong{font-size:10px;color:#b4864a;font-weight:650;line-height:1.55}
+.kf-account .progress-banner .leading{width:24px;height:24px;background:none!important}
+.kf-account .progress-banner .leading svg{width:24px;height:24px}
+.kf-account .progress-banner .chev{color:#c1a17a}.kf-account{--ink:#1e2340;--soft:#5d6077;--muted:#787b90;--line:#e8e6ef;--accent:#7550aa;--tint:#eee3f9;color:var(--ink)}
+.kf-account a{text-decoration:none}
+.kf-account .kf-inline-icon{display:inline-flex}
+.kf-account .kf-inline-icon svg{width:13px;height:13px}
+.kf-account .detail-value{position:relative;display:flex;align-items:center;gap:3px}
+.kf-account .detail-value>span:first-child{min-width:0;flex:1}
+.kf-account .kf-info-copy{display:grid;place-items:center;flex:none;width:15px;height:15px;color:#87788f}
+.kf-account[dir=ltr] .chev svg,[dir=ltr] .kf-account .chev svg{transform:scaleX(-1)}
+
+/* Profile stats: keep the three tiles white; only their glyphs carry color. */
+.kf-account .profile-pane .stats>div,
+.kf-account .profile-pane .stats>div:nth-child(n){background:#fff!important;}
+.kf-account .profile-pane .stats>div:nth-child(1) .leading{color:#2a9c82!important;}
+.kf-account .profile-pane .stats>div:nth-child(2) .leading{color:#c84b60!important;}
+.kf-account .profile-pane .stats>div:nth-child(3) .leading{color:#e85a5a!important;}

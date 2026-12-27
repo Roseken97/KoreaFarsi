@@ -1,16 +1,41 @@
-import { ProgressRing } from "./ProgressRing";
-import type { PlannerTask } from "@/lib/planner/types";
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { ApprovedPlannerArt, ApprovedPlannerRing } from "./ApprovedPlannerArtView";
+import type { PlannerTask, TaskCategory } from "@/lib/planner/types";
+import { formatNumber, type Locale, type Messages } from "@/lib/i18n/config";
+import { addDays,toDateKey } from "@/lib/planner/dates";
 
-const SKILLS = [
-  ["واژگان", "bg-violet"], ["گرامر", "bg-indigo"], ["شنیداری", "bg-teal"], ["مکالمه", "bg-clay"],
+const SKILLS=[
+  ["review","vocabulary","#f1e7fc","#b08adc"],
+  ["practice","grammar","#e7edfc","#8a9dd9"],
+  ["watch","listening","#e4f4ef","#78b8a4"],
+  ["speak","conversation","#fce9e8","#dea097"]
 ] as const;
+const pct=(tasks:PlannerTask[])=>tasks.length?Math.round(tasks.filter(x=>x.is_done).length/tasks.length*100):0;
 
-export function ProgressPanel({ tasks, accent }: { tasks: PlannerTask[]; accent: string }) {
-  const done = tasks.filter((task) => task.is_done).length;
-  const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
-  return <div className="flex flex-col gap-5">
-    <div className="flex items-center gap-5 rounded-hero bg-surface p-5 shadow-soft"><ProgressRing pct={pct} accent={accent} size={112} /><div><p className="font-display text-2xl font-bold text-ink">پیشرفت تو</p><p className="mt-1 text-sm text-ink-soft">بر اساس فعالیت‌های ثبت‌شده</p><p className="mt-3 text-sm font-semibold text-violet-deep">{done} از {tasks.length || 0} فعالیت تکمیل شده</p></div></div>
-    <section className="rounded-hero bg-surface p-5 shadow-soft"><h2 className="font-display text-lg font-bold text-ink">پیشرفت مهارت‌ها</h2><div className="mt-4 grid gap-4">{SKILLS.map(([name, color], index) => <div key={name}><div className="mb-1 flex justify-between text-sm"><span className="font-semibold text-ink">{name}</span><span className="text-ink-soft">{Math.max(18, Math.min(92, pct + 8 - index * 7))}%</span></div><div className="h-2 overflow-hidden rounded-full bg-cream-deep"><div className={`h-full rounded-full ${color}`} style={{ width: `${Math.max(18, Math.min(92, pct + 8 - index * 7))}%` }} /></div></div>)}</div></section>
-    <section className="rounded-hero bg-gradient-to-br from-violet-soft to-indigo-soft p-5 shadow-soft"><p className="text-sm text-ink-soft">روند مطالعه</p><div className="mt-4 flex h-24 items-end justify-between gap-2">{[34, 58, 42, 75, 54, 68, Math.max(28, pct)].map((height, i) => <div key={i} className="flex flex-1 flex-col items-center gap-2"><div className="w-full rounded-t-xl bg-violet/70" style={{ height: `${height}%` }} /><span className="text-[10px] text-ink-faint">{["ش", "ی", "د", "س", "چ", "پ", "ج"][i]}</span></div>)}</div></section>
+/** Rates are actual completed scheduled activities, not invented language-proficiency scores. */
+export function ProgressPanel({ tasks, m, locale }: { tasks:PlannerTask[]; accent:string; m:Messages;locale:Locale }) {
+  const done=tasks.filter(x=>x.is_done).length,en=locale==="en";
+  const now=new Date(),days=Array.from({length:7},(_,i)=>addDays(now,i-6));
+  const num=(n:number)=>formatNumber(n,locale);
+  return <div className="planner-tab-content">
+    <div className="pl-ringcard"><ApprovedPlannerRing value={pct(tasks)}/><div><h2>{en ? "Your progress" : "پیشرفت تو"}</h2><p>{en ? `${num(done)} of ${num(tasks.length)} activities completed` : `${num(done)} از ${num(tasks.length)} فعالیت تکمیل شده`}</p><small>{en ? "Based on recorded activities" : "براساس فعالیت‌های ثبت‌شده"}</small></div></div>
+    <section className="pl-progresscard"><h2 className="pl-heading">{en ? "Activity progress" : "پیشرفت فعالیت‌ها"}</h2>
+      <div className="pl-skill-grid">{SKILLS.map(([category,art,bg,color])=>{
+        const values=tasks.filter(x=>x.category===category as TaskCategory),value=pct(values);
+        return <article className="pl-skill-tile" key={category} style={{"--p":value,"--sbg":bg,"--sco":color} as CSSProperties}>
+          <div className="pl-skill-top"><ApprovedPlannerArt name={art} className="pl-skill-icon"/><b dir="ltr">{values.length?`${value}%`:"—"}</b></div>
+          <strong>{m.planner.categoryLabel[category]}</strong><div className="pl-skillbar"><i style={{width:`${value}%`}}/></div>
+        </article>;
+      })}</div>
+    </section>
+    <section className="pl-progresscard pl-chart"><h2 className="pl-heading">{en?"Study trend":"روند مطالعه"}</h2>
+      <div className="pl-trend-shell"><div className="pl-ylabels" dir="ltr"><span>100%</span><span>50%</span><span>0%</span></div>
+      <div className="pl-trend-plot"><div className="pl-gridlines"><i/><i/><i/></div><div className="pl-trend-bars">{days.map(day=>{
+        const key=toDateKey(day), values=tasks.filter(t=>t.task_date===key), value=pct(values);
+        return <div className="pl-trend-day" key={key}><div className="pl-trend-column"><i style={{height:`${value}%`}}><span dir="ltr">{value}%</span></i></div><small>{m.planner.day[day.getDay()].slice(0,1)}</small></div>;
+      })}</div></div></div>
+    </section>
+    <Link href="/account/achievements" className="pl-achievements-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v6c0 3-2 5-4 5s-4-2-4-5zM8 6H5v2c0 3 2 4 3 4m8-6h3v2c0 3-2 4-3 4M12 15v4m-4 1h8"/></svg><span>{en?"My achievements":"دستاوردهای من"}</span><span className="achv-arrow">‹</span></Link>
   </div>;
 }

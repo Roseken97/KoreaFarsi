@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LogOutIcon } from "@/components/icons";
-import { RowContent, rowClass } from "@/components/ui/ListRow";
+import { ApprovedAccountIcon } from "./ApprovedAccountIcon";
 import { createClient } from "@/lib/supabase/client";
 
 /** "Log Out" rendered as the last Account list row. */
@@ -18,11 +17,9 @@ export function SignOutRow({ label }: { label: string }) {
     router.refresh();
   }
 
-  return (
-    <li>
-      <button onClick={signOut} disabled={loading} className={`${rowClass} disabled:opacity-60`}>
-        <RowContent Icon={LogOutIcon} title={label} tone="bg-danger-soft text-danger" />
-      </button>
-    </li>
-  );
+  return <button type="button" data-to="signout" className="row list-row disabled:opacity-60" onClick={signOut} disabled={loading}>
+    <ApprovedAccountIcon name="signout" />
+    <span className="row-copy"><strong>{label}</strong></span>
+    <ApprovedAccountIcon name="chevron" className="chev" />
+  </button>;
 }

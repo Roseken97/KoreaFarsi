@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { AuthHeader } from "@/components/auth/AuthHeader";
-import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
-import { HexHero } from "@/components/auth/HexHero";
+import { useCallback, useState, type FormEvent } from "react";
+import { ApprovedArrow, ApprovedAuthFrame, ApprovedField } from "@/components/auth/ApprovedAuth";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 import { StatusScreen } from "@/components/auth/StatusScreen";
-import { LockIcon, MailIcon, UserIcon } from "@/components/icons";
+import { MailIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
@@ -44,6 +43,7 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
   const [resending, setResending] = useState(false);
   const [resentNotice, setResentNotice] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
+  const resetCaptcha = useCallback(() => setCaptchaToken(""), []);
 
   // After signup the user lands on the "You're In!" screen, which then continues to `next`.
   const successPath = `/auth/success${next !== "/home" ? `?next=${encodeURIComponent(next)}` : ""}`;
@@ -150,82 +150,21 @@ export function SignupForm({ next, image }: { next: string; image?: string }) {
   }
 
   return (
-    <>
-      <HexHero tone="rose" image={image} letter="한" className="-mt-6 mb-4" />
-      <AuthHeader title={t.title} />
-
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <Turnstile onToken={setCaptchaToken} onError={() => setCaptchaToken("")} />
-        {formError && <Notice tone="error">{formError}</Notice>}
-        <Field
-          label={m.auth.fields.fullName}
-          icon={<UserIcon width={18} height={18} />}
-          iconTint="bg-gold-soft text-gold-deep"
-          autoComplete="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={fieldErrors.name}
-        />
-        <Field
-          label={m.auth.fields.email}
-          icon={<MailIcon width={18} height={18} />}
-          iconTint="bg-sage-soft text-teal-deep"
-          type="email"
-          ltr
-          autoComplete="email"
-          inputMode="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={fieldErrors.email}
-        />
-        <Field
-          label={fa ? "شماره تماس (اختیاری)" : "Phone number (optional)"}
-          icon={<PhoneGlyph />}
-          iconTint="bg-coral-soft text-coral"
-          type="tel"
-          ltr
-          autoComplete="tel"
-          inputMode="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          error={fieldErrors.phone}
-        />
-        <BirthDateField tone="pill" fa={fa} label={fa ? "تاریخ تولد" : "Birth date"} optionalLabel={fa ? "اختیاری" : "optional"} value={birth} onChange={setBirth} error={fieldErrors.birth} />
-        <Field
-          label={m.auth.fields.password}
-          icon={<LockIcon width={18} height={18} />}
-          iconTint="bg-indigo-soft text-indigo-deep"
-          type="password"
-          ltr
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={fieldErrors.password}
-        />
-        <Button type="submit" variant="navy" loading={loading} className="mt-3 h-14">
-          {t.submit}
-        </Button>
+    <ApprovedAuthFrame signup image={image}>
+      <form className="form" onSubmit={onSubmit} noValidate>
+        {formError && <p className="kf-auth-error" role="alert">{formError}</p>}
+        <ApprovedField kind="name" name="name" label={fa ? "نام و نام خانوادگی" : "Full name"} placeholder={fa ? "نام و نام خانوادگی" : "Full name"} autoComplete="name" type="text" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name}/>
+        <ApprovedField kind="email" type="email" label={fa ? "آدرس ایمیل" : "Email address"} placeholder="name@example.com" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email}/>
+        <ApprovedField kind="phone" type="tel" label={fa ? "شماره تماس" : "Phone number"} optionalLabel={fa ? "اختیاری" : "optional"} placeholder={fa ? "09xxxxxxxxx" : "+44 7700 900123"} autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={fieldErrors.phone}/>
+        <BirthDateField tone="approved" fa={fa} label={fa ? "تاریخ تولد" : "Birth date"} optionalLabel={fa ? "اختیاری" : "optional"} value={birth} onChange={setBirth} error={fieldErrors.birth}/>
+        <ApprovedField kind="password" label={m.auth.fields.password} placeholder="••••••••" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password}/>
+        <p className="hint">{fa ? "حداقل ۸ کاراکتر، شامل حروف انگلیسی و عدد" : "At least 8 characters, including English letters and a number"}</p>
+        {hasTurnstile && <div className="captcha-row"><Turnstile responsive onToken={setCaptchaToken} onError={resetCaptcha}/></div>}
+        <button className="primary" type="submit" disabled={loading} aria-busy={loading || undefined}>{loading ? <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label={fa ? "در حال انجام" : "Loading"}/> : <>{t.submit} <ApprovedArrow/></>}</button>
+        <div className="divider">{fa ? "یا" : "or"}</div>
+        <GoogleButton next={next} onError={setFormError} approved="signup"/>
       </form>
-
-      <OrDivider label={m.auth.orSignupWith} />
-      {/* The same Google button as the app's sign-in (full width, redirect flow), landing straight in the app. */}
-      <GoogleButton next={next} onError={setFormError} />
-
-      <p className="mt-auto pt-6 text-center text-sm text-ink-soft">
-        {t.haveAccount}{" "}
-        <Link href="/auth/login" className="font-semibold text-violet-deep hover:underline">
-          {t.loginLink}
-        </Link>
-      </p>
-    </>
-  );
-}
-
-function PhoneGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
-      <path d="M10.5 18.5h3" />
-    </svg>
+      <p className="signup">{fa ? "قبلاً حساب کاربری ساختی؟" : t.haveAccount}{" "}<Link href="/auth/login">{fa ? "وارد شو" : t.loginLink}</Link></p>
+    </ApprovedAuthFrame>
   );
 }

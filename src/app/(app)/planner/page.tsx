@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ApprovedPlannerArt } from "@/components/planner/ApprovedPlannerArtView";
+import "@/components/planner/approved-planner.css";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DailyPanel } from "@/components/planner/DailyPanel";
@@ -9,7 +11,6 @@ import { ProfileSetupPanel } from "@/components/planner/ProfileSetupPanel";
 import { WeeklyPanel } from "@/components/planner/WeeklyPanel";
 import { ProgressPanel } from "@/components/planner/ProgressPanel";
 import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
-import { PageHeader } from "@/components/shell/PageHeader";
 import { getPlannerSetupData } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
@@ -69,19 +70,18 @@ async function PlannerPageBody(props: PageProps<"/planner">) {
   const tab: PlannerTab = !plan ? "profile" : (requestedTab ?? "daily");
   const theme = seasonalTheme();
 
-  const labels = m.planner.tabs;
+  const labels = locale === "fa" ? { profile: "تنظیم برنامه", daily: "روزانه", weekly: "هفتگی", progress: "پیشرفت" } : m.planner.tabs;
 
   return (
-    <div className="animate-fade-up max-w-3xl">
-      <PageHeader />
-      <div className="mb-4 flex items-center justify-between rounded-hero bg-gradient-to-l from-clay-soft via-violet-soft to-gold-soft p-5 shadow-soft">
-        <div>
-          <h1 className="font-display text-3xl font-black text-ink">برنامه‌ریز</h1>
-          <p className="mt-1 text-sm text-ink-soft">برنامه‌ی مطالعه‌ای متناسب با زمان و هدف واقعی تو</p>
+    <div className="kf-planner animate-fade-up max-w-3xl">
+      <div className="section-hero">
+        <div className="section-hero-copy">
+          <small lang="ko" className="subko">학습 계획</small>
+          <h1 className="section-title">{locale === "en" ? "Planner" : "برنامه‌ریز"}</h1>
+          <p className="quiet">{locale === "en" ? "A study plan for your real time and goals" : "برنامه‌ای متناسب با وقت و هدف واقعی تو"}</p>
         </div>
-        <span className="rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-soft">{theme.label}</span>
+        <ApprovedPlannerArt className="hero-icon" name="hero" />
       </div>
-
       <PlannerCarousel active={tab} labels={labels}>
         <Suspense key={tab} fallback={<PanelSkeleton />}>
           <PanelErrorBoundary tab={tab}>
@@ -117,8 +117,8 @@ async function PlannerPanel({
 }) {
   if (tab === "profile" || !plan) return renderProfile(profile);
   if (tab === "daily") return renderDaily(plan.id, sp.day, m, locale, accent);
-  if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent);
-  return renderProgress(plan.id, m, accent);
+  if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent, locale);
+  return renderProgress(plan.id, m, accent, locale);
 }
 
 async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
@@ -138,10 +138,10 @@ async function renderDaily(planId: string, dayParam: string | string[] | undefin
     active: toDateKey(d) === toDateKey(selected),
   }));
 
-  return <DailyPanel tasks={tasks} stripItems={stripItems} m={m} accent={accent} />;
+  return <DailyPanel tasks={tasks} stripItems={stripItems} m={m} accent={accent} locale={locale} />;
 }
 
-async function renderWeekly(planId: string, weekParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string) {
+async function renderWeekly(planId: string, weekParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string, locale: Awaited<ReturnType<typeof getMessages>>["locale"]) {
   const selected = typeof weekParam === "string" && !Number.isNaN(Date.parse(weekParam)) ? new Date(weekParam) : new Date();
   const byDate = await getWeekTasks(planId, selected);
   const days = lastNDays(7, selected);
@@ -154,7 +154,7 @@ async function renderWeekly(planId: string, weekParam: string | string[] | undef
     active: toDateKey(d) === toDateKey(selected),
   }));
 
-  return <WeeklyPanel days={days} byDate={byDate} stripItems={stripItems} m={m} accent={accent} />;
+  return <WeeklyPanel days={days} byDate={byDate} stripItems={stripItems} m={m} accent={accent} locale={locale} />;
 }
 
 async function renderMonthly(planId: string, monthParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string) {
@@ -174,8 +174,8 @@ async function renderMonthly(planId: string, monthParam: string | string[] | und
   return <MonthlyPanel year={year} month={month} tasks={tasks} stripItems={stripItems} m={m} accent={accent} />;
 }
 
-async function renderProgress(planId: string, _m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string) {
+async function renderProgress(planId: string, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string, locale: Awaited<ReturnType<typeof getMessages>>["locale"]) {
   const now = new Date();
   const tasks = await getMonthTasks(planId, now.getFullYear(), now.getMonth());
-  return <ProgressPanel tasks={tasks} accent={accent} />;
+  return <ProgressPanel tasks={tasks} accent={accent} m={m} locale={locale} />;
 }

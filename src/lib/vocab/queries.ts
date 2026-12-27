@@ -122,7 +122,7 @@ export async function getVocabWords(): Promise<{ ready: boolean; signedIn: boole
   return {
     ready: l.ready,
     signedIn: l.signedIn,
-    words: l.words.map((x) => ({ id: x.id, ko: x.ko, fa: x.content.fa, pronunciation: x.content.pronunciation, level: x.content.level, box: x.box, starred: x.starred, isNew: x.isNew, lesson: x.lesson, course: x.course })),
+    words: l.words.map((x) => ({ id: x.id, ko: x.ko, fa: x.content.fa, pronunciation: x.content.pronunciation, pos: x.content.pos, level: x.content.level, box: x.box, starred: x.starred, isNew: x.isNew, lesson: x.lesson, course: x.course })),
   };
 }
 

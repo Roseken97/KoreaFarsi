@@ -1,0 +1,96 @@
+/* KoreaFarsi: the original home-card NEXTPURE mesh palette.
+   Shared color recipe only; no layout, content, media, navigation, auth or state changes.
+   White reading/detail/input surfaces, the night skyline and metallic subscription artwork remain intact. */
+.kf-approved-app-font {
+  --kf-mesh-blue: radial-gradient(120% 100% at 0% 0%, rgb(209 182 231 / .55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(203 242 232 / .35), transparent 60%), linear-gradient(135deg,#a4b6f3,#7690ea);
+  --kf-mesh-rose: radial-gradient(120% 100% at 0% 0%, rgb(248 212 166 / .5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(209 182 231 / .4), transparent 60%), linear-gradient(135deg,#fbc6c3,#f8a8a8);
+  --kf-mesh-lilac: radial-gradient(120% 100% at 0% 0%, rgb(245 214 222 / .55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / .3), transparent 60%), linear-gradient(135deg,#d1b6e7,#ae8ad2);
+  --kf-mesh-gold: radial-gradient(120% 100% at 0% 0%, rgb(245 214 222 / .55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(203 242 232 / .4), transparent 60%), linear-gradient(135deg,#fbe4c6,#f8d4a6);
+  --kf-mesh-mint: radial-gradient(120% 100% at 0% 0%, rgb(212 201 225 / .5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / .2), transparent 60%), linear-gradient(135deg,#cbf2e8,#aaeedd);
+  --kf-ink: #1e2340;
+  --kf-copy: #45465d;
+}
+/* Home and the directly related section heroes use the same exact palette. */
+.kf-approved-app-font #home-view .main-card.courses,
+.kf-approved-app-font .kf-course-design .co-owned-banner {background-image:var(--kf-mesh-blue)}
+.kf-approved-app-font #home-view .main-card.shop,
+.kf-approved-app-font .kf-course-design .store-announcement {background-image:var(--kf-mesh-rose)}
+.kf-approved-app-font #home-view .main-card.ai,
+.kf-approved-app-font .vr-page .vr-hero,
+.kf-approved-app-font .gn-notify .gn-nhero {background-image:var(--kf-mesh-lilac)}
+.kf-approved-app-font #home-view .main-card.life,
+.kf-approved-app-font .haru-page .haru-hero,
+.kf-approved-app-font .dict-page .dict-hero {background-image:var(--kf-mesh-mint)}
+/* HaruKorea sub-sections mirror the corresponding category; white text stays readable on dark mixed mesh. */
+.kf-approved-app-font .hs-page {--kf-haru-tone:#5470c2;--kf-haru-base:#5979b9;--kf-haru-light:#a4b6f3}
+.kf-approved-app-font .hs-page[data-haru-section=music] {--kf-haru-tone:#306f69;--kf-haru-base:#348a78;--kf-haru-light:#aaeedd}
+.kf-approved-app-font .hs-page:is([data-haru-section=podcast],[data-haru-section=food],[data-haru-section=k-drama]) {--kf-haru-tone:#913d59;--kf-haru-base:#aa526b;--kf-haru-light:#f8a8a8}
+.kf-approved-app-font .hs-page[data-haru-section=travel] {--kf-haru-tone:#624492;--kf-haru-base:#7756ad;--kf-haru-light:#ae8ad2}
+.kf-approved-app-font .hs-page[data-haru-section=life] {--kf-haru-tone:#87511e;--kf-haru-base:#9b672d;--kf-haru-light:#f8d4a6}
+.kf-approved-app-font .hs-page[data-haru-section] .hs-hero {background-image:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--kf-haru-base) 85%,#fff),transparent 60%),radial-gradient(120% 100% at 100% 100%,color-mix(in srgb,var(--kf-haru-light) 25%,transparent),transparent 60%),linear-gradient(135deg,var(--kf-haru-base),var(--kf-haru-tone))}
+.kf-approved-app-font .haru-grid .haru-card[data-route="/korea-life/k-drama"] {background-image:var(--kf-mesh-rose)}
+/* Store product display remains white with compact colored media/action surrounds; do not tint actual covers or video. */
+.kf-approved-app-font .kf-course-design .store-v6 .lane-tag-inner {
+  background-image:radial-gradient(120% 100% at 0% 0%,#ffffff82,transparent 60%),radial-gradient(120% 100% at 100% 100%,color-mix(in srgb,var(--lane-ink) 15%,transparent),transparent 60%),linear-gradient(135deg,var(--lane-tint),color-mix(in srgb,var(--lane-tint) 78%,var(--lane-ink)));
+}
+.kf-approved-app-font .kf-course-design .kf-legacy-store-product .approved-visual:not(:has(.kf-course-media)):not([data-cover-video]) {
+  background-image:radial-gradient(120% 100% at 0% 0%,#ffffff80,transparent 60%),radial-gradient(120% 100% at 100% 100%,#d1b6e760,transparent 60%),linear-gradient(135deg,var(--approved-art1),color-mix(in srgb,var(--approved-art1) 65%,var(--approved-cc)));
+}
+.kf-approved-app-font .kf-course-design .kf-legacy-store-product .approved-add {
+  background-image:radial-gradient(120% 100% at 0% 0%,#ffffff20,transparent 60%),radial-gradient(120% 100% at 100% 100%,#312a732b,transparent 60%),linear-gradient(135deg,#5a72c7,#4355a1);
+}
+/* Planner and Library: deliberately preserve the existing approved styles. */
+.kf-approved-app-font .gn-guide .gn-start {background-image:var(--kf-mesh-gold)}
+.kf-approved-app-font .vr-page .vr-tile {
+  background-image:radial-gradient(120% 100% at 0% 0%,#ffffff85,transparent 60%),radial-gradient(120% 100% at 100% 100%,color-mix(in srgb,var(--vc) 18%,transparent),transparent 60%),linear-gradient(135deg,var(--vt),color-mix(in srgb,var(--vt) 66%,var(--vc)));
+}
+.kf-approved-app-font .mini-cv .cv-topic {
+  background-image:radial-gradient(120% 100% at 0% 0%,#ffffff90,transparent 60%),radial-gradient(120% 100% at 100% 100%,color-mix(in srgb,var(--cv-tc) 12%,transparent),transparent 60%),linear-gradient(135deg,var(--cv-bg),color-mix(in srgb,var(--cv-bg) 80%,var(--cv-tc)));
+}
+.kf-approved-app-font .mg-hero {
+  background-image:radial-gradient(120% 100% at 0% 0%,#ffffffa0,transparent 60%),radial-gradient(120% 100% at 100% 100%,#d1b6e750,transparent 60%),linear-gradient(135deg,#fff,var(--mg-soft));
+}
+/* Contrast on the colorful light heroes without changing typography dimensions or layout. */
+.kf-approved-app-font :is(.co-owned-banner,.store-announcement,.haru-hero,.dict-hero,.vr-hero,.gn-nhero,.gn-start) :is(h1,h2,h3,strong) {color:var(--kf-ink)}
+.kf-approved-app-font :is(.co-owned-banner,.store-announcement,.haru-hero,.dict-hero,.vr-hero,.gn-nhero,.gn-start) p {color:var(--kf-copy)}
+.kf-approved-app-font :is(.co-owned-banner,.dict-hero) >div>span,
+.kf-approved-app-font .vr-hero-copy small,
+.kf-approved-app-font .gn-nhero .gn-nko {color:#454b75}
+/* Dark AI scene: use the same mesh geometry with contrast-safe original jewel colors. */
+.kf-approved-app-font .kf-night-hub .mini-light-card {
+  background-image:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--mc) 85%,#fff),transparent 60%),radial-gradient(120% 100% at 100% 100%,#b5a2ef36,transparent 60%),linear-gradient(135deg,color-mix(in srgb,var(--mc) 75%,#2d275e),color-mix(in srgb,var(--mc) 48%,#101138));
+}
+/* Compact original interactive speech; only this hub instance, not the shared widget elsewhere. */
+.kf-approved-app-font .kf-night-hub .mini-light-heading h1 {font-size:clamp(17px,5vw,21px);line-height:1.55;margin:0;font-weight:800;letter-spacing:normal}
+.kf-approved-app-font .kf-night-hub .kf-compact-speech > [aria-live="polite"] {max-width:76%;border-radius:17px;padding:7px 12px;font-size:12px;line-height:1.75;box-shadow:0 5px 16px #0e0b244d,0 0 0 1.5px #9564ec96}
+.kf-approved-app-font .kf-night-hub .kf-compact-speech > [aria-live="polite"] > [aria-hidden=true] {width:10px;height:10px;bottom:-4px;inset-inline-start:calc(50% - 5px);border-radius:2px}
+.kf-approved-app-font .kf-night-hub .kf-compact-speech > [aria-live="polite"] bdi {font-size:13px;line-height:1.5}
+/* Compact shop cards; descriptions and quota breakdowns remain in the details views. */
+.kf-approved-app-font .kf-course-design .kf-vertical-store-card .kf-store-level {
+  width:fit-content;max-width:100%;padding:2px 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--approved-art1) 60%,white);
+  border:1px solid color-mix(in srgb,var(--approved-cc) 23%,white);
+  color:color-mix(in srgb,var(--approved-cc) 75%,#202139);
+  font-size:10px;font-weight:650;line-height:1.55;overflow-wrap:anywhere;
+}
+/* Dictionary's actual compact illustration: keep the white page, deepen only the mint halo and search control. */
+.kf-approved-app-font .dict-page .dict-intro-glow {
+  background-image:radial-gradient(ellipse at 38% 30%,#aaeedd 0%,#cbf2e8 47%,#d1b6e733 69%,transparent 87%);
+}
+.kf-approved-app-font .dict-page .dict-button {
+  background-image:radial-gradient(120% 100% at 0% 0%,#cbf2e83d,transparent 60%),radial-gradient(120% 100% at 100% 100%,#7690ea28,transparent 60%),linear-gradient(135deg,#398f7b,#247765);
+}
+.kf-approved-app-font .dict-page .dict-tip-card {background-image:radial-gradient(120% 100% at 0% 0%,#fbe4c6a0,transparent 60%),linear-gradient(135deg,#fff,#fff5e3)}
+/* Older HaruKorea routes already have category-specific --mu colors. Share the mesh geometry,
+   not the text/media overlays or image/card dimensions. */
+.kf-approved-app-font [class*="bg-[linear-gradient(140deg,var(--mu-t),var(--mu-"] {
+  background-image:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--mu-t) 80%,white),transparent 60%),radial-gradient(120% 100% at 100% 100%,color-mix(in srgb,var(--mu-a) 30%,transparent),transparent 60%),linear-gradient(135deg,var(--mu-t),var(--mu-deep));
+}
+.kf-approved-app-font [class*="bg-[linear-gradient(140deg,var(--mu-c),var(--mu-"],
+.kf-approved-app-font [class*="bg-[linear-gradient(140deg,var(--mu-d),var(--mu-"] {
+  background-image:radial-gradient(120% 100% at 0% 0%,#fff5,transparent 60%),radial-gradient(120% 100% at 100% 100%,color-mix(in srgb,var(--mu-a) 18%,transparent),transparent 60%),linear-gradient(135deg,var(--mu-c),var(--mu-d));
+}
+/* Keep the account cards white, with a lightly colored halo consistent with the original colors. */
+.kf-approved-app-font .kf-account .stats>div:nth-child(1){background-image:radial-gradient(120% 100% at 0% 0%,#cbf2e855,transparent 60%),radial-gradient(120% 100% at 100% 100%,#aaeedd33,transparent 60%),linear-gradient(135deg,#fff,#f8fffc)}
+.kf-approved-app-font .kf-account .stats>div:nth-child(2){background-image:radial-gradient(120% 100% at 0% 0%,#fbc6c355,transparent 60%),radial-gradient(120% 100% at 100% 100%,#f8a8a833,transparent 60%),linear-gradient(135deg,#fff,#fff8f9)}
+.kf-approved-app-font .kf-account .stats>div:nth-child(3){background-image:radial-gradient(120% 100% at 0% 0%,#fbe4c655,transparent 60%),radial-gradient(120% 100% at 100% 100%,#f8d4a633,transparent 60%),linear-gradient(135deg,#fff,#fffbf5)}

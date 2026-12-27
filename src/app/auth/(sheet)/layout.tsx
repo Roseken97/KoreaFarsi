@@ -13,11 +13,11 @@ export default async function SheetLayout({ children }: { children: React.ReactN
       <Link
         href="/"
         aria-label={m.auth.back}
-        className="absolute start-5 top-[calc(env(safe-area-inset-top)+1rem)] z-20 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-[0_8px_20px_-10px_rgb(30_35_64/0.35)] backdrop-blur transition hover:bg-white"
+        className="kf-sheet-back absolute start-5 top-[calc(env(safe-area-inset-top)+1rem)] z-20 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-[0_8px_20px_-10px_rgb(30_35_64/0.35)] backdrop-blur transition hover:bg-white"
       >
         <ArrowForwardIcon width={18} height={18} className="rotate-180" />
       </Link>
-      <main className="relative flex flex-1 flex-col px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[max(2rem,env(safe-area-inset-bottom))]">{children}</main>
+      <main className="kf-sheet-main relative flex flex-1 flex-col px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[max(2rem,env(safe-area-inset-bottom))]">{children}</main>
     </>
   );
 }

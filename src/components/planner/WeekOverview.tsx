@@ -1,36 +1,23 @@
 import { toDateKey } from "@/lib/planner/dates";
 import type { PlannerTask } from "@/lib/planner/types";
 import type { Messages } from "@/lib/i18n/config";
-import { CATEGORY_ICON, CATEGORY_COLOR } from "./categoryIcons";
+import { approvedTaskTone } from "./approvedPlannerTones";
 
-const HOURS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+const HOURS=["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
 
-/** Seven day timeline with compact activity cards, matching the planner specification. */
-export function WeekOverview({ days, byDate, m }: { days: Date[]; byDate: Record<string, PlannerTask[]>; m: Messages }) {
-  return (
-    <section className="overflow-hidden rounded-card border border-line/70 bg-surface shadow-soft">
-      <div className="overflow-x-auto">
-        <div className="min-w-[720px] p-3">
-          <div className="grid grid-cols-[52px_repeat(7,minmax(86px,1fr))] border-b border-line/70">
-            <span />
-            {days.map((day) => {
-              const key = toDateKey(day);
-              const today = key === toDateKey(new Date());
-              return <div key={key} className={`border-s border-line/60 px-2 pb-3 text-center ${today ? "text-violet-deep" : "text-ink-soft"}`}><p className="text-xs font-semibold">{m.planner.day[day.getDay()]}</p><p className={`mx-auto mt-1 grid size-8 place-items-center rounded-full text-sm font-bold ${today ? "bg-violet text-white shadow-soft" : "bg-cream-deep text-ink"}`}>{day.getDate()}</p></div>;
-            })}
-          </div>
-          <div className="grid grid-cols-[52px_repeat(7,minmax(86px,1fr))]">
-            <div className="flex flex-col">{HOURS.map((hour) => <span key={hour} className="h-16 border-b border-line/50 pt-1 text-[10px] text-ink-faint">{hour}</span>)}</div>
-            {days.map((day) => {
-              const tasks = byDate[toDateKey(day)] ?? [];
-              return <div key={toDateKey(day)} className="relative border-s border-line/60">
-                {HOURS.map((hour) => <div key={hour} className="h-16 border-b border-line/50" />)}
-                <div className="absolute inset-x-1 top-0">{tasks.map((task, index) => { const Icon = CATEGORY_ICON[task.category]; const color = CATEGORY_COLOR[task.category]; return <div key={task.id} className={`absolute inset-x-0.5 min-h-12 rounded-xl border border-white/80 bg-violet-soft p-1.5 shadow-sm ${task.is_done ? "opacity-55" : ""}`} style={{ top: Math.min(index * 64, (HOURS.length - 2) * 64) }}><div className={`flex items-center gap-1 text-[10px] font-bold ${color.text}`}><Icon width={13} height={13} /><span className="truncate">{m.planner.categoryLabel[task.category]}</span></div><p className="mt-0.5 text-[10px] text-ink-soft">{task.minutes} دقیقه</p></div>; })}</div>
-              </div>;
-            })}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+/** Real plan slots and the exact approved scrollable hourly timetable. */
+export function WeekOverview({days,byDate,m}:{days:Date[];byDate:Record<string,PlannerTask[]>;m:Messages}){
+  return <div className="pl-week-scroll"><div className="pl-week-grid">
+    <div className="pl-week-time"><div className="pl-week-head"/>{HOURS.map(hour=><span key={hour} dir="ltr">{hour}</span>)}</div>
+    {days.map(day=>{
+      const key=toDateKey(day), tasks=byDate[key]??[];
+      return <div key={key} className="pl-week-col" data-today={key===toDateKey(new Date())}>
+        <div className="pl-week-head"><span>{m.planner.day[day.getDay()]}</span><b>{day.getDate()}</b></div>
+        {HOURS.map((hour,i)=><div className="pl-hour" key={hour}>{tasks.slice(i,i+1).map(task=><div key={task.id} className="pl-week-task" style={approvedTaskTone[task.category]} aria-label={m.planner.categoryLabel[task.category]}>
+          <span>{m.planner.categoryLabel[task.category]}</span><small>{m.planner.today.minutes.replace("{n}",String(task.minutes))}</small>
+        </div>)}</div>)}
+        {tasks.slice(HOURS.length).map(task=><div className="pl-hour" key={task.id}><div className="pl-week-task" style={approvedTaskTone[task.category]}><span>{m.planner.categoryLabel[task.category]}</span><small>{m.planner.today.minutes.replace("{n}",String(task.minutes))}</small></div></div>)}
+      </div>;
+    })}
+  </div></div>;
 }

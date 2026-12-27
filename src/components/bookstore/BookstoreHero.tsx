@@ -1,19 +1,17 @@
 import { SakuraBranch } from "@/components/brand/SakuraBranch";
 import { ArrowForwardIcon } from "@/components/icons";
-import { MESH } from "@/lib/ui/mesh";
 
 export function BookstoreHero({ kicker, title, cta, href = "#catalog" }: { kicker: string; title: string; cta: string; href?: string }) {
   return (
     <section
-      style={{ backgroundImage: MESH.violet }}
-      className="card-grain relative mt-5 overflow-hidden rounded-card p-6 text-ink shadow-[0_2px_6px_rgb(30_35_64_/_0.08),0_14px_26px_-12px_rgb(118_144_234_/_0.45)]"
+      className="card-grain relative mt-4 overflow-hidden rounded-[20px] bg-[linear-gradient(120deg,#f9dfeb,#e7e4ff)] p-4 text-ink shadow-soft"
     >
-      <SakuraBranch className="absolute -end-4 -bottom-6 w-44 opacity-90 rtl:-scale-x-100" />
-      <p className="relative text-xs font-semibold tracking-[0.18em] text-ink/70 uppercase">{kicker}</p>
-      <p className="relative mt-2 max-w-[15rem] font-display text-2xl leading-snug font-semibold">{title}</p>
+      <SakuraBranch className="absolute -end-4 -bottom-6 w-32 opacity-75 rtl:-scale-x-100" />
+      <p className="relative text-[10px] font-semibold text-[#ad527e]">{kicker}</p>
+      <p className="relative mt-1 max-w-[15rem] font-display text-base leading-snug font-bold">{title}</p>
       <a
         href={href}
-        className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
+        className="relative mt-3 inline-flex items-center gap-2 rounded-xl border border-white bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-ink transition hover:bg-white"
       >
         {cta}
         <ArrowForwardIcon width={16} height={16} />

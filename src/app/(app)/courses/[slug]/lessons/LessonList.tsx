@@ -1,164 +1,36 @@
 "use client";
-
-import { useState } from "react";
-import { ShieldIcon } from "@/components/icons";
-import { MotionCard } from "@/components/motion/MotionCard";
-import { flattenLessons, isLessonUnlocked, lessonNumbers, type LessonKind, type UnitWithLessons } from "@/lib/courses/types";
-import { LESSON_KIND_STYLES, LESSON_TONE_CYCLE } from "@/lib/courses/lessonKinds";
+import Link from "next/link";
+import { useState, type CSSProperties } from "react";
+import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
+import { flattenLessons,isLessonUnlocked,lessonNumbers,type LessonKind,type UnitWithLessons } from "@/lib/courses/types";
+import { LESSON_KIND_STYLES,LESSON_TONE_CYCLE,LESSON_TONES,type LessonTone } from "@/lib/courses/lessonKinds";
 import { UNIT_ICONS } from "@/lib/courses/unitIcons";
-import { formatNumber, type Locale } from "@/lib/i18n/config";
-
-type Labels = { unitCount: string; collapseUnit: string; expandUnit: string };
-
-/**
- * The course timeline: each unit is a node on one vertical line with its lessons hanging off it. A lesson card is a
- * white row led by a large tilted color badge; the color comes from the lesson type, or (without one) rotates per lesson.
- * Locked lessons turn grey with a shield. Units fold away with the chevron on their header.
- */
-export function LessonList({
-  courseSlug,
-  units,
-  progress,
-  locale,
-  emptyLabel,
-  kindLabels,
-  labels,
-  unlockAll = false,
-}: {
-  courseSlug: string;
-  units: UnitWithLessons[];
-  progress: Record<string, boolean>;
-  locale: Locale;
-  emptyLabel: string;
-  kindLabels: Record<LessonKind, string>;
-  labels: Labels;
-  unlockAll?: boolean;
-}) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
-
-  if (units.length === 0) {
-    return <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{emptyLabel}</p>;
-  }
-
-  const flat = flattenLessons(units);
-  const firstOpenId = flat.find((l) => !progress[l.id])?.id ?? null;
-  // The intro card and practice cards have no number; the others count 1, 2, 3… (lib/courses/types.ts lessonNumbers).
-  const lessonNumber = lessonNumbers(flat);
-
-  function toggle(unitId: string) {
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(unitId)) next.delete(unitId);
-      else next.add(unitId);
-      return next;
-    });
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
-      {units.map((unit, unitIndex) => {
-        const iconKey = unit.icon ?? "book";
-        const Icon = UNIT_ICONS[iconKey];
-        const isOpen = !collapsed.has(unit.id);
-        const done = unit.lessons.filter((l) => progress[l.id]).length;
-        const isLastUnit = unitIndex === units.length - 1;
-        return (
-          <section key={unit.id} className="relative">
-            {/* The timeline: one line down the start edge, through every node of this unit and on to the next one. */}
-            {(isOpen || !isLastUnit) && unit.lessons.length + (isLastUnit ? 0 : 1) > 0 && (
-              <span className={`absolute start-[17px] top-5 w-0.5 rounded-full bg-line ${isLastUnit ? "bottom-10" : "-bottom-6"}`} aria-hidden="true" />
-            )}
-
-            <div className="relative flex items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full border-4 border-surface bg-cream-deep shadow-soft" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate font-display text-lg font-bold text-ink" dir="auto">
-                  {locale === "en" ? unit.title_en || unit.title : unit.title}
-                </h2>
-                <p className="text-xs text-ink-faint">{labels.unitCount.replace("{done}", formatNumber(done, locale)).replace("{total}", formatNumber(unit.lessons.length, locale))}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => toggle(unit.id)}
-                aria-expanded={isOpen}
-                aria-label={isOpen ? labels.collapseUnit : labels.expandUnit}
-                className="grid size-9 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-cream-deep hover:text-ink"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${isOpen ? "" : "rotate-180"}`} aria-hidden="true">
-                  <path d="m6 9.5 6 6 6-6" />
-                </svg>
-              </button>
-            </div>
-
-            {isOpen && (
-              <ul className="mt-4 flex flex-col gap-4">
-                {unit.lessons.map((lesson) => {
-                  const number = lessonNumber.get(lesson.id);
-                  const isDone = Boolean(progress[lesson.id]);
-                  const isCurrent = !isDone && lesson.id === firstOpenId;
-                  const unlocked = unlockAll || isDone || isLessonUnlocked(units, progress, lesson.id);
-                  const litSegments = isDone ? 3 : isCurrent ? 1 : 0;
-                  // A lesson type, when set, gives the card its own icon and color; otherwise the unit icon and the next color in turn.
-                  const kind = lesson.kind ? LESSON_KIND_STYLES[lesson.kind] : null;
-                  const tone = kind?.tone ?? LESSON_TONE_CYCLE[((number ?? 1) - 1) % LESSON_TONE_CYCLE.length];
-                  const BadgeIcon = kind?.icon ?? Icon;
-                  const rowClass = "flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface py-2.5 pe-4 ps-2.5 shadow-soft";
-                  const content = (
-                    <>
-                      <span
-                        className={`relative -my-1 -ms-5 grid size-14 shrink-0 rotate-[-4deg] place-items-center overflow-hidden rounded-tl-2xl rounded-tr-lg rounded-br-2xl rounded-bl-lg bg-linear-to-br text-white shadow-lift ${
-                          unlocked ? tone.gradient : "from-line/50 to-line"
-                        }`}
-                      >
-                        <span className="absolute top-2 start-2.5 size-2 rounded-full bg-white/25" aria-hidden="true" />
-                        <span className="absolute end-2.5 bottom-2.5 size-1.5 rounded-full bg-white/20" aria-hidden="true" />
-                        {iconKey === "number" && !kind && number !== undefined ? (
-                          <span className="relative rotate-[4deg] font-display text-xl leading-none font-bold">{formatNumber(number, locale)}</span>
-                        ) : (
-                          <BadgeIcon width={20} height={20} className={`relative rotate-[4deg] ${unlocked ? "" : "opacity-80"}`} />
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className={`truncate text-[15px] font-bold ${unlocked ? "text-ink" : "text-ink-faint"}`} dir="auto">
-                          {locale === "en" ? lesson.title_en || lesson.title : lesson.title}
-                        </span>
-                        {lesson.kind && <span className={`text-xs font-semibold ${unlocked ? tone.text : "text-ink-faint"}`}>{kindLabels[lesson.kind]}</span>}
-                      </span>
-                      {unlocked ? (
-                        <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
-                          {[0, 1, 2].map((s) => (
-                            <span key={s} className={`h-1.5 w-4 rounded-full ${s < litSegments ? tone.solid : "bg-line"}`} />
-                          ))}
-                        </div>
-                      ) : (
-                        <ShieldIcon width={16} height={16} className="shrink-0 text-ink-faint" />
-                      )}
-                    </>
-                  );
-                  return (
-                    <li key={lesson.id} className="relative flex items-center gap-4">
-                      <span className="relative z-10 grid w-9 shrink-0 place-items-center" aria-hidden="true">
-                        <span className={`grid size-6 place-items-center rounded-full border-2 bg-surface ${unlocked ? tone.ring : "border-line"}`}>
-                          <span className={`size-2.5 rounded-full ${unlocked ? tone.solid : "bg-line"}`} />
-                        </span>
-                      </span>
-                      {unlocked ? (
-                        <MotionCard href={`/courses/${courseSlug}/lessons/${lesson.id}`} tilt={false} className={rowClass}>
-                          {content}
-                        </MotionCard>
-                      ) : (
-                        <div className={`${rowClass} cursor-not-allowed opacity-70`} aria-disabled="true">
-                          {content}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
-    </div>
-  );
+import { formatNumber,type Locale } from "@/lib/i18n/config";
+type Labels={unitCount:string;collapseUnit:string;expandUnit:string};
+const hues={
+ lavender:["#ae8ad2","#eadcf8","#7550aa"],mint:["#2a9c82","#aaeedd","#1f7a66"],amber:["#ffb72b","#fff0c8","#d88e00"],rose:["#e98a8f","#f8ced1","#b24e58"],sky:["#7690ea","#d8e1fb","#4c5fb5"],celadon:["#a881d5","#eadcf8","#7550aa"],coral:["#e98a8f","#f8ced1","#b24e58"],ember:["#c5776c","#fbe8e2","#af655b"],blush:["#d29bb7","#f8e1ed","#ad627f"],gold:["#ebb574","#f8e1ae","#9a6418"],bronze:["#b27652","#f6d5bd","#9a6418"],ink:["#6a6e86","#d8d9e3","#454860"]
+};
+function toneStyle(tone:LessonTone) {
+ const key=(Object.keys(LESSON_TONES) as (keyof typeof LESSON_TONES)[]).find(k=>LESSON_TONES[k]===tone)??"lavender";
+ const [toneColor,light,ink]=hues[key];return {"--ot-tone":toneColor,"--ot-light":light,"--ot-ink":ink} as CSSProperties;
+}
+export function LessonList({courseSlug,units,progress,locale,emptyLabel,kindLabels,labels,unlockAll=false}:{courseSlug:string;units:UnitWithLessons[];progress:Record<string,boolean>;locale:Locale;emptyLabel:string;kindLabels:Record<LessonKind,string>;labels:Labels;unlockAll?:boolean}) {
+ const [collapsed,setCollapsed]=useState<Set<string>>(()=>new Set());
+ if(!units.length)return <p className="shop-empty-small">{emptyLabel}</p>;
+ const flat=flattenLessons(units), firstOpen=flat.find(l=>!progress[l.id])?.id??null, numbers=lessonNumbers(flat);
+ function toggle(id:string){setCollapsed(prev=>{const next=new Set(prev);if(next.has(id))next.delete(id);else next.add(id);return next})}
+ return <>{units.map(unit=>{
+  const Icon=UNIT_ICONS[unit.icon??"book"];const open=!collapsed.has(unit.id),completed=unit.lessons.filter(l=>progress[l.id]).length;
+  return <section className="ot-unit" key={unit.id}>
+   <button type="button" className="ot-unit-head" onClick={()=>toggle(unit.id)} aria-expanded={open} aria-label={open?labels.collapseUnit:labels.expandUnit}><span className="ot-unit-node" aria-hidden="true"/><span className="ot-unit-copy"><b dir="auto">{locale==="en"?unit.title_en||unit.title:unit.title}</b><small>{labels.unitCount.replace("{done}",formatNumber(completed,locale)).replace("{total}",formatNumber(unit.lessons.length,locale))}</small></span><ApprovedCourseArt name="unitChevron" className="ot-unit-chevron"/></button>
+   <div className="ot-unit-rows" hidden={!open}>{unit.lessons.map(lesson=>{
+    const num=numbers.get(lesson.id),done=Boolean(progress[lesson.id]),current=!done&&lesson.id===firstOpen,unlocked=unlockAll||done||isLessonUnlocked(units,progress,lesson.id);
+    const kind=lesson.kind?LESSON_KIND_STYLES[lesson.kind]:null; const tone=kind?.tone??LESSON_TONE_CYCLE[((num??1)-1)%LESSON_TONE_CYCLE.length];
+    const BadgeIcon=kind?.icon??Icon;const title=locale==="en"?lesson.title_en||lesson.title:lesson.title;
+    const state=!unlocked?"locked":done?"done":current?"current":"open";
+    const content=<><span className="ot-badge">{unit.icon==="number"&&!kind&&num!==undefined?<span dir="ltr">{formatNumber(num,locale)}</span>:<BadgeIcon width={22} height={22}/>}</span><span className="ot-copy"><b dir="auto">{title}</b>{lesson.kind&&<small>{kindLabels[lesson.kind]}</small>}</span>{unlocked?<span className="ot-segments" aria-hidden="true">{[0,1,2].map(n=><i key={n} className={n<(done?3:current?1:0)?"lit":""}/>)}</span>:<ApprovedCourseArt name="shield" className="ot-shield"/>}</>;
+    return <div key={lesson.id} className={`ot-timeline-row ${state}`} style={toneStyle(tone)}><span className="ot-node" aria-hidden="true"><i/></span>{unlocked?<Link className="ot-lesson-card" href={`/courses/${courseSlug}/lessons/${lesson.id}`} aria-label={title}>{content}</Link>:<button type="button" className="ot-lesson-card" aria-label={title} disabled>{content}</button>}</div>;
+   })}</div>
+  </section>;
+ })}</>;
 }

@@ -1,9 +1,10 @@
+/* eslint-disable @next/next/no-img-element -- approved local SVG/webp art and dynamic account avatars */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AccountIcon, ArrowForwardIcon, SparkleIcon } from "@/components/icons";
+import { ApprovedAiArt } from "@/components/ai-hub/ApprovedAiUi";
+import type { CSSProperties } from "react";
 import { Notice } from "@/components/ui/Notice";
-import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -31,8 +32,8 @@ type Subscription = {
   writing_54_remaining: number | null;
 };
 const CAPABILITIES: { key: Capability; fa: string; en: string }[] = [
-  { key: "public_chat", fa: "پرسش از چت عمومی", en: "General chat questions" },
-  { key: "conversation", fa: "پیام مکالمهٔ متنی", en: "Text conversation messages" },
+  { key: "public_chat", fa: "چت عمومی", en: "General chat" },
+  { key: "conversation", fa: "مکالمهٔ متنی", en: "Text conversation" },
   { key: "writing_53", fa: "تصحیح سؤال ۵۳", en: "Question 53 reviews" },
   { key: "writing_54", fa: "تصحیح سؤال ۵۴", en: "Question 54 reviews" },
 ];
@@ -48,7 +49,6 @@ export default async function AssistantProfilePage() {
   const en = locale === "en";
   if (isSupabaseConfigured && !profile) redirect("/auth/login?next=/ai-hub/profile");
   const store = profile ? supabaseAdmin() : null;
-  const number = (value: number) => formatNumber(value, locale);
   const date = (value: string) => new Intl.DateTimeFormat(en ? "en-US" : "fa-IR", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -73,12 +73,9 @@ export default async function AssistantProfilePage() {
     .order("ends_at", { ascending: true });
   const active = (subscriptions ?? []) as Subscription[];
   const ids = active.map((item) => item.id);
-  const [{ data: reservations }, { data: ledger }] = ids.length
-    ? await Promise.all([
-        store.from("ai_quota_reservations").select("subscription_id,capability,status").in("subscription_id", ids).in("status", ["reserved", "committed"]),
-        store.from("ai_credit_ledger").select("subscription_id,total_tokens").in("subscription_id", ids).eq("source", "subscription"),
-      ])
-    : [{ data: [] as { subscription_id: string; capability: string; status: string }[] }, { data: [] as { subscription_id: string; total_tokens: number | string | null }[] }];
+  const { data: reservations } = ids.length
+    ? await store.from("ai_quota_reservations").select("subscription_id,capability,status").in("subscription_id", ids).in("status", ["reserved", "committed"])
+    : { data: [] as { subscription_id: string; capability: string; status: string }[] };
 
   const consumed = new Map<string, Record<Capability, number>>();
   for (const item of reservations ?? []) {
@@ -88,101 +85,44 @@ export default async function AssistantProfilePage() {
     values[item.capability as Capability] += 1;
     consumed.set(key, values);
   }
-  const tokenTotals = new Map<string, number>();
-  for (const row of ledger ?? []) {
-    const key = row.subscription_id as string;
-    tokenTotals.set(key, (tokenTotals.get(key) ?? 0) + Number(row.total_tokens ?? 0));
-  }
   const profileName = profile.name || profile.user.email || (en ? "Your assistant account" : "حساب دستیار شما");
 
-  return <main dir={en ? "ltr" : "rtl"} className="animate-fade-up mx-auto min-h-dvh max-w-2xl space-y-5 px-4 py-6">
-    <SubPageHeader title={en ? "Assistant profile" : "پروفایل دستیار"} backHref="/ai-hub" backLabel={en ? "Assistant" : "دستیار"} />
-    <section className="overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#17164a,#39358a_58%,#7156cb)] p-5 text-white shadow-soft">
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15"><AccountIcon width={23} height={23} /></span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-white/70">{en ? "KoreaFarsi personal assistant" : "دستیار اختصاصی KoreaFarsi"}</p>
-          <h2 className="mt-1 truncate text-lg font-bold">{profileName}</h2>
-          {profile.user.email && <p className="mt-1 truncate text-xs text-white/70" dir="ltr">{profile.user.email}</p>}
-        </div>
-        <SparkleIcon width={20} height={20} className="shrink-0 text-[#ffd88a]" />
-      </div>
-    </section>
-
+  const palette = [["#c27ca4","#f8e6f0"],["#a180c9","#eee4fa"],["#d69079","#fce9e2"],["#879bd2","#e7edf9"]];
+  return <main className="mp-page" dir={en?"ltr":"rtl"}>
+    <header className="mp-header mp-clean-header">
+      <Link href="/ai-hub" className="mp-back" aria-label={en?"Back":"بازگشت"}><ApprovedAiArt name="profileBack"/></Link>
+      <div className="mp-heading"><h1>{en?"Assistant profile":"پروفایل دستیار"}</h1><p>{en?"Membership and usage":"اشتراک و سهمیه‌ها"}</p></div>
+      <span className="mp-mini-logo"><img src="/ai-hub/exact/profile-avatar.svg" alt="" /></span>
+    </header>
+    <div className="mp-identity mp-identity-clean"><span className="mp-account-icon"><ApprovedAiArt name="profileIdentity"/></span><div className="mp-id-copy"><h2>{profileName}</h2>{profile.user.email&&<p dir="ltr">{profile.user.email}</p>}</div><span className="mp-account-label">{en?"Account":"حساب کاربری"}</span></div>
     {error && <Notice tone="error">{en ? "Subscription information could not be loaded. Refresh the page and try again." : "اطلاعات اشتراک بارگذاری نشد. صفحه را تازه‌سازی کن."}</Notice>}
-
-    {!error && active.length === 0 && <section className="rounded-3xl border border-line bg-surface p-5 shadow-soft">
-      <h2 className="text-lg font-bold">{en ? "No active plan" : "اشتراک فعالی نداری"}</h2>
-      <p className="mt-2 text-sm leading-7 text-ink-soft">{en ? "Choose a plan to see your assistant limits and validity here." : "یک پلن انتخاب کن تا سهمیه‌ها و مدت اعتبارش را اینجا ببینی."}</p>
-      <Link href="/ai-hub/plans" className="mt-4 inline-flex items-center gap-2 rounded-full bg-violet px-4 py-2.5 text-sm font-semibold text-white">
-        {en ? "View plans" : "دیدن پلن‌ها"}<ArrowForwardIcon width={17} height={17} />
-      </Link>
-    </section>}
-
-    {active.map((subscription) => {
-      const used = consumed.get(subscription.id) ?? { public_chat: 0, conversation: 0, writing_53: 0, writing_54: 0 };
-      const tokenCount = Math.max(Number(subscription.used_tokens ?? 0), tokenTotals.get(subscription.id) ?? 0);
-      const endTime = new Date(subscription.ends_at).getTime();
-      const daysLeft = Math.max(0, Math.ceil((endTime - Date.now()) / 86_400_000));
-      const hasMiniQuotas = subscription.public_chat_remaining !== null;
-      return <section key={subscription.id} className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-soft">
-        <header className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs text-ink-soft">{en ? "Active subscription" : "اشتراک فعال"}</p>
-            <h2 className="mt-1 text-xl font-extrabold">{subscription.plan_name}</h2>
-          </div>
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{en ? "Active" : "فعال"}</span>
-        </header>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-violet/5 p-3">
-            <p className="text-xs text-ink-soft">{en ? "Valid until" : "اعتبار تا"}</p>
-            <p className="mt-1 text-sm font-bold">{date(subscription.ends_at)}</p>
-          </div>
-          <div className="rounded-2xl bg-violet/5 p-3">
-            <p className="text-xs text-ink-soft">{en ? "Days remaining" : "روز باقی‌مانده"}</p>
-            <p className="mt-1 text-sm font-bold">{number(daysLeft)}</p>
-          </div>
-        </div>
-
-        {hasMiniQuotas ? <div>
-          <h3 className="mb-3 font-bold">{en ? "Questions and requests" : "سهمیهٔ سؤال‌ها و درخواست‌ها"}</h3>
-          <div className="space-y-3">
-            {CAPABILITIES.map(({ key, fa, en: english }) => {
-              const remaining = Math.max(0, Number(subscription[REMAINING[key]] ?? 0));
-              const spent = used[key];
-              const total = spent + remaining;
-              const percent = total > 0 ? Math.min(100, (spent / total) * 100) : 0;
-              return <div key={key} className="rounded-2xl border border-line p-3">
-                <div className="flex items-start justify-between gap-3 text-sm">
-                  <span className="font-medium">{en ? english : fa}</span>
-                  <span className="shrink-0 text-xs text-ink-soft">{en ? "Remaining" : "مانده"}: <b className="text-ink">{number(remaining)}</b></span>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={en ? english : fa} aria-valuemin={0} aria-valuemax={total} aria-valuenow={spent}>
-                  <div className="h-full rounded-full bg-violet transition-all" style={{ width: `${percent}%` }} />
-                </div>
-                <p className="mt-1 text-[11px] text-ink-faint">{en ? `${number(spent)} used of ${number(total)}` : `${number(spent)} مصرف‌شده از ${number(total)}`}</p>
-              </div>;
-            })}
-          </div>
-        </div> : <Notice>{en ? "This plan uses a token balance rather than per-feature quotas." : "این اشتراک بر اساس موجودی توکن است و سهمیهٔ جداگانه برای هر قابلیت ندارد."}</Notice>}
-
-        <div className="rounded-2xl bg-cream p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-bold">{en ? "AI tokens used" : "توکن مصرف‌شدهٔ هوش مصنوعی"}</h3>
-            <span className="text-lg font-extrabold text-violet">{number(tokenCount)}</span>
-          </div>
-          <p className="mt-1 text-xs leading-5 text-ink-soft">{en ? "The Mini plan is mainly measured by the remaining requests above; it has no separate fixed token cap." : "سهمیهٔ اصلی پلن مینی با تعداد درخواست‌های باقی‌ماندهٔ بالا سنجیده می‌شود و سقف توکن جداگانه‌ای ندارد."}</p>
-        </div>
-      </section>;
+    {!error && active.length === 0 && <section className="mp-empty"><span className="mp-empty-icon"><ApprovedAiArt name="profileEmpty"/></span><h2>{en?"No active plan":"اشتراک فعالی نداری"}</h2><p>{en?"Choose a plan to view your limits and expiry here.":"با انتخاب یکی از پلن‌ها، سهمیه‌ها و مدت اعتبار اشتراکت اینجا نمایش داده می‌شن."}</p><Link className="mp-main-btn" href="/ai-hub/plans">{en?"View plans":"دیدن پلن‌ها"}</Link></section>}
+    {active.map(subscription=>{
+      const used=consumed.get(subscription.id)??{public_chat:0,conversation:0,writing_53:0,writing_54:0};
+      const duration=Math.max(1,new Date(subscription.ends_at).getTime()-new Date(subscription.starts_at).getTime());
+      const msLeft=Math.max(0,new Date(subscription.ends_at).getTime()-new Date(now).getTime());
+      const daysLeft=Math.ceil(msLeft/86400000);
+      const hasMiniQuotas=subscription.public_chat_remaining!==null;
+      const name=subscription.plan_name.toLowerCase();
+      const planKind=/plus|پلاس/.test(name)?"Plus":/pro|پرو/.test(name)?"Pro":/starter|استارتر|پایه/.test(name)?"Starter":null;
+      return <div key={subscription.id}>
+        <section className="mp-plan-card mp-plan-compact"><header>
+          {planKind&&<div className="mp-plan-badge"><img src={`/ai-hub/exact/KoreaFarsi-Membership-${planKind}.svg`} alt={planKind}/></div>}
+          <div className="mp-plan-title"><small>{en?"Current plan":"پلن فعلی"}</small><h2>{subscription.plan_name}</h2></div><span className="mp-active">{en?"Active":"فعال"}</span></header>
+          <div className="mp-plan-facts"><div><small>{en?"Valid until":"اعتبار تا"}</small><strong>{date(subscription.ends_at)}</strong></div><div><small>{en?"Remaining":"باقی‌مانده"}</small><b dir="ltr">{daysLeft} <small>{en?"days":"روز"}</small></b></div></div>
+          <div className="mp-days-track"><i style={{width:`${Math.min(100,msLeft/duration*100)}%`}}/></div>
+        </section>
+        {hasMiniQuotas ? <><h2 className="mp-subtitle">{en?"Remaining allowance":"سهمیهٔ باقی‌مانده"}</h2><div className="mp-quotas">{CAPABILITIES.map(({key,fa,en:english},index)=>{
+          const remaining=Math.max(0,Number(subscription[REMAINING[key]]??0)),spent=used[key],total=spent+remaining,pct=total>0?Math.min(100,spent/total*100):0;
+          return <article key={key} className="mp-quota" style={{"--mc":palette[index][0],"--mb":palette[index][1]} as CSSProperties}>
+            <div className="mp-q-head"><span className="mp-q-icon"><ApprovedAiArt name={`quota${index}`}/></span><div className="mp-q-name"><b>{en?english:fa}</b></div></div>
+            <div className="mp-q-value"><strong dir="ltr">{remaining}<small>/{total}</small></strong><small>{en?"Remaining":"باقی‌مانده"}</small></div>
+            <div className="mp-track" role="progressbar" aria-label={en?english:fa} aria-valuenow={spent} aria-valuemax={total}><i style={{width:`${pct}%`}}/></div>
+            <div className="mp-q-meta"><span>{en?"Used":"مصرف‌شده"}</span><b dir="ltr">{spent}</b></div>
+          </article>})}</div></>:<Notice>{en?"This plan uses a token balance rather than per-feature quotas.":"این اشتراک بر اساس موجودی توکن است و سهمیهٔ جداگانه برای هر قابلیت ندارد."}</Notice>}
+      </div>
     })}
-
-    <Link href="/account/receipts" className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold shadow-soft">
-      <span>{en ? "Purchase receipts" : "رسیدهای خرید دستیار"}</span><ArrowForwardIcon width={18} height={18} />
-    </Link>
-
-    <div className="grid grid-cols-2 gap-3">
-      <Link href="/ai-hub/chat" className="flex items-center justify-center gap-2 rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white">{en ? "Open assistant" : "رفتن به دستیار"}</Link>
-      <Link href="/ai-hub/plans" className="flex items-center justify-center gap-2 rounded-full border border-violet/35 px-4 py-3 text-sm font-semibold text-violet">{en ? "View plans" : "مدیریت پلن"}</Link>
-    </div>
+    <div className="mp-menu"><Link className="mp-receipt" href="/ai-hub/plans"><ApprovedAiArt name="profileMenu0"/><b>{en?"Manage membership":"مدیریت اشتراک"}</b><span>‹</span></Link><Link href="/account/receipts" className="mp-receipt"><ApprovedAiArt name="profileMenu1"/><b>{en?"Assistant purchase receipts":"رسیدهای خرید دستیار"}</b><span>‹</span></Link></div>
+    <Link href="/ai-hub/chat" className="mp-main-btn mp-return"><ApprovedAiArt name="profileReturn"/>{en?"Back to chat":"بازگشت به گفتگو"}</Link>
   </main>;
 }

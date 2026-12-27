@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LibraryCard } from "@/components/library/LibraryCard";
-import { PageHeader } from "@/components/shell/PageHeader";
-import { BooksStackIcon } from "@/components/icons";
-import { ButtonLink } from "@/components/ui/Button";
+import Link from "next/link";
+import { ApprovedArt } from "@/components/approved-dlgn/art";
+import "@/components/approved-dlgn/approved.css";
 import { getMyLibrary } from "@/lib/library/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -21,33 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LibraryPage() {
   if (isSupabaseConfigured && !(await getCurrentUser())) redirect("/auth/login?next=/library");
 
-  const [{ m }, entries] = await Promise.all([getMessages(), getMyLibrary()]);
+  const [{ m, locale }, entries] = await Promise.all([getMessages(), getMyLibrary()]);
   const t = m.library;
 
+  const tr = (fa: string, en: string) => locale === "fa" ? fa : en;
   return (
-    <div className="animate-fade-up">
-      <PageHeader />
-      <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-sm text-ink-soft">{t.subtitle}</p>
-
-      {entries.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center text-center">
-          <span className="grid size-16 place-items-center rounded-3xl bg-sage-soft text-teal-deep">
-            <BooksStackIcon width={30} height={30} />
-          </span>
-          <p className="mt-4 font-medium text-ink">{t.empty}</p>
-          <p className="mt-1 max-w-xs text-sm text-ink-soft">{t.emptyHint}</p>
-          <ButtonLink href="/shop/bookstore" variant="secondary" className="mt-6 w-auto! px-8">
-            {t.browseCta}
-          </ButtonLink>
-        </div>
-      ) : (
-        <div className="mt-6 grid gap-4">
-          {entries.map((entry) => (
-            <LibraryCard key={entry.id} entry={entry} />
-          ))}
-        </div>
-      )}
+    <div className="kf-approved-dlgn" data-page="library">
+      <div className="kf-section-title">{t.title}</div>
+      <div className="lib-page">
+      <section className="lib-hero"><div className="lib-hero-copy"><span lang="ko" dir="ltr">내 서재</span><h1>{tr("از همین‌جا مطالعه کن","Start reading right here")}</h1><p>{tr("کتاب‌ها و منابعی که بهشون دسترسی داری.","Your books and learning resources in one place.")}</p></div><div className="lib-hero-art"><ApprovedArt name="library0"/></div></section>
+      {entries.length === 0 ? <div className="lib-empty"><div className="lib-empty-art"><ApprovedArt name="library3"/></div><h2>{tr("کتابخونه هنوز خالیه","Your library is empty")}</h2><p>{tr("کتاب‌هایی که تهیه می‌کنی، بعد از تأیید خرید اینجا قرار می‌گیرن.","Your purchased books appear here after confirmation.")}</p><Link className="lib-store" href="/shop/bookstore"><span>{tr("رفتن به فروشگاه","Browse the shop")}</span><ApprovedArt name="library4"/></Link></div> :
+      <div className="lib-owned"><div className="lib-section-title"><h2>{tr("کتاب‌های من","My books")}</h2></div>{entries.map(entry=><LibraryCard key={entry.id} entry={entry}/>)}</div>}
+      </div>
     </div>
   );
 }

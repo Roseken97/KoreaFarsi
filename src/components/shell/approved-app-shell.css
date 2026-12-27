@@ -1,0 +1,5 @@
+/* Exact approved phone frame. Page-specific overrides are intentionally scoped. */
+.kf-approved-main{padding:18px 17px 100px}
+.kf-approved-app-font{background:#fff}
+@media(min-width:640px){.kf-approved-app-font{background:#f4f3f6}}
+@media(max-width:350px){.kf-approved-main{padding:14px 12px 91px}}

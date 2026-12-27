@@ -1,0 +1,21 @@
+<svg class="store-metal-badge" viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نقره‌ای PLUS membership">
+<defs>
+<linearGradient id="plusMetalRim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#667480"/><stop offset=".18" stop-color="#f8fbff"/><stop offset=".33" stop-color="#abb6c2"/><stop offset=".51" stop-color="#dce9f2"/><stop offset=".73" stop-color="#788996"/><stop offset=".9" stop-color="#f8fbff"/><stop offset="1" stop-color="#667480"/></linearGradient>
+<linearGradient id="plusFace" x1="0" y1=".15" x2="1" y2=".85"><stop stop-color="#abb6c2"/><stop offset=".19" stop-color="#f8fbff"/><stop offset=".38" stop-color="#dce9f2"/><stop offset=".61" stop-color="#f8fbff"/><stop offset=".84" stop-color="#abb6c2"/><stop offset="1" stop-color="#788996"/></linearGradient>
+<linearGradient id="plusRibbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#abb6c2"/><stop offset=".35" stop-color="#dce9f2"/><stop offset=".72" stop-color="#f8fbff"/><stop offset="1" stop-color="#788996"/></linearGradient>
+</defs>
+<ellipse cx="90" cy="134" rx="53" ry="6" fill="#7b8b9b" opacity=".15"/>
+<path d="M40 15Q48 7 59 7H121Q132 7 140 15H149Q157 15 163 22L169 29Q174 34 174 44V99Q174 109 167 115L158 123Q153 127 143 127H137Q130 134 120 134H60Q50 134 43 127H36Q26 127 20 121L12 114Q6 108 6 99V44Q6 34 12 28L19 21Q26 15 35 15Z" fill="#667480" opacity=".75" transform="translate(0 2)"/>
+<path d="M40 12Q48 4 59 4H121Q132 4 140 12H149Q157 12 163 19L169 26Q174 31 174 41V96Q174 106 167 112L158 120Q153 124 143 124H137Q130 131 120 131H60Q50 131 43 124H36Q26 124 20 118L12 111Q6 105 6 96V41Q6 31 12 25L19 18Q26 12 35 12Z" fill="url(#plusMetalRim)" stroke="#667480" stroke-width="1.45" stroke-linejoin="round"/>
+<path d="M42 20Q49 12 61 12H119Q131 12 138 20H148Q156 20 161 27L165 32Q167 36 167 43V95Q167 102 161 108L153 116Q149 118 140 118H134Q127 124 119 124H61Q53 124 46 118H39Q31 118 26 114L19 107Q13 101 13 95V43Q13 35 19 29L25 23Q30 20 39 20Z" fill="url(#plusFace)" stroke="#dce9f2" stroke-width="1.7"/>
+<path d="M20 39Q20 29 31 25L42 25Q50 17 61 17H119Q130 17 138 25H149Q159 29 160 38" fill="none" stroke="#fff" stroke-opacity=".64" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M26 109Q90 126 154 109" fill="none" stroke="#667480" stroke-opacity=".32" stroke-width="1.4"/>
+<text x="90" y="29" font-family="Arial, Helvetica, sans-serif" font-size="9" letter-spacing="2.1" font-weight="800" text-anchor="middle" fill="#435667">KF</text>
+<path d="m0 -5 1.6 3.3 3.6.5-2.6 2.5.6 3.5L0 3.1l-3.2 1.7.6-3.5-2.6-2.5 3.6-.5Z" transform="translate(83.5 40)" fill="#435667" opacity=".95"/><path d="m0 -5 1.6 3.3 3.6.5-2.6 2.5.6 3.5L0 3.1l-3.2 1.7.6-3.5-2.6-2.5 3.6-.5Z" transform="translate(96.5 40)" fill="#435667" opacity=".95"/>
+<text x="90" y="73" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="1.2" text-anchor="middle" fill="#ffffff" opacity=".38" transform="translate(0 1.1)">PLUS</text>
+<text x="90" y="73" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" letter-spacing="1.2" text-anchor="middle" fill="#435667">PLUS</text>
+<path d="M43 83H137" stroke="#435667" stroke-opacity=".27" stroke-width="1"/>
+<g transform="translate(58 90) scale(1 1)" fill="#435667" opacity=".7"><path d="M0 13Q12 10 18 -4" fill="none" stroke="#435667" stroke-width="1.2"/><ellipse cx="4" cy="8" rx="3.1" ry="1.4" transform="rotate(-30 4 8)"/><ellipse cx="9" cy="5" rx="3.1" ry="1.4" transform="rotate(-48 9 5)"/><ellipse cx="14" cy="0" rx="3.1" ry="1.4" transform="rotate(-58 14 0)"/></g><g transform="translate(122 90) scale(-1 1)" fill="#435667" opacity=".7"><path d="M0 13Q12 10 18 -4" fill="none" stroke="#435667" stroke-width="1.2"/><ellipse cx="4" cy="8" rx="3.1" ry="1.4" transform="rotate(-30 4 8)"/><ellipse cx="9" cy="5" rx="3.1" ry="1.4" transform="rotate(-48 9 5)"/><ellipse cx="14" cy="0" rx="3.1" ry="1.4" transform="rotate(-58 14 0)"/></g>
+<rect x="50" y="87" width="80" height="19" rx="8" fill="url(#plusRibbon)" stroke="#7b8b9b" stroke-width=".75" opacity=".96"/>
+<text x="90" y="100" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="7.5" letter-spacing=".8" text-anchor="middle" fill="#435667">MEMBERSHIP</text>
+</svg>

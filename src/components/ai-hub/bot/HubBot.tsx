@@ -70,6 +70,7 @@ export function HubBot({
   say = null,
   reaction = null,
   layout = "side",
+  topRoom,
   className = "",
 }: {
   labels: HubBotLabels;
@@ -79,6 +80,7 @@ export function HubBot({
   reaction?: { move: BotReaction; id: number } | null;
   /** "side": robot at the start, bubble beside its head. "top": robot centred, bubble above its head (it never hides). */
   layout?: "side" | "top";
+  topRoom?: number;
   className?: string;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -113,7 +115,7 @@ export function HubBot({
       stage,
       base: "/ai-hub/bot",
       align: layout === "top" ? "center" : "start",
-      topRoom: layout === "top" ? 84 : 0,
+      topRoom: topRoom ?? (layout === "top" ? 84 : 0),
       onReady: () => setStatus("ready"),
       onError: () => setStatus("failed"),
       onTap: (where) => {
@@ -150,7 +152,7 @@ export function HubBot({
       engine.destroy();
       engineRef.current = null;
     };
-  }, [layout]);
+  }, [layout, topRoom]);
 
   useEffect(() => {
     asleepRef.current = false;

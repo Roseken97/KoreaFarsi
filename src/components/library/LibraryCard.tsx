@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { ProductCover } from "@/components/bookstore/ProductCover";
-import { DownloadIcon, LibraryIcon } from "@/components/icons";
+import { ApprovedArt } from "@/components/approved-dlgn/art";
 import { FileViewer, fileKind } from "@/components/media/FileViewer";
 import { downloadBrandedPdf } from "@/lib/pdf/brand";
-import { MotionSurface } from "@/components/motion/MotionCard";
 import { getLibraryDownloadUrl } from "@/lib/library/actions";
 import type { LibraryEntry } from "@/lib/library/types";
 import { titles } from "@/lib/bookstore/types";
@@ -39,37 +38,14 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
   }
 
   return (
-    <MotionSurface hover={false} className="flex gap-4 rounded-2xl bg-surface p-3.5 shadow-soft">
-      <div className="w-20 shrink-0">
-        <ProductCover product={entry.product} sizes="96px" />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="line-clamp-2 font-display text-base leading-snug font-semibold">{primary}</h3>
-        {secondary && (
-          <p className="line-clamp-1 text-[12px] text-ink-faint">
-            <bdi>{secondary}</bdi>
-          </p>
-        )}
-        <p className="mt-1 text-[12px] text-ink-faint">
-          {t.grantedOn.replace("{date}", new Date(entry.granted_at).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US"))}
-        </p>
-
-        <div className="mt-auto flex items-center gap-3 pt-3">
-          <button
-            onClick={() => open(true)}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-full bg-violet px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-deep disabled:opacity-50"
-          >
-            <LibraryIcon width={16} height={16} />
-            {loading ? t.preparing : locale === "en" ? "Read" : "مطالعه"}
-          </button>
-          <button onClick={() => open(false)} disabled={loading} aria-label={t.download} title={t.download} className="grid size-9 place-items-center rounded-full border border-line text-ink-soft transition hover:text-ink disabled:opacity-50">
-            <DownloadIcon width={16} height={16} />
-          </button>
-        </div>
-        {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+    <article className="lib-book-card">
+      <div className="lib-cover-panel"><ProductCover product={entry.product} sizes="78px" className="lib-real-cover" mini/></div>
+      <div className="lib-book-info"><h3>{primary}</h3>{secondary && <small dir="auto">{secondary}</small>}
+        <span className="lib-date">{t.grantedOn.replace("{date}", new Date(entry.granted_at).toLocaleDateString(locale === "fa" ? "fa-IR" : "en-US"))}</span>
+        <div className="lib-book-actions"><button type="button" onClick={()=>open(true)} disabled={loading} className="lib-read"><ApprovedArt name="library1"/><span>{loading ? t.preparing : locale === "en" ? "Read" : "مطالعه"}</span></button><button type="button" onClick={()=>open(false)} disabled={loading} aria-label={t.download} title={t.download} className="lib-download"><ApprovedArt name="library2"/></button></div>
+        {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         {viewing && <FileViewer url={viewing} path={viewing} title={primary} onClose={() => setViewing(null)} />}
       </div>
-    </MotionSurface>
+    </article>
   );
 }

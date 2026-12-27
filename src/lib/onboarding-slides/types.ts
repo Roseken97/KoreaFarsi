@@ -29,6 +29,8 @@ export type OnboardingSlide = {
   body: string;
   image: string | null;
   video?: string | null;
+  /** Built-in reference artwork index, absent for custom slides. */
+  approvedArtwork?: number;
 };
 
 /**

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/PageHeader";
+import "@/components/approved-dlgn/approved.css";
 import { getMessages } from "@/lib/i18n/server";
 import { DictionarySearch } from "./DictionarySearch";
 import { NOINDEX } from "@/lib/seo";
@@ -15,10 +15,8 @@ export default async function DictionaryPage() {
   const t = m.dictionaryPage;
 
   return (
-    <div className="animate-fade-up">
-      <PageHeader />
-      <h1 className="font-display text-3xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-sm text-ink-soft">{t.subtitle}</p>
+    <div className="kf-approved-dlgn" data-page="dictionary">
+      <div className="kf-section-title">{t.title}</div>
       <DictionarySearch />
     </div>
   );

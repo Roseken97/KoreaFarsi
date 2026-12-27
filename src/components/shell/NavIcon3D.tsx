@@ -18,7 +18,7 @@ export const NAV_PALETTE: Record<Name, Palette> = {
  * The app's five nav icons redrawn as small soft-3D objects (gradient bodies, a top highlight
  * and a ground shadow), grey when idle and in full color when active.
  */
-export function NavIcon3D({ name, active, size }: { name: Name; active: boolean; size: number }) {
+export function NavIcon3D({ name, active, size, compact = false }: { name: Name; active: boolean; size: number; compact?: boolean }) {
   const uid = useId();
   const p = active ? NAV_PALETTE[name] : GREY;
   const g = (k: string) => `${uid}-${k}`;
@@ -45,7 +45,7 @@ export function NavIcon3D({ name, active, size }: { name: Name; active: boolean;
         </linearGradient>
       </defs>
 
-      <ellipse cx="24" cy="45" rx="14" ry="2.6" fill={p.deep} opacity={active ? 0.28 : 0.18} />
+      <ellipse cx="24" cy="45" rx={compact ? 12 : 14} ry={compact ? 1.4 : 2.6} fill={p.deep} opacity={compact ? 0.10 : active ? 0.28 : 0.18} />
 
       {name === "home" && (
         <>

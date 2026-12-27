@@ -3,14 +3,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { speakKorean } from "@/components/ai-practice/kit";
+import { VIcon } from "./ApprovedVocabUI";
+import "./approved-vocab.css";
 
 /* The vocabulary review's look (reference: soft lavender glass, white rounded cards, purple gradient actions). */
 
-export const GLASS = "rounded-[28px] bg-white/95 ring-1 ring-white shadow-[0_18px_40px_-26px_rgba(76,52,170,0.55)] backdrop-blur-md";
-export const TILE = "rounded-[22px] bg-white/92 ring-1 ring-[#ece8fb] shadow-[0_10px_24px_-18px_rgba(76,52,170,0.5)]";
-export const GRAD = "bg-[linear-gradient(135deg,#8b5cf6,#6d28d9)]";
-export const INK = "text-[#1e1b4b]";
-export const SOFT = "text-[#6b6a80]";
+export const GLASS = "vr-legacy-card";
+export const TILE = "vr-legacy-card";
+export const GRAD = "bg-[linear-gradient(140deg,#c09be8,#a27ad5)]";
+export const INK = "text-[#59466a]";
+export const SOFT = "text-[#8f809d]";
 
 type P = { size?: number; className?: string };
 const Svg = ({ size = 22, className, children }: P & { children: ReactNode }) => (
@@ -47,56 +49,24 @@ export const I = {
 
 /** Page background (reference top row): deep indigo at the top fading into soft lavender, edge to edge under the app shell. */
 export function VocabScreen({ children }: { children: ReactNode }) {
-  return (
-    <div dir="rtl" className="-mx-4 -mt-6 min-h-dvh bg-[linear-gradient(180deg,#2a2850_0%,#3f3c74_16%,#6e69a6_36%,#b3aed6_58%,#dedaf0_78%,#efecf8_100%)] px-4 pt-5 pb-32">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-4">{children}</div>
-    </div>
-  );
+  return <div className="vr-page">{children}</div>;
 }
 
-export function Say({ text, size = 40, className = "" }: { text: string; size?: number; className?: string }) {
-  return (
-    <button type="button" aria-label="شنیدن" onClick={() => speakKorean(text)} style={{ width: size, height: size }} className={`grid shrink-0 place-items-center rounded-full bg-[#ede9fe] text-[#7c3aed] transition active:scale-90 ${className}`}>
-      <I.speaker size={Math.round(size * 0.48)} />
-    </button>
-  );
+export function Say({ text, className = "" }: { text: string; size?: number; className?: string }) {
+  return <button type="button" aria-label="شنیدن · Play pronunciation" onClick={()=>speakKorean(text)} className={`vr-say ${className}`}><VIcon name="say"/></button>;
 }
 
-/** Round button: frosted glass on the dark top of the screen (default), or white lower down ("light"). */
-export function RoundBtn({ href, onClick, label, children, tone = "glass" }: { href?: string; onClick?: () => void; label: string; children: ReactNode; tone?: "glass" | "light" }) {
-  const cls = `grid size-11 shrink-0 place-items-center rounded-full transition active:scale-95 ${tone === "glass" ? "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md" : "bg-white/90 text-[#1e1b4b] shadow-[0_8px_20px_-12px_rgba(76,52,170,0.5)] ring-1 ring-white"}`;
-  return href ? (
-    <Link href={href} aria-label={label} className={cls}>{children}</Link>
-  ) : (
-    <button type="button" onClick={onClick} aria-label={label} className={cls}>{children}</button>
-  );
+export function RoundBtn({ href, onClick, label, children }: { href?: string; onClick?: () => void; label: string; children: ReactNode; tone?: "glass" | "light" }) {
+  const cls="vr-circle";
+  return href ? <Link href={href} aria-label={label} className={cls}>{children}</Link> : <button type="button" onClick={onClick} disabled={!onClick} aria-label={label} className={cls}>{children}</button>;
 }
 
-/** Top of an exercise: close, title, "n از N" and the progress bar. */
-export function SessionBar({ title, n, total, onClose }: { title: string; n: number; total: number; onClose: () => void }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3">
-        <span className="size-11" />
-        <p className="flex-1 text-center font-display text-[20px] font-extrabold text-white">{title}</p>
-        <RoundBtn onClick={onClose} label="بستن"><I.close size={20} /></RoundBtn>
-      </div>
-      <div className="flex items-center gap-3 px-1">
-        <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20">
-          <span className={`block h-full rounded-full ${GRAD} transition-all duration-500`} style={{ width: `${Math.max(4, (n / Math.max(1, total)) * 100)}%` }} />
-        </span>
-        <span className="text-[13px] font-semibold tabular-nums text-white/90">{n.toLocaleString("fa-IR")} از {total.toLocaleString("fa-IR")}</span>
-      </div>
-    </div>
-  );
+export function SessionBar({ title,n,total,onClose }: { title:string;n:number;total:number;onClose:()=>void }) {
+  return <div className="vr-sessionbar"><RoundBtn onClick={onClose} label="بستن"><VIcon name="close"/></RoundBtn><div><div className="vr-sessiontitle">{title}<b dir="ltr">{n} / {total}</b></div><div className="vr-track"><i style={{width:`${(n/Math.max(1,total))*100}%`}}/></div></div></div>;
 }
 
-export function PrimaryBtn({ children, onClick, disabled, className = "" }: { children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string }) {
-  return (
-    <button type="button" onClick={onClick} disabled={disabled} className={`flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-bold text-white shadow-[0_14px_28px_-14px_rgba(109,40,217,0.9)] transition active:scale-[0.98] disabled:opacity-40 ${GRAD} ${className}`}>
-      {children}
-    </button>
-  );
+export function PrimaryBtn({children,onClick,disabled,className=""}:{children:ReactNode;onClick?:()=>void;disabled?:boolean;className?:string}) {
+  return <button type="button" onClick={onClick} disabled={disabled} className={`vr-primary ${className}`}>{children}</button>;
 }
 
 /** A circle that fills with a percentage. */

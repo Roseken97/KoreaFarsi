@@ -9,6 +9,7 @@ import { saveReviewResult, setVocabStar } from "@/lib/vocab/actions";
 import type { ReviewWord, SessionData } from "@/lib/vocab/types";
 import { fa, GLASS, GRAD, I, INK, PrimaryBtn, Ring, RoundBtn, Say, SessionBar, SOFT, TILE, VocabScreen, WordPicture } from "./ui";
 import { WritingPad } from "./WritingPad";
+import { VIcon, VSound, useVocabLanguage } from "./ApprovedVocabUI";
 
 type Kind = "flash" | "meaning" | "listen" | "recall" | "write" | "collocation" | "build" | "transform" | "create" | "self";
 type Card = { kind: Kind; w: ReviewWord; last: boolean };
@@ -91,7 +92,7 @@ export function VocabSession({ data }: { data: SessionData }) {
   return (
     <VocabScreen>
       <SessionBar title={TITLE[card.kind]} n={at + 1} total={cards.length} onClose={close} />
-      <div key={at} className="animate-fade-up flex flex-col gap-4">
+      <div key={at} className="flex flex-col gap-3">
         {card.kind === "flash" && <Flash w={w} starred={!!stars[w.id]} onStar={star} onPrev={at > 0 ? () => setAt(at - 1) : undefined} onNext={() => next()} />}
         {card.kind === "meaning" && <Meaning w={w} pool={others} onDone={next} />}
         {card.kind === "listen" && <Listen w={w} pool={others} onDone={next} />}
@@ -133,57 +134,23 @@ function Empty({ text }: { text: string }) {
 /* ---------- exercises ---------- */
 
 function Flash({ w, starred, onStar, onPrev, onNext }: { w: ReviewWord; starred: boolean; onStar: () => void; onPrev?: () => void; onNext: () => void }) {
-  const c = w.content;
-  const [back, setBack] = useState(w.isNew);
-  return (
-    <>
-      <div className="relative pt-4">
-        {/* the stacked card behind */}
-        <span className="absolute inset-x-6 top-0 h-10 rounded-t-[28px] bg-white/45 ring-1 ring-white/40" aria-hidden="true" />
-        <section className={`relative flex flex-col items-center gap-3 p-5 ${GLASS}`}>
-          <div className="flex w-full items-center justify-between">
-            {c.level ? <span className="rounded-full bg-[#dcfce7] px-3 py-1 text-[12px] font-bold text-[#15803d]">{c.level}</span> : <span />}
-            <button type="button" aria-label="ذخیره" aria-pressed={starred} onClick={onStar} className={starred ? "text-[#f59e0b]" : "text-[#c4bfd9]"}>
-              <I.star size={26} filled={starred} />
-            </button>
-          </div>
-          <div className="flex items-center gap-3" dir="ltr">
-            <p lang="ko" className={`font-display text-[52px] leading-none font-black ${INK}`}>{w.ko}</p>
-            <Say text={w.ko} />
-          </div>
-          {c.pronunciation && <p className={`text-[15px] ${SOFT}`} dir="ltr">{c.pronunciation}{c.romanization ? ` · ${c.romanization}` : ""}</p>}
-          <WordPicture src={c.image_url} className="aspect-[16/9] w-full" />
-          {back ? (
-            <div className="flex w-full flex-col items-center gap-2 text-center">
-              <p className={`text-[19px] font-bold ${INK}`}>{c.fa}</p>
-              {c.pos && <p className={`text-[13px] ${SOFT}`}>{c.pos}</p>}
-              {c.forms.length > 0 && (
-                <div className="flex flex-wrap justify-center gap-2">
-                  {c.forms.map((f, i) => <span key={i} className="rounded-full bg-[#f3f0ff] px-3 py-1 text-[13px]"><span className={SOFT}>{f.label}: </span><b lang="ko">{f.ko}</b></span>)}
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className={`py-2 text-[14px] ${SOFT}`}>معنی را به خاطر بیاور، بعد کارت را برگردان</p>
-          )}
-        </section>
-      </div>
-      <div className="flex items-center justify-center gap-6">
-        <RoundBtn tone="light" onClick={onPrev} label="قبلی"><I.back size={20} /></RoundBtn>
-        <button type="button" aria-label="برگرداندن کارت" onClick={() => setBack(!back)} className={`grid size-16 place-items-center rounded-full text-white shadow-[0_14px_28px_-12px_rgba(109,40,217,0.9)] transition active:scale-90 ${GRAD}`}>
-          <I.flip size={28} />
-        </button>
-        <RoundBtn tone="light" onClick={onNext} label="بعدی"><I.next size={20} /></RoundBtn>
-      </div>
-    </>
-  );
+  const c=w.content; const [back,setBack]=useState(w.isNew); const {t}=useVocabLanguage();
+  return <>
+    <article className="vr-card vr-flash">
+      <div className="vr-flashbar"><span className="vr-tag">{c.level||t("واژه","Word")}</span><button type="button" className="vr-circle" aria-label={t("ذخیره","Save")} aria-pressed={starred} onClick={onStar} style={{color:starred?"#d4a25f":"#a080c9"}}><VIcon name="star"/></button></div>
+      <div><div className="vr-bigword"><b lang="ko">{w.ko}</b><VSound word={w.ko}/></div>{c.pronunciation&&<span className="vr-pron" lang="ko">{c.pronunciation}</span>}</div>
+      {c.image_url&&<WordPicture src={c.image_url} className="aspect-video w-full"/>}
+      {back?<><div className="vr-heromeaning"><span lang="ko">{c.pos}</span><strong dir="auto">{c.fa}</strong></div>{c.forms.length>0&&<div className="vr-tokens">{c.forms.map((f,i)=><span key={i} className="vr-token">{f.label}: <b lang="ko">{f.ko}</b></span>)}</div>}</>:<p className="vr-instruction">{t("معنی را به خاطر بیاور، بعد کارت را برگردان.","Recall the meaning, then flip the card.")}</p>}
+    </article>
+    <div className="vr-flash-control"><button type="button" className="vr-circle" aria-label={t("قبلی","Previous")} disabled={!onPrev} onClick={onPrev}><VIcon name="back"/></button><button type="button" className="vr-flip" aria-label={t("برگرداندن کارت","Flip card")} onClick={()=>setBack(!back)}><VIcon name="flip"/></button><button type="button" className="vr-circle" aria-label={t("بعدی","Next")} onClick={onNext}><VIcon name="next"/></button></div>
+  </>;
 }
 
-function Options({ answer, options, korean, grid, onDone }: { answer: string; options: string[]; korean?: boolean; grid?: boolean; onDone: (ok: boolean) => void }) {
+function Options({ answer, options, korean, onDone }: { answer: string; options: string[]; korean?: boolean; grid?: boolean; onDone: (ok: boolean) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   return (
     <>
-      <div className={grid ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"}>
+      <div className="vr-options">
         {options.map((o) => {
           const right = picked !== null && o === answer;
           const wrong = picked === o && o !== answer;
@@ -194,17 +161,17 @@ function Options({ answer, options, korean, grid, onDone }: { answer: string; op
               disabled={picked !== null}
               onClick={() => setPicked(o)}
               lang={korean ? "ko" : undefined}
-              className={`relative rounded-full px-5 py-4 text-center text-[17px] font-bold transition active:scale-[0.98] ${grid ? "rounded-[22px] py-6 text-[20px]" : ""} ${right ? "bg-[#f3f0ff] text-[#6d28d9] ring-2 ring-[#8b5cf6]" : wrong ? "bg-[#fdecec] text-[#c0392b] ring-2 ring-[#ef9a9a]" : `bg-white/90 ${INK} ring-1 ring-[#ece8fb]`} ${picked !== null && !right && !wrong ? "opacity-60" : ""}`}
+              className={right ? "correct" : wrong ? "wrong" : ""}
             >
               {o}
-              {right && <span className={`absolute end-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-white ${GRAD}`}><I.check size={16} /></span>}
+
             </button>
           );
         })}
       </div>
       {picked !== null && (
         <>
-          <p className={`text-center text-[15px] font-bold ${picked === answer ? "text-[#16a34a]" : "text-[#dc2626]"}`}>{picked === answer ? "درست است!" : `پاسخ درست: ${answer}`}</p>
+          <p className="vr-feedback">{picked === answer ? "درست است!" : `پاسخ درست: ${answer}`}</p>
           <PrimaryBtn onClick={() => onDone(picked === answer)}>ادامه <I.next size={18} /></PrimaryBtn>
         </>
       )}
@@ -212,44 +179,13 @@ function Options({ answer, options, korean, grid, onDone }: { answer: string; op
   );
 }
 
-function Wave() {
-  return (
-    <span className="flex h-8 items-center gap-[3px]" aria-hidden="true">
-      {[0.4, 0.7, 1, 0.6, 0.9, 0.5, 0.8, 0.45, 0.7, 0.35].map((h, i) => <span key={i} className="w-[3px] rounded-full bg-[#a78bfa]" style={{ height: `${h * 100}%` }} />)}
-    </span>
-  );
-}
-
 function Meaning({ w, pool, onDone }: { w: ReviewWord; pool: Pool; onDone: (ok: boolean) => void }) {
-  const opts = useMemo(() => choices(w.content.fa, pool.map((p) => p.fa), w.id + "m"), [w, pool]);
-  return (
-    <section className={`flex flex-col gap-5 p-5 ${GLASS}`}>
-      <button type="button" onClick={() => speakKorean(w.ko)} className="mx-auto flex items-center gap-3 rounded-full bg-[#ede9fe] px-4 py-2" dir="ltr">
-        <span className={`grid size-10 place-items-center rounded-full text-white ${GRAD}`}><I.speaker size={20} /></span>
-        <Wave />
-      </button>
-      <p lang="ko" className={`text-center font-display text-[34px] font-black ${INK}`}>{w.ko}</p>
-      <p className={`text-center text-[16px] font-bold ${INK}`}>معنی درست را انتخاب کنید</p>
-      <Options answer={w.content.fa} options={opts} onDone={onDone} />
-    </section>
-  );
+  const opts=useMemo(()=>choices(w.content.fa,pool.map(p=>p.fa),w.id+"m"),[w,pool]); const {t}=useVocabLanguage();
+  return <section className="vr-card vr-q"><div className="vr-bigword"><b lang="ko">{w.ko}</b><VSound word={w.ko}/></div><h3>{t("معنی درست را انتخاب کن","Choose the correct meaning")}</h3><Options answer={w.content.fa} options={opts} onDone={onDone}/></section>;
 }
-
-function Listen({ w, pool, onDone }: { w: ReviewWord; pool: Pool; onDone: (ok: boolean) => void }) {
-  const opts = useMemo(() => choices(w.ko, pool.map((p) => p.ko), w.id + "l"), [w, pool]);
-  return (
-    <section className={`flex flex-col gap-5 p-5 ${GLASS}`}>
-      <div className="flex items-center justify-center gap-3" dir="ltr">
-        <Wave />
-        <button type="button" aria-label="پخش" onClick={() => speakKorean(w.ko)} className={`grid size-20 place-items-center rounded-full text-white shadow-[0_16px_30px_-12px_rgba(109,40,217,0.9)] ring-8 ring-[#ede9fe] transition active:scale-90 ${GRAD}`}>
-          <I.play size={34} />
-        </button>
-        <Wave />
-      </div>
-      <p className={`text-center text-[16px] font-bold ${INK}`}>صدای پخش‌شده مربوط به کدام کلمه است؟</p>
-      <Options answer={w.ko} options={opts} korean grid onDone={onDone} />
-    </section>
-  );
+function Listen({ w,pool,onDone }: {w:ReviewWord;pool:Pool;onDone:(ok:boolean)=>void}) {
+  const opts=useMemo(()=>choices(w.ko,pool.map(p=>p.ko),w.id+"l"),[w,pool]);const {t}=useVocabLanguage();
+  return <section className="vr-card vr-q"><div className="vr-flash-control" style={{margin:"10px 0 14px"}}><VSound word={w.ko}/></div><h3>{t("صدای پخش‌شده مربوط به کدام واژه است؟","Which word did you hear?")}</h3><Options answer={w.ko} options={opts} korean onDone={onDone}/></section>;
 }
 
 function Recall({ w, onDone }: { w: ReviewWord; onDone: (ok: boolean) => void }) {
@@ -469,7 +405,7 @@ function Finish({ words, correct, wrong, ai }: { words: ReviewWord[]; correct: n
           <span key={i} className="absolute h-3 w-1.5 rounded-full" style={{ background: c, top: `${10 + i * 14}%`, [i % 2 ? "left" : "right"]: `${12 + i * 5}%`, transform: `rotate(${i * 40 - 30}deg)` }} />
         ))}
         <Medal />
-        <p className="font-display text-[28px] font-black text-white drop-shadow">مرور تکمیل شد!</p>
+        <p className="vr-result-title font-display font-bold">مرور تکمیل شد!</p>
       </section>
       <section className={`flex items-center gap-4 p-5 ${GLASS}`}>
         <div className="min-w-0 flex-1">

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 type TurnstileApi = {
-  render: (element: HTMLElement, options: { sitekey: string; theme?: "light" | "dark" | "auto"; callback?: (token: string) => void; "expired-callback"?: () => void; "error-callback"?: () => void }) => string;
+  render: (element: HTMLElement, options: { sitekey: string; theme?: "light" | "dark" | "auto"; size?: "normal" | "compact"; callback?: (token: string) => void; "expired-callback"?: () => void; "error-callback"?: () => void }) => string;
   remove?: (widgetId: string) => void;
 };
 
@@ -28,7 +28,7 @@ function loadTurnstile() {
   return loader;
 }
 
-export function Turnstile({ onToken, onError }: { onToken: (token: string) => void; onError?: () => void }) {
+export function Turnstile({ onToken, onError, responsive = false }: { onToken: (token: string) => void; onError?: () => void; responsive?: boolean }) {
   const slot = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!siteKey || !slot.current) return;
@@ -39,6 +39,7 @@ export function Turnstile({ onToken, onError }: { onToken: (token: string) => vo
       widgetId = api.render(slot.current, {
         sitekey: siteKey,
         theme: "light",
+        ...(responsive ? { size: window.matchMedia("(max-width:315px)").matches ? "compact" as const : "normal" as const } : {}),
         callback: onToken,
         "expired-callback": () => onToken(""),
         "error-callback": () => { onToken(""); onError?.(); },
@@ -48,7 +49,7 @@ export function Turnstile({ onToken, onError }: { onToken: (token: string) => vo
       cancelled = true;
       if (widgetId && window.turnstile?.remove) window.turnstile.remove(widgetId);
     };
-  }, [onError, onToken]);
+  }, [onError, onToken, responsive]);
   return siteKey ? <div ref={slot} className="min-h-[65px]" aria-label="Captcha" /> : null;
 }
 

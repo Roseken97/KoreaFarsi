@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { ApprovedCourseHeader } from "@/components/courses/ApprovedCourseHeader";
+import "@/components/courses/approved-course-design.css";
 import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -69,8 +71,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     .filter(Boolean);
 
   return (
-    <div className="animate-fade-up max-w-2xl">
-      <SubPageHeader title={courseTitle} backHref={listHref} backLabel={t.lessons.title} />
+    <div className="kf-course-design" data-kf-course-page="course-lesson"><div className="cl-page cl-lesson-page">
+      <ApprovedCourseHeader title={locale==="en"?lesson.title_en||lesson.title:lesson.title} backHref={listHref} backLabel={t.lessons.title}/>
       <LessonView
         lesson={lesson}
         courseSlug={slug}
@@ -86,6 +88,6 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         objectives={objectives}
         bookmarked={bookmarked}
       />
-    </div>
+    </div></div>
   );
 }

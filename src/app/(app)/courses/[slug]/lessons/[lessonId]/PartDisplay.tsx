@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import { getLessonPartUrl, type PartUrlResult } from "@/lib/courses/actions";
 import { partKind, type LessonPart } from "@/lib/courses/types";
 import { useI18n } from "@/lib/i18n/client";
+import { ApprovedLessonVideo } from "@/components/courses/ApprovedLessonVideo";
 import { mediaFallback } from "@/components/media/mediaFallback";
 
 /** Shows the file of the active lesson part: a video or audio player, an image, or a button to open a PDF or other file. */
@@ -41,7 +42,7 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
   );
 
   // Tapping a different part remounts this component (keyed by part id), so `result` always belongs to `part`.
-  const frame = "grid aspect-video w-full place-items-center rounded-card bg-cream-deep";
+  const frame = "cl-video grid place-items-center";
   if (!part.file_path) {
     // Nothing uploaded yet: let the learner move past it rather than locking the lesson.
     return (
@@ -74,7 +75,7 @@ export function PartDisplay({ lessonId, part, isLastStep, finished, onFinished }
   return (
     <div>
       {kind === "video" ? (
-        <video src={result.url} onError={mediaFallback} controls controlsList="nodownload" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="aspect-video w-full rounded-card bg-ink shadow-soft" />
+        <ApprovedLessonVideo src={result.url} onFinished={onFinished} locale={locale}/>
       ) : kind === "audio" ? (
         <div className="rounded-card bg-surface p-4 shadow-soft">
           <audio src={result.url} onError={mediaFallback} controls controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onEnded={onFinished} className="w-full" />

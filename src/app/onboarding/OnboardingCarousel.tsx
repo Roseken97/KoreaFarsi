@@ -2,157 +2,80 @@
 
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowForwardIcon } from "@/components/icons";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ONBOARDING_SCENES } from "@/components/illustrations/OnboardingArt";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/config";
 import { markOnboarded } from "@/lib/onboarding";
-import { SLIDE_COLORS, type OnboardingSlide } from "@/lib/onboarding-slides/types";
+import type { OnboardingSlide, SlideColor } from "@/lib/onboarding-slides/types";
+import { APPROVED_SCENES_FA, APPROVED_SCENES_EN } from "@/components/auth/approved-onboarding-art";
+import "@/components/auth/approved-auth.css";
+import "@/components/auth/approved-onboarding.css";
 
-/**
- * Full-height slides: a palette tint at the top behind a two-tone headline, then the slide's photo
- * filling the rest and fading into the tint. One white pill button, the log-in line and the pager
- * float over the bottom of the photo.
- */
+// Exact palette from the approved carousel. Each tuple is tint, base, accent, button, glow, dark.
+const PALETTE: Record<SlideColor, readonly [string,string,string,string,string,string]> = {
+  peach: ["#fff0dc","#f6caa1","#ab513b","#bd654d","#f1c5da","#7b392b"],
+  sky: ["#e8efff","#acc5f2","#4058aa","#4b6bc4","#b9e4e8","#293e87"],
+  lavender: ["#f1e8ff","#c7adeb","#7142aa","#8459c6","#e5c1ec","#4f287e"],
+  rose: ["#ffe9e9","#f4b2bb","#a63e5a","#b84e69","#f0c0d7","#7c2347"],
+  mint: ["#d9f6ee","#aaeedd","#1f7a66","#329783","#c2f0e2","#16624e"],
+};
+const SCENE_NAMES = [""," library"," robot"," culture"] as const;
+
+/** The visible artwork is the literal approved, responsive composition; live admin media remains supported. */
 export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
   const router = useRouter();
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const fa = locale !== "en";
   const t = m.onboarding;
-  const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const [index, setIndex] = useState(0);
+  const pointer = useRef<{x:number;y:number} | null>(null);
+  const slide = slides[index];
+  if (!slide) return null;
   const isLast = index === slides.length - 1;
-  const current = SLIDE_COLORS[slides[index]?.color ?? "peach"];
-
-  // Track the visible slide from native swipe/scroll (direction-agnostic, RTL-safe).
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setIndex(Number((entry.target as HTMLElement).dataset.index));
-        });
-      },
-      { threshold: 0.6 },
-    );
-    slideRefs.current.forEach((el) => el && observer.observe(el));
-    return () => observer.disconnect();
-  }, [slides.length]);
-
-  function goTo(i: number) {
-    slideRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+  const [tint,base,accent,button,glow,dark] = PALETTE[slide.color] ?? PALETTE.peach;
+  const advance = slides.length === 4 ? [50,66,82,100][index] : 50+50*index/Math.max(1,slides.length-1);
+  const properties = {
+    "--tint":tint,"--base":base,"--accent":accent,"--button":button,"--glow":glow,"--dark":dark,"--advance":advance+"%"
+  } as CSSProperties;
+  const artwork = slide.approvedArtwork;
+  const approved = typeof artwork === "number" && artwork >= 0 && artwork < 4 && !slide.image && !slide.video;
+  const visual = approved ? (fa ? APPROVED_SCENES_FA : APPROVED_SCENES_EN)[artwork] : undefined;
+  const Fallback = ONBOARDING_SCENES[index % ONBOARDING_SCENES.length];
+  const goTo = (i: number) => setIndex(Math.max(0,Math.min(slides.length-1,i)));
+  function leave(path: string) { markOnboarded(); router.replace(path); }
+  function down(e: PointerEvent<HTMLElement>) {
+    pointer.current = { x:e.clientX, y:e.clientY };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* browser may not support capture */ }
   }
-
-  function leave(path: string) {
-    markOnboarded();
-    router.replace(path);
+  function up(e: PointerEvent<HTMLElement>) {
+    const start = pointer.current; pointer.current = null;
+    if (!start) return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.2) goTo(index + (fa ? (dx>0?1:-1) : (dx<0?1:-1)));
   }
-
-  return (
-    <div className="min-h-dvh bg-white md:grid md:place-items-center md:bg-cream-deep md:p-8">
-      <div className="relative h-dvh w-full overflow-hidden bg-white md:h-[min(860px,calc(100dvh-4rem))] md:max-w-[420px] md:rounded-[2rem] md:shadow-lift">
-        <div
-          className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          aria-roledescription="carousel"
-        >
-          {slides.map((slide, i) => {
-            const c = SLIDE_COLORS[slide.color];
-            return (
-              <section
-                key={slide.key}
-                ref={(el) => {
-                  slideRefs.current[i] = el;
-                }}
-                data-index={i}
-                aria-roledescription="slide"
-                aria-label={fmt(t.slideLabel, { n: i + 1, total: slides.length })}
-                className="relative flex h-full w-full shrink-0 snap-start flex-col"
-                style={{ background: `linear-gradient(to bottom, ${c.tint} 0%, #ffffff 62%)` }}
-              >
-                {/* the text rises in again each time its slide becomes the current one */}
-                <div className={`px-7 pt-[calc(env(safe-area-inset-top)+4.75rem)] ${i === index ? "kf-stagger" : "opacity-0"}`}>
-                  {slide.badge && (
-                    <span lang="ko" className="inline-flex rounded-full bg-white/80 px-3.5 py-1 text-sm font-bold shadow-[0_6px_16px_-10px_rgb(30_35_64/0.35)]" style={{ color: c.accent }}>
-                      {slide.badge}
-                    </span>
-                  )}
-                  <h2 className="mt-4 text-[30px] leading-[1.3] font-bold text-ink">
-                    {slide.title}
-                    {slide.accent && (
-                      <>
-                        <br />
-                        <span style={{ color: c.accent }}>{slide.accent}</span>
-                      </>
-                    )}
-                  </h2>
-                  {slide.body && <p className="mt-3 max-w-[22rem] text-[15px] leading-7 text-ink-soft">{slide.body}</p>}
-                  <span aria-hidden="true" className="mt-5 block h-1 w-9 rounded-full" style={{ background: c.accent }} />
-                </div>
-
-                <div className="relative mt-6 flex-1" aria-hidden="true">
-                  {slide.image || slide.video ? (
-                    // the photo dissolves into the tint above instead of starting on a hard edge
-                    <div className="absolute inset-0" style={{ maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%)" }}>
-                      <CoverMedia image={slide.image} video={slide.video} sizes="(min-width: 768px) 420px, 100vw" priority={i === 0} />
-                    </div>
-                  ) : (
-                    <SlideArt index={i} base={c.base} />
-                  )}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        {!isLast && (
-          <button
-            onClick={() => leave("/auth/welcome")}
-            className="absolute end-5 top-[calc(env(safe-area-inset-top)+1.25rem)] rounded-full bg-white/80 px-4 py-1.5 text-sm font-medium text-ink shadow-[0_6px_16px_-10px_rgb(30_35_64/0.35)] backdrop-blur"
-          >
-            {t.skip}
-          </button>
-        )}
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-white/85 to-white px-6 pt-16 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <div className="pointer-events-auto flex flex-col items-center gap-4">
-            <button
-              onClick={isLast ? () => leave("/auth/signup") : () => goTo(index + 1)}
-              className="relative flex h-14 w-full items-center justify-center rounded-full bg-white text-[15px] font-semibold text-ink shadow-[0_14px_32px_-14px_rgb(30_35_64/0.35)] transition active:scale-[0.98]"
-            >
-              {isLast ? t.getStarted : t.next}
-              <ArrowForwardIcon width={20} height={20} className="absolute end-6 transition-colors" style={{ color: current.accent }} />
-            </button>
-            <p className="text-sm text-ink-soft">
-              {t.haveAccount}{" "}
-              <button onClick={() => leave("/auth/login")} className="font-semibold underline underline-offset-4" style={{ color: current.accent }}>
-                {t.loginLink}
-              </button>
-            </p>
-            <div className="flex gap-2" role="tablist">
-              {slides.map((s, i) => (
-                <button
-                  key={s.key}
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={fmt(t.slideLabel, { n: i + 1, total: slides.length })}
-                  onClick={() => goTo(i)}
-                  className={`h-2 rounded-full transition-all ${i === index ? "w-6" : "w-2 bg-line"}`}
-                  style={i === index ? { background: current.accent } : undefined}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+  return <main className="kf-onboarding-exact" lang={locale} dir={fa ? "rtl":"ltr"} style={properties}
+    onKeyDown={e=>{ if(e.key==="ArrowLeft") {e.preventDefault();goTo(index+(fa?1:-1));} if(e.key==="ArrowRight") {e.preventDefault();goTo(index+(fa?-1:1));} }}>
+    <div className="wash"/><div className="ring"/><div className="ring2"/>
+    <header className="header"><button className="skip" type="button" hidden={isLast} onClick={()=>leave("/auth/welcome")}>{t.skip}</button></header>
+    <section key={slide.key} className="scene animate" tabIndex={0} aria-roledescription="carousel" aria-label={fmt(t.slideLabel,{n:index+1,total:slides.length})}
+      onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{pointer.current=null;}}>
+      <div className="headline">
+        {slide.badge && <span className="badge" lang="ko" dir="ltr">{slide.badge}</span>}
+        <h1>{slide.title}{slide.accent && <> <span>{slide.accent}</span></>}</h1>
+        {slide.body && <p>{slide.body}</p>}
       </div>
+      <div className="art-stage"><span className="art-caption" lang="ko">{slide.badge}</span>
+        {visual !== undefined ? <div className={"scene-art"+SCENE_NAMES[artwork!]} aria-hidden="true" dangerouslySetInnerHTML={{__html:visual}}/> :
+          <div className="scene-art" aria-hidden="true">{slide.image || slide.video ?
+            <CoverMedia image={slide.image} video={slide.video} priority={index===0} sizes="(min-width:440px) 390px, 100vw" className="object-contain"/> :
+            <Fallback base={base} className="size-full object-contain"/>}</div>}
+      </div>
+    </section>
+    <div className="pager" role="tablist" aria-label={fa?"اسلایدهای معرفی":"Introduction slides"}>{slides.map((s,i)=><button key={s.key} type="button" role="tab" aria-selected={i===index} aria-label={fmt(t.slideLabel,{n:i+1,total:slides.length})} onClick={()=>goTo(i)}/>)}</div>
+    <div className="footer">
+      <button type="button" className="next" onClick={()=>isLast?leave("/auth/signup"):goTo(index+1)}><span className="next-text"><span>{isLast?t.getStarted:t.next}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></span></button>
+      <p className="account">{t.haveAccount} <button type="button" onClick={()=>leave("/auth/login")}>{fa?"وارد شو":t.loginLink}</button></p>
     </div>
-  );
-}
-
-/** Stand-in until a photo is uploaded in /admin/onboarding: the slide's soft-3D scene, tinted by its color. */
-function SlideArt({ index, base }: { index: number; base: string }) {
-  const Scene = ONBOARDING_SCENES[index % ONBOARDING_SCENES.length];
-  return (
-    <div className="absolute inset-x-0 top-0 bottom-36 flex items-start justify-center px-4">
-      <Scene base={base} className="h-full max-h-[26rem] w-full drop-shadow-[0_18px_30px_rgb(30_35_64/0.12)]" />
-    </div>
-  );
+  </main>;
 }

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- approved local SVG/webp art and dynamic account avatars */
 "use client";
 
 import Link from "next/link";
@@ -11,17 +12,11 @@ import {
 } from "react";
 import { SparkleIcon } from "@/components/icons";
 import {
-  BackI,
-  BookI,
-  ChatBubbleI,
   CopyI,
-  DoubleCheckI,
-  LayersI,
   MenuI,
   MicI,
   PlaneI,
   PlusI,
-  RefreshI,
   ShareI,
   SlidersI,
   SpeakerI,
@@ -33,6 +28,8 @@ import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { RichText } from "./RichText";
 import { FREE_TOPIC, TALK_TOPICS } from "./talk-topics";
+import { ApprovedAiArt, AiModeSwitch, AiBack } from "@/components/ai-hub/ApprovedAiUi";
+import { TopicCloud } from "@/components/conversation/ConversationHub";
 
 type Message = {
   role: "user" | "assistant";
@@ -160,7 +157,6 @@ function makeRecognizer(): Recognizer | null {
 export function ChatBox({
   mode,
   title,
-  subtitle,
   backHref = "/ai-hub",
   topic: initialTopic = "",
   userAvatar = null,
@@ -188,6 +184,7 @@ export function ChatBox({
   const [trialLimit, setTrialLimit] = useState(false);
   const [dailyChatLimit, setDailyChatLimit] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [guide, setGuide] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [level, setLevel] = useState<Level>("beginner");
@@ -270,11 +267,6 @@ export function ChatBox({
   const limitReached = status?.remaining === 0;
   const disabled = busy || !status?.configured || limitReached;
   const maxChars = mode === "writing" ? (writingQuestion === "54" ? 800 : 400) : MAX_CHARS;
-  const time = new Intl.DateTimeFormat(fa ? "fa-IR" : "en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
 
   async function ask(question: string) {
     const onTopic = topic;
@@ -414,614 +406,90 @@ export function ChatBox({
     }
   }
 
+
   const chips = [
-    { Icon: ChatBubbleI, label: t.suggestions[0] },
-    { Icon: BookI, label: t.suggestions[1] },
-    { Icon: LayersI, label: t.suggestions[2] },
-  ].filter((c) => c.label);
-  const online = status?.configured && !limitReached;
+    ["شروع یادگیری","Where to start","برای یادگیری زبان کره‌ای از کجا شروع کنم؟","Where should I start learning Korean?"],
+    ["روش مطالعه","Study tips","چطور برای یادگیری کره‌ای برنامه‌ریزی کنم؟","How can I plan my Korean studies?"],
+    ["منابع آموزشی","Resources","چه منابعی برای یادگیری کره‌ای مناسب هستند؟","What resources are good for learning Korean?"],
+    ["یادگیری واژه","Vocabulary","چطور واژه‌های کره‌ای را بهتر به خاطر بسپارم؟","How can I remember Korean vocabulary better?"],
+    ["دوره‌ها","Courses","دوره‌های آموزشی کوریافارسی چه تفاوتی دارند؟","How do KoreaFarsi courses differ?"],
+    ["راهنمای برنامه","App help","چطور از امکانات کوریافارسی استفاده کنم؟","How do I use KoreaFarsi’s features?"],
+  ];
   const inputOff = !status?.configured || limitReached || (talk && !topic);
   const known = TALK_TOPICS.find((x) => x.en === topic);
-  const levelName = (LEVELS.find((l) => l.id === level) ?? LEVELS[0])[
-    fa ? "fa" : "en"
-  ];
-  const lastIndex = messages.length - 1;
-
-  const menu = (
-    <div className="relative">
-      <button
-        type="button"
-        aria-label={talk ? (fa ? "تنظیمات" : "Settings") : fa ? "منو" : "Menu"}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((o) => !o)}
-        className={GLASS}
-      >
-        {talk ? <SlidersI size={22} /> : <MenuI size={22} />}
-      </button>
-      {menuOpen && (
-        <div className="absolute end-0 top-12 z-30 w-60 overflow-hidden rounded-2xl bg-white py-1 text-[14px] font-semibold text-[#1e1b4b] shadow-[0_18px_40px_-16px_rgba(60,30,120,0.5)] ring-1 ring-[#ece9f6]">
-          {talk && (
-            <div className="border-b border-[#f1eef8] px-4 py-3">
-              <p className="mb-2 text-[12.5px] text-[#6b6a80]">
-                {fa ? "سطح مکالمه" : "Conversation level"}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {LEVELS.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => setLevel(l.id)}
-                    className={`rounded-full px-3 py-1.5 text-[13px] ${level === l.id ? "bg-[#7c4dff] text-white" : "bg-[#f3eefc] text-[#1e1b4b]"}`}
-                  >
-                    {fa ? l.fa : l.en}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={newChat}
-            disabled={busy}
-            className="flex w-full items-center gap-2.5 px-4 py-3 text-start hover:bg-[#f6f3fd] disabled:opacity-50"
-          >
-            <RefreshI size={18} /> {t.newChat}
-          </button>
-          <Link
-            href={talk ? "/ai-hub/speak" : "/ai-hub"}
-            className="flex w-full items-center gap-2.5 px-4 py-3 hover:bg-[#f6f3fd]"
-          >
-            <SparkleIcon width={18} height={18} />{" "}
-            {talk
-              ? fa
-                ? "همه‌ی بخش‌های مکالمه"
-                : "All conversation modes"
-              : fa
-                ? "همه‌ی بخش‌های AI"
-                : "All AI modes"}
-          </Link>
-        </div>
-      )}
-    </div>
-  );
-
-  const back = (
-    <Link href={backHref} aria-label={fa ? "بازگشت" : "Back"} className={GLASS}>
-      <span className="rtl:rotate-180">
-        <BackI size={22} />
-      </span>
-    </Link>
-  );
-
-  return (
-    // Full-bleed under the shell's padding so the banner reaches the screen edges.
-    <div className="-mx-4 -mt-6 -mb-32 flex min-h-dvh flex-col bg-[#f6f3fd]">
-      {talk ? (
-        /* Conversation banner: blossoms over Seoul with the robot, the title and subtitle, settings and an online pill */
-        <header className="relative h-[290px] shrink-0 overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/vocab/seoul-blossom.webp"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover object-[50%_35%]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(84,48,180,0.92)_0%,rgba(120,80,215,0.55)_38%,rgba(246,243,253,0)_78%,#f6f3fd_100%)]" />
-          <div className="relative flex items-start gap-3 px-4 pt-5">
-            {back}
-            <div className="min-w-0 flex-1 text-center text-white">
-              <h1 className="truncate font-display text-[21px] leading-tight font-extrabold">
-                {title ?? (fa ? "مکالمه آزاد" : "Free talk")}
-              </h1>
-              <p className="mt-0.5 text-[13px] text-white/85" dir="ltr">
-                {subtitle ?? "Free Talk with AI"}
-              </p>
-            </div>
-            {menu}
-          </div>
-          <span className="absolute end-4 top-[86px] flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[12px] font-semibold text-[#1e1b4b] backdrop-blur">
-            <span
-              className={`size-2 rounded-full ${online ? "bg-[#22c55e]" : "bg-[#a6a3b8]"}`}
-            />
-            {online ? (fa ? "آنلاین" : "Online") : fa ? "آفلاین" : "Offline"}
-          </span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/vocab/robot.webp"
-            alt=""
-            aria-hidden="true"
-            className="absolute bottom-0 left-1/2 h-[200px] w-auto -translate-x-1/2 drop-shadow-[0_18px_24px_rgba(60,30,140,0.35)]"
-          />
-        </header>
-      ) : (
-        /* Chat banner: Namsan tower and blossoms under a purple wash, with the robot, the chat's name and its state */
-        <header className="relative h-[136px] shrink-0 overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/vocab/seoul-blossom.webp"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover object-[50%_30%]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)] rtl:bg-[linear-gradient(260deg,rgba(76,40,170,0.95)_0%,rgba(110,70,210,0.82)_45%,rgba(150,110,230,0.35)_100%)]" />
-          <div className="relative flex items-center gap-3 px-4 pt-5">
-            {back}
-            <Link href="/ai-hub/profile" aria-label={fa ? "پروفایل دستیار" : "Assistant profile"} className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><CompanionAvatar size={54} ring /></Link>
-            <div className="min-w-0 flex-1 text-white">
-              <h1 className="truncate font-display text-[19px] leading-tight font-extrabold">
-                {title ?? "KoreaFarsi AI Chat"}
-              </h1>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-white/85">
-                <span
-                  className={`size-2.5 rounded-full ${online ? "bg-[#4ade80]" : "bg-white/50"}`}
-                />
-                {online
-                  ? fa
-                    ? "آنلاین"
-                    : "Online"
-                  : fa
-                    ? "آفلاین"
-                    : "Offline"}
-              </p>
-              {subtitle && <p className="mt-0.5 text-[12px] text-white/85">{subtitle}</p>}
-            </div>
-            {mode === "ask" ? <span className="size-11 shrink-0" aria-hidden="true" /> : menu}
-          </div>
-        </header>
-      )}
-
-      {/* The sheet the conversation sits on */}
-      <div
-        className={`relative flex flex-1 flex-col px-4 ${talk ? "-mt-12" : "-mt-7 rounded-t-[30px] bg-[#f6f3fd] pt-5"}`}
-      >
-        <div className="flex flex-1 flex-col gap-5" aria-live="polite">
-          {talk && (
-            <TalkIntro
-              fa={fa}
-              title={
-                topic === FREE_TOPIC
-                  ? fa
-                    ? "مکالمه آزاد"
-                    : "Free talk"
-                  : !topic
-                    ? fa
-                      ? "مکالمه موقعیتی"
-                      : "Situational talk"
-                    : known
-                      ? fa
-                        ? known.fa
-                        : known.en
-                      : fa
-                        ? "مکالمه‌ی موضوعی"
-                        : "Topic conversation"
-              }
-              body={
-                !topic
-                  ? fa
-                    ? "یک موقعیت واقعی انتخاب کن؛ ربات نقش طرف مقابل را بازی می‌کند و اشتباه‌هایت را آرام اصلاح می‌کند."
-                    : "Pick a real-life situation; the robot plays the other person and gently corrects you."
-                  : topic === FREE_TOPIC
-                    ? fa
-                      ? "با هوش مصنوعی به کره‌ای صحبت کن. هر موضوعی که دوست داری!"
-                      : "Talk with the AI in Korean, about anything you like!"
-                    : known
-                      ? fa
-                        ? `نقش‌آفرینی در موقعیت واقعی · سطح ${levelName}`
-                        : `Role-play a real situation · ${levelName}`
-                      : fa
-                        ? `تمرین با واژه‌های مرورشده · سطح ${levelName}`
-                        : `Practise your reviewed words · ${levelName}`
-              }
-            />
-          )}
-
-          {talk && !topic && (
-            <div className="rounded-[26px] bg-white p-4 shadow-[0_12px_30px_-18px_rgba(76,45,160,0.45)] ring-1 ring-[#efeaf8]">
-              <p className="mb-2 text-[14px] font-bold text-[#1e1b4b]">
-                {fa ? "سطح شما" : "Your level"}
-              </p>
-              <div className="mb-4 flex flex-wrap gap-2">
-                {LEVELS.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => setLevel(l.id)}
-                    className={`rounded-full px-4 py-2 text-[14px] font-semibold transition ${level === l.id ? "bg-[linear-gradient(135deg,#9b6bff,#6a35e0)] text-white" : "bg-[#f3eefc] text-[#1e1b4b]"}`}
-                  >
-                    {fa ? l.fa : l.en}
-                  </button>
-                ))}
-              </div>
-              <p className="mb-2 text-[14px] font-bold text-[#1e1b4b]">
-                {fa ? "یک موقعیت انتخاب کن" : "Pick a situation"}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {TALK_TOPICS.map((tp) => (
-                  <button
-                    key={tp.en}
-                    type="button"
-                    onClick={() => setTopic(tp.en)}
-                    className="flex items-center gap-2 rounded-2xl bg-[#f8f6fe] px-3 py-3 text-start text-[14px] font-semibold text-[#1e1b4b] ring-1 ring-[#ece6fb] transition active:scale-95"
-                  >
-                    <span className="text-[22px]" aria-hidden="true">
-                      {tp.emoji}
-                    </span>
-                    {fa ? tp.fa : tp.en}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {talk && topic && messages.length === 0 && online && (
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-[13px] font-semibold text-[#6b6a80]">
-                {fa
-                  ? "با یکی از این‌ها شروع کن یا خودت بنویس:"
-                  : "Start with one of these, or write your own:"}
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {STARTERS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    lang="ko"
-                    onClick={() => ask(s)}
-                    className="rounded-full bg-white px-4 py-2.5 text-[15px] font-semibold text-[#1e1b4b] shadow-[0_6px_14px_-8px_rgba(60,30,120,0.35)] ring-1 ring-[#ece9f6] transition active:scale-95"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {mode === "ask" && messages.length === 0 && (
-            <AnswerRow>
-              <p className="font-medium">{t.welcome}</p>
-              {online && (
-                <div className="mt-3 flex flex-col gap-2">
-                  {chips.map(({ Icon, label }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => ask(label)}
-                      className="flex items-center gap-2.5 rounded-2xl bg-[#f6f3fd] px-4 py-3 text-start text-[14px] font-semibold text-[#1e1b4b] ring-1 ring-[#ece6fb] transition active:scale-[0.98]"
-                    >
-                      <span className="text-[#8b5cf6]">
-                        <Icon size={18} />
-                      </span>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </AnswerRow>
-          )}
-
-          {messages.map((msg, i) => {
-            const streaming = busy && i === lastIndex;
-            if (talk) {
-              if (msg.role === "user") {
-                const next = messages[i + 1];
-                const me =
-                  next && next.role === "assistant" && !next.error
-                    ? parseTalk(next.content).me
-                    : null;
-                return (
-                  <TalkUser
-                    key={i}
-                    text={msg.content}
-                    translation={me}
-                    at={msg.at ? time.format(msg.at) : null}
-                    avatar={userAvatar}
-                    initial={userInitial}
-                    label={t.you}
-                  />
-                );
-              }
-              if (msg.error || !msg.content)
-                return (
-                  <TalkRobot key={i} label={t.assistant}>
-                    {msg.error ? (
-                      <p className="text-danger">{msg.content}</p>
-                    ) : (
-                      <TypingDots label={t.typing} />
-                    )}
-                  </TalkRobot>
-                );
-              const r = parseTalk(msg.content);
-              return (
-                <TalkRobot
-                  key={i}
-                  label={t.assistant}
-                  at={msg.at && !streaming ? time.format(msg.at) : null}
-                >
-                  {r.fix.map((f, k) => (
-                    <p
-                      key={k}
-                      dir="auto"
-                      className="mb-2 rounded-2xl bg-[#fff7e6] px-3 py-2 text-[13.5px] leading-6 text-[#7a4b00] ring-1 ring-[#fde7b0]"
-                    >
-                      ✏️ {f}
-                    </p>
-                  ))}
-                  {r.ko ? (
-                    <div className="flex items-start gap-2" dir="ltr">
-                      <p
-                        lang="ko"
-                        className="min-w-0 flex-1 text-[17px] leading-8 font-semibold whitespace-pre-wrap text-[#1e1b4b]"
-                      >
-                        {r.ko}
-                      </p>
-                      {!streaming && <SpeakButton text={r.ko} lang="ko-KR" />}
-                    </div>
-                  ) : (
-                    <TypingDots label={t.typing} />
-                  )}
-                  {r.tr && (
-                    <p
-                      dir="auto"
-                      className="mt-1.5 text-[14px] leading-7 text-[#6b6a80]"
-                    >
-                      {r.tr}
-                    </p>
-                  )}
-                </TalkRobot>
-              );
-            }
-            return msg.role === "user" ? (
-              <UserBubble
-                key={i}
-                text={msg.content}
-                at={msg.at ? time.format(msg.at) : null}
-                label={t.you}
-              />
-            ) : (
-              <AnswerRow key={i} error={msg.error} label={t.assistant}>
-                {msg.content ? (
-                  msg.error ? (
-                    <p>{msg.content}</p>
-                  ) : (
-                    <RichText text={msg.content} variant="card" />
-                  )
-                ) : (
-                  <TypingDots label={t.typing} />
-                )}
-                {msg.content && !msg.error && (
-                  <ActionRow
-                    text={msg.content}
-                    lang={speechLang}
-                    at={msg.at && !streaming ? time.format(msg.at) : null}
-                    liked={feedback[i] ?? null}
-                    onFeedback={(v) =>
-                      setFeedback((f) => ({ ...f, [i]: f[i] === v ? null : v }))
-                    }
-                    disabled={streaming}
-                  />
-                )}
-              </AnswerRow>
-            );
-          })}
-
-          {status && !status.configured && (
-            <SystemNote>{t.notConfigured}</SystemNote>
-          )}
-          {limitReached && (
-            <SystemNote>
-              {fmt(t.limitReached, {
-                limit: formatNumber(status?.limit ?? 10, locale),
-              })}{" "}
-              <Link href="/account/help" className="font-semibold underline">
-                {t.contactTeam}
-              </Link>
-            </SystemNote>
-          )}
-          {/* scroll target sits clear of the sticky composer */}
-          <div ref={bottomRef} className="scroll-mb-32" />
-        </div>
-
-        {/* Composer: white pill with plus, the text, a mic, and the round purple send button */}
-        <div className="sticky bottom-0 z-10 -mx-4 mt-3 bg-gradient-to-t from-[#f6f3fd] from-70% to-transparent px-4 pt-5 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-          {mode === "writing" && (
-            <div className="mb-2 flex gap-2" dir="rtl">
-              {(["53", "54"] as const).map((q) => (
-                <button key={q} type="button" onClick={() => setWritingQuestion(q)} className={`rounded-full px-4 py-2 text-sm font-bold ${writingQuestion === q ? "bg-violet text-white" : "bg-white text-ink ring-1 ring-line"}`}>
-                  سؤال {q} · سقف {q === "53" ? 400 : 800} کاراکتر
-                </button>
-              ))}
-            </div>
-          )}
-          <form
-            onSubmit={onSubmit}
-            dir="ltr"
-            className="flex items-center gap-2 rounded-full bg-white p-2 shadow-[0_16px_36px_-16px_rgba(60,30,120,0.4)] ring-1 ring-[#ece9f6]"
-          >
-            <button
-              type="button"
-              aria-label={t.newChat}
-              title={t.newChat}
-              onClick={newChat}
-              disabled={busy || messages.length === 0}
-              className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f3eefc] text-[#1e1b4b] transition active:scale-95 disabled:opacity-60"
-            >
-              <PlusI size={24} />
-            </button>
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              placeholder={
-                talk
-                  ? fa
-                    ? "به کره‌ای بنویس یا بگو…"
-                    : "Write or say it in Korean…"
-                  : fa
-                    ? "سوال خود را بنویسید…"
-                    : t.placeholder
-              }
-              aria-label={t.placeholder}
-              rows={1}
-              maxLength={maxChars + 200}
-              disabled={inputOff}
-              dir="auto"
-              className="max-h-36 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-[15px] text-[#1e1b4b] outline-none [field-sizing:content] placeholder:text-[#a6a3b8] disabled:opacity-60"
-            />
-            {mode === "writing" && <span className="shrink-0 self-end pb-3 text-[11px] text-ink-soft" dir="rtl">{[...input].length}/{maxChars}</span>}
-            {canDictate && (
-              <button
-                type="button"
-                aria-label={fa ? "گفتن با صدا" : "Dictate"}
-                aria-pressed={listening}
-                onClick={dictate}
-                disabled={inputOff || busy}
-                className={`grid size-11 shrink-0 place-items-center rounded-full transition active:scale-95 disabled:opacity-50 ${listening ? "animate-pulse bg-[#ede5ff] text-[#7c4dff]" : "text-[#1e1b4b]"}`}
-              >
-                <MicI size={23} />
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={disabled || !input.trim()}
-              aria-label={t.send}
-              className="grid size-14 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#9b6bff,#6a35e0)] text-white shadow-[0_10px_22px_-8px_rgba(106,53,224,0.85)] transition active:scale-95 disabled:opacity-45"
-            >
-              <PlaneI size={24} />
-            </button>
-          </form>
-          <p className="mt-2 px-3 text-center text-[11px] leading-5 text-[#77718d]">{talk ? (fa ? "ترجمه‌ها با هوش مصنوعی است." : "Translations are generated by AI.") : t.disclaimer}</p>
-          {mode !== "ask" && mode !== "grammar" && status?.miniTrial?.requiresLogin && <p className="mt-1 px-3 text-[11px] leading-5 text-[#6b6480]" dir="rtl">برای شروع تست رایگان دستیار، <Link href="/auth/login?next=%2Fai-hub" className="font-semibold text-violet underline">وارد حساب شو</Link>.</p>}
-          {dailyChatLimit && <p className="mt-2 rounded-xl bg-[#f3edff] px-3 py-2 text-xs leading-6 text-[#49337d]" dir="rtl">سقف امروزت، یعنی ۲۰ پیام چت عمومی، پر شده. فردا دوباره می‌تونی از چت عمومی استفاده کنی.</p>}
-          {trialLimit && <p className="mt-2 rounded-xl bg-[#f3edff] px-3 py-2 text-xs leading-6 text-[#49337d]" dir="rtl">سهمیهٔ این بخش تموم شده. برای ادامه، <Link href="/ai-hub/plans" className="font-bold underline">یکی از پلن‌های دستیار رو ببین</Link>.</p>}
-          {notice && <p className="mt-1 px-3 text-xs text-danger">{notice}</p>}
-        </div>
+  const levelName = (LEVELS.find((l) => l.id === level) ?? LEVELS[0])[fa ? "fa" : "en"];
+  const lastIndex=messages.length-1;
+  const isExercise=mode==="grammar"||mode==="writing";
+  const picker=talk&&!topic;
+  const free=talk&&topic===FREE_TOPIC;
+  const pageMode=picker?"cv-picker-page cv-curved-picker":talk?(free?"cv-conversation-page cv-curved-session":"cv-topic-page cv-curved-session"):"cv-chat-page cv-curved-chat";
+  const pageTitle=mode==="writing"?(fa?"اصلاح رایتینگ":"Writing feedback"):mode==="grammar"?(fa?"دستیار گرامر":"Grammar assistant"):picker?(fa?"موضوع مکالمه":"Choose a topic"):talk?(free?(fa?"مکالمه آزاد":"Free talk"):(fa?"مکالمه موضوعی":"Topic conversation")):(title??"KoreaFarsi AI Chat");
+  const korean=mode==="writing"?"쓰기":mode==="grammar"?"문법 도우미":free?"자유 대화":"상황 대화";
+  const selectDraft=(value:string)=>{setInput(value);setGuide(false);inputRef.current?.focus()};
+  const levels=<div className="cv-levels">{LEVELS.map(l=><button type="button" key={l.id} aria-pressed={level===l.id} onClick={()=>setLevel(l.id)}>{fa?l.fa:l.en}</button>)}</div>;
+  const knownGuide: Record<string,string>={"Café and restaurant":"아메리카노 하나 주세요.","Travel and sightseeing":"여기는 어떻게 가요?","Shopping":"이거 얼마예요?","Work and job interview":"열심히 일하고 싶어요.","University and study":"한국어를 공부해요.","At the hospital":"어디가 아프세요?","Introducing myself":"안녕하세요! 저는 학생이에요.","Taxi and subway":"지하철역이 어디예요?"};
+  const lastKorean=messages.length>0&&messages[lastIndex]?.role==="assistant"?parseTalk(messages[lastIndex].content).ko:"";
+  const draftGuide=lastKorean.includes("이름")?"제 이름은 ...이에요.":lastKorean.includes("어디")?"여기요.":lastKorean.includes("주문")?"아메리카노 하나 주세요.":knownGuide[topic]??"잘 모르겠어요. 다시 말해 주세요.";
+  const noticeRows=<>
+    {status&&!status.configured&&<SystemNote>{t.notConfigured}</SystemNote>}
+    {limitReached&&<SystemNote>{fmt(t.limitReached,{limit:formatNumber(status?.limit??10,locale)})} <Link href="/account/help" className="font-semibold underline">{t.contactTeam}</Link></SystemNote>}
+    {mode!=="ask"&&mode!=="grammar"&&status?.miniTrial?.requiresLogin&&<p className="mg-feedback-note" dir="rtl">برای شروع تست رایگان دستیار، <Link href="/auth/login?next=%2Fai-hub" className="font-semibold text-violet underline">وارد حساب شو</Link>.</p>}
+    {dailyChatLimit&&<p className="mg-feedback-note" dir="rtl">سقف امروزت، یعنی ۲۰ پیام چت عمومی، پر شده. فردا دوباره می‌تونی از چت عمومی استفاده کنی.</p>}
+    {trialLimit&&<p className="mg-feedback-note" dir="rtl">سهمیهٔ این بخش تموم شده. برای ادامه، <Link href="/ai-hub/plans" className="font-bold underline">یکی از پلن‌های دستیار رو ببین</Link>.</p>}
+    {notice&&<p className="mg-feedback-note" aria-live="polite">{notice}</p>}
+  </>;
+  const composer=<>
+    {mode==="writing"&&<div className="mg-qchoices" role="group" aria-label={fa?"نوع سؤال":"Question type"}>{(["53","54"] as const).map(q=><button key={q} type="button" aria-pressed={writingQuestion===q} onClick={()=>setWritingQuestion(q)}><span>Q{q}</span><small>{fa?`سقف ${q==="53"?"۴۰۰":"۸۰۰"} کاراکتر`:`${q==="53"?"400":"800"} character limit`}</small></button>)}</div>}
+    <form className={isExercise?"mg-form":"cv-composer"} dir="ltr" onSubmit={onSubmit}>
+      <button type="button" className={isExercise?"mg-iconbtn":"cv-icon"} onClick={newChat} disabled={busy||!messages.length} aria-label={t.newChat} title={t.newChat}><PlusI size={18}/></button>
+      <textarea ref={inputRef} value={input} onChange={e=>setInput(e.target.value)} onKeyDown={onKeyDown} dir={talk?"ltr":"auto"} lang={talk?"ko":undefined} rows={isExercise?2:1} maxLength={maxChars+200} disabled={inputOff} placeholder={talk?"한국어로 입력하세요...":mode==="writing"?(fa?"متن کره‌ای خودت رو اینجا بنویس…":"Write your Korean text here…"):mode==="grammar"?(fa?"سؤال گرامری‌تو بنویس…":"Write your grammar question…"):(fa?"پیام خودت رو بنویس…":t.placeholder)} aria-label={t.placeholder}/>
+      {talk?<button type="button" className="cv-help-btn" aria-expanded={guide} title={fa?"چی بگم؟":"What can I say?"} onClick={()=>setGuide(g=>!g)}>?</button>:canDictate&&!isExercise&&<button type="button" className="cv-icon" aria-label={fa?"گفتن با صدا":"Dictate"} aria-pressed={listening} onClick={dictate} disabled={inputOff||busy}><MicI size={17}/></button>}
+      <button type="submit" className={isExercise?"mg-send":"cv-send"} disabled={disabled||!input.trim()} aria-label={t.send}><PlaneI size={18}/></button>
+    </form>
+    {mode==="writing"&&<div className="mg-counter-row"><span>{writingQuestion==="53"?(fa?"حد آزمون: ۲۰۰ تا ۳۰۰ کاراکتر":"Exam target: 200–300 characters"):(fa?"حد آزمون: ۶۰۰ تا ۷۰۰ کاراکتر":"Exam target: 600–700 characters")}</span><b dir="ltr">{[...input].length} / {maxChars}</b></div>}
+    <AiModeSwitch mode={mode} fa={fa}/>
+    <div className={isExercise?"mg-footnote":"cv-composer-meta"}>{talk?(fa?"ترجمه‌ها با هوش مصنوعی است.":"Translations are generated by AI."):t.disclaimer}</div>
+    {noticeRows}
+  </>;
+  const renderMessages=messages.map((msg,i)=>{
+    const streaming=busy&&i===lastIndex;
+    const user=msg.role==="user";
+    const next=user?messages[i+1]:null;
+    const correction=talk&&next?.role==="assistant"&&!next.error?parseTalk(next.content):null;
+    const r=talk&&!user&&!msg.error?parseTalk(msg.content):null;
+    const response=!msg.content?<TypingDots label={t.typing}/>:msg.error?<p className="text-danger">{msg.content}</p>:r?<><div className="cv-korean-row"><span className="cv-ko" lang="ko" dir="ltr">{r.ko}</span>{!streaming&&r.ko&&<SpeakButton text={r.ko} lang="ko-KR"/>}</div>{r.tr&&<p className="cv-trans" dir="auto">{r.tr}</p>}</>:<RichText text={msg.content} variant="card"/>;
+    if(isExercise)return user?<div key={i} className="mg-bubble"><small>{fa?"متن زبان‌آموز":"Learner’s text"}</small><div dir="auto">{msg.content}</div></div>:<article key={i} className="mg-answer"><div className="mg-answer-head"><CompanionAvatar size={32}/><strong>{t.assistant}</strong></div><div className="mg-reply-title"><ApprovedAiArt name={mode==="writing"?"mini-writingArt":"mini-grammar-chatArt"}/><div><strong>{mode==="writing"?(fa?"اصلاح رایتینگ":"Writing feedback"):(fa?"پاسخ گرامری":"Grammar answer")}</strong></div></div>{response}{msg.content&&!msg.error&&<ActionRow text={msg.content} lang={speechLang} at={null} liked={feedback[i]??null} onFeedback={v=>setFeedback(f=>({...f,[i]:f[i]===v?null:v}))} disabled={streaming}/>}</article>;
+    return <div key={i} className={`cv-msg ${user?"cv-msg-user":"cv-msg-bot"}`}>
+      {user?<span className="cv-avatar cv-user-avatar">{userAvatar?<img src={userAvatar} alt="" className="size-full rounded-xl object-cover"/>:userInitial||"♡"}</span>:<span className="cv-avatar cv-robot-avatar" aria-hidden="true"/>}
+      <div className="cv-msg-col"><div className="cv-message-label">{user?t.you:t.assistant}</div>
+      <div className={`cv-bubble ${user?"cv-user-bubble":"cv-bot-bubble"}`} dir="auto">{user?<><p className={talk?"cv-ko":undefined} dir="auto">{msg.content}</p>{correction?.me&&<p className="cv-trans">{correction.me}</p>}</>:response}
+        {!user&&!talk&&msg.content&&!msg.error&&<ActionRow text={msg.content} lang={speechLang} at={null} liked={feedback[i]??null} onFeedback={v=>setFeedback(f=>({...f,[i]:f[i]===v?null:v}))} disabled={streaming}/>}
       </div>
-    </div>
-  );
-}
-
-const GLASS =
-  "grid size-11 shrink-0 place-items-center rounded-full bg-white/18 text-white ring-1 ring-white/30 backdrop-blur-md transition active:scale-95";
-
-/** The card under the robot that says what this conversation is. */
-function TalkIntro({
-  title,
-  body,
-  fa,
-}: {
-  title: string;
-  body: string;
-  fa: boolean;
-}) {
-  return (
-    <section className="relative z-10 mx-auto w-full max-w-sm rounded-[24px] bg-white/90 px-5 py-4 text-center shadow-[0_16px_36px_-18px_rgba(76,45,160,0.5)] ring-1 ring-white backdrop-blur-md">
-      <SparkleIcon
-        width={20}
-        height={20}
-        className="absolute end-4 top-4 text-[#8b5cf6]"
-      />
-      <h2 className="font-display text-[18px] font-extrabold text-[#1e1b4b]">
-        {title}
-      </h2>
-      <p
-        className="mt-1 text-[14px] leading-7 text-[#6b6a80]"
-        dir={fa ? "rtl" : "ltr"}
-      >
-        {body}
-      </p>
-    </section>
-  );
-}
-
-/** The learner's line in a conversation: lavender bubble with their picture, a translation, the time and ticks. */
-function TalkUser({
-  text,
-  translation,
-  at,
-  avatar,
-  initial,
-  label,
-}: {
-  text: string;
-  translation: string | null;
-  at: string | null;
-  avatar: string | null;
-  initial: string;
-  label: string;
-}) {
-  return (
-    <div dir="ltr" className="flex items-start justify-end gap-2">
-      <div
-        role="group"
-        aria-label={label}
-        className="max-w-[78%] rounded-[24px] rounded-tr-lg bg-[#ebe4fc] px-4 pt-3 pb-2 ring-1 ring-[#ddd2f7] shadow-[0_10px_22px_-16px_rgba(76,45,160,0.5)]"
-      >
-        <p
-          dir="auto"
-          className="text-[16px] leading-7 font-semibold whitespace-pre-wrap text-[#1e1b4b]"
-        >
-          {text}
-        </p>
-        <div className="mt-1 flex items-end justify-between gap-3">
-          <span className="flex shrink-0 items-center gap-1 text-[11.5px] text-[#8a86a3]">
-            {at}
-            <span className="text-[#7c4dff]">
-              <DoubleCheckI size={16} />
-            </span>
-          </span>
-          {translation && (
-            <p dir="auto" className="text-[13px] leading-6 text-[#6b6a80]">
-              {translation}
-            </p>
-          )}
-        </div>
+      {user&&correction?.fix.map((f,k)=><div className="cv-tip" key={k} dir="auto">✏️ {f}</div>)}
       </div>
-      {avatar ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={avatar}
-          alt=""
-          aria-hidden="true"
-          className="size-11 shrink-0 rounded-full object-cover ring-2 ring-white shadow-[0_6px_14px_-8px_rgba(76,45,160,0.6)]"
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#f9a8d4,#a78bfa)] text-[16px] font-bold text-white ring-2 ring-white"
-        >
-          {initial || "🙂"}
-        </span>
-      )}
+    </div>;
+  });
+  const menuAction=<button type="button" className={isExercise?"mg-iconbtn":"cv-icon"} aria-label={talk?(fa?"سطح مکالمه":"Conversation level"):(fa?"منو":"Menu")} aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{talk?<SlidersI size={20}/>:<MenuI size={20}/>}</button>;
+  if(isExercise)return <main className={`mg-page ${mode==="writing"?"mg-writing":"mg-grammar-chat"}`} style={mode==="writing"?{"--mg-ac":"#b76a75","--mg-tint":"#fff1f4","--mg-soft":"#f9e3e7"} as React.CSSProperties:{"--mg-ac":"#6285cb","--mg-tint":"#eff5ff","--mg-soft":"#e2ebfb"} as React.CSSProperties}>
+    <header className="mg-header"><AiBack href={mode==="grammar"?"/ai-hub/grammar":backHref} fa={fa} className="mg-iconbtn mg-backbtn"/><div className="mg-headcopy"><h1>{pageTitle}</h1><small lang="ko" dir="ltr">{korean}</small></div><Link href="/ai-hub/profile" className="mg-avatarbtn" aria-label={fa?"پروفایل دستیار":"Assistant profile"}><CompanionAvatar size={38}/></Link>{menuAction}</header>
+    {menuOpen&&<div className="mg-menu"><button type="button" onClick={newChat}>{t.newChat}</button><Link href="/ai-hub">{fa?"همهٔ بخش‌های دستیار":"All AI modes"}</Link></div>}
+    <section className="mg-hero"><div><span>{mode==="writing"?(fa?"با خیال راحت بنویس":"Write with confidence"):(fa?"گرامر رو با دستیار یاد بگیر":"Learn grammar with the assistant")}</span><p>{mode==="writing"?(fa?"متنت رو بنویس تا دستیار نکات نگارشی و گرامریش رو برات بررسی کنه.":"Write your draft and have the assistant review its grammar and wording."):(fa?"هر نکتهٔ گرامری که برات مبهمه، با مثال بپرس.":"Ask about any unclear grammar point, with examples.")}</p></div><span className="mg-art"><ApprovedAiArt name={mode==="writing"?"mini-writingArt":"mini-grammar-chatArt"}/></span></section>
+    <div className="mg-history" aria-live="polite">{renderMessages}<div ref={bottomRef}/></div><div className="mg-composer">{composer}</div>
+  </main>;
+  return <div className={`mini-cv ${pageMode}`} data-cv-empty={!talk&&messages.length===0?"true":"false"}>
+    {talk?<><div className="cv-top"><AiBack href={backHref} fa={fa}/><div className="cv-title">{pageTitle}<small lang="ko" dir="ltr">{korean}</small></div>{picker?<div className="cv-spacer"/>:menuAction}</div>
+      <div className="cv-intro-card"><div className="cv-intro-flex cv-role-topic"><div><span className="cv-soft cv-lilac"><ApprovedAiArt name={known?`topic${TALK_TOPICS.indexOf(known)}`:"conversationMode0"}/></span></div><div><strong>{picker?(fa?"دوست داری دربارهٔ چی صحبت کنیم؟":"What shall we talk about?"):known?(fa?known.fa:known.en):pageTitle}</strong><p>{picker?(fa?"دستیار نقش طرف مقابل رو بازی می‌کنه و جمله‌هات رو اصلاح می‌کنه.":"The assistant role-plays the other speaker and corrects your sentences."):free?(fa?"هر چیزی که دوست داری":"Talk about anything"):(fa?"نقش‌آفرینی در موقعیت واقعی":"Real-life role-play")}</p></div></div>
+      {!picker&&<><div className="cv-level-row"><span>{fa?"سطح":"Level"}</span><span className="cv-level-current">{levelName}</span><button type="button" className="cv-text-action" onClick={()=>setMenuOpen(v=>!v)}>{fa?"تغییر سطح":"Change level"}</button></div>{menuOpen&&levels}</>}</div></>:<header className="cv-original-banner cv-restored-banner"><div className="cv-original-head"><Link href={backHref} className="cv-original-head-btn" aria-label={fa?"بازگشت":"Back"}><ApprovedAiArt name="chatBack"/></Link><Link href="/ai-hub/profile" className="cv-restored-profile" aria-label={fa?"پروفایل دستیار":"Assistant profile"}><img src="/companion/ai-chat.webp" alt="" width={46} height={46}/></Link><div className="cv-original-title"><h1>KoreaFarsi AI Chat</h1><p>{fa?"چت عمومی":"General chat"}{status&&<span className="cv-restored-status" data-online={Boolean(status.configured&&!limitReached)}><i/>{status.configured&&!limitReached?(fa?"آنلاین":"Online"):(fa?"آفلاین":"Offline")}</span>}</p></div></div></header>}
+    {picker?<><h3 className="cv-small-heading">{fa?"سطح مکالمه":"Conversation level"}</h3>{levels}<h3 className="cv-small-heading">{fa?"موقعیت‌های واقعی":"Real-life situations"}</h3><TopicCloud fa={fa} onChoose={setTopic}/><AiModeSwitch mode="talk" fa={fa}/></>:<>
+    <div className="cv-chat-scroll" aria-live="polite">
+      {!talk&&messages.length===0&&<div className="cv-chat-intro"><div className="cv-welcome-stage"><div className="cv-mini-orbit" aria-hidden="true"><span className="cv-float-letter cv-float-a" lang="ko" dir="ltr">한</span><span className="cv-float-spark">✦</span><span className="cv-welcome-mini-art"><img src="/companion/ai-chat.webp" alt=""/></span></div><div className="cv-welcome-copy"><span className="cv-welcome-ko" lang="ko" dir="ltr">안녕하세요!</span><h2>{fa?"سلام!":"Hello!"}</h2><p>{fa?"من دستیار اختصاصی کوریافارسی‌ام. چه کمکی می‌تونم بهت بکنم؟":"I’m KoreaFarsi’s personal assistant. How can I help you?"}</p></div><div className="cv-suggestions"><div className="cv-small-heading">{fa?"برای شروع، یکی رو انتخاب کن":"Choose a question to get started"}</div><div className="cv-quick-grid">{chips.map((chip,i)=><button type="button" key={i} className={`cv-suggest cv-quick-${i}`} onClick={()=>selectDraft(chip[fa?2:3])}><ApprovedAiArt name={`chip${i}`}/><span>{chip[fa?0:1]}</span></button>)}</div></div></div></div>}
+      {talk&&messages.length===0&&<div className="cv-free-empty"><p>{fa?"با یکی از این‌ها شروع کن یا خودت بنویس:":"Start with one of these, or write your own:"}</p>{STARTERS.map(q=><button type="button" key={q} className="cv-starter" lang="ko" onClick={()=>selectDraft(q)}>{q}</button>)}</div>}
+      {renderMessages}<div ref={bottomRef}/>
     </div>
-  );
+    {guide&&talk&&<div className="cv-guide"><div className="cv-guide-heading">{fa?"چی بگم؟ · پیشنهاد":"What can I say? · Suggestion"}</div><span className="cv-ko" lang="ko" dir="ltr">{draftGuide}</span><button type="button" className="cv-use-guide" onClick={()=>selectDraft(draftGuide)}>{fa?"استفاده از این جمله":"Use this sentence"}</button></div>}
+    <div className="cv-composer-wrap">{composer}</div></>}
+  </div>;
 }
-
-/** The robot's line in a conversation: its face and a white card (Korean, speaker, translation, time). */
-function TalkRobot({
-  children,
-  at,
-  label,
-}: {
-  children: ReactNode;
-  at?: string | null;
-  label?: string;
-}) {
-  return (
-    <div dir="ltr" className="flex items-start gap-2">
-      <CompanionAvatar size={44} />
-      <div
-        role="group"
-        aria-label={label}
-        className="min-w-0 max-w-[82%] rounded-[24px] rounded-tl-lg bg-white px-4 py-3 shadow-[0_14px_34px_-20px_rgba(76,45,160,0.45)] ring-1 ring-[#f0ecfa]"
-      >
-        {children}
-        {at && <p className="mt-1 text-[11.5px] text-[#a6a3b8]">{at}</p>}
-      </div>
-    </div>
-  );
-}
-
 function SpeakButton({ text, lang }: { text: string; lang: string }) {
   const [on, setOn] = useState(false);
   return (
@@ -1036,75 +504,10 @@ function SpeakButton({ text, lang }: { text: string; lang: string }) {
         }
         if (speak(text, lang, () => setOn(false))) setOn(true);
       }}
-      className={`mt-1 grid size-9 shrink-0 place-items-center rounded-full transition active:scale-90 ${on ? "bg-[#f3eefc] text-[#7c4dff]" : "text-[#3b3760]"}`}
+      className="cv-icon"
     >
       <SpeakerI size={20} />
     </button>
-  );
-}
-
-/** The learner's message: a lavender bubble on the right, with the time and a double tick. */
-function UserBubble({
-  text,
-  at,
-  label,
-}: {
-  text: string;
-  at: string | null;
-  label: string;
-}) {
-  return (
-    <div dir="ltr" className="flex justify-end">
-      <div
-        role="group"
-        aria-label={label}
-        className="max-w-[85%] rounded-[26px] rounded-tr-lg bg-[#ebe4fc] px-5 pt-3.5 pb-2.5 text-[#1e1b4b] ring-1 ring-[#ddd2f7] shadow-[0_10px_22px_-16px_rgba(76,45,160,0.5)]"
-      >
-        <p
-          dir="auto"
-          className="text-[15.5px] leading-7 font-semibold whitespace-pre-wrap"
-        >
-          {text}
-        </p>
-        {at && (
-          <p className="mt-1 flex items-center justify-end gap-1.5 text-[12px] text-[#8a86a3]">
-            {at}
-            <span className="text-[#7c4dff]">
-              <DoubleCheckI size={17} />
-            </span>
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** An answer: the robot's face on the left and a white card with the reply. */
-function AnswerRow({
-  children,
-  error,
-  label,
-}: {
-  children: ReactNode;
-  error?: boolean;
-  label?: string;
-}) {
-  return (
-    <div dir="ltr" className="flex items-start gap-2">
-      <CompanionAvatar size={42} />
-      <div
-        role="group"
-        aria-label={label}
-        dir="auto"
-        className={`min-w-0 max-w-[88%] flex-1 rounded-[28px] rounded-tl-lg px-5 py-4 text-[15px] leading-7 ${
-          error
-            ? "bg-danger-soft text-danger"
-            : "bg-white text-[#1e1b4b] shadow-[0_14px_34px_-20px_rgba(76,45,160,0.45)] ring-1 ring-[#f0ecfa]"
-        }`}
-      >
-        {children}
-      </div>
-    </div>
   );
 }
 
@@ -1126,14 +529,13 @@ function ActionRow({
 }) {
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const btn =
-    "grid size-10 place-items-center rounded-full bg-white text-[#3b3760] ring-1 ring-[#ece9f6] transition active:scale-90 disabled:opacity-40";
+  const btn = "cv-icon mg-iconbtn";
   const on = "text-[#7c4dff] ring-[#cbb8fb] bg-[#f3eefc]";
 
   return (
     <div
       dir="ltr"
-      className="mt-3 flex items-center gap-2 border-t border-[#f1eef8] pt-3"
+      className="cv-actions mg-actions"
     >
       <button
         type="button"
@@ -1210,14 +612,13 @@ function CompanionAvatar({
   ring?: boolean;
 }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/companion/ai-chat.webp"
+      src="/ai-hub/exact/profile-avatar.svg"
       alt=""
       aria-hidden="true"
       width={size}
       height={size}
-      className={`shrink-0 rounded-full bg-[#1a0a3a] object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.6)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.5)]"}`}
+      className={`shrink-0 rounded-full bg-[#f7efff] object-cover ${ring ? "ring-[3px] ring-white/70 shadow-[0_8px_20px_-8px_rgba(30,10,80,0.3)]" : "ring-2 ring-[#e7defc] shadow-[0_6px_14px_-8px_rgba(76,45,160,0.25)]"}`}
       style={{ width: size, height: size }}
     />
   );
