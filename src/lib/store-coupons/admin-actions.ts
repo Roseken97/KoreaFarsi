@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export type Coupon = {
   id: string; code: string; discount_percent: number | null; discount_toman: number | null;
   active: boolean; starts_at: string | null; ends_at: string | null; max_redemptions: number | null; redemption_count: number;
+  discount_mode: "automatic" | "coupon"; scope: "all" | "products" | "mini"; target_slugs: string[];
 };
 
 async function guard() { return (await getAdminUser()) ? supabaseAdmin() : null; }
@@ -30,6 +31,9 @@ export async function saveCoupon(form: FormData) {
     starts_at: String(form.get("starts_at") ?? "").trim() || null,
     ends_at: String(form.get("ends_at") ?? "").trim() || null,
     max_redemptions: String(form.get("max_redemptions") ?? "").trim() ? Number(form.get("max_redemptions")) : null,
+    discount_mode: String(form.get("discount_mode") ?? "coupon"),
+    scope: String(form.get("scope") ?? "all"),
+    target_slugs: String(form.get("target_slugs") ?? "").split(",").map((x) => x.trim()).filter(Boolean),
   };
   if (!row.code || (row.discount_percent === null) === (row.discount_toman === null)) return;
   const result = id ? await db.from("store_coupons").update(row).eq("id", id) : await db.from("store_coupons").insert(row);
