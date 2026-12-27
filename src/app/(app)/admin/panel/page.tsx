@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const ICONS: Record<AdminKey, ComponentType<SVGProps<SVGSVGElement>>> = {
   products: ShoppingBagIcon,
   courses: BooksStackIcon,
+  discounts: TicketIcon,
   practice: TargetIcon,
   vocabulary: DictionaryIcon,
   orders: BookmarkIcon,
