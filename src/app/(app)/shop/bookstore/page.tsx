@@ -5,7 +5,7 @@ import { getCourses, getPurchasedCourses } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { isCreator } from "@/lib/preview";
 import { NOINDEX } from "@/lib/seo";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { listStorePlans } from "@/lib/bookstore/store-plans";
 import { BookstoreBrowser } from "./BookstoreBrowser";
 import { bookItem, courseItem } from "@/lib/bookstore/shop-items";
 import { MiniPlansStoreSection } from "./MiniPlansStoreSection";
@@ -17,16 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BookstorePage() {
   const preview = await isCreator();
-  const store = supabaseAdmin();
-  const plansPromise = store
-    ? store.from("ai_credit_plans")
-        .select("id,name,price,duration_days,public_code,recommended,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota")
-        .eq("active", true)
-        .eq("published", true)
-        .not("public_code", "is", null)
-        .order("sort_order")
-        .then(({ data }) => data ?? [])
-    : Promise.resolve([]);
+  const plansPromise = listStorePlans();
   const [{ locale }, courses, products, purchased, plans] = await Promise.all([
     getMessages(),
     getCourses(preview),

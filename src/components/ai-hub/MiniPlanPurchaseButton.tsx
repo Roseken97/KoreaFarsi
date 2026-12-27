@@ -5,7 +5,7 @@ import { requestManualMiniPlanPurchase } from "@/lib/chat-agent/credit-actions";
 
 type PaymentResponse = { paymentUrl?: string; error?: string };
 
-export function MiniPlanPurchaseButton({ code }: { code: string }) {
+export function MiniPlanPurchaseButton({ code, onlineOnly=false, label, returnPath="/ai-hub/plans", disabled=false }: { code: string; onlineOnly?:boolean; label?:string; returnPath?:string; disabled?:boolean }) {
   const [busy, setBusy] = useState<"online" | "manual" | null>(null);
   const [message, setMessage] = useState("");
 
@@ -16,7 +16,7 @@ export function MiniPlanPurchaseButton({ code }: { code: string }) {
       const { data } = await createClient().auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
-        window.location.assign(`/auth/login?next=${encodeURIComponent("/ai-hub/plans")}`);
+        window.location.assign(`/auth/login?next=${encodeURIComponent(returnPath)}`);
         return;
       }
 
@@ -76,8 +76,8 @@ export function MiniPlanPurchaseButton({ code }: { code: string }) {
   }
 
   return <div className="mt-4 space-y-2">
-    <button type="button" onClick={() => void pay()} disabled={busy !== null} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : "پرداخت آنلاین"}</button>
-    <button type="button" onClick={() => void manual()} disabled={busy !== null} className="w-full rounded-full border border-violet/40 px-4 py-3 text-sm font-semibold text-violet disabled:opacity-60">{busy === "manual" ? "در حال ثبت درخواست…" : "درخواست پرداخت دستی"}</button>
+    <button type="button" onClick={() => void pay()} disabled={disabled || busy !== null} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : (label ?? "پرداخت آنلاین")}</button>
+    {!onlineOnly&&<button type="button" onClick={() => void manual()} disabled={busy !== null} className="w-full rounded-full border border-violet/40 px-4 py-3 text-sm font-semibold text-violet disabled:opacity-60">{busy === "manual" ? "در حال ثبت درخواست…" : "درخواست پرداخت دستی"}</button>}
     {message && <p role="status" className="rounded-xl bg-cream px-3 py-2 text-xs leading-5 text-ink-soft">{message}</p>}
   </div>;
 }
