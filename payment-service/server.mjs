@@ -100,6 +100,14 @@ async function issueLicenceForPayment(order) {
   throw new Error("licence code collision");
 }
 
+// The single-product payment API fulfils digital access, not shipping or format variants.
+function canPayForDigitalProduct(product) {
+  if (!product || !product.is_available || product.is_preview || product.is_sample || product.is_coming_soon ||
+      !Number.isSafeInteger(Number(product.price)) || Number(product.price) <= 0) return false;
+  const formats = product.format || [];
+  if (formats.length && !formats.includes("pdf")) return false;
+  return Number(product.prices?.pdf ?? product.price) === Number(product.price);
+}
 function appliesToProduct(discount, product, courseId) {
   if (discount.scope === "all") return true;
   if (discount.scope === "courses") return product.category === "course" && Boolean(courseId);
@@ -142,8 +150,8 @@ async function quotePayment(req, res) {
   if (!user) return send(res, 401, { error: "login_required" }, req);
   const { productId, couponCode } = await body(req);
   if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
-  const { data: product } = await admin.from("products").select("id,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
-  if (!product || !product.is_available || product.is_coming_soon || Number(product.price) <= 0) return send(res, 400, { error: "product_unavailable" }, req);
+  const { data: product } = await admin.from("products").select("id,price,prices,format,is_available,is_preview,is_sample,is_coming_soon,category").eq("id", productId).maybeSingle();
+  if (!canPayForDigitalProduct(product)) return send(res, 400, { error: "product_unavailable" }, req);
   const price = await priceForProduct(product, couponCode);
   if (price.error) return send(res, 400, { error: price.error }, req);
   return send(res, 200, { baseAmountToman: price.base, amountToman: price.amount, discountToman: price.discount, couponApplied: Boolean(price.couponCode) }, req);
@@ -165,8 +173,8 @@ async function requestPayment(req, res) {
     orderMetadata = { kind: "mini_plus", plan_code: data.public_code, plan_name: data.name };
   } else {
     if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
-    const { data, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
-    if (error || !data || !data.is_available || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" }, req);
+    const { data, error } = await admin.from("products").select("id,slug,title,price,prices,format,is_available,is_preview,is_sample,is_coming_soon,category").eq("id", productId).maybeSingle();
+    if (error || !canPayForDigitalProduct(data)) return send(res, 400, { error: "product_unavailable" }, req);
     product = data;
     price = await priceForProduct(data, couponCode);
     if (price.error) return send(res, 400, { error: price.error }, req);
@@ -379,7 +387,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     if (req.method === "OPTIONS") return send(res, 204, {}, req);
-    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, discounts: true, gateway: selectedGateway, availableGateways }, req);
+    if (req.method === "GET" && ["/health", "/payments/health"].includes(url.pathname)) return send(res, 200, { ok: true, miniPlusPlans: true, discounts: true, gateway: selectedGateway, availableGateways }, req);
     if (req.method === "POST" && url.pathname === "/payments/request") return requestPayment(req, res);
     if (req.method === "POST" && url.pathname === "/payments/quote") return quotePayment(req, res);
     if (url.pathname === "/payments/callback" && req.method === "GET") return zarinpalCallback(req, res);

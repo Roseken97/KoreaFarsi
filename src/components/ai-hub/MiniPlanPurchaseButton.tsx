@@ -2,14 +2,13 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PaymentGatewayPicker, usePaymentGateways } from "@/components/payments/PaymentGatewayPicker";
-import { requestManualMiniPlanPurchase } from "@/lib/chat-agent/credit-actions";
 
 type PaymentResponse = { paymentUrl?: string; error?: string };
 
 export function MiniPlanPurchaseButton({ code }: { code: string }) {
-  const [busy, setBusy] = useState<"online" | "manual" | null>(null);
+  const [busy, setBusy] = useState<"online" | null>(null);
   const [message, setMessage] = useState("");
-  const { gateways, gateway, setGateway } = usePaymentGateways();
+  const { gateways, gateway, setGateway, status, retry } = usePaymentGateways();
 
   async function pay() {
     if (!gateway) return;
@@ -64,24 +63,10 @@ export function MiniPlanPurchaseButton({ code }: { code: string }) {
     }
   }
 
-  async function manual() {
-    setBusy("manual");
-    setMessage("");
-    const result = await requestManualMiniPlanPurchase(code);
-    if (!result.ok && result.error?.startsWith("برای ثبت درخواست")) {
-      window.location.assign(`/auth/login?next=${encodeURIComponent("/ai-hub/plans")}`);
-      return;
-    }
-    setMessage(result.ok
-      ? (result.duplicate ? "درخواست این پلن قبلاً ثبت شده؛ رسید را برای پشتیبانی بفرست تا بررسی شود." : "درخواست ثبت شد. رسید پرداخت را از بخش پشتیبانی برای ما بفرست؛ بعد از تأیید، پلن خودکار فعال می‌شود.")
-      : result.error || "درخواست ثبت نشد.");
-    setBusy(null);
-  }
-
   return <div className="mt-4 space-y-2">
     <PaymentGatewayPicker gateways={gateways} gateway={gateway} onChange={setGateway} />
-    <button type="button" onClick={() => void pay()} disabled={busy !== null || !gateway} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : !gateway ? "در حال بررسی درگاه…" : "پرداخت آنلاین"}</button>
-    <button type="button" onClick={() => void manual()} disabled={busy !== null} className="w-full rounded-full border border-violet/40 px-4 py-3 text-sm font-semibold text-violet disabled:opacity-60">{busy === "manual" ? "در حال ثبت درخواست…" : "درخواست پرداخت دستی"}</button>
+    <button type="button" onClick={() => void pay()} disabled={busy !== null || !gateway} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : status === "loading" ? "در حال بررسی درگاه…" : !gateway ? "درگاه در دسترس نیست" : "پرداخت آنلاین"}</button>
+    {status === "unavailable" && <p role="status" className="text-sm text-ink-soft">درگاه آنلاین فعلاً پاسخ نمی‌دهد. <button type="button" onClick={retry} className="underline">تلاش مجدد</button> · <a href="/contact" className="underline">پشتیبانی</a></p>}
     {message && <p role="status" className="rounded-xl bg-cream px-3 py-2 text-xs leading-5 text-ink-soft">{message}</p>}
   </div>;
 }

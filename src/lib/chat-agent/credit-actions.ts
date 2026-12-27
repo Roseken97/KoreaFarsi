@@ -2,7 +2,6 @@
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { getCurrentUser } from "@/lib/supabase/server";
 
 export async function saveCreditPlan(input: { id?: string; name: string; nameEn?: string; price: number; tokens: number; durationDays: number; active: boolean }) {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
@@ -58,18 +57,10 @@ export async function publishMiniPlusPlans() {
   return { ok: true };
 }
 
-export async function requestManualMiniPlanPurchase(planCode: string) {
-  const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "برای ثبت درخواست اول وارد حسابت شو." };
-  const store = supabaseAdmin();
-  if (!store) return { ok: false, error: "سرویس ثبت درخواست فعلاً در دسترس نیست." };
-  const { data: plan, error: planError } = await store.from("ai_credit_plans").select("id,public_code,name,price,duration_days,active,published,public_chat_quota,conversation_quota,writing_53_quota,writing_54_quota").eq("public_code", planCode).eq("active", true).eq("published", true).maybeSingle();
-  if (planError || !plan) return { ok: false, error: "این پلن فعلاً برای خرید در دسترس نیست." };
-  const { data, error } = await store.from("ai_manual_mini_plan_requests").insert({ user_id: user.id, plan_id: plan.id, plan_code: plan.public_code, plan_name: plan.name, price_toman: plan.price, duration_days: plan.duration_days, public_chat_quota: plan.public_chat_quota, conversation_quota: plan.conversation_quota, writing_53_quota: plan.writing_53_quota, writing_54_quota: plan.writing_54_quota }).select("id").single();
-  if (error?.code === "23505") return { ok: true, duplicate: true };
-  if (error || !data) return { ok: false, error: "درخواست ثبت نشد؛ لطفاً دوباره امتحان کن." };
-  revalidatePath("/admin/ai-credits"); revalidatePath("/ai-hub/plans");
-  return { ok: true, duplicate: false };
+/** Legacy customer action: manual payment is admin-only. Existing requests remain reviewable. */
+export async function requestManualMiniPlanPurchase(_planCode: string) {
+  void _planCode;
+  return { ok: false as const, error: "خرید فقط از طریق درگاه آنلاین انجام می‌شود. در صورت مشکل، تیکت پشتیبانی ثبت کن." };
 }
 
 export async function reviewManualMiniPlanRequest(requestId: string, decision: "approve" | "reject") {
