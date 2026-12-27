@@ -555,8 +555,7 @@ html[dir=ltr] .mp-back svg{transform:rotate(180deg)}
 .mg-form textarea::placeholder{color:#b4a8ba}
 .mg-form .mg-iconbtn{width:35px;height:35px;background:#f7f3fa;border:0;box-shadow:none}
 .mg-send{flex:none;width:42px;height:42px;border:1px solid color-mix(in srgb,var(--mg-ac),white 32%);border-radius:13px;background:linear-gradient(150deg,color-mix(in srgb,var(--mg-ac),white 28%),var(--mg-ac));color:white;display:grid;place-items:center;box-shadow:0 4px 8px color-mix(in srgb,var(--mg-ac),transparent 74%)}
-.mg-send svg{width:21px;height:21px;transform:scaleX(-1)}
-.mg-page:dir(ltr) .mg-send svg{transform:none}
+.mg-send svg{width:21px;height:21px;transform:none}
 .mg-counter-row{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:#9b8da3}
 .mg-counter-row b{font-size:11px;color:var(--mg-ac);font-weight:650}
 .mg-counter-row b.mg-over{color:#bf6774}
