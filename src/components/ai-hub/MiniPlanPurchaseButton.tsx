@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type PaymentResponse = { paymentUrl?: string; error?: string };
 
-export function MiniPlanPurchaseButton({ code, onlineOnly=false, label, returnPath="/ai-hub/plans", disabled=false }: { code: string; onlineOnly?:boolean; label?:string; returnPath?:string; disabled?:boolean }) {
+export function MiniPlanPurchaseButton({ code, onlineOnly=false, label, returnPath="/ai-hub/plans", disabled=false, couponCode }: { code: string; onlineOnly?:boolean; label?:string; returnPath?:string; disabled?:boolean; couponCode?:string }) {
   const [busy, setBusy] = useState<"online" | null>(null);
   const [message, setMessage] = useState("");
 
@@ -25,7 +25,7 @@ export function MiniPlanPurchaseButton({ code, onlineOnly=false, label, returnPa
         response = await fetch(`${base}/payments/request`, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-          body: JSON.stringify({ planCode: code }),
+          body: JSON.stringify({ planCode: code, ...(couponCode?.trim() ? { couponCode: couponCode.trim() } : {}) }),
         });
       } catch {
         setMessage("ارتباط مرورگر با سرویس پرداخت برقرار نشد. صفحه را تازه‌سازی کن و دوباره امتحان کن.");

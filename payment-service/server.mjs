@@ -104,7 +104,7 @@ async function issueLicenceForPayment(order) {
 async function requestPayment(req, res) {
   const user = await userFrom(req);
   if (!user) return send(res, 401, { error: "login_required" }, req);
-  const { productId, planCode } = await body(req);
+  const { productId, planCode, couponCode } = await body(req);
   let product = null; let amountToman = 0; let description = ""; let orderMetadata = {};
   if (typeof planCode === "string") {
     const { data, error } = await admin.from("ai_credit_plans").select("id,name,price,duration_days,active,published,public_code").eq("public_code", planCode).maybeSingle();
@@ -120,9 +120,23 @@ async function requestPayment(req, res) {
     description = `KoreaFarsi: ${data.title}`.slice(0, 250);
     orderMetadata = { slug: data.slug, category: data.category };
   }
+  let discountToman = 0;
+  let appliedCoupon = null;
+  if (typeof couponCode === "string" && couponCode.trim()) {
+    const normalized = couponCode.trim().toUpperCase().slice(0, 64);
+    const { data: coupon } = await admin.from("store_coupons").select("code,discount_percent,discount_toman,active,starts_at,ends_at,max_redemptions,redemption_count").eq("code", normalized).maybeSingle();
+    const now = Date.now();
+    const validWindow = coupon && coupon.active && (!coupon.starts_at || Date.parse(coupon.starts_at) <= now) && (!coupon.ends_at || Date.parse(coupon.ends_at) >= now) && (!coupon.max_redemptions || coupon.redemption_count < coupon.max_redemptions);
+    if (!validWindow) return send(res, 400, { error: "invalid_coupon" }, req);
+    discountToman = coupon.discount_percent ? Math.floor(amountToman * Number(coupon.discount_percent) / 100) : Math.floor(Number(coupon.discount_toman));
+    discountToman = Math.min(Math.max(0, discountToman), amountToman - 1);
+    appliedCoupon = normalized;
+  }
+  amountToman -= discountToman;
   const { data: order, error: insertError } = await admin.from("payment_orders").insert({
     user_id: user.id, product_id: product?.id ?? null, amount_toman: amountToman,
-    amount_rial: amountToman * 10, gateway: selectedGateway, metadata: orderMetadata,
+    amount_rial: amountToman * 10, gateway: selectedGateway, coupon_code: appliedCoupon, discount_toman: discountToman,
+    metadata: { ...orderMetadata, ...(appliedCoupon ? { coupon_code: appliedCoupon, discount_toman: discountToman } : {}) },
   }).select("id").single();
   if (insertError) { console.error("[payment] order create:", insertError.message); return send(res, 500, { error: "order_create_failed" }, req); }
   try {
@@ -182,6 +196,11 @@ async function requestPayment(req, res) {
   }
 }
 async function completePaidOrder(order, refId, res) {
+  if (order.coupon_code) {
+    // Keep redemption accounting monotonic without trusting client input.
+    const { data: coupon } = await admin.from("store_coupons").select("redemption_count").eq("code", order.coupon_code).maybeSingle();
+    if (coupon) await admin.from("store_coupons").update({ redemption_count: Number(coupon.redemption_count || 0) + 1 }).eq("code", order.coupon_code);
+  }
   if (order.metadata?.kind === "mini_plus") {
     const { error } = await admin.rpc("activate_mini_subscription", { p_user_id: order.user_id, p_plan_code: order.metadata.plan_code, p_payment_order_id: order.id });
     if (error) { console.error("[payment] Mini Plus activation:", error.message); return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end(); }

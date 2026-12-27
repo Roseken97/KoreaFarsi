@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function ZarinpalButton({ productId, label = "پرداخت و خرید" }: { productId: string; label?: string }) {
+export function ZarinpalButton({ productId, label = "پرداخت و خرید", couponCode }: { productId: string; label?: string; couponCode?: string }) {
   const [busy, setBusy] = useState(false);
   async function pay() {
     setBusy(true);
@@ -11,7 +11,7 @@ export function ZarinpalButton({ productId, label = "پرداخت و خرید" }
       const token = data.session?.access_token;
       if (!token) { window.location.href = `/auth/login?next=${encodeURIComponent(window.location.pathname)}`; return; }
       const base = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
-      const response = await fetch(`${base}/payments/request`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ productId }) });
+      const response = await fetch(`${base}/payments/request`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ productId, ...(couponCode?.trim() ? { couponCode: couponCode.trim() } : {}) }) });
       const result = await response.json();
       if (!response.ok || !result.paymentUrl) throw new Error("payment unavailable");
       window.location.assign(result.paymentUrl);
