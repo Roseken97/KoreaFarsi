@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Vazirmatn } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { DeploymentVersionCheck } from "@/components/DeploymentVersionCheck";
 import { InstallPrompt } from "@/components/shell/InstallPrompt";
 import { EARLY_INSTALL_SCRIPT } from "@/lib/install-client";
 import { UiSounds } from "@/components/shell/UiSounds";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <InstallPrompt mode={installMode} />
         </I18nProvider>
         <ServiceWorkerRegister />
+        <DeploymentVersionCheck initialVersion={process.env.VERCEL_GIT_COMMIT_SHA || ""} />
         <UiSounds />
         <PresencePing />
       </body>
