@@ -29,6 +29,24 @@ export async function updateMiniPlusPlan(input: { id: string; price: number; con
   return { ok: true };
 }
 
+export async function setMiniPlanPublished(id: string, published: boolean) {
+  if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
+  const store = supabaseAdmin();
+  if (!store) return { ok: false, error: "not configured" };
+  if (!id || typeof published !== "boolean") return { ok: false, error: "invalid" };
+  const { data, error } = await store.from("ai_credit_plans")
+    .update({ published, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .in("public_code", ["mini-starter", "mini-plus", "mini-pro"])
+    .select("id");
+  if (error) return { ok: false, error: error.message };
+  if (data?.length !== 1) return { ok: false, error: "پلن پیدا نشد." };
+  revalidatePath("/admin/ai-credits");
+  revalidatePath("/ai-hub/plans");
+  revalidatePath("/ai-hub");
+  return { ok: true };
+}
+
 export async function publishMiniPlusPlans() {
   if (!(await getAdminUser())) return { ok: false, error: "forbidden" };
   const store = supabaseAdmin();
