@@ -10,6 +10,7 @@ export type Receipt = {
   gateway: string;
   reference: string | null;
   paidAt: string;
+  licenceCode: string | null;
 };
 
 const columns = "id,product_id,amount_toman,gateway,ref_id,paid_at,created_at,metadata";
@@ -35,6 +36,7 @@ async function mapReceipts(rows: PaymentRow[]): Promise<Receipt[]> {
       gateway: row.gateway,
       reference: row.ref_id,
       paidAt: row.paid_at || row.created_at,
+      licenceCode: null,
     };
   });
 }

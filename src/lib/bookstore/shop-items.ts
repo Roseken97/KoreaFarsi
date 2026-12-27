@@ -1,5 +1,5 @@
 import type { Course } from "@/lib/courses/types";
-import { compareAtFor, isPurchasable, priceFor, titles, descriptionOf, type Product } from "@/lib/bookstore/types";
+import { compareAtFor, isPurchasable, priceFor, titles, descriptionOf, type Product, type Format } from "@/lib/bookstore/types";
 import type { Locale } from "@/lib/i18n/config";
 
 export type ShopTab = "four-skills" | "specialized" | "books";
@@ -16,6 +16,7 @@ export type ShopItem = {
   tab: ShopTab;
   title: string;
   description: string | null;
+  level?: string | null;
   image: string | null;
   video?: string | null;
   price: number | null;
@@ -24,6 +25,8 @@ export type ShopItem = {
   /** "buy" opens the product page; "start" opens the owned course; "soon" is a disabled card. */
   action: "buy" | "view" | "start" | "soon" | "preview";
   href: string | null;
+  detailHref?: string | null;
+  cart?: { slug: string; format: Format };
   /** Switched off for regular users; only an admin gets these (shown with a Hidden tag). */
   hidden: boolean;
 };
@@ -66,8 +69,10 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
     tab: course.category === "specialized" ? ("specialized" as const) : ("four-skills" as const),
     title: en ? course.title_en || course.title : course.title,
     description: en ? course.description_en || course.description : course.description,
+    level: course.level,
     image: course.cover_image_url,
     video: course.cover_video_url,
+    detailHref: target === "app" ? `/courses/${course.slug}` : product ? `/shop/${product.slug}` : null,
   };
   // Coming Soon is public: show the card/details, but keep purchase disabled.
   const hidden = !course.is_available || Boolean(product && !product.is_available && !product.is_coming_soon);
@@ -89,8 +94,11 @@ export function bookItem(product: Product, locale: Locale, target: ShopTarget = 
     tab: "books",
     title: titles(product, locale).primary,
     description: descriptionOf(product, locale),
+    level: product.level,
     image: product.cover_image_url,
     video: product.cover_video_url,
+    detailHref: target === "app" && (purchasable || hidden) ? `/bookstore/${product.slug}` : null,
+    cart: target === "app" && purchasable && !hidden && product.format.length === 1 ? { slug: product.slug, format: product.format[0] } : undefined,
     price: purchasable || hidden ? price : null,
     compareAt: purchasable || hidden ? compareAt : null,
     isNew: isNewProduct(product),
