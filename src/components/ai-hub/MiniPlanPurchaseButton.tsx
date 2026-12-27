@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { requestManualMiniPlanPurchase } from "@/lib/chat-agent/credit-actions";
 
 type PaymentResponse = { paymentUrl?: string; error?: string };
 
 export function MiniPlanPurchaseButton({ code, onlineOnly=false, label, returnPath="/ai-hub/plans", disabled=false }: { code: string; onlineOnly?:boolean; label?:string; returnPath?:string; disabled?:boolean }) {
-  const [busy, setBusy] = useState<"online" | "manual" | null>(null);
+  const [busy, setBusy] = useState<"online" | null>(null);
   const [message, setMessage] = useState("");
 
   async function pay() {
@@ -61,23 +60,8 @@ export function MiniPlanPurchaseButton({ code, onlineOnly=false, label, returnPa
     }
   }
 
-  async function manual() {
-    setBusy("manual");
-    setMessage("");
-    const result = await requestManualMiniPlanPurchase(code);
-    if (!result.ok && result.error?.startsWith("برای ثبت درخواست")) {
-      window.location.assign(`/auth/login?next=${encodeURIComponent("/ai-hub/plans")}`);
-      return;
-    }
-    setMessage(result.ok
-      ? (result.duplicate ? "درخواست این پلن قبلاً ثبت شده؛ رسید را برای پشتیبانی بفرست تا بررسی شود." : "درخواست ثبت شد. رسید پرداخت را از بخش پشتیبانی برای ما بفرست؛ بعد از تأیید، پلن خودکار فعال می‌شود.")
-      : result.error || "درخواست ثبت نشد.");
-    setBusy(null);
-  }
-
   return <div className="mt-4 space-y-2">
     <button type="button" onClick={() => void pay()} disabled={disabled || busy !== null} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : (label ?? "پرداخت آنلاین")}</button>
-    {!onlineOnly&&<button type="button" onClick={() => void manual()} disabled={busy !== null} className="w-full rounded-full border border-violet/40 px-4 py-3 text-sm font-semibold text-violet disabled:opacity-60">{busy === "manual" ? "در حال ثبت درخواست…" : "درخواست پرداخت دستی"}</button>}
     {message && <p role="status" className="rounded-xl bg-cream px-3 py-2 text-xs leading-5 text-ink-soft">{message}</p>}
   </div>;
 }
