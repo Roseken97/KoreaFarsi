@@ -20,6 +20,13 @@ export type DiscountInput = {
   productIds: string[]; courseIds: string[];
 };
 type Result = { ok: true } | { ok: false; error: string };
+async function discountsReady() {
+  try {
+    const base = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
+    const response = await fetch(`${base}/health`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    return response.ok && (await response.json()).discounts === true;
+  } catch { return false; }
+}
 async function guard() {
   const [user, store] = [await getAdminUser(), supabaseAdmin()];
   return user && store ? store : null;
@@ -47,6 +54,7 @@ export async function saveDiscount(input: DiscountInput): Promise<Result> {
   const store = await guard();
   if (!store) return { ok: false, error: "دسترسی ادمین لازم است." };
   if (!["automatic","coupon"].includes(input.mode) || !["all","products","courses","selected"].includes(input.scope)) return { ok: false, error: "نوع یا دامنهٔ تخفیف معتبر نیست." };
+  if (input.active && !(await discountsReady())) return { ok: false, error: "سرویس پرداخت هنوز از تخفیف‌ها پشتیبانی نمی‌کند؛ فعلاً غیرفعال ذخیره کن." };
   const title = input.title.trim().slice(0,120);
   const code = input.code.trim().toUpperCase();
   if (!title) return { ok: false, error: "نام تخفیف را وارد کن." };
@@ -92,6 +100,7 @@ export async function saveDiscount(input: DiscountInput): Promise<Result> {
 export async function setDiscountActive(id: string, active: boolean): Promise<Result> {
   const store = await guard();
   if (!store) return { ok: false, error: "دسترسی ادمین لازم است." };
+  if (active && !(await discountsReady())) return { ok: false, error: "ابتدا نسخهٔ جدید سرویس پرداخت را نصب و اجرا کن." };
   const { error } = await store.from("store_coupons").update({ active }).eq("id", id);
   if (error) return { ok: false, error: "وضعیت تخفیف تغییر نکرد." };
   revalidatePath("/admin/discounts");

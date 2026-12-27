@@ -379,7 +379,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     if (req.method === "OPTIONS") return send(res, 204, {}, req);
-    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway, availableGateways }, req);
+    if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, discounts: true, gateway: selectedGateway, availableGateways }, req);
     if (req.method === "POST" && url.pathname === "/payments/request") return requestPayment(req, res);
     if (req.method === "POST" && url.pathname === "/payments/quote") return quotePayment(req, res);
     if (url.pathname === "/payments/callback" && req.method === "GET") return zarinpalCallback(req, res);

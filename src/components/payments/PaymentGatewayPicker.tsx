@@ -8,23 +8,25 @@ const allowed = (value: string): value is PaymentGateway => value === "zibal" ||
 export function usePaymentGateways() {
   const [gateways, setGateways] = useState<PaymentGateway[]>([]);
   const [gateway, setGateway] = useState<PaymentGateway | null>(null);
+  const [discountsSupported, setDiscountsSupported] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const base = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
     fetch(`${base}/health`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => response.ok ? response.json() : null)
-      .then((health: { availableGateways?: string[]; gateway?: string } | null) => {
+      .then((health: { availableGateways?: string[]; gateway?: string; discounts?: boolean } | null) => {
         if (!health || controller.signal.aborted) return;
         // An older payment service only reports its single active gateway.
         const names = Array.isArray(health.availableGateways) ? health.availableGateways : [health.gateway || ""];
         const available = names.filter(allowed);
         setGateways(available);
+        setDiscountsSupported(health.discounts === true);
         setGateway((current) => current && available.includes(current) ? current : available.includes("zibal") ? "zibal" : available[0] || null);
       })
       .catch(() => {});
     return () => controller.abort();
   }, []);
-  return { gateways, gateway, setGateway };
+  return { gateways, gateway, setGateway, discountsSupported };
 }
 
 export function PaymentGatewayPicker({ gateways, gateway, onChange }: { gateways: PaymentGateway[]; gateway: PaymentGateway | null; onChange: (gateway: PaymentGateway) => void }) {
