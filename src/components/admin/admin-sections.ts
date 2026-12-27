@@ -3,7 +3,7 @@
  * nav shows its group (breadcrumb + the pages beside it), so settings are easy to find.
  */
 export type AdminKey =
-  | "products" | "courses" | "practice" | "vocabulary" | "orders"
+  | "products" | "courses" | "practice" | "vocabulary" | "orders" | "discounts"
   | "announcements" | "onboarding" | "cardImages" | "updates"
   | "korealife" | "music" | "podcasts" | "food" | "travel" | "culture" | "life" | "story"
   | "aipractice" | "knowledge" | "aiusage" | "aicredits"
@@ -24,6 +24,12 @@ export const ADMIN_GROUPS: AdminGroup[] = [
       { key: "vocabulary", href: "/admin/vocabulary", label: "Vocabulary review", fa: "مرور واژگان" },
       { key: "orders", href: "/admin/orders", label: "Orders", fa: "سفارش‌ها" },
     ],
+  },
+  {
+    key: "discounts",
+    label: "Discounts & coupons",
+    fa: "تخفیف‌ها و کوپن‌ها",
+    pages: [{ key: "discounts", href: "/admin/discounts", label: "Discounts & coupons", fa: "تخفیف‌ها و کوپن‌ها" }],
   },
   {
     key: "content",

@@ -19,6 +19,7 @@ const ICONS: Record<AdminKey, ComponentType<SVGProps<SVGSVGElement>>> = {
   practice: TargetIcon,
   vocabulary: DictionaryIcon,
   orders: BookmarkIcon,
+  discounts: TicketIcon,
   announcements: SparkleIcon,
   onboarding: LayersIcon,
   cardImages: ImageIcon,
