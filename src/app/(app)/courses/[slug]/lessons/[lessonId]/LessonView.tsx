@@ -41,6 +41,7 @@ export function LessonView({
   unitTitle,
   objectives,
   bookmarked,
+  studioAvailable = false,
 }: {
   lesson: CourseLesson;
   courseSlug: string;
@@ -56,6 +57,7 @@ export function LessonView({
   unitTitle: string;
   objectives: string[];
   bookmarked: boolean;
+  studioAvailable?: boolean;
 }) {
   const { m } = useI18n();
   const router = useRouter();
@@ -240,13 +242,15 @@ export function LessonView({
 
       {/* Learning path — vertical, connected; each box shows its own topic + details, next stays locked until the current one has been seen */}
       {/* Interactive exercises: opens the full-screen player; finishing them completes the card. */}
-      {hasExercises && (
+      {(hasExercises || studioAvailable) && (
         <section className="relative overflow-hidden rounded-card bg-[radial-gradient(120%_120%_at_0%_0%,#5a2db0_0%,#2a1263_60%,#170a3d_100%)] p-4 text-white shadow-[0_18px_34px_-20px_rgba(60,20,140,0.9)]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold">{m.practice.sectionTitle}</h2>
               <p className="mt-0.5 text-[13px] text-white/70">
-                {lesson.practiceSmart && lesson.practiceSet
+                {studioAvailable
+                  ? locale === "en" ? "3 stages · lesson practice" : "۳ مرحله: آماده‌سازی، تمرین کاربردی، چالش و ارزیابی"
+                  : lesson.practiceSmart && lesson.practiceSet
                   ? locale === "en"
                     ? `3 stages · letters ${lesson.practiceSet.letters.join(" ")}`
                     : `۳ مرحله: آماده‌سازی، ترکیبی، چالش · حروف ${lesson.practiceSet.letters.join(" ")}`

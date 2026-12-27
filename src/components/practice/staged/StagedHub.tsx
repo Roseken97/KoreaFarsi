@@ -12,7 +12,7 @@ import { STAGE_ART, STAGE_INFO, StagedTheme } from "./theme";
  * challenge), each with its best score, and a start button that opens the first stage still to pass. A stage opens
  * once the one before it reached the pass mark.
  */
-export function StagedHub({ base, backHref, best, pass, signedIn, letters, manualHref = null, manualCount = 0, nextHref = null }: { base: string; backHref: string; best: (number | null)[]; pass: number; signedIn: boolean; letters: string[]; /** The card's hand-written exercises, when they're switched on too: a separate section. */ manualHref?: string | null; manualCount?: number; /** Shown once the challenge is passed. */ nextHref?: string | null }) {
+export function StagedHub({ base, backHref, best, pass, signedIn, manualHref = null, manualCount = 0, nextHref = null, legacyHref = null }: { base: string; backHref: string; best: (number | null)[]; pass: number; signedIn: boolean; letters: string[]; /** The card's hand-written exercises, when they're switched on too: a separate section. */ manualHref?: string | null; manualCount?: number; /** Shown once the challenge is passed. */ nextHref?: string | null; legacyHref?: string | null }) {
   const { locale } = useI18n();
   const fa = locale !== "en";
   const nf = (n: number) => formatNumber(n, locale);
@@ -85,7 +85,7 @@ export function StagedHub({ base, backHref, best, pass, signedIn, letters, manua
                   </div>
                 )}
                 {isOpen ? (
-                  <Link href={`${base}?stage=${s.n}`} className="block transition active:scale-[.98]">
+                  <Link href={`${base}${base.includes("?") ? "&" : "?"}stage=${s.n}`} className="block transition active:scale-[.98]">
                     {card}
                   </Link>
                 ) : (
@@ -98,7 +98,7 @@ export function StagedHub({ base, backHref, best, pass, signedIn, letters, manua
           })}
 
           <Link
-            href={`${base}?stage=${nextStage + 1}`}
+            href={`${base}${base.includes("?") ? "&" : "?"}stage=${nextStage + 1}`}
             className="mt-5 flex h-14 items-center justify-center gap-3 rounded-full bg-gradient-to-b from-[#3f7bff] to-[#1d3fbf] text-[17px] font-bold text-white shadow-[0_14px_30px_-12px_rgba(31,79,214,.8),inset_0_1px_0_rgba(255,255,255,.35)] transition active:scale-[.98]"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -117,6 +117,7 @@ export function StagedHub({ base, backHref, best, pass, signedIn, letters, manua
             <p className="mt-3 text-center text-[12px] text-ink-soft">{fa ? "برای ذخیره‌ی پیشرفت وارد حساب شو." : "Sign in to save your progress."}</p>
           )}
         </div>
+        {legacyHref && <Link href={legacyHref} className="mt-4 flex min-h-12 items-center justify-center rounded-full border border-[#c9d8ff] bg-white px-4 text-[14px] font-semibold text-[#1f4fd6]">{fa ? "تمرین‌های قبلی" : "Previous practice exercises"}</Link>}
         {manualHref && (
           <section className="mt-5">
             <h2 className="mb-2 px-1 text-[14px] font-black text-[#121a3f]">{fa ? "تمرین‌های دستی" : "Hand-written exercises"}</h2>
