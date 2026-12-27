@@ -33,8 +33,8 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
   // The approval action is safe to retry, but a completed/cancelled request must
   // not issue a second grant or send duplicate licence messages.
   if (request.status === "done") {
-    const { data: existing } = await admin.from("licences").select("code").eq("user_id", request.user_id).neq("status", "replaced").maybeSingle();
-    return { ok: true, licenceCode: existing?.code ?? null };
+    const { data: existing } = await admin.from("licences").select("code,status").eq("user_id", request.user_id).neq("status", "replaced").maybeSingle();
+    return { ok: true, licenceCode: existing?.status === "burned" ? null : existing?.code ?? null };
   }
   if (request.status === "cancelled") return { ok: false, error: "generic" };
 
@@ -91,5 +91,5 @@ export async function grantPurchaseRequestAccess(requestId: string): Promise<Gra
 
   await admin.from("purchase_requests").update({ status: "done" }).eq("id", requestId);
   revalidatePath("/admin/orders");
-  return { ok: true, licenceCode: issued.licence.code };
+  return { ok: true, licenceCode: issued.licence.status === "burned" ? null : issued.licence.code };
 }

@@ -10,7 +10,7 @@ import { describeDevice } from "@/lib/devices/describe";
 import { PLATFORM_MODES, licenceLimitText, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { useI18n } from "@/lib/i18n/client";
 import type { AdminLicence } from "@/lib/licences/server";
-import { issueLicenceByEmail, resetAccountDevices, setLicenceStatus, type AdminResult } from "./actions";
+import { burnUserLicence, issueLicenceByEmail, resetAccountDevices, setLicenceStatus, type AdminResult } from "./actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
 
@@ -66,6 +66,7 @@ function IssueForm() {
   const t = m.devices.admin;
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [manualCode, setManualCode] = useState("");
   const [max, setMax] = useState<MaxDevices>(2);
   const [mode, setMode] = useState<PlatformMode>("any");
   const { pending, feedback, run } = useAdminAction();
@@ -74,7 +75,7 @@ function IssueForm() {
     e.preventDefault();
     if (!email.trim() || !name.trim()) return;
     run(
-      () => issueLicenceByEmail(email, name, { maxDevices: max, platformMode: mode }),
+      () => issueLicenceByEmail(email, name, { maxDevices: max, platformMode: mode, code: manualCode }),
       (r) => `${t.issued}: ${r.code}`,
     );
   }
@@ -85,6 +86,7 @@ function IssueForm() {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t.email} type="email" ltr value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label={t.holder} value={name} onChange={(e) => setName(e.target.value)} />
+        <Field label="کد دلخواه (اختیاری، KF-XXXX-XXXX-XXXX)" ltr value={manualCode} onChange={(e) => setManualCode(e.target.value)} />
         <select aria-label={m.usersAdmin.controls.issueDevices} value={mode === "split" ? 2 : max} disabled={mode === "split"} onChange={(e) => setMax(Number(e.target.value) === 1 ? 1 : 2)} className="rounded-field border border-line bg-white px-3 py-2.5 text-sm">
           <option value={1}>{m.usersAdmin.controls.deviceModeOne}</option>
           <option value={2}>{m.usersAdmin.controls.deviceModeTwo}</option>
@@ -153,7 +155,7 @@ function LicenceRow({ licence: l }: { licence: AdminLicence }) {
         <Link href={`/admin/users/${l.user_id}`} className={button}>
           {t.manage}
         </Link>
-        <button
+        {l.status !== "burned" && <button
           type="button"
           disabled={pending}
           className={button}
@@ -163,7 +165,13 @@ function LicenceRow({ licence: l }: { licence: AdminLicence }) {
           }
         >
           {active ? t.revoke : t.restore}
-        </button>
+        </button>}
+        {l.status !== "burned" && (
+          <button type="button" disabled={pending} className={button}
+            onClick={() => window.confirm("این کد برای همیشه بسوزد و هیچ کد تازه‌ای خودکار صادر نشود؟") && run(() => burnUserLicence(l.user_id), () => "لایسنس برای همیشه سوخت.")}>
+            سوزاندن دائمی
+          </button>
+        )}
       </div>
       {feedback && (
         <div className="mt-3">

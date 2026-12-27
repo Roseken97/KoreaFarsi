@@ -6,6 +6,7 @@ const STYLE: Record<UserStatus, string> = {
   awaiting: "bg-clay-soft text-clay-deep",
   active: "bg-success-soft text-success",
   revoked: "bg-danger-soft text-danger",
+  burned: "bg-danger-soft text-danger",
   none: "bg-cream-deep text-ink-soft",
 };
 

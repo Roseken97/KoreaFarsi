@@ -125,7 +125,7 @@ export async function UserDetailView({ detail, id, products, protectedAccount, c
               </dd>
             </div>
             <div>
-              <dt className="text-ink-faint">{t.status[licence.status === "active" ? "active" : "revoked"]}</dt>
+              <dt className="text-ink-faint">{t.status[licence.status]}</dt>
               <dd className="text-ink">{formatDate(licence.issuedAt, locale)}</dd>
             </div>
             <div>

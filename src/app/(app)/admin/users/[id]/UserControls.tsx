@@ -7,7 +7,7 @@ import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { describeDevice } from "@/lib/devices/describe";
 import { PLATFORM_MODES, type DevicePlatform, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
-import { issueLicenceByEmail, removeLicenceDevice, replaceUserLicence, resetAccountDevices, setLicenceMaxDevices, setLicencePlatformMode, setLicenceStatus, type AdminResult } from "../../devices/actions";
+import { issueLicenceByEmail, removeLicenceDevice, burnUserLicence, resetAccountDevices, setLicenceMaxDevices, setLicencePlatformMode, setLicenceStatus, type AdminResult } from "../../devices/actions";
 import { confirmUserEmail, grantProductAccess, revokeProductAccess, sendPasswordReset, setCreatorAccess, setUserSuspended, type ControlResult } from "../actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
@@ -38,7 +38,7 @@ export function UserControls({
   banned: boolean;
   confirmed: boolean;
   protectedAccount: boolean;
-  licenceStatus: "active" | "revoked" | null;
+  licenceStatus: "active" | "revoked" | "burned" | null;
   maxDevices: MaxDevices;
   platformMode: PlatformMode;
   devices: { id: string; label: string | null; platform: DevicePlatform | null; lastSeenAt: string }[];
@@ -56,7 +56,7 @@ export function UserControls({
   const [issueMax, setIssueMax] = useState<MaxDevices>(2);
   const [issueMode, setIssueMode] = useState<PlatformMode>("any");
   const [productId, setProductId] = useState("");
-  const [keepDevices, setKeepDevices] = useState(true);
+  const [manualCode, setManualCode] = useState("");
 
   function errorText(error: string) {
     return error === "forbidden" ? t.errors.forbidden : error === "notCreator" ? t.errors.notCreator : error === "last" ? t.errors.last : error === "self" ? t.errors.self : error === "invalid" || error === "no_account" ? t.errors.invalid : t.errors.generic;
@@ -133,9 +133,17 @@ export function UserControls({
                 ))}
               </select>
             </div>
-            <button className={`${btn} self-start`} disabled={pending || !holder.trim() || !email} onClick={() => run(() => issueLicenceByEmail(email, holder, { maxDevices: issueMax, platformMode: issueMode }))}>
+            <input value={manualCode} onChange={(e) => setManualCode(e.target.value)} placeholder="KF-XXXX-XXXX-XXXX (اختیاری)" dir="ltr" className="min-w-0 rounded-field border border-line bg-white px-4 py-2.5 text-sm" />
+            <button className={`${btn} self-start`} disabled={pending || !holder.trim() || !email} onClick={() => run(() => issueLicenceByEmail(email, holder, { maxDevices: issueMax, platformMode: issueMode, code: manualCode }))}>
               {t.issue}
             </button>
+          </div>
+        ) : licenceStatus === "burned" ? (
+          <div className="mt-3 flex flex-col gap-2 rounded-field border border-danger/40 bg-danger-soft p-3">
+            <p className="text-sm text-danger">این لایسنس برای همیشه سوخته و کد قبلی دوباره فعال نمی‌شود. صدور کد تازه فقط با اقدام دستی شما انجام می‌شود.</p>
+            <input value={holder} onChange={(e) => setHolder(e.target.value)} placeholder={t.holderName} maxLength={120} className="rounded-field border border-line bg-white px-3 py-2 text-sm" />
+            <input value={manualCode} onChange={(e) => setManualCode(e.target.value)} placeholder="KF-XXXX-XXXX-XXXX (اختیاری)" dir="ltr" className="rounded-field border border-line bg-white px-3 py-2 text-sm" />
+            <button className={`${btn} self-start`} disabled={pending || !holder.trim()} onClick={() => run(() => issueLicenceByEmail(email, holder, { maxDevices, platformMode, code: manualCode }), "برای این حساب کد لایسنس تازه صادر شود؟", (r) => r.code ? `کد جدید: ${r.code}` : t.ok)}>صدور دستی لایسنس جدید</button>
           </div>
         ) : (
           <>
@@ -238,20 +246,10 @@ export function UserControls({
             </button>
           </div>
 
-          <div className="mt-4 rounded-field border border-line p-3">
-            <p className="text-[13px] font-semibold text-ink">{t.replaceTitle}</p>
-            <p className="mt-1 text-[13px] leading-6 text-ink-soft">{t.replaceNote}</p>
-            <label className="mt-2 flex cursor-pointer items-start gap-2 text-[13px] text-ink">
-              <input type="checkbox" checked={keepDevices} onChange={(e) => setKeepDevices(e.target.checked)} className="mt-1 size-4 shrink-0 accent-ink" />
-              <span>{t.keepDevices}</span>
-            </label>
-            <button
-              className={`${danger} mt-3`}
-              disabled={pending}
-              onClick={() => run(() => replaceUserLicence(userId, keepDevices), keepDevices ? t.confirmReplaceKeep : t.confirmReplaceReset, (r) => (r.code ? fmt(t.replaced, { code: r.code }) : t.ok))}
-            >
-              {t.replace}
-            </button>
+          <div className="mt-4 rounded-field border border-danger/40 p-3">
+            <p className="text-[13px] font-semibold text-danger">سوزاندن دائمی لایسنس</p>
+            <p className="mt-1 text-[13px] leading-6 text-ink-soft">کد فعلی برای همیشه از کار می‌افتد، دستگاه‌ها خارج می‌شوند و هیچ کد تازه‌ای خودکار صادر نمی‌شود.</p>
+            <button className={`${danger} mt-3`} disabled={pending} onClick={() => run(() => burnUserLicence(userId), "این لایسنس برای همیشه بسوزد؟ کد جدید خودکار صادر نمی‌شود.")}>سوزاندن دائمی</button>
           </div>
           </>
         )}

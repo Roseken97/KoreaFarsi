@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/admin";
 import { PLATFORM_MODES, type MaxDevices, type PlatformMode } from "@/lib/devices/limits";
 import { fmt } from "@/lib/i18n/config";
-import { issueLicence, replaceLicence } from "@/lib/licences/server";
+import { issueLicence } from "@/lib/licences/server";
+import { generateLicenceCode } from "@/lib/licences/code";
 import { messagesFor, openTicketForUser } from "@/lib/tickets/system";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -35,15 +36,21 @@ export async function resetAccountDevices(userId: string): Promise<AdminResult> 
   return { ok: true };
 }
 
-/** Revokes a licence (every device is blocked) or restores it. */
+/** Temporarily revokes or restores only a non-burned licence. */
 export async function setLicenceStatus(userId: string, status: "active" | "revoked"): Promise<AdminResult> {
   const ctx = await context();
   if (!ctx) return { ok: false, error: "forbidden" };
-  const { error } = await ctx.store.from("licences").update({ status }).eq("user_id", userId).neq("status", "replaced");
+  if (!UUID.test(userId)) return { ok: false, error: "invalid" };
+  const previous = status === "active" ? "revoked" : "active";
+  const { data, error } = await ctx.store.from("licences").update({ status })
+    .eq("user_id", userId).eq("status", previous).select("id");
   if (error) {
     console.error("[admin] licence status:", error.message);
     return { ok: false, error: "generic" };
   }
+  if (data?.length !== 1) return { ok: false, error: "invalid" };
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/admin/users/licences");
   revalidatePath("/admin/devices");
   return { ok: true };
 }
@@ -162,8 +169,11 @@ export async function setLicenceStatusBulk(scope: LicenceScope, status: "active"
   if (status !== "active" && status !== "revoked") return { ok: false, error: "invalid" };
   const targets = await licenceTargets(ctx.store, scope);
   if (!targets) return { ok: false, error: "invalid" };
+  let changed = 0;
+  const previous = status === "active" ? "revoked" : "active";
   for (const part of chunks(targets)) {
-    const { error } = await ctx.store.from("licences").update({ status }).in("user_id", part).neq("status", "replaced");
+    const { data, error } = await ctx.store.from("licences").update({ status }).in("user_id", part).eq("status", previous).select("id");
+    changed += data?.length ?? 0;
     if (error) {
       console.error("[admin] bulk licence status:", error.message);
       return { ok: false, error: "generic" };
@@ -171,7 +181,7 @@ export async function setLicenceStatusBulk(scope: LicenceScope, status: "active"
   }
   revalidatePath("/admin/users", "layout");
   revalidatePath("/admin/devices");
-  return { ok: true, count: targets.length };
+  return { ok: true, count: changed };
 }
 
 /**
@@ -207,55 +217,77 @@ export async function removeLicenceDevice(userId: string, deviceRowId: string): 
   return { ok: true };
 }
 
-/**
- * Burns the account's licence and issues a new one in its place. The old code stops working, the
- * new licence carries over the holder, device limit and purchase, and the user gets the new code in
- * a ticket. With `keepDevices` their registered devices keep working; without it they activate again.
- */
-export async function replaceUserLicence(userId: string, keepDevices: boolean): Promise<AdminResult> {
+/** Permanently burns the current code. No replacement is issued here. */
+export async function burnUserLicence(userId: string): Promise<AdminResult> {
   const ctx = await context();
   if (!ctx) return { ok: false, error: "forbidden" };
   if (!UUID.test(userId)) return { ok: false, error: "invalid" };
-  const replaced = await replaceLicence(ctx.store, { userId, issuedBy: ctx.admin.id, keepDevices });
-  if (!replaced) return { ok: false, error: "generic" };
-
-  const m = await messagesFor(null);
-  await openTicketForUser(ctx.store, {
-    userId,
-    category: "billing",
-    subject: m.systemTickets.licenceReplacedSubject,
-    body: fmt(keepDevices ? m.systemTickets.licenceReplacedBody : m.systemTickets.licenceReplacedResetBody, {
-      name: replaced.licence.holder_name,
-      code: replaced.licence.code,
-      old: replaced.previousCode,
-    }),
-  }).catch((err) => console.error("[admin/devices] replaced-licence ticket:", err));
-
+  const { data, error } = await ctx.store.rpc("admin_burn_licence", { p_user: userId, p_admin: ctx.admin.id });
+  if (error || data !== true) {
+    if (error) console.error("[admin] burn licence:", error.message);
+    return { ok: false, error: "generic" };
+  }
   revalidatePath(`/admin/users/${userId}`);
   revalidatePath("/admin/users");
+  revalidatePath("/admin/users/licences");
   revalidatePath("/admin/devices");
-  return { ok: true, code: replaced.licence.code };
+  revalidatePath("/account/devices");
+  return { ok: true };
 }
 
 /** Issues a licence by hand (a payment confirmed outside /admin/orders, or an earlier buyer). */
-export async function issueLicenceByEmail(email: string, holderName: string, options?: { maxDevices?: MaxDevices; platformMode?: PlatformMode }): Promise<AdminResult> {
+export async function issueLicenceByEmail(email: string, holderName: string, options?: { maxDevices?: MaxDevices; platformMode?: PlatformMode; code?: string }): Promise<AdminResult> {
   const ctx = await context();
   if (!ctx) return { ok: false, error: "forbidden" };
   const { data: userId } = await ctx.store.rpc("user_id_by_email", { p_email: email });
   if (typeof userId !== "string") return { ok: false, error: "no_account" };
+  const holder = holderName.trim().slice(0, 120);
+  if (!holder) return { ok: false, error: "invalid" };
+  const manualCode = options?.code?.trim().toUpperCase() || undefined;
+  if (manualCode && !/^KF-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(manualCode)) return { ok: false, error: "invalid" };
   const maxDevices = options?.maxDevices === 1 ? 1 : 2;
   const platformMode = PLATFORM_MODES.includes(options?.platformMode as PlatformMode) ? (options!.platformMode as PlatformMode) : "any";
-  const issued = await issueLicence(ctx.store, { userId, holderName, issuedBy: ctx.admin.id, maxDevices, platformMode });
-  if (!issued) return { ok: false, error: "generic" };
-  if (issued.created) {
+  const { data: existing, error: lookupError } = await ctx.store.from("licences").select("id,status").eq("user_id", userId).neq("status", "replaced").maybeSingle();
+  if (lookupError) return { ok: false, error: "generic" };
+  let licence: { code: string; holder_name: string } | null = null;
+  let created = false;
+  if (existing?.status === "burned") {
+    for (let attempt = 0; attempt < (manualCode ? 1 : 3); attempt++) {
+      const code = manualCode ?? generateLicenceCode();
+      const { data: newId, error } = await ctx.store.rpc("admin_reissue_burned_licence", {
+        p_user: userId, p_admin: ctx.admin.id, p_code: code, p_holder: holder,
+        p_max: maxDevices, p_mode: platformMode,
+      });
+      if (typeof newId === "string") {
+        const { data } = await ctx.store.from("licences").select("code,holder_name").eq("id", newId).single();
+        licence = data;
+        created = true;
+        break;
+      }
+      if (error?.code !== "23505") {
+        if (error) console.error("[admin] reissue burned licence:", error.message);
+        return { ok: false, error: "generic" };
+      }
+    }
+    if (!licence) return { ok: false, error: "generic" };
+  } else {
+    if (existing) return { ok: false, error: "invalid" };
+    const issued = await issueLicence(ctx.store, { userId, holderName: holder, issuedBy: ctx.admin.id, maxDevices, platformMode, code: manualCode });
+    if (!issued || !issued.created) return { ok: false, error: "generic" };
+    licence = issued.licence;
+    created = true;
+  }
+  if (created && licence) {
     const m = await messagesFor(null);
     await openTicketForUser(ctx.store, {
       userId,
       category: "billing",
       subject: m.systemTickets.licenceSubject,
-      body: fmt(m.systemTickets.licenceBody, { name: issued.licence.holder_name, code: issued.licence.code }),
+      body: fmt(m.systemTickets.licenceBody, { name: licence.holder_name, code: licence.code }),
     }).catch((err) => console.error("[admin/devices] licence ticket:", err));
   }
+  revalidatePath(`/admin/users/${userId}`);
+  revalidatePath("/admin/users/licences");
   revalidatePath("/admin/devices");
-  return { ok: true, code: issued.licence.code };
+  return { ok: true, code: licence!.code };
 }

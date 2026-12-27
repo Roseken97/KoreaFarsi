@@ -10,8 +10,8 @@ export type Licence = {
   user_id: string;
   code: string;
   holder_name: string;
-  /** A burned (replaced) licence is never returned by these helpers; see getLicenceHistory. */
-  status: "active" | "revoked";
+  /** Replaced codes stay in history; a burned current code remains visible as unusable. */
+  status: "active" | "revoked" | "burned";
   max_devices: MaxDevices;
   platform_mode: PlatformMode;
   issued_at: string;
@@ -47,17 +47,18 @@ export async function issueLicence(
     issuedBy,
     maxDevices,
     platformMode,
-  }: { userId: string; holderName: string; purchaseRequestId?: string | null; issuedBy: string; maxDevices?: MaxDevices; platformMode?: PlatformMode },
+    code,
+  }: { userId: string; holderName: string; purchaseRequestId?: string | null; issuedBy: string; maxDevices?: MaxDevices; platformMode?: PlatformMode; code?: string },
 ): Promise<{ licence: Licence; created: boolean } | null> {
   const { data: existing } = await admin.from("licences").select(LICENCE_COLUMNS).eq("user_id", userId).neq("status", "replaced").maybeSingle();
   if (existing) return { licence: toLicence(existing), created: false };
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < (code ? 1 : 3); attempt++) {
     const { data, error } = await admin
       .from("licences")
       .insert({
         user_id: userId,
-        code: generateLicenceCode(),
+        code: code ?? generateLicenceCode(),
         holder_name: holderName.trim().slice(0, 120) || "-",
         purchase_request_id: purchaseRequestId ?? null,
         issued_by: issuedBy,

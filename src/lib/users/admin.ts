@@ -13,8 +13,8 @@ export function isNewUser(createdAt: string, now: number = Date.now()) {
   return now - new Date(createdAt).getTime() < NEW_USER_DAYS * 24 * 60 * 60 * 1000;
 }
 
-export type UserStatus = "suspended" | "unconfirmed" | "awaiting" | "active" | "revoked" | "none";
-export const USER_STATUSES: UserStatus[] = ["suspended", "unconfirmed", "awaiting", "active", "revoked", "none"];
+export type UserStatus = "suspended" | "unconfirmed" | "awaiting" | "active" | "revoked" | "burned" | "none";
+export const USER_STATUSES: UserStatus[] = ["suspended", "unconfirmed", "awaiting", "active", "revoked", "burned", "none"];
 
 export type AdminUserRow = {
   id: string;
@@ -26,7 +26,7 @@ export type AdminUserRow = {
   lastSignInAt: string | null;
   lastActivityAt: string | null;
   confirmed: boolean;
-  licence: { code: string; status: "active" | "revoked"; activatedAt: string | null } | null;
+  licence: { code: string; status: "active" | "revoked" | "burned"; activatedAt: string | null } | null;
   pendingRequests: number;
   lessonsDone: number;
   openTickets: number;
@@ -82,7 +82,7 @@ export async function listUsersForAdmin(admin: SupabaseClient): Promise<AdminUse
 
   const seenBy = new Map(((presence.data ?? []) as { user_id: string; last_seen_at: string }[]).map((p) => [p.user_id, p.last_seen_at]));
   const profileBy = new Map(((profiles.data ?? []) as { id: string; name: string | null; phone?: string | null; birth_date?: string | null }[]).map((p) => [p.id, p]));
-  const licenceBy = new Map((licences.data ?? []).map((l) => [l.user_id as string, l as { code: string; status: "active" | "revoked"; activated_at: string | null }]));
+  const licenceBy = new Map((licences.data ?? []).map((l) => [l.user_id as string, l as { code: string; status: "active" | "revoked" | "burned"; activated_at: string | null }]));
   const count = (rows: { user_id: string | null }[] | null) => {
     const map = new Map<string, number>();
     for (const r of rows ?? []) if (r.user_id) map.set(r.user_id, (map.get(r.user_id) ?? 0) + 1);
@@ -130,7 +130,7 @@ export type UserEvent = { at: string; kind: UserEventKind; detail: string };
 
 export type UserDetail = {
   row: AdminUserRow;
-  licence: { code: string; status: "active" | "revoked"; holderName: string; issuedAt: string; activatedAt: string | null; maxDevices: MaxDevices; platformMode: PlatformMode } | null;
+  licence: { code: string; status: "active" | "revoked" | "burned"; holderName: string; issuedAt: string; activatedAt: string | null; maxDevices: MaxDevices; platformMode: PlatformMode } | null;
   /** Devices the licence is active on right now (at most its limit). */
   devices: { id: string; label: string | null; platform: DevicePlatform | null; activatedAt: string; lastSeenAt: string }[];
   /** Licences burned by a replacement, newest first. */
@@ -184,7 +184,7 @@ export async function getUserDetail(admin: SupabaseClient, id: string): Promise<
 
   const events: UserEvent[] = [{ at: user.created_at, kind: "signup", detail: user.email ?? "" }];
   if (user.email_confirmed_at) events.push({ at: user.email_confirmed_at, kind: "confirmed", detail: "" });
-  const lic = licence.data as { code: string; status: "active" | "revoked"; holder_name: string; max_devices: number; platform_mode: string; issued_at: string; activated_at: string | null } | null;
+  const lic = licence.data as { code: string; status: "active" | "revoked" | "burned"; holder_name: string; max_devices: number; platform_mode: string; issued_at: string; activated_at: string | null } | null;
   if (lic) {
     events.push({ at: lic.issued_at, kind: "licenceIssued", detail: lic.code });
     if (lic.activated_at) events.push({ at: lic.activated_at, kind: "licenceActivated", detail: lic.code });
@@ -261,7 +261,7 @@ export type LicenceControlRow = {
   email: string;
   holder: string;
   code: string;
-  status: "active" | "revoked";
+  status: "active" | "revoked" | "burned";
   maxDevices: MaxDevices;
   platformMode: PlatformMode;
   devices: number;
@@ -277,7 +277,7 @@ export async function listLicencesForControl(admin: SupabaseClient): Promise<Lic
   const emails = new Map(users.map((u) => [u.id, u.email ?? ""]));
   const used = new Map<string, number>();
   for (const s of (seats ?? []) as { user_id: string }[]) used.set(s.user_id, (used.get(s.user_id) ?? 0) + 1);
-  return ((licences ?? []) as { user_id: string; code: string; holder_name: string; status: "active" | "revoked"; max_devices: number; platform_mode: string }[]).map((l) => ({
+  return ((licences ?? []) as { user_id: string; code: string; holder_name: string; status: "active" | "revoked" | "burned"; max_devices: number; platform_mode: string }[]).map((l) => ({
     userId: l.user_id,
     email: emails.get(l.user_id) ?? "",
     holder: l.holder_name,

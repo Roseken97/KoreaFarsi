@@ -12,7 +12,7 @@ import type { LicenceControlRow } from "@/lib/users/admin";
 import { setLicenceMaxDevices, setLicenceMaxDevicesBulk, setLicencePlatformMode, setLicencePlatformModeBulk, setLicenceStatusBulk, type AdminResult, type LicenceScope } from "../../devices/actions";
 
 type Feedback = { tone: "error" | "success"; text: string } | null;
-type StatusFilter = "all" | "active" | "revoked";
+type StatusFilter = "all" | "active" | "revoked" | "burned";
 type ModeFilter = "all" | "1" | "2";
 
 const btn = "rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-cream-deep disabled:opacity-50";
@@ -189,7 +189,7 @@ export function LicencesView({ licences }: { licences: LicenceControlRow[] }) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} className={`${select} flex-1`} dir="auto" />
         <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className={select}>
-          {(["all", "active", "revoked"] as const).map((key) => (
+          {(["all", "active", "revoked", "burned"] as const).map((key) => (
             <option key={key} value={key}>
               {t.filterStatus[key]}
             </option>
