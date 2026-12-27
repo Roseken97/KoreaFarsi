@@ -806,7 +806,7 @@ function Finish({ nextHref, score, items, pass, stage, base, saved, signedIn, L,
           </Link>
         )}
         {ok && stage < 3 && (
-          <Link href={`${base}?stage=${stage + 1}`} className={blueBtn}>
+          <Link href={`${base}${base.includes("?") ? "&" : "?"}stage=${stage + 1}`} className={blueBtn}>
             {L(`رفتن به مرحله‌ی ${nf(stage + 1)}`, `Go to stage ${stage + 1}`)}
           </Link>
         )}

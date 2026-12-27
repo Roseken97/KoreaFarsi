@@ -1,148 +1,86 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { StatusScreen } from "@/components/auth/StatusScreen";
-import { CheckCircleIcon, MinusIcon, PlusIcon, ShoppingBagIcon, TrashIcon } from "@/components/icons";
+import { ShoppingBagIcon, TrashIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { submitPurchaseRequest } from "@/lib/bookstore/actions";
 import { useCart } from "@/lib/bookstore/cart";
 import { formatPrice } from "@/lib/bookstore/format";
-import { isPurchasable, priceFor, titles, type Product } from "@/lib/bookstore/types";
+import { compareAtFor, isPurchasable, priceFor, titles, type Product } from "@/lib/bookstore/types";
 import { formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
-import { BookstoreHeader } from "./BookstoreHeader";
+import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
+import "@/components/courses/approved-course-design.css";
 import { ProductCover } from "./ProductCover";
+import { ZarinpalButton } from "./ZarinpalButton";
+import { MiniPlanPurchaseButton } from "@/components/ai-hub/MiniPlanPurchaseButton";
+import type { StoreMiniPlan } from "@/app/(app)/shop/bookstore/MiniPlansStoreSection";
 
-export function CartView({ products, contactFallback }: { products: Product[]; contactFallback: ReactNode }) {
-  const { m, locale } = useI18n();
-  const t = m.bookstore;
-  const { lines, hydrated, setQuantity, remove, clear } = useCart();
-  const [showForm, setShowForm] = useState(false);
-  const [done, setDone] = useState(false);
-
-  // Drop lines whose product disappeared or is no longer purchasable.
-  const rows = lines
-    .map((line) => ({ line, product: products.find((p) => p.slug === line.slug) }))
-    .filter((r): r is { line: typeof r.line; product: Product } => Boolean(r.product && isPurchasable(r.product)));
-  const total = rows.reduce((sum, { line, product }) => sum + priceFor(product, line.format) * line.quantity, 0);
-
-  if (done) {
-    return (
-      <div className="animate-fade-up mx-auto flex min-h-[60dvh] max-w-md flex-col">
-        <StatusScreen
-          icon={<CheckCircleIcon width={32} height={32} />}
-          title={t.request.successTitle}
-          action={<ButtonLink href="/bookstore">{t.request.backToStore}</ButtonLink>}
-        >
-          <p>{t.request.successBody}</p>
-        </StatusScreen>
-      </div>
-    );
-  }
-
-  return (
-    <div className="animate-fade-up">
-      <BookstoreHeader backHref="/bookstore" />
-      <h1 className="font-display text-3xl font-semibold">{t.cart.title}</h1>
-
-      {!hydrated ? null : rows.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center text-center">
-          <span className="grid size-16 place-items-center rounded-3xl bg-blush-soft text-blush">
-            <ShoppingBagIcon width={30} height={30} />
-          </span>
-          <p className="mt-4 text-ink-soft">{t.cart.empty}</p>
-          <ButtonLink href="/bookstore" variant="secondary" className="mt-6 w-auto! px-8">
-            {t.cart.browse}
-          </ButtonLink>
-        </div>
-      ) : (
-        <div className="mt-6 grid gap-6">
-          <ul className="divide-y divide-line/70 overflow-hidden rounded-card bg-surface shadow-soft">
-            <AnimatePresence initial={false}>
-              {rows.map(({ line, product }) => {
-              const unit = priceFor(product, line.format);
-              return (
-                <motion.li
-                  key={`${line.slug}-${line.format}`}
-                  layout
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="flex gap-3 overflow-hidden p-4"
-                >
-                  <Link href={`/bookstore/${product.slug}`} className="w-14 shrink-0">
-                    <ProductCover product={product} sizes="56px" mini />
-                  </Link>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <Link href={`/bookstore/${product.slug}`} className="line-clamp-2 text-sm font-semibold text-ink">
-                      {titles(product, locale).primary}
-                    </Link>
-                    <span className="mt-0.5 text-xs text-ink-soft">{t.formatsLong[line.format]}</span>
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                      <div className="flex items-center gap-1 rounded-full border border-line p-0.5">
-                        <button
-                          onClick={() => setQuantity(line.slug, line.format, line.quantity - 1)}
-                          aria-label={t.cart.decrease}
-                          className="grid size-7 place-items-center rounded-full text-ink-soft hover:bg-cream"
-                        >
-                          <MinusIcon width={14} height={14} />
-                        </button>
-                        <span className="min-w-6 text-center text-sm font-medium" aria-live="polite">
-                          {formatNumber(line.quantity, locale)}
-                        </span>
-                        <button
-                          onClick={() => setQuantity(line.slug, line.format, line.quantity + 1)}
-                          aria-label={t.cart.increase}
-                          className="grid size-7 place-items-center rounded-full text-ink-soft hover:bg-cream"
-                        >
-                          <PlusIcon width={14} height={14} />
-                        </button>
-                      </div>
-                      <span className="text-sm font-semibold">{formatPrice(unit * line.quantity, locale, m)}</span>
-                    </div>
-                  </div>
-                  <motion.button
-                    whileTap={{ scale: 0.85 }}
-                    onClick={() => remove(line.slug, line.format)}
-                    aria-label={t.cart.remove}
-                    className="grid size-8 shrink-0 place-items-center self-start rounded-full text-ink-faint hover:bg-danger-soft hover:text-danger"
-                  >
-                    <TrashIcon width={16} height={16} />
-                  </motion.button>
-                </motion.li>
-              );
-              })}
-            </AnimatePresence>
-          </ul>
-
-          <aside className="flex flex-col gap-4 rounded-card bg-surface p-5 shadow-soft">
-            <div className="flex items-center justify-between">
-              <span className="text-ink-soft">{t.cart.total}</span>
-              <span className="font-display text-xl font-semibold">{formatPrice(total, locale, m)}</span>
+export function CartView({ products, plans, ownedIds }: { products: Product[]; plans: StoreMiniPlan[]; ownedIds: string[] }) {
+  const { m, locale }=useI18n();
+  const t=m.bookstore;
+  const fa=locale==="fa";
+  const { lines, planCode, selectPlan, hydrated, remove, setQuantity }=useCart();
+  const rows=lines.map(line=>{
+    const product=products.find(p=>p.slug===line.slug);
+    const available=Boolean(product&&isPurchasable(product)&&!product.is_sample);
+    const owned=Boolean(product&&ownedIds.includes(product.id));
+    const course=product?.category==="course";
+    const digital=Boolean(product&&product.category==="book"&&line.format==="pdf"&&product.format.includes("pdf"));
+    const price=product?priceFor(product,line.format):0;
+    const original=product?compareAtFor(product,line.format):null;
+    // The existing gateway charges products.price for one ID, not arbitrary client totals.
+    const payable=available&&!owned&&line.quantity===1&&Number(price)===Number(product?.price)&&price>0&&(course||digital);
+    return {line,product,available,owned,course,price,original,payable};
+  });
+  const plan=plans.find(p=>p.public_code===planCode);
+  const validPlan=Boolean(plan&&Number(plan.price)>0);
+  const payableRows=rows.filter(r=>r.payable);
+  const count=rows.reduce((n,r)=>n+r.line.quantity,0)+(planCode?1:0);
+  const payableCount=payableRows.length+(validPlan?1:0);
+  const total=payableRows.reduce((n,r)=>n+r.price,0)+(validPlan&&plan?Number(plan.price):0);
+  const discount=payableRows.reduce((n,r)=>n+Math.max(0,(r.original??r.price)-r.price),0);
+  const subtotal=total+discount;
+  const fmt=(amount:number)=>formatPrice(amount,locale,m);
+  const n=(amount:number)=>formatNumber(amount,locale);
+  const checkoutLabel=fa?"تکمیل خرید":"Checkout";
+  const countLabel=fa?`${n(count)} محصول`:`${n(count)} items`;
+  return <div className="kf-course-design kf-cart-page animate-fade-up">
+    <header className="kf-cart-header"><Link href="/shop/bookstore" className="kf-cart-back" aria-label={t.back}><ApprovedCourseArt name="back"/></Link><div><h1>{t.cart.title}</h1><small>장바구니</small></div><div className="kf-cart-count" aria-live="polite"><ShoppingBagIcon width={17} height={17}/>{hydrated?n(count):"—"}</div></header>
+    {!hydrated?null:rows.length===0&&!planCode?
+      <div className="kf-cart-empty"><span className="grid size-16 place-items-center rounded-3xl bg-blush-soft text-blush"><ShoppingBagIcon width={30} height={30}/></span><p>{t.cart.empty}</p><ButtonLink href="/shop/bookstore" variant="secondary">{t.cart.browse}</ButtonLink></div>:
+      <div className="kf-cart-stack">
+        <div className="kf-cart-section-title"><h2>{fa?"محصولات سبد":"Cart items"}</h2><span>{countLabel}</span></div>
+        <div className="kf-cart-items">
+        {rows.map(({line,product,available,owned,course,price,original,payable})=><article key={`${line.slug}-${line.format}`} className="kf-cart-item">
+            <div className="kf-cart-item-upper">{product&&<div className="kf-cart-thumb"><ProductCover product={product} sizes="60px" mini/></div>}
+              <div className="kf-cart-item-info"><h3>{product?titles(product,locale).primary:line.slug}</h3>
+              {product&&<><span className="kf-cart-type">{course?(fa?"دوره آموزشی":"Course"):t.formatsLong[line.format]}</span>
+                {line.quantity>1&&<span className="kf-cart-type">{fa?`تعداد: ${n(line.quantity)}`:`Qty: ${n(line.quantity)}`}</span>}
+                <div className="kf-cart-price">{original&&original>price?<del>{fmt(original*line.quantity)}</del>:null}<strong>{fmt(price*line.quantity)}</strong></div></>}
+              </div><button type="button" onClick={()=>remove(line.slug,line.format)} aria-label={t.cart.remove} className="kf-cart-remove"><TrashIcon width={15} height={15}/></button>
             </div>
-            <p className="rounded-field bg-cream px-4 py-3 text-[13px] leading-6 text-ink-soft">{t.cart.note}</p>
-            {showForm ? (
-              <RequestForm
-                lines={rows.map((r) => r.line)}
-                contactFallback={contactFallback}
-                onDone={() => {
-                  clear();
-                  setDone(true);
-                }}
-              />
-            ) : (
-              <Button onClick={() => setShowForm(true)}>{t.cart.request}</Button>
-            )}
-          </aside>
+            {owned?<p className="kf-cart-state">{fa?"قبلاً خریداری شده است.":"Already purchased."}</p>:!available?<p className="kf-cart-state">{fa?"این محصول فعلاً قابل خرید نیست.":"This item is currently unavailable."}</p>:line.quantity!==1?<div className="kf-cart-state"><p>{fa?"پرداخت فعلی برای یک عدد پشتیبانی می‌شود.":"Checkout supports one item at a time."}</p><button className="text-sm font-bold text-violet" type="button" onClick={()=>setQuantity(line.slug,line.format,1)}>{fa?"تغییر تعداد به یک":"Change quantity to one"}</button></div>:payable&&product?<div className="kf-cart-item-action">{course?<ButtonLink href={`/shop/checkout/${product.slug}`}>{checkoutLabel}</ButtonLink>:<ZarinpalButton productId={product.id} label={checkoutLabel}/>}</div>:<p className="kf-cart-state">{fa?"خرید آنلاین این نسخه هنوز پشتیبانی نمی‌شود.":"Online checkout for this version is not supported yet."}</p>}
+          </article>)}
+        {planCode&&<article className="kf-cart-item kf-cart-plan">
+          <div className="kf-cart-item-upper"><span className="kf-cart-plan-thumb"><ApprovedCourseArt name="cart"/></span><div className="kf-cart-item-info"><h3>{plan?.name??(fa?"اشتراک دستیار":"Assistant subscription")}</h3>
+          {plan&&<><span className="kf-cart-type">{fa?"اشتراک دستیار":"Assistant plan"} · {n(plan.duration_days)} {fa?"روز":"days"}</span><div className="kf-cart-price"><strong>{fmt(Number(plan.price))}</strong></div></>}</div><button type="button" onClick={()=>selectPlan(null)} aria-label={t.cart.remove} className="kf-cart-remove"><TrashIcon width={15} height={15}/></button></div>
+          {validPlan&&plan?<div className="kf-cart-item-action"><MiniPlanPurchaseButton code={plan.public_code} label={checkoutLabel} returnPath="/bookstore/cart"/></div>:<p className="kf-cart-state">{fa?"این اشتراک فعلاً قابل خرید نیست.":"This plan is currently unavailable."}</p>}
+        </article>}
         </div>
-      )}
-    </div>
-  );
+        <section className="kf-cart-coupon" aria-label={fa?"کد تخفیف":"Discount code"}><div className="kf-cart-coupon-heading"><h2>{fa?"کد تخفیف":"Discount code"}</h2></div><p>{fa?"کوپن هر محصول در مرحله پرداخت همان محصول بررسی و اعمال می‌شود.":"Each product coupon is validated and applied in its own checkout."}</p></section>
+        <section className="kf-cart-total" aria-label={fa?"خلاصه سفارش":"Order summary"}><div className="kf-cart-total-head"><h2>{fa?"خلاصه سفارش":"Order summary"}</h2><span>{fa?`${n(payableCount)} قابل پرداخت`:`${n(payableCount)} payable`}</span></div><dl>
+          <div><dt>{fa?"جمع قیمت اولیه":"Subtotal"}</dt><dd>{fmt(subtotal)}</dd></div>
+          <div className="kf-cart-saving"><dt>{fa?"تخفیف محصولات":"Product discount"}</dt><dd>{discount>0?"− ":""}{fmt(discount)}</dd></div>
+          <div className="kf-cart-total-final"><dt>{fa?"جمع نهایی":"Total"}</dt><dd>{fmt(total)}</dd></div>
+        </dl>{payableCount<count&&<p className="kf-cart-total-note">{fa?"محصولات غیرقابل‌خرید یا قبلاً خریداری‌شده در مبلغ نهایی حساب نشده‌اند.":"Unavailable or already-owned items are excluded from the total."}</p>}
+        <p className="kf-cart-total-note">{fa?"درگاه فعلی پرداخت هر محصول یا اشتراک را جداگانه انجام می‌دهد؛ از دکمهٔ تکمیل خرید همان کارت استفاده کن.":"The current gateway processes one item at a time. Use the checkout button on each item."}</p></section>
+        <Link href="/shop/bookstore" className="kf-cart-continue">{fa?"ادامه خرید":"Continue shopping"} <ApprovedCourseArt name="detailArrow"/></Link>
+      </div>}
+  </div>;
 }
 
 export function RequestForm({

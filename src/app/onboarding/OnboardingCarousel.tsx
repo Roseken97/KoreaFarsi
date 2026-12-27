@@ -1,7 +1,7 @@
 "use client";
 
 import { CoverMedia } from "@/components/media/CoverMedia";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ONBOARDING_SCENES } from "@/components/illustrations/OnboardingArt";
 import { useI18n } from "@/lib/i18n/client";
@@ -25,6 +25,7 @@ const SCENE_NAMES = [""," library"," robot"," culture"] as const;
 /** The visible artwork is the literal approved, responsive composition; live admin media remains supported. */
 export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { m, locale } = useI18n();
   const fa = locale !== "en";
   const t = m.onboarding;
@@ -43,7 +44,12 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
   const visual = approved ? (fa ? APPROVED_SCENES_FA : APPROVED_SCENES_EN)[artwork] : undefined;
   const Fallback = ONBOARDING_SCENES[index % ONBOARDING_SCENES.length];
   const goTo = (i: number) => setIndex(Math.max(0,Math.min(slides.length-1,i)));
-  function leave(path: string) { markOnboarded(); router.replace(path); }
+  function leave(path: string) {
+    markOnboarded();
+    const next = searchParams.get("next");
+    const target = path === "/auth/login" && next ? `${path}?next=${encodeURIComponent(next)}` : path;
+    router.replace(target);
+  }
   function down(e: PointerEvent<HTMLElement>) {
     pointer.current = { x:e.clientX, y:e.clientY };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* browser may not support capture */ }
@@ -57,7 +63,7 @@ export function OnboardingCarousel({ slides }: { slides: OnboardingSlide[] }) {
   return <main className="kf-onboarding-exact" lang={locale} dir={fa ? "rtl":"ltr"} style={properties}
     onKeyDown={e=>{ if(e.key==="ArrowLeft") {e.preventDefault();goTo(index+(fa?1:-1));} if(e.key==="ArrowRight") {e.preventDefault();goTo(index+(fa?-1:1));} }}>
     <div className="wash"/><div className="ring"/><div className="ring2"/>
-    <header className="header"><button className="skip" type="button" hidden={isLast} onClick={()=>leave("/auth/welcome")}>{t.skip}</button></header>
+    <header className="header"><button className="skip" type="button" hidden={isLast} onClick={()=>leave("/auth/login")}>{t.skip}</button></header>
     <section key={slide.key} className="scene animate" tabIndex={0} aria-roledescription="carousel" aria-label={fmt(t.slideLabel,{n:index+1,total:slides.length})}
       onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{pointer.current=null;}}>
       <div className="headline">

@@ -12,6 +12,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { LessonView } from "./LessonView";
+import { getStudioAvailability } from "@/lib/practice/studio/service";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; lessonId: string }> }): Promise<Metadata> {
   const { slug, lessonId } = await params;
@@ -54,8 +55,10 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     );
   }
 
+  // Studio practice is only available after the server verifies this lesson's rule, approved source and bank.
+  const studioAvailable = Boolean(await getStudioAvailability(slug, lessonId).catch(() => null));
   // A practice card that is only exercises has no lesson page of its own: straight into the practice.
-  if (isPracticeOnly(lesson) && (lesson.practiceSmart || lesson.practiceManual)) redirect(`/courses/${slug}/lessons/${lessonId}/practice`);
+  if (isPracticeOnly(lesson) && (lesson.practiceSmart || lesson.practiceManual || studioAvailable)) redirect(`/courses/${slug}/lessons/${lessonId}/practice`);
 
   const flat = flattenLessons(outline.units);
   const idx = flat.findIndex((l) => l.id === lessonId);
@@ -87,6 +90,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         unitTitle={unit ? (locale === "en" ? unit.title_en || unit.title : unit.title) : ""}
         objectives={objectives}
         bookmarked={bookmarked}
+        studioAvailable={studioAvailable}
       />
     </div></div>
   );

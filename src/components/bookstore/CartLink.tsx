@@ -9,7 +9,8 @@ import { useI18n } from "@/lib/i18n/client";
 /** Header cart icon with item-count badge. */
 export function CartLink() {
   const { m, locale } = useI18n();
-  const { count, hydrated } = useCart();
+  const { count:productCount, planCode, hydrated } = useCart();
+  const count=productCount+(planCode?1:0);
   const label = hydrated && count > 0 ? `${m.bookstore.cartLabel} (${formatNumber(count, locale)})` : m.bookstore.cartLabel;
 
   return (

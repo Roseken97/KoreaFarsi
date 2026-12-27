@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApprovedAccountIcon } from "./ApprovedAccountIcon";
 import { createClient } from "@/lib/supabase/client";
+import { resetOnboarding } from "@/lib/onboarding";
 
 /** "Log Out" rendered as the last Account list row. */
 export function SignOutRow({ label }: { label: string }) {
@@ -13,7 +14,8 @@ export function SignOutRow({ label }: { label: string }) {
   async function signOut() {
     setLoading(true);
     await createClient().auth.signOut();
-    router.replace("/auth/welcome");
+    resetOnboarding();
+    router.replace("/onboarding");
     router.refresh();
   }
 

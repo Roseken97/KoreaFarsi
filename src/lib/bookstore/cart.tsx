@@ -12,9 +12,13 @@ export type CartLine = { slug: string; format: Format; quantity: number };
 
 const STORAGE_KEY = "kf:cart:v1";
 const MAX_QTY = 20;
+const PLAN_KEY = "kf:cart:plan:v1";
 
 type CartContextValue = {
   lines: CartLine[];
+  planCode: string | null;
+  selectPlan: (code:string|null) => void;
+  addOnce: (slug:string,format:Format) => void;
   count: number;
   hydrated: boolean;
   add: (slug: string, format: Format) => void;
@@ -38,12 +42,14 @@ function read(): CartLine[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [planCode,setPlanCode]=useState<string|null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     // Hydrate after mount (localStorage is browser-only); keeps SSR markup stable.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLines(read());
+    try { setPlanCode(localStorage.getItem(PLAN_KEY)); } catch {}
     setHydrated(true);
   }, []);
 
@@ -51,8 +57,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+      if(planCode) localStorage.setItem(PLAN_KEY,planCode); else localStorage.removeItem(PLAN_KEY);
     } catch {}
-  }, [lines, hydrated]);
+  }, [lines, planCode, hydrated]);
 
   const setQuantity = useCallback((slug: string, format: Format, quantity: number) => {
     setLines((prev) =>
@@ -71,12 +78,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const addOnce = useCallback((slug:string,format:Format) => setLines(prev => prev.some(l=>l.slug===slug&&l.format===format) ? prev : [...prev,{slug,format,quantity:1}]),[]);
   const remove = useCallback((slug: string, format: Format) => setQuantity(slug, format, 0), [setQuantity]);
   const clear = useCallback(() => setLines([]), []);
 
   const value = useMemo(
-    () => ({ lines, count: lines.reduce((n, l) => n + l.quantity, 0), hydrated, add, setQuantity, remove, clear }),
-    [lines, hydrated, add, setQuantity, remove, clear],
+    () => ({ lines, planCode, selectPlan:setPlanCode, addOnce, count: lines.reduce((n, l) => n + l.quantity, 0), hydrated, add, setQuantity, remove, clear }),
+    [lines, planCode, hydrated, add, addOnce, setQuantity, remove, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

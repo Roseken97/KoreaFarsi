@@ -17,6 +17,8 @@ export type ShopItem = {
   title: string;
   description: string | null;
   level?: string | null;
+  koreanLabel?: string;
+  features?: string[];
   image: string | null;
   video?: string | null;
   price: number | null;
@@ -27,6 +29,7 @@ export type ShopItem = {
   href: string | null;
   detailHref?: string | null;
   cart?: { slug: string; format: Format };
+  cartChoices?: {slug:string;options:{format:Format;price:number}[]};
   /** Switched off for regular users; only an admin gets these (shown with a Hidden tag). */
   hidden: boolean;
 };
@@ -64,12 +67,15 @@ function pricing(p: Product) {
 
 export function courseItem(course: Course, product: Product | undefined, owned: boolean, locale: Locale, target: ShopTarget = "app"): ShopItem {
   const en = locale === "en";
+  const alphabet=product?.collection==="alphabet" || /الفبا|hangul|한글/i.test(course.title);
   const base = {
     id: course.id,
     tab: course.category === "specialized" ? ("specialized" as const) : ("four-skills" as const),
     title: en ? course.title_en || course.title : course.title,
     description: en ? course.description_en || course.description : course.description,
     level: course.level,
+    koreanLabel: alphabet ? "한글 종합 과정" : undefined,
+    features: alphabet ? [en?"Hangul from scratch":"یادگیری هانگول از پایه"] : [...new Set((course.skills ?? []).map(skill => en ? skill.title_en || skill.title : skill.title).map(label => label.trim()).filter(label => label.length > 0 && label.length <= 25))].slice(0, 2),
     image: course.cover_image_url,
     video: course.cover_video_url,
     detailHref: target === "app" ? `/courses/${course.slug}` : product ? `/shop/${product.slug}` : null,
@@ -81,7 +87,7 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
   if (hidden) return { ...base, price, compareAt, isNew: false, action: "preview", href: site ? (product ? `/shop/${product.slug}` : null) : `/courses/${course.slug}`, hidden };
   if (owned) return { ...base, price: null, compareAt: null, isNew: false, action: "start", href: site ? "/app" : `/courses/${course.slug}`, hidden };
   if (!product || !isPurchasable(product)) return { ...base, price: null, compareAt: null, isNew: false, action: "soon", href: null, hidden };
-  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", href: site ? `/shop/${product.slug}` : `/shop/checkout/${product.slug}`, hidden };
+  return { ...base, price, compareAt, isNew: isNewProduct(product), action: "buy", cart: site ? undefined : {slug: product.slug, format: product.format[0] ?? "pdf"}, href: site ? `/shop/${product.slug}` : `/shop/checkout/${product.slug}`, hidden };
 }
 
 export function bookItem(product: Product, locale: Locale, target: ShopTarget = "app"): ShopItem {
@@ -95,10 +101,13 @@ export function bookItem(product: Product, locale: Locale, target: ShopTarget = 
     title: titles(product, locale).primary,
     description: descriptionOf(product, locale),
     level: product.level,
+    koreanLabel: product.collection === "alphabet" || /الفبا|hangul|한글/i.test(product.title) ? "한글 교재" : undefined,
+    features: product.format.map(format => format === "pdf" ? (locale === "fa" ? "نسخه دیجیتال" : "Digital") : (locale === "fa" ? "نسخه چاپی" : "Print")),
     image: product.cover_image_url,
     video: product.cover_video_url,
     detailHref: target === "app" && (purchasable || hidden) ? `/bookstore/${product.slug}` : null,
     cart: target === "app" && purchasable && !hidden && product.format.length === 1 ? { slug: product.slug, format: product.format[0] } : undefined,
+    cartChoices: target==="app"&&purchasable&&!hidden&&product.format.length>1 ? {slug:product.slug,options:product.format.map(format=>({format,price:priceFor(product,format)}))}:undefined,
     price: purchasable || hidden ? price : null,
     compareAt: purchasable || hidden ? compareAt : null,
     isNew: isNewProduct(product),

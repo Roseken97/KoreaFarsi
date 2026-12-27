@@ -147,7 +147,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!isSignedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
-    return redirectPreservingCookies(request, response, pathname.startsWith("/my-account") || shell === "site" ? "/login" : "/auth/login", pathname);
+    if (pathname.startsWith("/my-account") || shell === "site") return redirectPreservingCookies(request, response, "/login", pathname);
+    const onboarding = new URL("/onboarding", request.url);
+    onboarding.searchParams.set("next", pathname);
+    return redirectPreservingCookies(request, response, onboarding.pathname + onboarding.search, pathname);
   }
 
   // Admins finish the second factor (authenticator code) before any /admin page.
