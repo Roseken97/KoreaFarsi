@@ -238,9 +238,9 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 #home-view .review{display:block}
 #home-view .hero>span:first-child{display:contents}
 #home-view .tools .iconbtn>span:first-child{display:contents}
-#home-view .today ul.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;list-style:none;align-items:start;justify-items:center}
-#home-view .today ul.grid>li{width:100%;display:flex;align-items:center;justify-content:center;min-width:0}
-#home-view .today ul.grid>li>button{display:grid;place-items:center;flex:none}
+#home-view .today ul.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0;padding:0;list-style:none;align-items:start;justify-items:center;direction:ltr}
+#home-view .today ul.grid>li{width:100%;display:flex;align-items:center;justify-content:center;justify-self:stretch;min-width:0;direction:rtl}
+#home-view .today ul.grid>li>button{display:grid;place-items:center;justify-self:center;margin-inline:auto;flex:none}
 
 .kf-approved-nav-shell{z-index:40;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .kf-approved-nav-item:not([aria-current="page"]) .kf-approved-nav-svg{color:#454752}
