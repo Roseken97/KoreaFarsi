@@ -54,7 +54,7 @@ function isNewProduct(p: Product | undefined) {
 
 /** Cheapest format's price and its struck-through original (if any). */
 function pricing(p: Product) {
-  if (!p.format.length) return { price: p.price, compareAt: null };
+  if (!p.format.length) return { price: p.price, compareAt: compareAtFor(p, "pdf") };
   const cheapest = p.format.reduce((a, b) => (priceFor(p, b) < priceFor(p, a) ? b : a));
   return { price: priceFor(p, cheapest), compareAt: compareAtFor(p, cheapest) };
 }

@@ -17,7 +17,7 @@ export type Product = {
   level: string | null;
   price: number;
   prices: Partial<Record<Format, number>>;
-  compare_at_prices: Partial<Record<Format, number>>;
+  compare_at_prices: Partial<Record<Format | "base", number>>;
   currency: string;
   cover_image_url: string | null;
   /** Optional cover video (public URL), played muted on a loop with the image as its poster. Undefined until migration 0036 has run. */
@@ -39,7 +39,7 @@ export function priceFor(p: Product, format: Format) {
 }
 
 export function compareAtFor(p: Product, format: Format) {
-  const c = p.compare_at_prices[format];
+  const c = p.compare_at_prices[format] ?? p.compare_at_prices.base;
   return c && c > priceFor(p, format) ? c : null;
 }
 

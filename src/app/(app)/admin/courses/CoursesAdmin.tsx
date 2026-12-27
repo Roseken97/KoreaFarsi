@@ -8,9 +8,10 @@ import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
-import { deleteCourse, saveCourse, type AdminResult, type CourseInput } from "@/lib/courses/admin-actions";
+import { deleteCourse, saveCourse, type AdminResult, type CourseInput, type CourseSaleProduct } from "@/lib/courses/admin-actions";
 import { SKILL_ICON_KEYS, SKILL_ICONS } from "@/lib/courses/skillIcons";
 import type { Course, CourseSkill, SkillIconKey } from "@/lib/courses/types";
+import { CourseSaleEditor } from "./CourseSaleEditor";
 
 const EMPTY: CourseInput = {
   id: null,
@@ -53,7 +54,7 @@ function toInput(c: Course): CourseInput {
   };
 }
 
-export function CoursesAdmin({ courses, products }: { courses: Course[]; products: { id: string; slug: string; title: string }[] }) {
+export function CoursesAdmin({ courses, products }: { courses: Course[]; products: CourseSaleProduct[] }) {
   const [form, setForm] = useState<CourseInput>(EMPTY);
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -61,7 +62,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
   const [inlineEditing, setInlineEditing] = useState<string | null>(null);
   const [inlineForms, setInlineForms] = useState<Record<string, { title: string; title_en: string }>>({});
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : r.error === "category" ? CATEGORY_MIGRATION_TEXT : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : r.error === "category" ? CATEGORY_MIGRATION_TEXT : r.error === "price" ? "قیمت فروش معتبر نیست؛ قیمت قبلی باید از قیمت فروش بیشتر باشد." : "Couldn't save. Please try again.");
 
   function set<K extends keyof CourseInput>(key: K, value: CourseInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -301,6 +302,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
                           <TrashIcon width={16} height={16} />
                         </button>
                       </div>
+                      <CourseSaleEditor course={c} product={products.find((p) => p.id === c.product_id) ?? null} />
                     </>
                   )}
                 </li>

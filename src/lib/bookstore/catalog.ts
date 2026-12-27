@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { catalogueClient } from "@/lib/preview";
 import samples from "./sample-products.json";
 import type { Product } from "./types";
+import { withAutomaticDiscounts } from "@/lib/discounts/catalog";
 
 /**
  * Catalog source:
@@ -31,7 +32,8 @@ export const getProducts = cache(async function getProducts(includeHidden: boole
     console.error("[bookstore] failed to load products:", error.message);
     return [];
   }
-  return ((data ?? []) as Product[]).filter((p) => p.is_available || p.is_coming_soon || (includeHidden && p.is_preview));
+  const visible = ((data ?? []) as Product[]).filter((p) => p.is_available || p.is_coming_soon || (includeHidden && p.is_preview));
+  return withAutomaticDiscounts(visible);
 });
 
 export async function getProductBySlug(slug: string, includeHidden: boolean = false) {

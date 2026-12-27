@@ -26,6 +26,8 @@ export function ShopPurchase({ product }: { product: Product }) {
     return <p className="rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-[#C9BEE3]">{t.product.comingSoonNote}</p>;
   }
 
+  if (product.category === "course") return <Link href={`/shop/checkout/${product.slug}`} className="flex min-h-[52px] items-center justify-center rounded-full bg-white/90 px-7 text-[16px] font-extrabold text-[#1C1336]">{t.shop.buy}</Link>;
+
   return (
     <div className="flex flex-col gap-4">
       {product.format.length > 0 && (

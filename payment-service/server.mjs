@@ -99,14 +99,65 @@ async function issueLicenceForPayment(order) {
   }
   throw new Error("licence code collision");
 }
+
+function appliesToProduct(discount, product, courseId) {
+  if (discount.scope === "all") return true;
+  if (discount.scope === "courses") return product.category === "course" && Boolean(courseId);
+  if (discount.scope === "products") return product.category !== "course";
+  if (discount.scope === "selected") return (discount.target_product_ids || []).includes(product.id) ||
+    Boolean(courseId && (discount.target_course_ids || []).includes(courseId));
+  return false;
+}
+async function priceForProduct(product, couponCode = "") {
+  let courseId = null;
+  if (product.category === "course") {
+    const { data: course } = await admin.from("courses").select("id,is_available").eq("product_id", product.id).maybeSingle();
+    if (!course?.is_available) return { error: "product_unavailable" };
+    courseId = course.id;
+  }
+  const base = Number(product.price);
+  const now = new Date();
+  const { data: rows, error } = await admin.from("store_coupons")
+    .select("id,code,discount_mode,scope,discount_percent,discount_toman,active,starts_at,ends_at,max_redemptions,redemption_count,target_product_ids,target_course_ids")
+    .eq("active", true);
+  if (error) { console.error("[payment] discounts:", error.message); return { error: "discount_unavailable" }; }
+  const applicable = (rows || []).filter((d) =>
+    (!d.starts_at || new Date(d.starts_at) <= now) &&
+    (!d.ends_at || new Date(d.ends_at) > now) &&
+    appliesToProduct(d, product, courseId) &&
+    (d.max_redemptions == null || d.redemption_count < d.max_redemptions));
+  const code = String(couponCode || "").trim().toUpperCase();
+  const candidate = code
+    ? applicable.find((d) => d.discount_mode === "coupon" && d.code === code)
+    : applicable.filter((d) => d.discount_mode === "automatic").sort((a,b) => valueOf(b,base)-valueOf(a,base))[0];
+  if (code && !candidate) return { error: "coupon_invalid" };
+  const discount = candidate ? Math.min(base - 1, valueOf(candidate, base)) : 0;
+  return { base, amount: base - Math.max(0, discount), discount: Math.max(0, discount), discountId: candidate?.id || null, couponCode: code || null };
+}
+function valueOf(discount, base) {
+  return discount.discount_percent != null ? Math.floor(base * Number(discount.discount_percent) / 100) : Number(discount.discount_toman || 0);
+}
+async function quotePayment(req, res) {
+  const user = await userFrom(req);
+  if (!user) return send(res, 401, { error: "login_required" }, req);
+  const { productId, couponCode } = await body(req);
+  if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
+  const { data: product } = await admin.from("products").select("id,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
+  if (!product || !product.is_available || product.is_coming_soon || Number(product.price) <= 0) return send(res, 400, { error: "product_unavailable" }, req);
+  const price = await priceForProduct(product, couponCode);
+  if (price.error) return send(res, 400, { error: price.error }, req);
+  return send(res, 200, { baseAmountToman: price.base, amountToman: price.amount, discountToman: price.discount, couponApplied: Boolean(price.couponCode) }, req);
+}
+
 async function requestPayment(req, res) {
   const user = await userFrom(req);
   if (!user) return send(res, 401, { error: "login_required" }, req);
-  const { productId, planCode, gateway: requestedGateway } = await body(req);
+  const { productId, planCode, gateway: requestedGateway, couponCode } = await body(req);
   const gateway = requestedGateway == null ? selectedGateway : requestedGateway;
   if (!["zibal", "zarinpal", "payping"].includes(gateway) || (gateway === "zibal" && !zibalMerchant) || (gateway === "zarinpal" && !merchantId) || (gateway === "payping" && !paypingToken)) return send(res, 400, { error: "gateway_unavailable" }, req);
-  let product = null; let amountToman = 0; let description = ""; let orderMetadata = {};
+  let product = null; let amountToman = 0; let description = ""; let orderMetadata = {}; let price = null;
   if (typeof planCode === "string") {
+    if (couponCode) return send(res, 400, { error: "coupon_invalid" }, req);
     const { data, error } = await admin.from("ai_credit_plans").select("id,name,price,duration_days,active,published,public_code").eq("public_code", planCode).maybeSingle();
     if (error || !data || !data.active || !data.published || data.price <= 0) return send(res, 400, { error: "plan_unavailable" }, req);
     amountToman = Math.floor(Number(data.price));
@@ -116,15 +167,27 @@ async function requestPayment(req, res) {
     if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
     const { data, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
     if (error || !data || !data.is_available || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" }, req);
-    product = data; amountToman = Math.floor(Number(data.price));
+    product = data;
+    price = await priceForProduct(data, couponCode);
+    if (price.error) return send(res, 400, { error: price.error }, req);
+    amountToman = price.amount;
     description = `KoreaFarsi: ${data.title}`.slice(0, 250);
-    orderMetadata = { slug: data.slug, category: data.category };
+    orderMetadata = { slug: data.slug, category: data.category, base_amount_toman: price.base,
+      discount_toman: price.discount, ...(price.discountId ? { discount_id: price.discountId } : {}),
+      ...(price.couponCode ? { coupon_code: price.couponCode } : {}) };
   }
   const { data: order, error: insertError } = await admin.from("payment_orders").insert({
     user_id: user.id, product_id: product?.id ?? null, amount_toman: amountToman,
     amount_rial: amountToman * 10, gateway, metadata: orderMetadata,
   }).select("id").single();
   if (insertError) { console.error("[payment] order create:", insertError.message); return send(res, 500, { error: "order_create_failed" }, req); }
+  if (price?.discountId) {
+    const { data: reserved, error: reserveError } = await admin.rpc("reserve_store_discount", { p_discount_id: price.discountId, p_order_id: order.id });
+    if (reserveError || !reserved) {
+      await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id);
+      return send(res, 400, { error: "discount_unavailable" }, req);
+    }
+  }
   try {
     if (gateway === "payping") {
       const returnUrl = (process.env.PAYPING_RETURN_URL || "https://pay.koreafarsi.ir/payments/payping/callback").trim();
@@ -178,10 +241,15 @@ async function requestPayment(req, res) {
   } catch (error) {
     console.error("[payment] gateway request:", error.message);
     await admin.from("payment_orders").update({ status: "failed" }).eq("id", order.id).eq("status", "pending");
+    if (price?.discountId) await admin.from("store_discount_reservations").delete().eq("payment_order_id", order.id).eq("status", "pending");
     return send(res, 502, { error: "gateway_unavailable" }, req);
   }
 }
 async function completePaidOrder(order, refId, res) {
+  if (order.metadata?.discount_id) {
+    const { error } = await admin.rpc("finalize_store_discount", { p_order_id: order.id });
+    if (error) console.error("[payment] discount finalization:", error.message);
+  }
   if (order.metadata?.kind === "mini_plus") {
     const { error } = await admin.rpc("activate_mini_subscription", { p_user_id: order.user_id, p_plan_code: order.metadata.plan_code, p_payment_order_id: order.id });
     if (error) { console.error("[payment] Mini Plus activation:", error.message); return res.writeHead(302, { location: `${appUrl}/ai-hub/plans?payment=failed` }).end(); }
@@ -313,6 +381,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") return send(res, 204, {}, req);
     if (req.method === "GET" && url.pathname === "/health") return send(res, 200, { ok: true, miniPlusPlans: true, gateway: selectedGateway, availableGateways }, req);
     if (req.method === "POST" && url.pathname === "/payments/request") return requestPayment(req, res);
+    if (req.method === "POST" && url.pathname === "/payments/quote") return quotePayment(req, res);
     if (url.pathname === "/payments/callback" && req.method === "GET") return zarinpalCallback(req, res);
     if (url.pathname === "/payments/zibal/callback") return zibalCallback(req, res);
     if (url.pathname === "/payments/payping/callback") return paypingCallback(req, res);

@@ -77,7 +77,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
   const [uploading, setUploading] = useState<"cover" | "digital" | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : r.error === "price" ? "قیمت یا تخفیف معتبر نیست." : "Couldn't save. Please try again.");
 
   function set<K extends keyof ProductInput>(key: K, value: ProductInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -164,6 +164,8 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
             {form.price > 0 && <p className="mt-1 text-xs font-semibold text-ink-soft">= {formatPrice(form.price, "fa")}</p>}
           </div>
         </div>
+
+        <div className="max-w-sm"><Field label="قیمت قبل از تخفیف (تومان، اختیاری)" type="number" value={form.compare_at_prices.base ?? ""} onChange={(e) => set("compare_at_prices", { ...form.compare_at_prices, base: e.target.value ? Number(e.target.value) : undefined })} ltr /></div>
 
         <Labeled label="Available formats">
           <div className="flex gap-4">

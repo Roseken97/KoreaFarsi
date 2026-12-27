@@ -6,7 +6,7 @@ import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "price" | "generic" };
 export type UploadTicketResult =
   | { ok: true; path: string; token: string; bucket: "covers" | "library" }
   | { ok: false; error: "forbidden" | "generic" };
@@ -64,7 +64,7 @@ export type ProductInput = {
   currency: string;
   format: Format[];
   prices: Partial<Record<Format, number>>;
-  compare_at_prices: Partial<Record<Format, number>>;
+  compare_at_prices: Partial<Record<Format | "base", number>>;
   bundle_items: string[];
   cover_image_url: string | null;
   cover_video_url: string | null;
@@ -84,6 +84,7 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
   const title = input.title.trim();
   if (!slug) return { ok: false, error: "slug" };
   if (!title) return { ok: false, error: "title" };
+  if (!Number.isSafeInteger(input.price) || input.price < 0 || (input.compare_at_prices.base != null && (!Number.isSafeInteger(input.compare_at_prices.base) || input.compare_at_prices.base <= input.price))) return { ok: false, error: "price" };
 
   const row = {
     slug,
