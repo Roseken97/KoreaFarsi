@@ -8,9 +8,6 @@ import "./intro.css";
 
 const INITIAL_STALL_MS = 850;
 const BUFFER_STALL_MS = 1000;
-const FALLBACK_HOLD_MS = 1250;
-const FINISH_HOLD_MS = 250;
-const CRISP_END_SECONDS = 1.15;
 const MAX_MS = 8500;
 
 export default function SplashPage() {
@@ -18,7 +15,6 @@ export default function SplashPage() {
   const { m } = useI18n();
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
-  const [still, setStill] = useState(false);
 
   useEffect(() => {
     const target = hasOnboarded() ? "/home" : "/onboarding";
@@ -28,29 +24,22 @@ export default function SplashPage() {
     let finished = false;
     let navigated = false;
     let stall: ReturnType<typeof setTimeout>;
-    let hold: ReturnType<typeof setTimeout>;
     const leave = () => {
       if (disposed || navigated) return;
       navigated = true;
       router.replace(target);
     };
-    const finish = (holdMs: number) => {
+    const finish = () => {
       if (disposed || finished) return;
       finished = true;
       clearTimeout(stall);
+      // Do not show a second, static logo after the film. The intro ends on the
+      // video's own final frame and immediately continues to onboarding/home.
       el?.pause();
-      setStill(true);
-      hold = setTimeout(leave, holdMs);
+      leave();
     };
-    const fallback = () => finish(FALLBACK_HOLD_MS);
-    const onEnded = () => finish(FINISH_HOLD_MS);
-    // Keep the original soundtrack/animation playback; the last second settles on the
-    // brand artwork itself, avoiding compression ringing on the logo's final hold.
-    const onTimeUpdate = () => {
-      if (el && Number.isFinite(el.duration) && el.duration - el.currentTime <= CRISP_END_SECONDS) {
-        setStill(true);
-      }
-    };
+    const fallback = () => finish();
+    const onEnded = () => finish();
     const onPlaying = () => clearTimeout(stall);
     const onWaiting = () => {
       if (finished) return;
@@ -89,7 +78,6 @@ export default function SplashPage() {
       el.addEventListener("playing", onPlaying);
       el.addEventListener("waiting", onWaiting);
       el.addEventListener("ended", onEnded);
-      el.addEventListener("timeupdate", onTimeUpdate);
       el.addEventListener("error", onError);
       stall = setTimeout(fallback, INITIAL_STALL_MS);
       triedMp4 = !el.canPlayType('video/webm; codecs="vp9, opus"');
@@ -99,12 +87,10 @@ export default function SplashPage() {
     return () => {
       disposed = true;
       clearTimeout(stall);
-      clearTimeout(hold);
       clearTimeout(hardLimit);
       el?.removeEventListener("playing", onPlaying);
       el?.removeEventListener("waiting", onWaiting);
       el?.removeEventListener("ended", onEnded);
-      el?.removeEventListener("timeupdate", onTimeUpdate);
       el?.removeEventListener("error", onError);
       el?.pause();
       el?.removeAttribute("src");
@@ -119,16 +105,11 @@ export default function SplashPage() {
   }
 
   return (
-    <div className="kf-launch" data-still={still}>
+    <div className="kf-launch">
       <h1 className="sr-only">KoreaFarsi</h1>
       <p className="sr-only" role="status">{m.splash.loading}</p>
       <video ref={video} playsInline preload="none" aria-hidden="true" className="kf-launch-film" />
-      <div className="kf-launch-finish" aria-hidden="true">
-        {/* Original transparent brand artwork, not a compressed frame from the film. */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- local, fixed aspect ratio, eager splash artwork */}
-        <img src="/brand/logo-512.png" alt="" width={512} height={512} fetchPriority="high" decoding="async" className="kf-launch-logo" />
-      </div>
-      {muted && !still && (
+      {muted && (
         <button type="button" onClick={unmute} aria-label={m.splash.sound}
           className="absolute end-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] grid size-11 place-items-center rounded-full bg-white/70 text-ink shadow-soft backdrop-blur">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

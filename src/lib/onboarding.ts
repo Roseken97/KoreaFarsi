@@ -14,3 +14,11 @@ export function markOnboarded() {
     localStorage.setItem(KEY, "1");
   } catch {}
 }
+
+/** Clear the local completion marker when a user signs out. The next session must
+ * pass through the intro carousel before reaching the app again. */
+export function resetOnboarding() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+}
