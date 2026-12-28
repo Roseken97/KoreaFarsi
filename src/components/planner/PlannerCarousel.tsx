@@ -19,13 +19,11 @@ export function PlannerCarousel({
   const index = PLANNER_TABS.indexOf(active);
 
   function go(i: number) {
-    if (i < 0 || i >= PLANNER_TABS.length) return;
+    if (i < 0 || i >= PLANNER_TABS.length || i === index) return;
     const href = `/planner?tab=${PLANNER_TABS[i]}`;
-    // Search params are part of the server-rendered route. A single client
-    // transition is enough and avoids the refresh race that used to leave the
-    // previous panel visible until a manual reload.
+    // A single navigation fetches the new server-rendered tab. Refreshing here
+    // issues a duplicate request and can race with the navigation.
     router.push(href);
-    router.refresh();
   }
 
   function onDragEnd(_: unknown, info: PanInfo) {
