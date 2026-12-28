@@ -147,7 +147,7 @@ export async function setAdminTestPurchaseEnabled(id: string, enabled: boolean):
   if (!principal || !["superadmin", "admin"].includes(principal.adminRole) || !store) return { ok: false, error: "forbidden" };
   const { data: product, error: readError } = await store.from("products").select("id,is_available,price").eq("id", id).maybeSingle();
   if (readError || !product || product.is_available || Number(product.price) <= 0) return { ok: false, error: "generic" };
-  const { error } = await store.from("products").update({ admin_test_purchase_enabled: enabled }).eq("id", id).eq("is_available", false);
+  const { error } = await store.from("products").update({ admin_test_purchase_enabled: enabled, admin_test_buyer_id: enabled ? principal.id : null }).eq("id", id).eq("is_available", false);
   if (error) return { ok: false, error: "generic" };
   revalidatePath("/admin/products");
   return { ok: true };

@@ -18,7 +18,7 @@ export default async function AdminTestCheckout({ params }: { params: Promise<{ 
   const store = supabaseAdmin();
   if (!store) notFound();
   const { data: product, error } = await store.from("products").select("*").eq("id", id).maybeSingle();
-  if (error || !product || product.is_available || !product.admin_test_purchase_enabled || product.is_coming_soon || Number(product.price) <= 0) notFound();
+  if (error || !product || product.is_available || !product.admin_test_purchase_enabled || product.admin_test_buyer_id !== principal.id || product.is_coming_soon || Number(product.price) <= 0) notFound();
   const profile = await getProfile();
   return <div className="animate-fade-up max-w-2xl">
     <h1 className="mb-2 text-xl font-bold">خرید واقعی آزمایشی ادمین</h1>
