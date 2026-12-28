@@ -92,12 +92,12 @@ export function ScratchLicence({ code, en }: { code: string; en: boolean }) {
       <canvas className={`scratch-foil ${revealed ? "revealed" : ""}`} ref={canvas} aria-hidden="true" onPointerDown={start} onPointerMove={scratch} onPointerUp={stop} onPointerCancel={stop}/>
     </div>
     {!revealed && <div className="scratch-instructions"><span>{en ? "Scratch the hologram with your finger" : "با انگشت روی هولوگرام بکشید"}</span><button className="reveal-accessible" type="button" onClick={() => {current.current=null;setRevealed(true);}}>{en ? "Show code" : "نمایش کد"}</button></div>}
-    <p className="license-note" aria-live="polite">{copyError ? (en ? "Copy unavailable. Select the visible code manually." : "کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کنید.") : (en ? "Your personal licence code. See " : "این کد اختصاصی شماست؛ برای راهنمای فعال‌سازی به ")}
+    <p className="license-note" aria-live="polite">{copyError ? (en ? "Copy unavailable. Select the visible code manually." : "کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کنید.") : (en ? "Your personal licence code. To enter a course on this device, open " : "این کد اختصاصی شماست؛ برای ورود به دوره روی این دستگاه به ")}
       {!copyError && <LinkLicence en={en}/>}
     </p>
   </div>;
 }
-function LinkLicence({en}:{en:boolean}) {return <a href="/account/devices">{en ? "My licence." : "لایسنس من مراجعه کنید."}</a>;}
+function LinkLicence({en}:{en:boolean}) {return <a href="/auth/verify-device?next=/courses">{en ? "device activation." : "فعال‌سازی لایسنس مراجعه کنید."}</a>;}
 function erase(ctx:CanvasRenderingContext2D,points:Point[],w:number,h:number){
   if(!points.length)return;
   ctx.globalCompositeOperation="destination-out";ctx.strokeStyle="#000";ctx.fillStyle="#000";ctx.lineWidth=14;ctx.lineCap="round";ctx.lineJoin="round";

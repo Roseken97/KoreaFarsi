@@ -31,7 +31,7 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
             <div className="row"><span className="label">{en ? "Gateway reference" : "شماره پیگیری درگاه"}</span><strong>—</strong></div></div>
           <p className="sub">{receipt.licenceOutcome === "issued" ? (en ? "A real licence was issued for this account." : "لایسنس برای این حساب صادر شد.") : receipt.licenceOutcome === "existing" ? (en ? "An active licence already existed; no new code was issued." : "لایسنس فعال قبلی وجود داشت؛ کد جدید صادر نشد.") : receipt.licenceOutcome === "blocked" ? (en ? "A revoked or burned licence exists; no new code was issued." : "لایسنس غیرفعال یا سوخته وجود دارد؛ کد جدید صادر نشد.") : null}</p>
           <p className="sub">{receipt.accessGranted ? (en ? "Product access was granted." : "دسترسی محصول ثبت شد.") : (en ? "Product access already existed." : "دسترسی محصول از قبل وجود داشت.")}</p>
-          {receipt.licenceOutcome === "issued" && receipt.licenceCode && <p className="sub">{en ? "Licence code: " : "کد لایسنس: "}<b dir="ltr">{receipt.licenceCode}</b></p>}
+          {receipt.licenceOutcome === "issued" && receipt.licenceCode && course && <ScratchLicence code={receipt.licenceCode} en={en}/>}
         </section>
       </article></div>
       <div className="actions">{detailed ? <button className="secondary" type="button" onClick={() => window.print()}>{en ? "Save test receipt PDF" : "ذخیره رسید آزمایشی"}</button> : <Link className="secondary" href={`/account/receipts/${receipt.id}`}>{en ? "View test receipt" : "مشاهدهٔ رسید آزمایشی"}</Link>}</div>
