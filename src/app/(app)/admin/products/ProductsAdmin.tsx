@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
-import { createUploadTicket, deleteProduct, saveProduct, setAdminTestPurchaseEnabled, type AdminResult, type ProductInput } from "@/lib/products/admin-actions";
+import { createUploadTicket, deleteProduct, saveProduct, createAdminTestReceipt, type AdminResult, type ProductInput } from "@/lib/products/admin-actions";
 import { formatPrice } from "@/lib/bookstore/format";
 
 const CATEGORIES: Category[] = ["course", "book", "planner", "bundle", "merch", "podcast"];
@@ -107,7 +107,6 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
     startTransition(async () => {
       const result = await action();
       if (!result.ok) setStatus({ tone: "error", text: errorText(result) });
-      else window.location.reload();
     });
   }
 
@@ -302,16 +301,16 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
                     {p.category} · {formatPrice(p.price, "fa")}
                     {!p.is_available && (p.is_preview ? " · preview" : " · hidden")}
                     {p.is_coming_soon && " · coming soon"}
-                    {p.admin_test_purchase_enabled && " · خرید آزمایشی ادمین روشن"}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  {!p.is_available && p.price > 0 && <>
-                    <button type="button" disabled={pending} onClick={() => run(() => setAdminTestPurchaseEnabled(p.id, !p.admin_test_purchase_enabled))} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
-                      {p.admin_test_purchase_enabled ? "خاموش کردن خرید آزمایشی" : "روشن کردن خرید آزمایشی"}
-                    </button>
-                    {p.admin_test_purchase_enabled && <a href={`/shop/test-checkout/${p.id}`} className="rounded-full bg-indigo px-3 py-1.5 text-xs font-medium text-white">خرید واقعی آزمایشی</a>}
-                  </>}
+                  <button type="button" disabled={pending} onClick={() => startTransition(async () => {
+                    const result = await createAdminTestReceipt(p.id);
+                    if (result.ok) window.location.assign(`/account/receipts/${result.id}`);
+                    else setStatus({ tone: "error", text: errorText(result) });
+                  })} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
+                    صدور رسید آزمایشی
+                  </button>
                   <button onClick={() => edit(p)} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
                     Edit
                   </button>

@@ -108,18 +108,11 @@ function appliesToProduct(discount, product, courseId) {
     Boolean(courseId && (discount.target_course_ids || []).includes(courseId));
   return false;
 }
-async function isAuthorizedAdminTest(req, user, product) {
-  if (!product || product.is_available || !product.admin_test_purchase_enabled || product.is_coming_soon || product.admin_test_buyer_id !== user.id) return false;
-  const token = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : "";
-  let aal = "";
-  try { aal = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).aal; } catch {}
-  return aal === "aal2";
-}
-async function priceForProduct(product, couponCode = "", adminTest = false) {
+async function priceForProduct(product, couponCode = "") {
   let courseId = null;
   if (product.category === "course") {
     const { data: course } = await admin.from("courses").select("id,is_available").eq("product_id", product.id).maybeSingle();
-    if (!course || (!course.is_available && !adminTest)) return { error: "product_unavailable" };
+    if (!course?.is_available) return { error: "product_unavailable" };
     courseId = course.id;
   }
   const base = Number(product.price);
@@ -147,12 +140,11 @@ function valueOf(discount, base) {
 async function quotePayment(req, res) {
   const user = await userFrom(req);
   if (!user) return send(res, 401, { error: "login_required" }, req);
-  const { productId, couponCode, adminTest } = await body(req);
+  const { productId, couponCode } = await body(req);
   if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
-  const { data: product } = await admin.from("products").select("id,price,is_available,is_coming_soon,admin_test_purchase_enabled,admin_test_buyer_id,category").eq("id", productId).maybeSingle();
-  const allowedTest = adminTest === true && await isAuthorizedAdminTest(req, user, product);
-  if (!product || (!product.is_available && !allowedTest) || product.is_coming_soon || Number(product.price) <= 0) return send(res, 400, { error: "product_unavailable" }, req);
-  const price = await priceForProduct(product, couponCode, allowedTest);
+  const { data: product } = await admin.from("products").select("id,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
+  if (!product || !product.is_available || product.is_coming_soon || Number(product.price) <= 0) return send(res, 400, { error: "product_unavailable" }, req);
+  const price = await priceForProduct(product, couponCode);
   if (price.error) return send(res, 400, { error: price.error }, req);
   return send(res, 200, { baseAmountToman: price.base, amountToman: price.amount, discountToman: price.discount, couponApplied: Boolean(price.couponCode) }, req);
 }
@@ -160,7 +152,7 @@ async function quotePayment(req, res) {
 async function requestPayment(req, res) {
   const user = await userFrom(req);
   if (!user) return send(res, 401, { error: "login_required" }, req);
-  const { productId, planCode, gateway: requestedGateway, couponCode, adminTest } = await body(req);
+  const { productId, planCode, gateway: requestedGateway, couponCode } = await body(req);
   const gateway = requestedGateway == null ? selectedGateway : requestedGateway;
   if (!["zibal", "zarinpal", "payping"].includes(gateway) || (gateway === "zibal" && !zibalMerchant) || (gateway === "zarinpal" && !merchantId) || (gateway === "payping" && !paypingToken)) return send(res, 400, { error: "gateway_unavailable" }, req);
   let product = null; let amountToman = 0; let description = ""; let orderMetadata = {}; let price = null;
@@ -173,15 +165,14 @@ async function requestPayment(req, res) {
     orderMetadata = { kind: "mini_plus", plan_code: data.public_code, plan_name: data.name };
   } else {
     if (typeof productId !== "string") return send(res, 400, { error: "invalid_product" }, req);
-    const { data, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,admin_test_purchase_enabled,admin_test_buyer_id,category").eq("id", productId).maybeSingle();
-    const allowedTest = adminTest === true && await isAuthorizedAdminTest(req, user, data);
-    if (error || !data || (!data.is_available && !allowedTest) || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" }, req);
+    const { data, error } = await admin.from("products").select("id,slug,title,price,is_available,is_coming_soon,category").eq("id", productId).maybeSingle();
+    if (error || !data || !data.is_available || data.is_coming_soon || data.price <= 0) return send(res, 400, { error: "product_unavailable" }, req);
     product = data;
-    price = await priceForProduct(data, couponCode, allowedTest);
+    price = await priceForProduct(data, couponCode);
     if (price.error) return send(res, 400, { error: price.error }, req);
     amountToman = price.amount;
     description = `KoreaFarsi: ${data.title}`.slice(0, 250);
-    orderMetadata = { slug: data.slug, category: data.category, ...(allowedTest ? { admin_test: true } : {}), base_amount_toman: price.base,
+    orderMetadata = { slug: data.slug, category: data.category, base_amount_toman: price.base,
       discount_toman: price.discount, ...(price.discountId ? { discount_id: price.discountId } : {}),
       ...(price.couponCode ? { coupon_code: price.couponCode } : {}) };
   }

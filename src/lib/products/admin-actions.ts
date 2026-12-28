@@ -140,15 +140,21 @@ export async function deleteProduct(id: string): Promise<AdminResult> {
   return { ok: true };
 }
 
-/** Private payment test switch. Never changes public availability. */
-export async function setAdminTestPurchaseEnabled(id: string, enabled: boolean): Promise<AdminResult> {
+/** Creates a clearly marked receipt simulation without a gateway transaction or entitlement. */
+export async function createAdminTestReceipt(productId: string): Promise<{ ok: true; id: string } | AdminResult> {
   const principal = await getAdminUser();
   const store = supabaseAdmin();
   if (!principal || !["superadmin", "admin"].includes(principal.adminRole) || !store) return { ok: false, error: "forbidden" };
-  const { data: product, error: readError } = await store.from("products").select("id,is_available,price").eq("id", id).maybeSingle();
-  if (readError || !product || product.is_available || Number(product.price) <= 0) return { ok: false, error: "generic" };
-  const { error } = await store.from("products").update({ admin_test_purchase_enabled: enabled, admin_test_buyer_id: enabled ? principal.id : null }).eq("id", id).eq("is_available", false);
-  if (error) return { ok: false, error: "generic" };
-  revalidatePath("/admin/products");
-  return { ok: true };
+  const { data: product, error: productError } = await store.from("products").select("id,title,category,price").eq("id", productId).maybeSingle();
+  if (productError || !product) return { ok: false, error: "generic" };
+  const { data, error } = await store.from("admin_test_receipts").insert({
+    user_id: principal.id, product_id: product.id, title: product.title,
+    category: product.category, amount_toman: product.price,
+  }).select("id").single();
+  if (error || !data) {
+    console.error("[admin/products] test receipt:", error?.message);
+    return { ok: false, error: "generic" };
+  }
+  revalidatePath("/account/receipts");
+  return { ok: true, id: data.id };
 }

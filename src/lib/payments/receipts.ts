@@ -11,6 +11,7 @@ export type Receipt = {
   reference: string | null;
   paidAt: string;
   licenceCode: string | null;
+  isTest?: boolean;
 };
 
 const columns = "id,product_id,amount_toman,gateway,ref_id,paid_at,created_at,metadata";
@@ -47,7 +48,18 @@ export async function getMyReceipts(limit = 30): Promise<Receipt[]> {
   if (!user || !store) return [];
   const { data, error } = await store.from("payment_orders").select(columns).eq("user_id", user.id).eq("status", "paid").order("paid_at", { ascending: false }).limit(limit);
   if (error) { console.error("[receipts] list:", error.message); return []; }
-  return mapReceipts((data ?? []) as PaymentRow[]);
+  const paid = await mapReceipts((data ?? []) as PaymentRow[]);
+  const { data: tests, error: testError } = await store.from("admin_test_receipts")
+    .select("id,title,category,amount_toman,created_at").eq("user_id", user.id)
+    .order("created_at", { ascending: false }).limit(limit);
+  if (testError) console.error("[receipts] test list:", testError.message);
+  const simulated = (tests ?? []).map((row) => ({
+    id: row.id, title: row.title,
+    category: (row.category === "course" ? "course" : "product") as Receipt["category"],
+    amountToman: Number(row.amount_toman), gateway: "simulation",
+    reference: null, paidAt: row.created_at, licenceCode: null, isTest: true,
+  }));
+  return [...paid, ...simulated].sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()).slice(0, limit);
 }
 
 export async function getMyReceipt(id: string): Promise<Receipt | null> {
@@ -56,6 +68,12 @@ export async function getMyReceipt(id: string): Promise<Receipt | null> {
   if (!user || !store || !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(id)) return null;
   const { data, error } = await store.from("payment_orders").select(columns).eq("id", id).eq("user_id", user.id).eq("status", "paid").maybeSingle();
   if (error) { console.error("[receipts] detail:", error.message); return null; }
-  if (!data) return null;
-  return (await mapReceipts([data as PaymentRow]))[0] ?? null;
+  if (data) return (await mapReceipts([data as PaymentRow]))[0] ?? null;
+  const { data: test, error: testError } = await store.from("admin_test_receipts")
+    .select("id,title,category,amount_toman,created_at").eq("id", id).eq("user_id", user.id).maybeSingle();
+  if (testError || !test) return null;
+  return { id: test.id, title: test.title,
+    category: test.category === "course" ? "course" : "product",
+    amountToman: Number(test.amount_toman), gateway: "simulation",
+    reference: null, paidAt: test.created_at, licenceCode: null, isTest: true };
 }

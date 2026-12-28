@@ -14,6 +14,26 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
   const course = receipt.category === "course";
   const stampId = useId();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  if (receipt.isTest) return <section className="kf-receipt is-detailed" dir={en ? "ltr" : "rtl"}>
+    <div className="course">
+      <div className="nav"><span>{en ? "Test receipt" : "رسید آزمایشی"}</span><Link href="/account/receipts" className="preview-tag">{en ? "All receipts" : "همهٔ رسیدها"}</Link></div>
+      <div className="ticket-shell"><article className="ticket">
+        <aside className="edge"><span className="small-star">✳</span><b>KOREAFARSI</b></aside>
+        <section className="ticket-intro">
+          <div className="meta"><span>{en ? "Payment simulation" : "شبیه‌سازی پرداخت موفق"}</span><span className="active">{en ? "TEST" : "آزمایشی"}</span></div>
+          <h2 className="name">{receipt.title}</h2>
+          <p className="sub">{en ? "No payment was made. This is not a financial receipt." : "هیچ مبلغی پرداخت نشده است؛ این رسید اعتبار مالی ندارد."}</p>
+        </section>
+        <div className="ticket-divider" />
+        <section className="ticket-bottom">
+          <div className="amount"><span className="label">{en ? "Displayed product price" : "قیمت نمایشی محصول"}</span><strong>{n.format(receipt.amountToman)} <small>{en ? "Toman" : "تومان"}</small></strong></div>
+          <div className="data"><div className="row"><span className="label">{en ? "Simulation date" : "تاریخ شبیه‌سازی"}</span><strong>{paid}</strong></div>
+            <div className="row"><span className="label">{en ? "Gateway reference" : "شماره پیگیری درگاه"}</span><strong>—</strong></div></div>
+        </section>
+      </article></div>
+      <div className="actions">{detailed ? <button className="secondary" type="button" onClick={() => window.print()}>{en ? "Save test receipt PDF" : "ذخیره رسید آزمایشی"}</button> : <Link className="secondary" href={`/account/receipts/${receipt.id}`}>{en ? "View test receipt" : "مشاهدهٔ رسید آزمایشی"}</Link>}</div>
+    </div>
+  </section>;
   const title = assistant ? (en ? "Subscription receipt" : "رسید اشتراک") : course ? (en ? "KoreaFarsi course purchase receipt" : "رسید خرید دوره آموزشی کوریافارسی") : (en ? "KoreaFarsi purchase receipt" : "رسید خرید کوریافارسی");
   const gateway = ({ zibal: en ? "Zibal" : "زیبال", zarinpal: en ? "Zarinpal" : "زرین‌پال", payping: en ? "PayPing" : "پی‌پینگ" } as Record<string, string>)[receipt.gateway] || receipt.gateway;
   return <section className={`kf-receipt ${detailed ? "is-detailed" : "is-summary"}`} dir={en ? "ltr" : "rtl"}>
