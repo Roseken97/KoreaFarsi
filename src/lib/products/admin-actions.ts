@@ -141,20 +141,19 @@ export async function deleteProduct(id: string): Promise<AdminResult> {
 }
 
 /** Creates a clearly marked receipt simulation without a gateway transaction or entitlement. */
-export async function createAdminTestReceipt(productId: string): Promise<{ ok: true; id: string } | AdminResult> {
+export async function createAdminTestReceipt(productId: string): Promise<{ ok: true; id: string } | Extract<AdminResult, { ok: false }>> {
   const principal = await getAdminUser();
   const store = supabaseAdmin();
   if (!principal || !["superadmin", "admin"].includes(principal.adminRole) || !store) return { ok: false, error: "forbidden" };
   const { data: product, error: productError } = await store.from("products").select("id,title,category,price").eq("id", productId).maybeSingle();
   if (productError || !product) return { ok: false, error: "generic" };
-  const { data, error } = await store.from("admin_test_receipts").insert({
-    user_id: principal.id, product_id: product.id, title: product.title,
-    category: product.category, amount_toman: product.price,
-  }).select("id").single();
+  const { data, error } = await store.rpc("simulate_admin_product_fulfillment", {
+    p_user_id: principal.id, p_product_id: product.id,
+  });
   if (error || !data) {
     console.error("[admin/products] test receipt:", error?.message);
     return { ok: false, error: "generic" };
   }
   revalidatePath("/account/receipts");
-  return { ok: true, id: data.id };
+  return { ok: true, id: data as string };
 }

@@ -309,7 +309,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
                     if (result.ok) window.location.assign(`/account/receipts/${result.id}`);
                     else setStatus({ tone: "error", text: errorText(result) });
                   })} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
-                    صدور رسید آزمایشی
+                    شبیه‌سازی خرید و صدور رسید
                   </button>
                   <button onClick={() => edit(p)} className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:bg-cream">
                     Edit

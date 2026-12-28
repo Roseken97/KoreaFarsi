@@ -12,6 +12,8 @@ export type Receipt = {
   paidAt: string;
   licenceCode: string | null;
   isTest?: boolean;
+  licenceOutcome?: string;
+  accessGranted?: boolean;
 };
 
 const columns = "id,product_id,amount_toman,gateway,ref_id,paid_at,created_at,metadata";
@@ -50,14 +52,15 @@ export async function getMyReceipts(limit = 30): Promise<Receipt[]> {
   if (error) { console.error("[receipts] list:", error.message); return []; }
   const paid = await mapReceipts((data ?? []) as PaymentRow[]);
   const { data: tests, error: testError } = await store.from("admin_test_receipts")
-    .select("id,title,category,amount_toman,created_at").eq("user_id", user.id)
+    .select("id,title,category,amount_toman,created_at,licence_code,licence_outcome,access_granted").eq("user_id", user.id)
     .order("created_at", { ascending: false }).limit(limit);
   if (testError) console.error("[receipts] test list:", testError.message);
   const simulated = (tests ?? []).map((row) => ({
     id: row.id, title: row.title,
     category: (row.category === "course" ? "course" : "product") as Receipt["category"],
     amountToman: Number(row.amount_toman), gateway: "simulation",
-    reference: null, paidAt: row.created_at, licenceCode: null, isTest: true,
+    reference: null, paidAt: row.created_at, licenceCode: row.licence_code, isTest: true,
+    licenceOutcome: row.licence_outcome, accessGranted: row.access_granted,
   }));
   return [...paid, ...simulated].sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime()).slice(0, limit);
 }
@@ -75,5 +78,6 @@ export async function getMyReceipt(id: string): Promise<Receipt | null> {
   return { id: test.id, title: test.title,
     category: test.category === "course" ? "course" : "product",
     amountToman: Number(test.amount_toman), gateway: "simulation",
-    reference: null, paidAt: test.created_at, licenceCode: null, isTest: true };
+    reference: null, paidAt: test.created_at, licenceCode: test.licence_code, isTest: true,
+    licenceOutcome: test.licence_outcome, accessGranted: test.access_granted };
 }
