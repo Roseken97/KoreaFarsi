@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { CoverUpload } from "@/components/admin/MediaUpload";
 import { VIDEO_MIGRATION_TEXT } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
@@ -55,6 +56,7 @@ function toInput(c: Course): CourseInput {
 }
 
 export function CoursesAdmin({ courses, products }: { courses: Course[]; products: CourseSaleProduct[] }) {
+  const router = useRouter();
   const [form, setForm] = useState<CourseInput>(EMPTY);
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -76,6 +78,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
     if (!result.ok) return setStatus({ tone: "error", text: errorText(result) });
     setStatus({ tone: "success", text: form.id ? "Course updated." : "Course created." });
     setForm(EMPTY);
+    router.refresh();
   }
 
   async function saveInlineTitle(courseId: string) {
@@ -113,6 +116,7 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
     } else {
       setStatus({ tone: "success", text: "Course title updated." });
       setInlineEditing(null);
+      router.refresh();
       setInlineForms((f) => {
         const next = { ...f };
         delete next[courseId];
@@ -197,13 +201,14 @@ export function CoursesAdmin({ courses, products }: { courses: Course[]; product
         </Labeled>
 
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-4" />
-          Available
+          <input type="checkbox" checked={form.is_available} onChange={(e) => setForm((f) => ({ ...f, is_available: e.target.checked, is_preview: e.target.checked ? false : f.is_preview }))} className="size-4" />
+          Available (public course)
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.is_preview} onChange={(e) => set("is_preview", e.target.checked)} className="size-4" />
+          <input type="checkbox" checked={form.is_preview} onChange={(e) => setForm((f) => ({ ...f, is_preview: e.target.checked, is_available: e.target.checked ? false : f.is_available }))} className="size-4" />
           Preview (admins only)
         </label>
+        <p className="text-xs text-ink-soft">برای وضعیت «به‌زودی» و «ویژه» از بخش فروش همین دوره در پایین استفاده کن.</p>
 
         <Button type="submit" loading={saving} disabled={uploading}>
           {form.id ? "Save changes" : "Create course"}

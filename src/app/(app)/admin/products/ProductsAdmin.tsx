@@ -77,7 +77,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
   const [uploading, setUploading] = useState<"cover" | "digital" | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : r.error === "price" ? "قیمت یا تخفیف معتبر نیست." : "Couldn't save. Please try again.");
+  const errorText = (r: AdminResult) => (r.ok ? "" : r.error === "slug" ? "That slug is missing or already in use." : r.error === "title" ? "Please enter a title." : r.error === "forbidden" ? "This page is only available to KoreaFarsi admins." : r.error === "video" ? VIDEO_MIGRATION_TEXT : r.error === "price" ? "قیمت یا تخفیف معتبر نیست." : r.error === "course_link" ? "برای انتشار یا نمایش به‌زودی، ابتدا این محصول را به یک دوره متصل کن." : "Couldn't save. Please try again.");
 
   function set<K extends keyof ProductInput>(key: K, value: ProductInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -141,7 +141,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Labeled label="Category">
-            <select value={form.category} onChange={(e) => set("category", e.target.value as Category)} className={selectClass}>
+            <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as Category, ...(e.target.value === "course" && !f.id ? { is_available: false, is_preview: false, is_coming_soon: false } : {}) }))} className={selectClass}>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -261,24 +261,32 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
         </div>
 
 
-        <div className="flex flex-wrap gap-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.is_available} onChange={(e) => set("is_available", e.target.checked)} className="size-4" />
-            Available
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.is_preview} onChange={(e) => set("is_preview", e.target.checked)} className="size-4" />
-            Preview (admins only)
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.is_coming_soon} onChange={(e) => set("is_coming_soon", e.target.checked)} className="size-4" />
-            Coming soon
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.is_featured} onChange={(e) => set("is_featured", e.target.checked)} className="size-4" />
-            Featured
-          </label>
-        </div>
+        {form.category === "course" ? (
+          <Labeled label="وضعیت دوره در سایت و اپ">
+            <select
+              value={form.is_available ? "available" : form.is_coming_soon ? "coming_soon" : form.is_preview ? "preview" : "hidden"}
+              onChange={(e) => setForm((f) => ({ ...f,
+                is_available: e.target.value === "available",
+                is_preview: e.target.value === "preview",
+                is_coming_soon: e.target.value === "coming_soon",
+              }))}
+              className={selectClass}
+            >
+              <option value="hidden">ناموجود · پنهان</option>
+              <option value="preview">پیش‌نمایش · فقط مدیر</option>
+              <option value="coming_soon">به‌زودی · بدون خرید</option>
+              <option value="available">منتشر و قابل خرید</option>
+            </select>
+          </Labeled>
+        ) : <div className="flex flex-wrap gap-4">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_available} onChange={(e) => setForm((f) => ({ ...f, is_available: e.target.checked, is_preview: e.target.checked ? false : f.is_preview, is_coming_soon: e.target.checked ? false : f.is_coming_soon }))} className="size-4" />Available</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_preview} onChange={(e) => setForm((f) => ({ ...f, is_preview: e.target.checked, is_available: e.target.checked ? false : f.is_available, is_coming_soon: e.target.checked ? false : f.is_coming_soon }))} className="size-4" />Preview (admins only)</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_coming_soon} onChange={(e) => setForm((f) => ({ ...f, is_coming_soon: e.target.checked, is_available: e.target.checked ? false : f.is_available, is_preview: e.target.checked ? false : f.is_preview }))} className="size-4" />Coming soon</label>
+        </div>}
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.is_featured} onChange={(e) => set("is_featured", e.target.checked)} className="size-4" />
+          Featured · نمایش بالاتر در فهرست عمومی
+        </label>
 
         <Button type="submit" loading={saving} disabled={uploading !== null}>
           {form.id ? "Save changes" : "Create product"}

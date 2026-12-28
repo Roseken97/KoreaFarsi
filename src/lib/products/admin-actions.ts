@@ -6,7 +6,7 @@ import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { writeWithOptionalColumn } from "@/lib/supabase/missing-column";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
 
-export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "price" | "generic" };
+export type AdminResult = { ok: true } | { ok: false; error: "forbidden" | "slug" | "title" | "video" | "price" | "course_link" | "generic" };
 export type UploadTicketResult =
   | { ok: true; path: string; token: string; bucket: "covers" | "library" }
   | { ok: false; error: "forbidden" | "generic" };
@@ -86,6 +86,16 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
   if (!title) return { ok: false, error: "title" };
   if (!Number.isSafeInteger(input.price) || input.price < 0 || (input.compare_at_prices.base != null && (!Number.isSafeInteger(input.compare_at_prices.base) || input.compare_at_prices.base <= input.price))) return { ok: false, error: "price" };
 
+  let linkedCourseId: string | null = null;
+  if (input.id) {
+    const { data: linked } = await store.from("courses").select("id").eq("product_id", input.id).maybeSingle();
+    linkedCourseId = linked?.id ?? null;
+  }
+  if (linkedCourseId && input.category !== "course") return { ok: false, error: "course_link" };
+  if (input.category === "course" && (input.is_available || input.is_coming_soon) && !linkedCourseId) return { ok: false, error: "course_link" };
+  const courseStatus = input.is_available ? "available" : input.is_coming_soon ? "coming_soon" : input.is_preview ? "preview" : "hidden";
+  if (input.category === "course" && courseStatus === "available" && input.price < 1) return { ok: false, error: "price" };
+
   const row = {
     slug,
     title,
@@ -104,9 +114,9 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
     cover_image_url: input.cover_image_url,
     cover_video_url: input.cover_video_url,
     digital_file_path: input.digital_file_path,
-    is_available: input.is_available,
-    is_preview: input.is_preview,
-    is_coming_soon: input.is_coming_soon,
+    is_available: input.category === "course" ? courseStatus === "available" : input.is_available && !input.is_coming_soon,
+    is_preview: input.category === "course" ? courseStatus === "preview" : input.is_preview && !input.is_available,
+    is_coming_soon: input.category === "course" ? courseStatus === "coming_soon" : input.is_coming_soon,
     is_featured: input.is_featured,
     sort_order: input.sort_order,
   };
@@ -117,7 +127,24 @@ export async function saveProduct(input: ProductInput): Promise<AdminResult> {
     console.error("[admin/products] save:", error.message);
     return { ok: false, error: error.code === "23505" ? "slug" : "generic" };
   }
+  if (linkedCourseId) {
+    const { error: courseSyncError } = await store.from("courses").update({
+      title, title_en: row.title_en, description: row.description, description_en: row.description_en,
+      level: row.level, cover_image_url: row.cover_image_url,
+    }).eq("id", linkedCourseId);
+    if (courseSyncError) { console.error("[admin/products] course details:", courseSyncError.message); return { ok: false, error: "generic" }; }
+    const { error: statusError } = await store.rpc("set_course_catalog_status", {
+      p_course_id: linkedCourseId, p_status: courseStatus, p_featured: input.is_featured,
+    });
+    if (statusError) { console.error("[admin/products] course status:", statusError.message); return { ok: false, error: "generic" }; }
+  }
   revalidatePath("/admin/products");
+  revalidatePath("/admin/courses");
+  revalidatePath("/shop/bookstore");
+  revalidatePath("/shop/courses");
+  revalidatePath(`/shop/${slug}`);
+  revalidatePath(`/shop/checkout/${slug}`);
+  revalidatePath("/courses", "layout");
   revalidatePath("/bookstore");
   return { ok: true };
 }

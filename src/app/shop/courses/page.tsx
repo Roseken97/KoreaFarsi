@@ -8,6 +8,7 @@ import { getProducts } from "@/lib/bookstore/catalog";
 import { levelBucket, type LevelBucket } from "@/lib/courses/types";
 import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX, pageMetadata } from "@/lib/seo";
+import { isCreator } from "@/lib/preview";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ m, locale }, products] = await Promise.all([getMessages(), getProducts()]);
@@ -19,7 +20,10 @@ const LEVELS: LevelBucket[] = ["beginner", "intermediate", "advanced"];
 
 /** Website page for the courses, filtered by level through ?level= (the level question links here too). */
 export default async function CoursesPage(props: PageProps<"/shop/courses">) {
-  const [{ m, locale }, products, params] = await Promise.all([getMessages(), getProducts(), props.searchParams]);
+  const canPreview = await isCreator();
+  const params = await props.searchParams;
+  const publicView = canPreview && params.view === "public";
+  const [{ m, locale }, products] = await Promise.all([getMessages(), getProducts(canPreview && !publicView)]);
   const t = m.site.courses;
   const courses = products.filter((p) => p.category === "course");
   const level = LEVELS.find((l) => l === params.level) ?? null;
@@ -29,6 +33,7 @@ export default async function CoursesPage(props: PageProps<"/shop/courses">) {
     <SitePage>
       {!level && <SiteLevelPrompt mode="courses" />}
       <SiteIntro kicker={t.kicker} title={t.title} subtitle={t.subtitle} ko="강좌" accent="#B79CFF">
+        {canPreview && <Link href={publicView ? "/shop/courses" : "/shop/courses?view=public"} className="mb-4 inline-block rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white">{publicView ? "بازگشت به نمای مدیر" : "نمایش مثل خریدار"}</Link>}
         {courses.length > 0 && (
           <nav aria-label={t.kicker} className="mt-4 flex flex-wrap gap-2">
             {([null, ...LEVELS] as const).map((l) => {
@@ -36,7 +41,7 @@ export default async function CoursesPage(props: PageProps<"/shop/courses">) {
               return (
                 <Link
                   key={l ?? "all"}
-                  href={l ? `/shop/courses?level=${l}` : "/shop/courses"}
+                  href={l ? `/shop/courses?level=${l}${publicView ? "&view=public" : ""}` : publicView ? "/shop/courses?view=public" : "/shop/courses"}
                   scroll={false}
                   aria-current={selected ? "page" : undefined}
                   className={`rounded-full px-5 py-2 text-sm font-bold transition ${

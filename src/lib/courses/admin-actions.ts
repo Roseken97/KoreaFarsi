@@ -32,11 +32,11 @@ export async function listCoursesAdmin(): Promise<Course[]> {
 }
 
 /** For the "link to a purchasable product" dropdown — only 'course' category products make sense here. */
-export type CourseSaleProduct = { id: string; slug: string; title: string; price: number; compare_at_prices: { base?: number } | null; is_available: boolean; is_coming_soon: boolean };
+export type CourseSaleProduct = { id: string; slug: string; title: string; price: number; compare_at_prices: { base?: number } | null; is_available: boolean; is_preview: boolean; is_coming_soon: boolean; is_featured: boolean };
 export async function listCourseProductsAdmin(): Promise<CourseSaleProduct[]> {
   const store = await guard();
   if (!store) return [];
-  const { data } = await store.from("products").select("id, slug, title, price, compare_at_prices, is_available, is_coming_soon").eq("category", "course").order("title", { ascending: true });
+  const { data } = await store.from("products").select("id, slug, title, price, compare_at_prices, is_available, is_preview, is_coming_soon, is_featured").eq("category", "course").order("title", { ascending: true });
   return (data ?? []) as CourseSaleProduct[];
 }
 
@@ -99,6 +99,14 @@ export async function saveCourse(input: CourseInput): Promise<AdminResult> {
   if (!slug) return { ok: false, error: "slug" };
   if (!title) return { ok: false, error: "title" };
 
+  const { data: previous } = input.id
+    ? await store.from("courses").select("is_available,is_preview,product_id").eq("id", input.id).maybeSingle()
+    : { data: null };
+  if (input.product_id) {
+    const { data: linked } = await store.from("products").select("category,price,is_coming_soon").eq("id", input.product_id).maybeSingle();
+    if (!linked || linked.category !== "course") return { ok: false, error: "generic" };
+    if (input.is_available && (!previous || !previous.is_available || previous.product_id !== input.product_id) && !linked.is_coming_soon && Number(linked.price) < 1) return { ok: false, error: "price" };
+  }
   const row = {
     slug,
     product_id: input.product_id,
@@ -110,7 +118,7 @@ export async function saveCourse(input: CourseInput): Promise<AdminResult> {
     cover_image_url: input.cover_image_url,
     cover_video_url: input.cover_video_url,
     is_available: input.is_available,
-    is_preview: input.is_preview,
+    is_preview: input.is_available ? false : input.is_preview,
     sort_order: input.sort_order,
     skills: input.skills,
     category: input.category === "specialized" ? "specialized" : "four-skills",
@@ -135,22 +143,57 @@ export async function saveCourse(input: CourseInput): Promise<AdminResult> {
   if (categoryMissing) return { ok: false, error: "category" };
   if (needsMigration) return { ok: false, error: "video" };
   if (error) return { ok: false, error: error.code === "23505" ? "slug" : "generic" };
+  if (input.product_id) {
+    const { error: productSyncError } = await store.from("products").update({
+      title, title_en: row.title_en, description: row.description, description_en: row.description_en,
+      level: row.level, cover_image_url: row.cover_image_url,
+    }).eq("id", input.product_id).eq("category", "course");
+    if (productSyncError) { console.error("[admin/courses] product details:", productSyncError.message); return { ok: false, error: "generic" }; }
+  }
+  const stateChanged = !previous || previous.is_available !== input.is_available ||
+    previous.is_preview !== (input.is_available ? false : input.is_preview) ||
+    previous.product_id !== input.product_id;
+  if (stateChanged && input.product_id) {
+    const { data: linkedProduct } = await store.from("products").select("is_coming_soon,is_featured,category").eq("id", input.product_id).maybeSingle();
+    if (!linkedProduct || linkedProduct.category !== "course") return { ok: false, error: "generic" };
+    const { data: savedCourse } = await store.from("courses").select("id").eq("slug", slug).maybeSingle();
+    if (!savedCourse) return { ok: false, error: "generic" };
+    const status = input.is_available ? (linkedProduct.is_coming_soon ? "coming_soon" : "available") : input.is_preview ? "preview" : "hidden";
+    const { error: statusError } = await store.rpc("set_course_catalog_status", {
+      p_course_id: savedCourse.id, p_status: status, p_featured: linkedProduct.is_featured,
+    });
+    if (statusError) { console.error("[admin/courses] status:", statusError.message); return { ok: false, error: "generic" }; }
+  }
+  if (previous?.product_id && previous.product_id !== input.product_id) {
+    await store.from("products").update({ is_available: false, is_preview: false, is_coming_soon: false, is_featured: false }).eq("id", previous.product_id);
+  }
   revalidatePath("/admin/courses");
-  revalidatePath("/courses");
+  revalidatePath("/admin/products");
+  revalidatePath("/courses", "layout");
+  revalidatePath("/shop/bookstore");
+  revalidatePath("/shop/courses");
+  revalidatePath(`/courses/${slug}`);
+  revalidatePath("/bookstore");
   return { ok: true };
 }
 
 
-/** Publish a course and its catalog product together. A hidden course stays gated for existing owners. */
-export async function saveCourseSale(courseId: string, input: { price: number; originalPrice: number | null; forSale: boolean }): Promise<AdminResult> {
+/** Keep the course and its product in one public state. */
+export async function saveCourseSale(courseId: string, input: { price: number; originalPrice: number | null; status: "available" | "preview" | "coming_soon" | "hidden"; featured: boolean }): Promise<AdminResult> {
   const store = await guard();
   if (!store) return { ok: false, error: "forbidden" };
-  if (!Number.isSafeInteger(input.price) || input.price < 0 || (input.forSale && input.price < 1) ||
+  if (!Number.isSafeInteger(input.price) || input.price < 0 || (input.status === "available" && input.price < 1) ||
       (input.originalPrice !== null && (!Number.isSafeInteger(input.originalPrice) || input.originalPrice <= input.price))) return { ok: false, error: "price" };
-  const { data: course, error: courseError } = await store.from("courses").select("id,slug,title,title_en,description,description_en,level,cover_image_url,product_id,is_available").eq("id", courseId).maybeSingle();
+  const { data: course, error: courseError } = await store.from("courses").select("id,slug,title,title_en,description,description_en,level,cover_image_url,product_id").eq("id", courseId).maybeSingle();
   if (courseError || !course) return { ok: false, error: "generic" };
   let productId = course.product_id as string | null;
-  if (!productId && !input.forSale) return { ok: true };
+  if (!productId && input.status === "hidden") {
+    const { error } = await store.from("courses").update({ is_available: false, is_preview: false }).eq("id", courseId);
+    if (error) return { ok: false, error: "generic" };
+    revalidatePath("/courses", "layout");
+    revalidatePath("/admin/courses");
+    return { ok: true };
+  }
   if (!productId) {
     const { data: product, error } = await store.from("products").insert({
       slug: `${course.slug}-course`, title: course.title, title_en: course.title_en,
@@ -158,29 +201,32 @@ export async function saveCourseSale(courseId: string, input: { price: number; o
       category: "course", level: course.level, cover_image_url: course.cover_image_url,
       price: input.price, currency: "IRT", format: [], prices: {},
       compare_at_prices: input.originalPrice ? { base: input.originalPrice } : {},
-      is_available: false, is_coming_soon: false,
+      is_available: false, is_preview: false, is_coming_soon: false, is_featured: input.featured,
     }).select("id").single();
     if (error || !product) return { ok: false, error: error?.code === "23505" ? "slug" : "generic" };
     productId = product.id;
     const { error: linkError } = await store.from("courses").update({ product_id: productId }).eq("id", courseId);
     if (linkError) return { ok: false, error: "generic" };
   }
-  const { data: current } = await store.from("products").select("category").eq("id", productId).maybeSingle();
+  const { data: current } = await store.from("products").select("category,slug").eq("id", productId).maybeSingle();
   if (current?.category !== "course") return { ok: false, error: "generic" };
-  if (input.forSale && !course.is_available) {
-    const { error } = await store.from("courses").update({ is_available: true }).eq("id", courseId);
-    if (error) return { ok: false, error: "generic" };
-  }
-  const { error } = await store.from("products").update({
+  const { error: productError } = await store.from("products").update({
     title: course.title, title_en: course.title_en, description: course.description, description_en: course.description_en,
     level: course.level, cover_image_url: course.cover_image_url,
     price: input.price, compare_at_prices: input.originalPrice ? { base: input.originalPrice } : {},
-    is_available: input.forSale, is_coming_soon: false,
   }).eq("id", productId);
-  if (error) { console.error("[admin/courses] sale:", error.message); return { ok: false, error: "generic" }; }
+  if (productError) { console.error("[admin/courses] sale product:", productError.message); return { ok: false, error: "generic" }; }
+  const { error } = await store.rpc("set_course_catalog_status", {
+    p_course_id: courseId, p_status: input.status, p_featured: input.featured,
+  });
+  if (error) { console.error("[admin/courses] sale status:", error.message); return { ok: false, error: "generic" }; }
   revalidatePath("/admin/courses");
   revalidatePath("/admin/products");
-  revalidatePath("/shop");
+  revalidatePath("/shop", "layout");
+  revalidatePath("/shop/courses");
+  revalidatePath(`/shop/${current.slug}`);
+  revalidatePath(`/shop/checkout/${current.slug}`);
+  revalidatePath(`/courses/${course.slug}`);
   revalidatePath("/bookstore");
   revalidatePath("/courses", "layout");
   return { ok: true };

@@ -32,7 +32,18 @@ export const getProducts = cache(async function getProducts(includeHidden: boole
     console.error("[bookstore] failed to load products:", error.message);
     return [];
   }
-  const visible = ((data ?? []) as Product[]).filter((p) => p.is_available || p.is_coming_soon || (includeHidden && p.is_preview));
+  const rows = (data ?? []) as Product[];
+  const courseProductIds = rows.filter((p) => p.category === "course").map((p) => p.id);
+  const { data: linkedCourses, error: courseError } = courseProductIds.length
+    ? await supabase.from("courses").select("product_id,is_available").in("product_id", courseProductIds)
+    : { data: [], error: null };
+  if (courseError) console.error("[bookstore] course links:", courseError.message);
+  const publicCourses = new Set((linkedCourses ?? []).filter((c) => c.is_available).map((c) => c.product_id));
+  const visible = rows.filter((p) => {
+    if (p.category === "course" && (courseError || !publicCourses.has(p.id))) return includeHidden && p.is_preview;
+    return p.is_available || p.is_coming_soon || (includeHidden && p.is_preview);
+  }).map((p) => p.category === "course" && !publicCourses.has(p.id) ? { ...p, is_available: false } : p);
+  visible.sort((a, b) => Number(b.is_featured && (b.is_available || b.is_coming_soon)) - Number(a.is_featured && (a.is_available || a.is_coming_soon)));
   return withAutomaticDiscounts(visible);
 });
 

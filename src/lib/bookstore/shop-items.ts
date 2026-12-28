@@ -24,6 +24,7 @@ export type ShopItem = {
   price: number | null;
   compareAt: number | null;
   isNew: boolean;
+  isFeatured: boolean;
   /** "buy" opens the product page; "start" opens the owned course; "soon" is a disabled card. */
   action: "buy" | "view" | "start" | "soon" | "preview";
   href: string | null;
@@ -78,6 +79,7 @@ export function courseItem(course: Course, product: Product | undefined, owned: 
     features: alphabet ? [en?"Hangul from scratch":"یادگیری هانگول از پایه"] : [...new Set((course.skills ?? []).map(skill => en ? skill.title_en || skill.title : skill.title).map(label => label.trim()).filter(label => label.length > 0 && label.length <= 25))].slice(0, 2),
     image: course.cover_image_url,
     video: course.cover_video_url,
+    isFeatured: Boolean(product?.is_featured),
     detailHref: target === "app" ? `/courses/${course.slug}` : product ? `/shop/${product.slug}` : null,
   };
   // Coming Soon is public: show the card/details, but keep purchase disabled.
@@ -111,6 +113,7 @@ export function bookItem(product: Product, locale: Locale, target: ShopTarget = 
     price: purchasable || hidden ? price : null,
     compareAt: purchasable || hidden ? compareAt : null,
     isNew: isNewProduct(product),
+    isFeatured: product.is_featured,
     action: hidden ? "preview" : purchasable ? "view" : "soon",
     href: hidden || purchasable ? `${target === "site" ? "/shop" : "/bookstore"}/${product.slug}` : null,
     hidden,

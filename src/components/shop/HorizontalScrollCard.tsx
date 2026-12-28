@@ -27,12 +27,12 @@ export function approvedCardStyle(tone:ApprovedCardTone):CSSProperties {
 }
 type Props = {
   title:string;level?:string|null;badge?:string|null;features?:string[];image?:string|null;video?:string|null;price?:number|null;compareAt?:number|null;
-  category?: "four-skills"|"specialized";tone?:ApprovedCardTone;isNew?:boolean;hidden?:boolean;recommended?:boolean;
+  category?: "four-skills"|"specialized";tone?:ApprovedCardTone;isNew?:boolean;featured?:boolean;hidden?:boolean;recommended?:boolean;
   actionLabel:string; actionHref:string|null; detailHref?:string|null;locale:Locale;
   cart?:{slug:string;format:Format}; cartChoices?:{slug:string;options:{format:Format;price:number}[]}; medal?:ReactNode; extraActions?:ReactNode;
   koreanLabel?:string; rating?:number|null; ratingCount?:number;
 };
-export function HorizontalScrollCard({title,level,badge,features=[],image,video,price,compareAt,category,tone=category??"books",isNew,hidden,recommended=false,
+export function HorizontalScrollCard({title,level,badge,features=[],image,video,price,compareAt,category,tone=category??"books",isNew,featured=false,hidden,recommended=false,
   actionLabel,actionHref,detailHref,locale,cart,cartChoices,medal,extraActions,koreanLabel,rating,ratingCount}:Props) {
   const {m}=useI18n();const t=m.bookstore.shop; const [chooseFormat,setChooseFormat]=useState(false);
   const formatDialog=useRef<HTMLDialogElement>(null);
@@ -56,6 +56,7 @@ export function HorizontalScrollCard({title,level,badge,features=[],image,video,
         {recommended&&!legacyProduct&&<span className="kf-plan-recommended-badge"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1.2 9.9 6.1 14.8 8l-4.9 1.9L8 14.8 6.1 9.9 1.2 8l4.9-1.9Z"/></svg>{fa?"پیشنهادی":"Recommended"}</span>}
         {legacyProduct?<div className="kf-product-badges">
           {discount>0&&<span className="approved-discount">{fmt(t.off,{n:formatNumber(discount,locale)})}</span>}
+          {featured&&!hidden&&<span className="kf-card-status">{fa?"ویژه":"Featured"}</span>}
           {isNew&&<span className="kf-card-status">{t.new}</span>}
           {hidden&&<span className="kf-card-status kf-card-status-hidden">{t.hidden}</span>}
         </div>:discount>0&&<span className="approved-discount">{fmt(t.off,{n:formatNumber(discount,locale)})}</span>}

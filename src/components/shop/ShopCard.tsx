@@ -20,6 +20,8 @@ export function ShopCard({ product, m, locale }: { product: Product; m: Messages
       <div className="relative">
         <ProductCover product={product} sizes="(min-width: 1024px) 260px, (min-width: 640px) 33vw, 50vw" />
         <div className="absolute start-2 top-2 flex flex-wrap gap-1">
+          {product.is_preview && !product.is_available && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#1C1336]">{locale === "fa" ? "پیش‌نمایش مدیر" : "Admin preview"}</span>}
+          {product.is_featured && <span className="rounded-full bg-[#FFE6A5] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1336]">{locale === "fa" ? "ویژه" : "Featured"}</span>}
           {product.is_coming_soon && <span className="rounded-full bg-[#B79CFF] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1336]">{t.comingSoon}</span>}
           {off > 0 && <span className="rounded-full bg-[#FF8FC7] px-2 py-0.5 text-[11px] font-extrabold text-[#1C1336]">{fmt(t.off, { n: formatNumber(off, locale) })}</span>}
         </div>
