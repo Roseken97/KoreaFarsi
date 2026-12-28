@@ -73,7 +73,7 @@ export async function getMyReceipt(id: string): Promise<Receipt | null> {
   if (error) { console.error("[receipts] detail:", error.message); return null; }
   if (data) return (await mapReceipts([data as PaymentRow]))[0] ?? null;
   const { data: test, error: testError } = await store.from("admin_test_receipts")
-    .select("id,title,category,amount_toman,created_at").eq("id", id).eq("user_id", user.id).maybeSingle();
+    .select("id,title,category,amount_toman,created_at,licence_code,licence_outcome,access_granted").eq("id", id).eq("user_id", user.id).maybeSingle();
   if (testError || !test) return null;
   return { id: test.id, title: test.title,
     category: test.category === "course" ? "course" : "product",
