@@ -11,7 +11,7 @@ import { compareAtFor, discountPercent, priceFor, titles, type Product } from "@
 import { fmt, formatNumber } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 
-export function CheckoutView({ product, defaultName, contactFallback, successHref = "/courses" }: { product: Product; defaultName: string; contactFallback: ReactNode; successHref?: string }) {
+export function CheckoutView({ product, defaultName, contactFallback, successHref = "/courses", adminTest = false }: { product: Product; defaultName: string; contactFallback: ReactNode; successHref?: string; adminTest?: boolean }) {
   const { m, locale } = useI18n();
   const t = m.bookstore;
   const [done, setDone] = useState(false);
@@ -76,7 +76,7 @@ export function CheckoutView({ product, defaultName, contactFallback, successHre
       </section>
 
       <section className="rounded-card bg-surface p-5 shadow-soft [&_form]:border-t-0 [&_form]:pt-0">
-        <ZarinpalButton productId={product.id} label="پرداخت امن و خرید" />
+        <ZarinpalButton productId={product.id} label="پرداخت امن و خرید" adminTest={adminTest} />
       </section>
     </div>
   );

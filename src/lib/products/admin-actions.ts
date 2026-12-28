@@ -139,3 +139,16 @@ export async function deleteProduct(id: string): Promise<AdminResult> {
   revalidatePath("/bookstore");
   return { ok: true };
 }
+
+/** Private payment test switch. Never changes public availability. */
+export async function setAdminTestPurchaseEnabled(id: string, enabled: boolean): Promise<AdminResult> {
+  const principal = await getAdminUser();
+  const store = supabaseAdmin();
+  if (!principal || !["superadmin", "admin"].includes(principal.adminRole) || !store) return { ok: false, error: "forbidden" };
+  const { data: product, error: readError } = await store.from("products").select("id,is_available,price").eq("id", id).maybeSingle();
+  if (readError || !product || product.is_available || Number(product.price) <= 0) return { ok: false, error: "generic" };
+  const { error } = await store.from("products").update({ admin_test_purchase_enabled: enabled }).eq("id", id).eq("is_available", false);
+  if (error) return { ok: false, error: "generic" };
+  revalidatePath("/admin/products");
+  return { ok: true };
+}

@@ -31,6 +31,7 @@ export type Product = {
   is_sample: boolean;
   /** Shown to admins only (while Available is off). */
   is_preview: boolean;
+  admin_test_purchase_enabled?: boolean;
   created_at?: string;
 };
 

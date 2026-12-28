@@ -7,7 +7,7 @@ type Quote = { baseAmountToman: number; amountToman: number; discountToman: numb
 const base = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
 const money = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
 
-export function ZarinpalButton({ productId, label = "پرداخت و خرید" }: { productId: string; label?: string }) {
+export function ZarinpalButton({ productId, label = "پرداخت و خرید", adminTest = false }: { productId: string; label?: string; adminTest?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [appliedCode, setAppliedCode] = useState("");
@@ -21,7 +21,7 @@ export function ZarinpalButton({ productId, label = "پرداخت و خرید" }
     if (!token) throw new Error("برای خرید ابتدا وارد حساب شو.");
     const response = await fetch(`${base}/payments/quote`, { method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify({ productId, couponCode: code }) });
+      body: JSON.stringify({ productId, couponCode: code, adminTest }) });
     const result = await response.json() as Quote & { error?: string };
     if (!response.ok) throw new Error(result.error === "coupon_invalid" ? "کد کوپن معتبر یا فعال نیست." : "قیمت نهایی دریافت نشد.");
     return result;
@@ -51,7 +51,7 @@ export function ZarinpalButton({ productId, label = "پرداخت و خرید" }
       if (!token) { window.location.href = `/auth/login?next=${encodeURIComponent(window.location.pathname)}`; return; }
       const response = await fetch(`${base}/payments/request`, { method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        body: JSON.stringify({ productId, gateway, couponCode: appliedCode }) });
+        body: JSON.stringify({ productId, gateway, couponCode: appliedCode, adminTest }) });
       const result = await response.json() as { paymentUrl?: string; error?: string };
       if (!response.ok || !result.paymentUrl) throw new Error(result.error === "discount_unavailable" || result.error === "coupon_invalid" ? "تخفیف منقضی یا نامعتبر شده؛ دوباره بررسی کن." : "اتصال به درگاه پرداخت ممکن نیست.");
       window.location.assign(result.paymentUrl);
