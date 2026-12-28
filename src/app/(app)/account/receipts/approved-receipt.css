@@ -155,3 +155,5 @@
 .kf-receipt[dir=ltr]{font-family:var(--font-sans),Arial,sans-serif}
 .kf-receipt .license-line:not(.foil-painted) .license-code{visibility:hidden}
 .kf-receipt .license-line:not(.foil-painted) .scratch-foil{background:linear-gradient(140deg,#d4ad6f,#fff0bb,#b48637)}
+
+.kf-receipt .license-line:not(.revealed) .license-code{visibility:hidden}

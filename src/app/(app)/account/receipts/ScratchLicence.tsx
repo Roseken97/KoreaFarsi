@@ -60,7 +60,7 @@ export function ScratchLicence({ code, en, testOnly = false }: { code: string; e
     const data=ctx.getImageData(0,0,foil.width,foil.height).data;
     let erased=0,total=0;
     for(let i=3;i<data.length;i+=4*13){total++;if(data[i]<100)erased++;}
-    if(total && erased/total>=.50){current.current=null;setRevealed(true);}
+    if(total && erased/total>=.90){current.current=null;setRevealed(true);}
   }
   function scratch(e:PointerEvent<HTMLCanvasElement>) {
     const foil=e.currentTarget,ctx=foil.getContext("2d",{willReadFrequently:true}),r=foil.getBoundingClientRect();
@@ -87,14 +87,14 @@ export function ScratchLicence({ code, en, testOnly = false }: { code: string; e
 
   return <div className="license">
     <div className="license-heading"><span>{testOnly ? (en ? "Sample course licence" : "لایسنس آزمایشی دوره") : (en ? "Course licence" : "لایسنس دوره")}</span><span>{testOnly ? (en ? "DEMO · cannot be redeemed" : "نمایشی · غیرقابل فعال‌سازی واقعی") : (en ? "Activation key" : "کلید فعال‌سازی")}</span></div>
-    <div className={`license-line ${painted || revealed ? "foil-painted" : ""}`}>
-      <strong className="license-code" aria-hidden={!revealed}>{code}</strong>
+    <div className={`license-line ${painted || revealed ? "foil-painted" : ""} ${revealed ? "revealed" : ""}`}>
+      <strong className="license-code" aria-hidden={!revealed}>{revealed ? code : "••••-••••-••••-••••"}</strong>
       <button className="copy-license" disabled={!revealed} onClick={copy} type="button" aria-label={en ? "Copy licence code" : "کپی لایسنس"}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>{copied ? (en ? "Copied" : "کپی شد") : en ? "Copy" : "کپی"}</span>
       </button>
       <canvas className={`scratch-foil ${revealed ? "revealed" : ""}`} ref={canvas} aria-hidden="true" onPointerDown={start} onPointerMove={scratch} onPointerUp={stop} onPointerCancel={stop}/>
     </div>
-    {!revealed && <div className="scratch-instructions"><span>{en ? "Scratch the hologram with your finger" : "با انگشت روی هولوگرام بکشید"}</span><button className="reveal-accessible" type="button" onClick={() => {current.current=null;setRevealed(true);}}>{en ? "Show code" : "نمایش کد"}</button></div>}
+    {!revealed && <div className="scratch-instructions"><span>{en ? "Scratch the hologram completely to reveal the code" : "برای دیدن کد، هولوگرام را کامل خراش بدهید"}</span><button className="reveal-accessible" type="button" onClick={() => {const foil=canvas.current;foil?.getContext("2d")?.clearRect(0,0,foil.width,foil.height);current.current=null;setRevealed(true);}}>{en ? "Clear all foil" : "پاک کردن کامل پوشش"}</button></div>}
     {testOnly && revealed && <form className="mt-3 space-y-2" onSubmit={(event) => {
       event.preventDefault();
       const matches = testInput.trim().toUpperCase() === code.toUpperCase();
