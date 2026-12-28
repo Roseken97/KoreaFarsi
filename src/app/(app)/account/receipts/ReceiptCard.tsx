@@ -22,16 +22,16 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
         <section className="ticket-intro">
           <div className="meta"><span>{en ? "Payment simulation" : "شبیه‌سازی پرداخت موفق"}</span><span className="active">{en ? "TEST" : "آزمایشی"}</span></div>
           <h2 className="name">{receipt.title}</h2>
-          <p className="sub">{en ? "No payment was made. Access and licence issuance were tested. This is not a financial receipt." : "هیچ مبلغی پرداخت نشده است؛ دسترسی و لایسنس طبق مسیر تکمیل خرید آزمایش شده‌اند. این رسید اعتبار مالی ندارد."}</p>
         </section>
         <div className="ticket-divider" />
         <section className="ticket-bottom">
           <div className="amount"><span className="label">{en ? "Displayed product price" : "قیمت نمایشی محصول"}</span><strong>{n.format(receipt.amountToman)} <small>{en ? "Toman" : "تومان"}</small></strong></div>
           <div className="data"><div className="row"><span className="label">{en ? "Simulation date" : "تاریخ شبیه‌سازی"}</span><strong>{paid}</strong></div>
             <div className="row"><span className="label">{en ? "Gateway reference" : "شماره پیگیری درگاه"}</span><strong>—</strong></div></div>
-          <p className="sub">{receipt.licenceOutcome === "issued" ? (en ? "A real licence was issued for this account." : "لایسنس برای این حساب صادر شد.") : receipt.licenceOutcome === "existing" ? (en ? "An active licence already existed; no new code was issued." : "لایسنس فعال قبلی وجود داشت؛ کد جدید صادر نشد.") : receipt.licenceOutcome === "blocked" ? (en ? "A revoked or burned licence exists; no new code was issued." : "لایسنس غیرفعال یا سوخته وجود دارد؛ کد جدید صادر نشد.") : null}</p>
-          <p className="sub">{receipt.accessGranted ? (en ? "Product access was granted." : "دسترسی محصول ثبت شد.") : (en ? "Product access already existed." : "دسترسی محصول از قبل وجود داشت.")}</p>
-          {receipt.licenceOutcome === "issued" && receipt.licenceCode && course && <ScratchLicence code={receipt.licenceCode} en={en}/>}
+          <p className="license-note">{receipt.licenceOutcome === "issued" ? (en ? "A real licence was issued for this account." : "لایسنس برای این حساب صادر شد.") : receipt.licenceOutcome === "existing" ? (en ? "An active licence already existed; no new code was issued." : "لایسنس فعال قبلی وجود داشت؛ کد جدید صادر نشد.") : receipt.licenceOutcome === "preview" ? (en ? "Your current licence is burned. A separate sample code is shown below to preview the purchase experience." : "لایسنس فعلی سوخته است. برای دیدن تجربهٔ خرید، کد آزمایشی جداگانه زیر نمایش داده می‌شود.") : null}</p>
+          <p className="license-note">{receipt.accessGranted ? (en ? "Product access was granted." : "دسترسی محصول ثبت شد.") : (en ? "Product access already existed." : "دسترسی محصول از قبل وجود داشت.")}</p>
+          <p className="license-note">{en ? "No payment was made. This is not a financial receipt." : "پرداختی انجام نشده است؛ این رسید اعتبار مالی ندارد."}</p>
+          {detailed && receipt.licenceCode && course && ["issued", "existing", "preview"].includes(receipt.licenceOutcome ?? "") && <ScratchLicence code={receipt.licenceCode} en={en} testOnly={receipt.licenceOutcome === "preview"}/>}
         </section>
       </article></div>
       <div className="actions">{detailed ? <button className="secondary" type="button" onClick={() => window.print()}>{en ? "Save test receipt PDF" : "ذخیره رسید آزمایشی"}</button> : <Link className="secondary" href={`/account/receipts/${receipt.id}`}>{en ? "View test receipt" : "مشاهدهٔ رسید آزمایشی"}</Link>}</div>

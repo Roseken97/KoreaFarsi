@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 type Point = { x: number; y: number };
 
 /** The approved embossed gold hologram, revealing only the already authorized receipt's issued licence. */
-export function ScratchLicence({ code, en }: { code: string; en: boolean }) {
+export function ScratchLicence({ code, en, testOnly = false }: { code: string; en: boolean; testOnly?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Point[][]>([]);
   const current = useRef<Point[] | null>(null);
@@ -14,6 +14,9 @@ export function ScratchLicence({ code, en }: { code: string; en: boolean }) {
   const [painted, setPainted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const [testInput, setTestInput] = useState("");
+  const [testActivated, setTestActivated] = useState(false);
+  const [testError, setTestError] = useState(false);
 
   useEffect(() => {
     const foil = canvas.current;
@@ -83,7 +86,7 @@ export function ScratchLicence({ code, en }: { code: string; en: boolean }) {
   }
 
   return <div className="license">
-    <div className="license-heading"><span>{en ? "Course licence" : "لایسنس دوره"}</span><span>{en ? "Activation key" : "کلید فعال‌سازی"}</span></div>
+    <div className="license-heading"><span>{testOnly ? (en ? "Sample course licence" : "لایسنس آزمایشی دوره") : (en ? "Course licence" : "لایسنس دوره")}</span><span>{testOnly ? (en ? "DEMO · cannot be redeemed" : "نمایشی · غیرقابل فعال‌سازی واقعی") : (en ? "Activation key" : "کلید فعال‌سازی")}</span></div>
     <div className={`license-line ${painted || revealed ? "foil-painted" : ""}`}>
       <strong className="license-code" aria-hidden={!revealed}>{code}</strong>
       <button className="copy-license" disabled={!revealed} onClick={copy} type="button" aria-label={en ? "Copy licence code" : "کپی لایسنس"}>
@@ -92,8 +95,19 @@ export function ScratchLicence({ code, en }: { code: string; en: boolean }) {
       <canvas className={`scratch-foil ${revealed ? "revealed" : ""}`} ref={canvas} aria-hidden="true" onPointerDown={start} onPointerMove={scratch} onPointerUp={stop} onPointerCancel={stop}/>
     </div>
     {!revealed && <div className="scratch-instructions"><span>{en ? "Scratch the hologram with your finger" : "با انگشت روی هولوگرام بکشید"}</span><button className="reveal-accessible" type="button" onClick={() => {current.current=null;setRevealed(true);}}>{en ? "Show code" : "نمایش کد"}</button></div>}
-    <p className="license-note" aria-live="polite">{copyError ? (en ? "Copy unavailable. Select the visible code manually." : "کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کنید.") : (en ? "Your personal licence code. To enter a course on this device, open " : "این کد اختصاصی شماست؛ برای ورود به دوره روی این دستگاه به ")}
-      {!copyError && <LinkLicence en={en}/>}
+    {testOnly && revealed && <form className="mt-3 space-y-2" onSubmit={(event) => {
+      event.preventDefault();
+      const matches = testInput.trim().toUpperCase() === code.toUpperCase();
+      setTestActivated(matches); setTestError(!matches);
+    }}>
+      <label htmlFor="test-licence-input" className="block text-xs font-semibold">{en ? "Try entering the sample code" : "ورود آزمایشی کد لایسنس"}</label>
+      <input id="test-licence-input" dir="ltr" value={testInput} onChange={(event) => setTestInput(event.target.value)} placeholder="TEST-KF-XXXX-XXXX-XXXX" className="w-full rounded-lg border border-white bg-white/80 px-3 py-2 font-mono text-xs" />
+      <button type="submit" className="rounded-lg bg-[#754963] px-4 py-2 text-xs font-bold text-white">{en ? "Try activation" : "امتحان فعال‌سازی"}</button>
+      {testActivated && <p role="status" className="text-xs font-bold">{en ? "Sample activation succeeded. The real code will be enabled on this device after purchase." : "فعال‌سازی نمایشی موفق بود. کد واقعی پس از خرید روی دستگاه فعال می‌شود."}</p>}
+      {testError && <p role="alert" className="text-xs text-red-700">{en ? "Enter the same sample code shown above." : "همان کد آزمایشی نمایش‌داده‌شده را وارد کن."}</p>}
+    </form>}
+    <p className="license-note" aria-live="polite">{copyError ? (en ? "Copy unavailable. Select the visible code manually." : "کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کنید.") : testOnly ? (en ? "This code is for preview only and cannot activate a real device." : "این کد فقط برای نمایش فرایند است و دستگاه واقعی را فعال نمی‌کند.") : (en ? "Your personal licence code. To enter a course on this device, open " : "این کد اختصاصی شماست؛ برای ورود به دوره روی این دستگاه به ")}
+      {!copyError && !testOnly && <LinkLicence en={en}/>}
     </p>
   </div>;
 }
