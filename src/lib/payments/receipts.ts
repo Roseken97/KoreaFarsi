@@ -16,8 +16,8 @@ export type Receipt = {
   accessGranted?: boolean;
 };
 
-const columns = "id,product_id,amount_toman,gateway,ref_id,paid_at,created_at,metadata";
-type PaymentRow = { id: string; product_id: string | null; amount_toman: number | string; gateway: string; ref_id: string | null; paid_at: string | null; created_at: string; metadata: { kind?: string; plan_name?: string; category?: string } | null };
+const columns = "id,user_id,product_id,amount_toman,gateway,ref_id,paid_at,created_at,metadata";
+type PaymentRow = { id: string; user_id: string; product_id: string | null; amount_toman: number | string; gateway: string; ref_id: string | null; paid_at: string | null; created_at: string; metadata: { kind?: string; plan_name?: string; category?: string } | null };
 
 async function mapReceipts(rows: PaymentRow[]): Promise<Receipt[]> {
   const store = supabaseAdmin();
@@ -28,6 +28,12 @@ async function mapReceipts(rows: PaymentRow[]): Promise<Receipt[]> {
     : { data: [], error: null };
   if (error) console.error("[receipts] products:", error.message);
   const names = new Map((products ?? []).map((p) => [p.id as string, { title: p.title as string, category: p.category as string }]));
+  const userIds = [...new Set(rows.map((row) => row.user_id))];
+  const { data: licences, error: licenceError } = userIds.length
+    ? await store.from("licences").select("user_id,code").in("user_id", userIds).eq("status", "active")
+    : { data: [], error: null };
+  if (licenceError) console.error("[receipts] licences:", licenceError.message);
+  const activeCodes = new Map((licences ?? []).map((licence) => [licence.user_id as string, licence.code as string]));
   return rows.map((row) => {
     const product = row.product_id ? names.get(row.product_id) : null;
     const assistant = row.metadata?.kind === "mini_plus";
@@ -39,7 +45,7 @@ async function mapReceipts(rows: PaymentRow[]): Promise<Receipt[]> {
       gateway: row.gateway,
       reference: row.ref_id,
       paidAt: row.paid_at || row.created_at,
-      licenceCode: null,
+      licenceCode: assistant ? null : activeCodes.get(row.user_id) ?? null,
     };
   });
 }
