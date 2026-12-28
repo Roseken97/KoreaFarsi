@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { CoverUpload, FileUpload } from "@/components/admin/MediaUpload";
 import { VIDEO_MIGRATION_TEXT } from "@/components/admin/VideoUpload";
 import { TrashIcon } from "@/components/icons";
@@ -71,6 +72,7 @@ function toInput(p: Product): ProductInput {
 
 /** Internal admin tool — kept English-only, unlike the learner-facing UI. */
 export function ProductsAdmin({ products, catalogSlugs }: { products: Product[]; catalogSlugs: { slug: string; title: string }[] }) {
+  const router = useRouter();
   const [form, setForm] = useState<ProductInput>(EMPTY);
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -95,6 +97,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
     if (!result.ok) return setStatus({ tone: "error", text: errorText(result) });
     setStatus({ tone: "success", text: form.id ? "Product updated." : "Product created." });
     setForm(EMPTY);
+    router.refresh();
   }
 
   function edit(p: Product) {
@@ -107,6 +110,7 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
     startTransition(async () => {
       const result = await action();
       if (!result.ok) setStatus({ tone: "error", text: errorText(result) });
+      else router.refresh();
     });
   }
 
