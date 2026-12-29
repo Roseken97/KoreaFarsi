@@ -439,7 +439,17 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5 text-[13px] text-[#A99FC4]">
             <span>{t.footer.rights}</span>
-            <EnamadSeal />
+            <div className="flex flex-wrap items-center gap-3" aria-label="درگاه‌های پرداخت و نماد اعتماد">
+              <a href="https://zibal.ir/" target="_blank" rel="noopener noreferrer" aria-label="درگاه پرداخت زیبال" className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-white px-3 py-2 text-[#25215A]">
+                <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-[#6654D9] text-lg font-black text-white">ز</span>
+                <span className="text-sm font-extrabold">زیبال</span>
+              </a>
+              <a href="https://www.zarinpal.com/" target="_blank" rel="noopener noreferrer" aria-label="درگاه پرداخت زرین‌پال" className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-white px-3 py-2 text-[#242633]">
+                <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-[#F4B820] text-lg font-black text-[#242633]">ز</span>
+                <span className="text-sm font-extrabold">زرین‌پال</span>
+              </a>
+              <EnamadSeal />
+            </div>
           </div>
         </div>
       </footer>
