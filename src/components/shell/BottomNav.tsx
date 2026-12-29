@@ -22,15 +22,20 @@ export function BottomNav() {
       <nav id="kf-approved-nav" aria-label={m.nav.label} className="kf-approved-nav kf-compact-nav">
         {NAV_ITEMS.map(({ href, labelKey }) => {
           const active = isActive(pathname, href);
-          return (
-            <Link key={href} href={href} prefetch={href === "/planner" ? false : undefined}
-              aria-current={active ? "page" : undefined}
-              className={`kf-approved-nav-item ${labelKey}`}
-              style={{ color: active ? NAV_PALETTE[labelKey].deep : "#737589" }}>
-              <span className="kf-approved-nav-svg" aria-hidden="true"><NavIcon3D name={labelKey} active={active} size={24} compact /></span>
-              <span className="kf-nav-label">{m.nav[labelKey]}</span>
-            </Link>
-          );
+          const content = <>
+            <span className="kf-approved-nav-svg" aria-hidden="true"><NavIcon3D name={labelKey} active={active} size={24} compact /></span>
+            <span className="kf-nav-label">{m.nav[labelKey]}</span>
+          </>;
+          const props = {
+            "aria-current": active ? "page" as const : undefined,
+            className: `kf-approved-nav-item ${labelKey}`,
+            style: { color: active ? NAV_PALETTE[labelKey].deep : "#737589" },
+          };
+          // Planner depends on live account data. A document navigation avoids
+          // reusing a stale App Router segment after a plan or session changes.
+          return href === "/planner"
+            ? <a key={href} href={href} {...props}>{content}</a>
+            : <Link key={href} href={href} {...props}>{content}</Link>;
         })}
       </nav>
     </div>

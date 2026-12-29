@@ -1,11 +1,10 @@
 "use client";
 
 import { motion, type PanInfo } from "motion/react";
-import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { PLANNER_TABS, type PlannerTab } from "@/lib/planner/tabs";
 
-/** Top pill nav + swipeable panel — 5 "pages" (sketch request), each a real server-rendered route via ?tab=. */
+/** Tab links and swipeable panels always request fresh server-rendered planner data. */
 export function PlannerCarousel({
   active,
   labels,
@@ -15,15 +14,12 @@ export function PlannerCarousel({
   labels: Record<PlannerTab, string>;
   children: ReactNode;
 }) {
-  const router = useRouter();
   const index = PLANNER_TABS.indexOf(active);
 
   function go(i: number) {
     if (i < 0 || i >= PLANNER_TABS.length || i === index) return;
     const href = `/planner?tab=${PLANNER_TABS[i]}`;
-    // A single navigation fetches the new server-rendered tab. Refreshing here
-    // issues a duplicate request and can race with the navigation.
-    router.push(href);
+    window.location.assign(href);
   }
 
   function onDragEnd(_: unknown, info: PanInfo) {
@@ -34,7 +30,7 @@ export function PlannerCarousel({
   return (
     <div className="kf-planner-carousel">
       <div className="chips planner-tabs" role="tablist">
-        {PLANNER_TABS.map((tab, i) => <button key={tab} type="button" className="chip" role="tab" onClick={() => go(i)} aria-selected={tab === active}>{labels[tab]}</button>)}
+        {PLANNER_TABS.map((tab) => <a key={tab} href={`/planner?tab=${tab}`} className="chip" role="tab" aria-selected={tab === active}>{labels[tab]}</a>)}
       </div>
 
       <motion.div

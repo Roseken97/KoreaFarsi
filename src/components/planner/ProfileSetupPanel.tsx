@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { Notice } from "@/components/ui/Notice";
 import { savePlan } from "@/lib/planner/actions";
@@ -27,7 +26,6 @@ export function ProfileSetupPanel({
 }) {
   const { m, locale } = useI18n();
   const t = m.planner.setup;
-  const router = useRouter();
 
   const level: PlanLevel = "all";
   const [courseIds, setCourseIds] = useState<string[]>([]);
@@ -61,8 +59,7 @@ export function ProfileSetupPanel({
     const result = await savePlan({ level, courseIds, hoursPerWeek: weeklyHours, daysOfWeek: days, categories, goal: `${goal}|${studyTime}` });
     setLoading(false);
     if (!result.ok) return setError(t.errors.generic);
-    router.push("/planner?tab=daily");
-    router.refresh();
+    window.location.assign("/planner?tab=daily");
   }
 
   const en = locale === "en";
