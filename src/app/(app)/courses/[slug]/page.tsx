@@ -1,4 +1,4 @@
-import { courseMinutes } from "@/lib/courses/duration";
+import { courseMinutes, formatCourseDuration } from "@/lib/courses/duration";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShieldIcon } from "@/components/icons";
@@ -10,7 +10,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { lessonCount, levelBucket } from "@/lib/courses/types";
 import { getCourseOutline, getCourseResources, getCourseReviews } from "@/lib/courses/queries";
-import { fmt, formatNumber } from "@/lib/i18n/config";
+import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { pageMetadata, snippet } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
@@ -56,7 +56,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
       <div className="cl-facts">
         <KeyInfo icon={<ApprovedCourseArt name="factsLessons"/>} value={formatNumber(total, locale)} label={t.detail.keyInfo.lessons}/>
         <KeyInfo icon={<ApprovedCourseArt name="factsLevel"/>} value={levelLabel??"—"} label={t.detail.keyInfo.level}/>
-        <KeyInfo icon={<ApprovedCourseArt name="factsTime"/>} value={totalMinutes>0?fmt(t.detail.keyInfo.minutes,{n:formatNumber(totalMinutes,locale)}):"—"} label={t.detail.keyInfo.duration}/>
+        <KeyInfo icon={<ApprovedCourseArt name="factsTime"/>} value={totalMinutes>0?formatCourseDuration(totalMinutes,locale):"—"} label={t.detail.keyInfo.duration}/>
       </div>
       {hasAccess&&<div className="co-quick-start"><Link href={`/courses/${slug}/lessons`}><ApprovedCourseArt name="quickStart"/>{locale==="fa"?"ورود به درس‌ها":"Open lessons"}</Link></div>}
       {!hasAccess ? (

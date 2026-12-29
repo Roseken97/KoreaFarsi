@@ -49,3 +49,17 @@ export function formatLength(seconds: number): string {
   const ss = String(s).padStart(2, "0");
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
+
+/** Human-readable total course time in the active language. */
+export function formatCourseDuration(minutes: number, locale: "fa" | "en"): string {
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  const remaining = total % 60;
+  const number = (value: number) => new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US").format(value);
+  if (locale === "fa") {
+    if (!hours) return `${number(remaining)} دقیقه`;
+    return remaining ? `${number(hours)} ساعت و ${number(remaining)} دقیقه` : `${number(hours)} ساعت`;
+  }
+  if (!hours) return `${number(remaining)} min`;
+  return remaining ? `${number(hours)} hr ${number(remaining)} min` : `${number(hours)} hr`;
+}

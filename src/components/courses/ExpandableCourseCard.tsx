@@ -1,6 +1,6 @@
 "use client";
 
-import { courseMinutes } from "@/lib/courses/duration";
+import { courseMinutes, formatCourseDuration } from "@/lib/courses/duration";
 import Link from "next/link";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { useState } from "react";
@@ -76,7 +76,7 @@ export function ExpandableCourseCard({ course, lessonCount, units }: ExpandableC
                 {totalDuration > 0 && (
                   <>
                     <span className="opacity-50">•</span>
-                    <span>{totalDuration} دقیقه</span>
+                    <span>{formatCourseDuration(totalDuration, locale)}</span>
                   </>
                 )}
                 {course.level && (
