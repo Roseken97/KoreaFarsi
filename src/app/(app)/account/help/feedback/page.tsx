@@ -14,7 +14,7 @@ export default async function AppFeedbackPage() {
   return <div className="animate-fade-up kad-page">
     <SubPageHeader title={fa ? "ثبت نظر" : "Share feedback"} backHref="/account/help" backLabel={m.account.helpPage.title}/>
     <div className="kad-stack">
-      <DetailHero art="help" tone="rose" title={fa ? "صدای تو مهمه" : "Your voice matters"} body={fa ? "بازخوردت فقط برای تیم کوریافارسی ارسال می‌شه." : "Your feedback is private to the KoreaFarsi team."}/>
+      <DetailHero art="help" tone="rose" title={fa ? "کوریافارسی از نگاه تو" : "KoreaFarsi through your eyes"} body={fa ? "بازخوردت فقط برای تیم کوریافارسی ارسال می‌شه." : "Your feedback is private to the KoreaFarsi team."}/>
       <div className="kad-feedback-form"><PlatformFeedbackForm signedIn={Boolean(user)} locale={locale}/></div>
     </div>
   </div>;
