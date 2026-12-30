@@ -58,7 +58,14 @@ export function ThreadView({ ticket, messages }: { ticket: SupportTicket; messag
       <div className="kf-ticket-composer-wrap">
         {error && <Notice tone="error">{t.error}</Notice>}
         <form onSubmit={onSubmit} className="kf-ticket-composer">
-          <textarea rows={1} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t.replyPlaceholder} aria-label={t.replyPlaceholder} dir="auto" />
+          <textarea
+            rows={1}
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            placeholder={t.replyPlaceholder}
+            aria-label={t.replyPlaceholder}
+            dir="auto"
+          />
           <button className="kf-ticket-send" type="submit" disabled={sending || !reply.trim()} aria-busy={sending} aria-label={t.send}><SendIcon width={21} height={21} aria-hidden="true" /></button>
         </form>
       </div>
