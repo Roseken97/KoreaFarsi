@@ -6,6 +6,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { getProfile } from "@/lib/profile";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { ProfileForm } from "./ProfileForm";
+import "../account-detail.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -17,7 +18,7 @@ export default async function EditProfilePage() {
   if (isSupabaseConfigured && !profile) redirect("/auth/login?next=/account/profile");
 
   return (
-    <div className="animate-fade-up max-w-lg">
+    <div className="animate-fade-up kad-page">
       <SubPageHeader title={m.account.profile.title} backHref="/account" backLabel={m.account.title} />
       {profile ? (
         <ProfileForm

@@ -6,15 +6,16 @@ import { CommentCard } from "@/components/ui/CommentCard";
 import { submitProductReview, submitSiteFeedback, type FeedbackCategory } from "@/lib/feedback/actions";
 import type { PublicProductReview } from "@/lib/feedback/queries";
 
-function RatingPicker({ value, onChange }: { value: number; onChange: (value: number) => void }) {
-  return <div className="flex items-center gap-1" role="group" aria-label="امتیاز از یک تا پنج">
-    {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" onClick={() => onChange(n)} aria-label={`${n} ستاره`} aria-pressed={value === n} className="rounded-md p-1 text-[#e6b62d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"><StarIcon width={25} height={25} fill={n <= value ? "currentColor" : "none"} className={n <= value ? "" : "text-line"} /></button>)}
+function RatingPicker({ value, onChange, locale = "fa" }: { value: number; onChange: (value: number) => void; locale?: "fa" | "en" }) {
+  return <div className="flex items-center gap-1" role="group" aria-label={locale === "fa" ? "امتیاز از یک تا پنج" : "Rate from one to five"}>
+    {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" onClick={() => onChange(n)} aria-label={locale === "fa" ? `${n} ستاره` : `${n} stars`} aria-pressed={value === n} className="rounded-md p-1 text-[#e6b62d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"><StarIcon width={25} height={25} fill={n <= value ? "currentColor" : "none"} className={n <= value ? "" : "text-line"} /></button>)}
   </div>;
 }
 
 const field = "w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none placeholder:text-ink-faint focus:border-teal focus:ring-4 focus:ring-teal/15";
 
-export function PlatformFeedbackForm({ signedIn }: { signedIn: boolean }) {
+export function PlatformFeedbackForm({ signedIn, locale = "fa" }: { signedIn: boolean; locale?: "fa" | "en" }) {
+  const L = (fa: string, en: string) => locale === "fa" ? fa : en;
   const [rating, setRating] = useState(5);
   const [category, setCategory] = useState<FeedbackCategory>("suggestion");
   const [body, setBody] = useState("");
@@ -24,19 +25,19 @@ export function PlatformFeedbackForm({ signedIn }: { signedIn: boolean }) {
     e.preventDefault(); setBusy(true); setMessage("");
     const result = await submitSiteFeedback(rating, category, body);
     setBusy(false);
-    if (!result.ok) return setMessage(result.error === "login" ? "برای ثبت بازخورد اول وارد حسابت شو." : "ثبت بازخورد انجام نشد. کمی بعد دوباره امتحان کن.");
-    setMessage("مرسی که نظرت رو گفتی؛ بازخوردت ثبت شد."); setBody("");
+    if (!result.ok) return setMessage(result.error === "login" ? L("برای ثبت بازخورد اول وارد حسابت شو.", "Sign in before sending feedback.") : L("ثبت بازخورد انجام نشد. کمی بعد دوباره امتحان کن.", "Could not send feedback. Try again shortly."));
+    setMessage(L("مرسی که نظرت رو گفتی؛ بازخوردت ثبت شد.", "Thanks! Your feedback was saved.")); setBody("");
   }
-  return <section className="rounded-[26px] border border-line bg-surface p-5 shadow-soft sm:p-7" dir="rtl">
-    <h2 className="text-xl font-extrabold text-ink">نظرت دربارهٔ کوریا فارسی چیه؟</h2>
-    <p className="mt-1 text-sm leading-6 text-ink-soft">امتیازت و هر پیشنهادی داری برامون بنویس؛ این بازخورد فقط برای تیم ماست.</p>
+  return <section className="rounded-[26px] border border-line bg-surface p-5 shadow-soft sm:p-7" dir={locale === "fa" ? "rtl" : "ltr"}>
+    <h2 className="text-xl font-extrabold text-ink">{L("نظرت دربارهٔ کوریا فارسی چیه؟", "What do you think of KoreaFarsi?")}</h2>
+    <p className="mt-1 text-sm leading-6 text-ink-soft">{L("امتیازت و هر پیشنهادی داری برامون بنویس؛ این بازخورد فقط برای تیم ماست.", "Rate your experience and share suggestions privately.")}</p>
     {signedIn ? <form onSubmit={submit} className="mt-5 grid gap-4">
-      <label className="grid gap-1.5 text-sm font-semibold text-ink-soft">امتیاز تو<RatingPicker value={rating} onChange={setRating} /></label>
-      <label className="grid gap-1.5 text-sm font-semibold text-ink-soft">موضوع بازخورد<select className={field} value={category} onChange={(e) => setCategory(e.target.value as FeedbackCategory)}><option value="suggestion">پیشنهاد</option><option value="praise">نظر مثبت</option><option value="issue">مشکل یا انتقاد</option><option value="other">موارد دیگر</option></select></label>
-      <label className="grid gap-1.5 text-sm font-semibold text-ink-soft">پیامت<textarea className={`${field} min-h-28 resize-y leading-7`} maxLength={2000} required value={body} onChange={(e) => setBody(e.target.value)} placeholder="هر چیزی دوست داری بهمون بگو…" /></label>
+      <label className="grid gap-1.5 text-sm font-semibold text-ink-soft">{L("امتیاز تو", "Your rating")}<RatingPicker value={rating} onChange={setRating} locale={locale} /></label>
+      <label className="grid gap-1.5 text-sm font-semibold text-ink-soft">{L("موضوع بازخورد", "Feedback topic")}<select className={field} value={category} onChange={(e) => setCategory(e.target.value as FeedbackCategory)}><option value="suggestion">{L("پیشنهاد", "Suggestion")}</option><option value="praise">{L("نظر مثبت", "Praise")}</option><option value="issue">{L("مشکل یا انتقاد", "Issue or concern")}</option><option value="other">{L("موارد دیگر", "Other")}</option></select></label>
+      <label className="grid gap-1.5 text-sm font-semibold text-ink-soft">{L("پیامت", "Your message")}<textarea className={`${field} min-h-28 resize-y leading-7`} maxLength={2000} required value={body} onChange={(e) => setBody(e.target.value)} placeholder={L("هر چیزی دوست داری بهمون بگو…", "What would you like to share?")} /></label>
       {message && <p role="status" className="text-sm text-teal-deep">{message}</p>}
-      <button disabled={busy || body.trim().length < 3} className="justify-self-start rounded-full bg-violet px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? "در حال ثبت…" : "ثبت بازخورد"}</button>
-    </form> : <p className="mt-4 rounded-xl bg-cream p-4 text-sm text-ink-soft">برای ثبت بازخورد وارد حساب کاربریت شو.</p>}
+      <button disabled={busy || body.trim().length < 3} className="justify-self-start rounded-full bg-violet px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? L("در حال ثبت…", "Submitting…") : L("ثبت بازخورد", "Submit feedback")}</button>
+    </form> : <p className="mt-4 rounded-xl bg-cream p-4 text-sm text-ink-soft">{L("برای ثبت بازخورد وارد حساب کاربریت شو.", "Sign in to leave feedback.")}</p>}
   </section>;
 }
 

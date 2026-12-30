@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { CheckIcon, CopyIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon, LockIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -104,14 +104,14 @@ async function onSubmit(e: FormEvent) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 rounded-card bg-surface p-5 shadow-soft">
-      <div className="flex justify-center">
-        <Avatar name={name || initialName} email={email} avatarKey={avatarKey} size={88} />
+    <form onSubmit={onSubmit} noValidate className="kad-profile-form">
+      <div className="kad-profile-avatar-hero">
+        <Avatar name={name || initialName} email={email} avatarKey={avatarKey} size={62} />
+        <div><strong><bdi>{name || initialName || (fa ? "پروفایل من" : "My profile")}</bdi></strong><small>{fa ? "عکس و اطلاعات حساب" : "Profile photo and account details"}</small></div>
       </div>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-ink">{t.chooseAvatar}</span>
-        <div className="flex flex-wrap justify-center gap-3">
+      <section className="kad-profile-panel">
+        <h2>{t.chooseAvatar}</h2>
+        <div className="kad-avatar-grid">
           {AVATAR_KEYS.map((key) => {
             const selected = avatarKey === key;
             return (
@@ -120,11 +120,11 @@ async function onSubmit(e: FormEvent) {
                 type="button"
                 onClick={() => setAvatarKey(selected ? null : key)}
                 aria-pressed={selected}
-                className={`relative rounded-full transition ${selected ? "ring-2 ring-teal ring-offset-2 ring-offset-surface" : ""}`}
+                className="kad-avatar-option" data-selected={selected} aria-label={fa ? `تصویر ${AVATAR_KEYS.indexOf(key) + 1}` : `Avatar ${AVATAR_KEYS.indexOf(key) + 1}`}
               >
-                <Avatar avatarKey={key} size={48} />
+                <Avatar avatarKey={key} size={40} />
                 {selected && (
-                  <span className="absolute -end-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full bg-teal text-white ring-2 ring-surface">
+                  <span className="kad-avatar-check">
                     <CheckIcon width={11} height={11} />
                   </span>
                 )}
@@ -132,8 +132,9 @@ async function onSubmit(e: FormEvent) {
             );
           })}
         </div>
-      </div>
-
+      </section>
+      <section className="kad-profile-panel kad-profile-fields">
+      <h2>{fa ? "اطلاعات شخصی" : "Personal details"}</h2>
       {status && <Notice tone={status.tone}>{status.text}</Notice>}
       <Field
         label={m.auth.fields.fullName}
@@ -154,17 +155,20 @@ async function onSubmit(e: FormEvent) {
         error={phoneError}
       />
       <BirthDateField fa={fa} label={fa ? "تاریخ تولد" : "Birth date"} value={birth} onChange={setBirth} error={birthError} />
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-ink">{m.auth.fields.email}</span>
-        <p dir="ltr" className="rounded-field bg-cream px-4 py-3.5 text-start text-[15px] text-ink-soft">
+      </section>
+      <section className="kad-profile-panel kad-profile-fields">
+      <h2>{fa ? "مشخصات حساب" : "Account details"}</h2>
+      <div className="kad-profile-readonly">
+        <span className="kad-profile-label">{m.auth.fields.email}<LockIcon width={14} height={14}/></span>
+        <p dir="ltr" className="kad-profile-value">
           {email}
         </p>
-        <p className="text-xs text-ink-faint">{t.emailNote}</p>
+        <p className="kad-profile-hint">{t.emailNote}</p>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-ink">{t.userId}</span>
-        <div className="flex items-center gap-2 rounded-field bg-cream px-4 py-3.5">
-          <p dir="ltr" className="min-w-0 flex-1 truncate text-start text-[13px] text-ink-soft">
+      <div className="kad-profile-readonly">
+        <span className="kad-profile-label">{t.userId}</span>
+        <div className="kad-profile-id">
+          <p dir="ltr" className="kad-profile-value">
             {userId}
           </p>
           <button
@@ -177,9 +181,10 @@ async function onSubmit(e: FormEvent) {
             {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
           </button>
         </div>
-        <p className="text-xs text-ink-faint">{t.userIdNote}</p>
+        <p className="kad-profile-hint">{t.userIdNote}</p>
       </div>
-      <Button type="submit" loading={loading}>
+      </section>
+      <Button type="submit" loading={loading} className="kad-primary-button">
         {t.save}
       </Button>
     </form>
