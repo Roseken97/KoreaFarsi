@@ -6,6 +6,7 @@ import { getMessages } from "@/lib/i18n/server";
 import { NOINDEX } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { DeleteAccountForm } from "./DeleteAccountForm";
+import "../settings/settings-design.css";
 
 export const metadata: Metadata = { title: "Delete account", robots: NOINDEX };
 
@@ -16,7 +17,7 @@ export default async function DeleteAccountPage() {
   const { m, locale } = await getMessages();
   const fa = locale !== "en";
   return (
-    <div className="animate-fade-up max-w-lg">
+    <div className="animate-fade-up kf-settings-page">
       <SubPageHeader title={fa ? "حذف حساب کاربری" : "Delete account"} backHref="/account/settings" backLabel={m.account.settingsPage.title} />
       <DeleteAccountForm fa={fa} email={user.email ?? ""} admin={isAdminEmail(user.email)} />
     </div>

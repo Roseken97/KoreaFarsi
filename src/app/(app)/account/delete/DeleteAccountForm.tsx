@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SettingsIcon } from "../settings/SettingsDesign";
 import { deleteMyAccount } from "@/lib/account/delete-actions";
 
 const GONE_FA = [
@@ -51,19 +52,19 @@ export function DeleteAccountForm({ fa, email, admin }: { fa: boolean; email: st
   }
 
   if (admin)
-    return <p className="rounded-card bg-surface p-5 text-sm leading-7 text-ink-soft shadow-soft">{L("این حساب ادمین است و از داخل اپ حذف نمی‌شود، تا دسترسی به پنل مدیریت ناخواسته از دست نرود.", "This is an admin account; it can't be deleted from the app, so the admin panel isn't lost by mistake.")}</p>;
+    return <p className="kf-delete-admin">{L("این حساب ادمین است و از داخل اپ حذف نمی‌شود، تا دسترسی به پنل مدیریت ناخواسته از دست نرود.", "This is an admin account; it can't be deleted from the app, so the admin panel isn't lost by mistake.")}</p>;
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-card border border-danger/30 bg-danger-soft/40 p-5">
-        <h2 className="font-bold text-danger">{L("حذف حساب برای همیشه است و برگشت ندارد.", "Deleting your account is permanent.")}</h2>
-        <p className="mt-2 text-sm leading-7 text-ink">{L("این‌ها کامل پاک می‌شوند:", "This is all deleted:")}</p>
-        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm leading-6 text-ink">
+    <div className="kf-delete-stack">
+      <section className="kf-delete-warning">
+        <div className="kf-delete-heading"><SettingsIcon kind="delete" /><h2>{L("حذف حساب برای همیشه است و برگشت ندارد.", "Deleting your account is permanent.")}</h2></div>
+        <p className="kf-delete-label">{L("این‌ها کامل پاک می‌شوند:", "This is all deleted:")}</p>
+        <ul className="kf-delete-list">
           {(fa ? GONE_FA : GONE_EN).map((x) => (
             <li key={x}>{x}</li>
           ))}
         </ul>
-        <p className="mt-3 text-[13px] leading-6 text-ink-soft">
+        <p className="kf-delete-note">
           {L(
             "سوابق خریدی که برای حسابداری لازم است، بدون هیچ ارتباطی با شما نگه داشته می‌شود. اگر دوره‌ی خریداری‌شده دارید، بعد از حذف دیگر به آن دسترسی نخواهید داشت و با ساخت حساب جدید هم برنمی‌گردد.",
             "Purchase records needed for accounting are kept, with no link to you. Courses you bought can't be opened again after deletion, also not from a new account.",
@@ -71,10 +72,10 @@ export function DeleteAccountForm({ fa, email, admin }: { fa: boolean; email: st
         </p>
       </section>
 
-      <section className="space-y-3 rounded-card bg-surface p-5 shadow-soft">
-        <label className="block text-sm text-ink">
+      <section className="kf-delete-confirm">
+        <label className="kf-delete-email">
           {L("برای تأیید، ایمیل حسابتان را بنویسید:", "To confirm, type your account's email:")}
-          <span dir="ltr" className="mt-0.5 block text-[13px] font-semibold text-ink-soft">
+          <span dir="ltr" className="kf-delete-email-value">
             {email}
           </span>
           <input
@@ -83,19 +84,19 @@ export function DeleteAccountForm({ fa, email, admin }: { fa: boolean; email: st
             autoComplete="off"
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            className="mt-2 w-full rounded-field border border-line bg-cream px-3 py-2.5 text-ink"
+            className="kf-delete-input"
           />
         </label>
-        <label className="flex items-start gap-2 text-sm leading-6 text-ink">
-          <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="mt-1.5" />
+        <label className="kf-delete-check">
+          <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)}  />
           {L("می‌دانم که همه‌ی اطلاعاتم پاک می‌شود و قابل بازگشت نیست.", "I understand everything is deleted and can't be recovered.")}
         </label>
-        {error && <p className="rounded-field bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
+        {error && <p className="kf-delete-error">{error}</p>}
         <button
           type="button"
           onClick={run}
           disabled={!matches || !sure || busy}
-          className="w-full rounded-full bg-danger px-5 py-3 text-[15px] font-bold text-white transition disabled:opacity-40"
+          className="kf-delete-button"
         >
           {busy ? L("در حال حذف…", "Deleting…") : L("حذف همیشگی حساب", "Delete my account for good")}
         </button>

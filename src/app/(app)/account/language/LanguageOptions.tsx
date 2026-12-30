@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { CheckCircleIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 import { setLocale } from "@/lib/i18n/actions";
 import { useI18n } from "@/lib/i18n/client";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
@@ -29,7 +29,7 @@ export function LanguageOptions() {
     <ul
       role="radiogroup"
       aria-label={m.language.label}
-      className={`divide-y divide-line/70 overflow-hidden rounded-card bg-surface shadow-soft ${pending ? "opacity-60" : ""}`}
+      className="kf-language-options" aria-busy={pending}
     >
       {LOCALES.map((l) => {
         const selected = l === locale;
@@ -39,17 +39,14 @@ export function LanguageOptions() {
               role="radio"
               aria-checked={selected}
               onClick={() => choose(l)}
-              className="flex w-full items-center gap-3 px-4 py-4 text-start transition hover:bg-cream/70"
+              className="kf-language-option" data-selected={selected} disabled={pending}
             >
-              <span lang={l} dir={NATIVE[l].dir} className="flex-1">
-                <span className="block font-medium text-ink">{NATIVE[l].name}</span>
-                <span className="block text-[13px] text-ink-soft">{NATIVE[l].hint}</span>
+              <span className="kf-language-mark" aria-hidden="true">{l === "fa" ? "آ" : "Aa"}</span>
+              <span className="kf-language-copy">
+                <span lang={l} dir={NATIVE[l].dir}>{NATIVE[l].name}</span>
+                <small lang={l} dir={NATIVE[l].dir}>{NATIVE[l].hint}</small>
               </span>
-              {selected ? (
-                <CheckCircleIcon width={22} height={22} className="text-teal" />
-              ) : (
-                <span className="size-5 rounded-full border-2 border-line" />
-              )}
+              <span className="kf-language-radio" aria-hidden="true">{selected && <CheckIcon width={15} height={15} />}</span>
             </button>
           </li>
         );

@@ -1,8 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { SpeakerIcon } from "@/components/icons";
-import { RowContent } from "@/components/ui/ListRow";
+import { SettingsRowContent } from "./SettingsDesign";
 import { useI18n } from "@/lib/i18n/client";
 import { playSound, setSoundsEnabled, soundsEnabled } from "@/lib/ui/sound";
 
@@ -29,11 +28,9 @@ export function SoundsToggle() {
 
   return (
     <li>
-      <button type="button" role="switch" aria-checked={on} data-sound="off" onClick={flip} className="flex w-full items-center gap-3 px-4 py-3.5 text-start">
-        <RowContent Icon={SpeakerIcon} title={t.title} body={t.body} tone="bg-violet-soft text-violet" wrap />
-        <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-violet" : "bg-line"}`} aria-hidden="true">
-          <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${on ? "end-1" : "end-6"}`} />
-        </span>
+      <button type="button" role="switch" aria-checked={on} aria-label={t.title} data-sound="off" onClick={flip} className="kf-setting-row">
+        <SettingsRowContent kind="sounds" title={t.title} body={t.body} />
+        <span className="kf-setting-switch" data-on={on} aria-hidden="true"><span /></span>
       </button>
     </li>
   );
