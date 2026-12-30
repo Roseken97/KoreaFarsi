@@ -14,9 +14,9 @@ export function ReceiptCard({ receipt, locale, detailed = false }: { receipt: Re
   const course = receipt.category === "course";
   const stampId = useId();
   const [detailsOpen, setDetailsOpen] = useState(false);
-  if (receipt.isTest) return <section className="kf-receipt is-detailed" dir={en ? "ltr" : "rtl"}>
+  if (receipt.isTest) return <section className={`kf-receipt ${detailed ? "is-detailed" : "is-summary"}`} dir={en ? "ltr" : "rtl"}>
     <div className="course">
-      <div className="nav"><span>{en ? "Test receipt" : "رسید آزمایشی"}</span><Link href="/account/receipts" className="preview-tag">{en ? "All receipts" : "همهٔ رسیدها"}</Link></div>
+      {detailed && <div className="nav"><span>{en ? "Test receipt" : "رسید آزمایشی"}</span><Link href="/account/receipts" className="preview-tag">{en ? "All receipts" : "همهٔ رسیدها"}</Link></div>}
       <div className="ticket-shell"><article className="ticket">
         <aside className="edge"><span className="small-star">✳</span><b>KOREAFARSI</b></aside>
         <section className="ticket-intro">
