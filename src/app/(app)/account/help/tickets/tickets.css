@@ -1,0 +1,80 @@
+/* Scoped visual refresh of support tickets. Existing app shell, fonts and actions are retained. */
+.kf-ticket-page{--kt-ink:#1e2340;--kt-muted:#62667d;--kt-line:#e9e5f0;--kt-accent:#4c5fb5;--kt-shadow:0 7px 21px #3026500d;max-width:32rem;color:var(--kt-ink);margin-inline:auto}
+.kf-ticket-page *{box-sizing:border-box;min-width:0}
+.kf-ticket-page > header{display:flex;align-items:center;gap:12px;margin-block-end:19px}
+.kf-ticket-page > header h1{font-family:inherit;font-size:clamp(19px,5.5vw,23px);font-weight:800;line-height:1.5;overflow-wrap:anywhere;margin:0}
+.kf-ticket-page > header a{width:40px;height:40px;flex-shrink:0;border-radius:15px;display:grid;place-items:center;border:1px solid var(--kt-line);color:var(--kt-accent);box-shadow:var(--kt-shadow);background:white}
+.kf-ticket-stack{display:flex;flex-direction:column;gap:22px}
+.kf-ticket-hero{border-radius:23px;padding:17px;background-image:var(--kf-mesh-lilac,radial-gradient(120% 100% at 0% 0%,#f5d6deaa,transparent 60%),linear-gradient(135deg,#d1b6e7,#ae8ad2));border:1px solid #c7b0e0;box-shadow:0 8px 23px #a58bc22b;display:grid;gap:15px}
+.kf-ticket-hero-intro,.kf-ticket-form-head{display:flex;align-items:center;gap:12px}
+.kf-ticket-hero h2,.kf-ticket-form-head h2{font-size:17px;font-weight:800;line-height:1.5;margin:0 0 4px}
+.kf-ticket-hero p,.kf-ticket-form-head p{font-size:12px;font-weight:500;line-height:1.85;margin:0;color:#45465d}
+.kf-ticket-support-avatar{display:grid;place-items:center;width:59px;height:59px;flex:0 0 59px;border-radius:20px;background:radial-gradient(ellipse at 30% 15%,#fff 0%,#f5eafe 50%,#dfc9f3 100%);border:1px solid #fff9;color:#7150aa;box-shadow:inset 0 1px 2px white,0 5px 10px #654c9b29}
+.kf-ticket-primary,.kf-ticket-secondary,.kf-ticket-send,.kf-ticket-icon-button{font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;border:0;transition:filter .15s,transform .15s}
+.kf-ticket-primary{background:radial-gradient(120% 100% at 0% 0%,#ffffff26,transparent 60%),linear-gradient(135deg,#6579c9,#4453a0);color:#fff;border-radius:999px;min-height:44px;width:100%;font-size:14px;padding:8px 12px;box-shadow:0 5px 13px #4758a72b}
+.kf-ticket-primary:disabled,.kf-ticket-send:disabled{opacity:.54;cursor:not-allowed}
+.kf-ticket-secondary{min-height:44px;padding:8px 18px;color:#5f5e75;border:1px solid var(--kt-line);background:#fff;border-radius:999px;font-size:13px}
+.kf-ticket-primary:active:not(:disabled),.kf-ticket-secondary:active:not(:disabled),.kf-ticket-send:active:not(:disabled){transform:scale(.98)}
+.kf-ticket-page :is(button,a,input,textarea,select):focus-visible{outline:2px solid #7c63ba;outline-offset:2px}
+.kf-ticket-section-title{display:flex;align-items:center;gap:8px;margin:0 2px 11px}
+.kf-ticket-section-title h2{font-weight:800;font-size:16px;margin:0}
+.kf-ticket-section-title > span{font-size:11px;border-radius:999px;background:#f1eafa;color:#695487;min-width:25px;padding:3px 8px;text-align:center}
+.kf-ticket-list{list-style:none;display:grid;gap:11px;margin:0;padding:0}
+.kf-ticket-row{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--kt-line);border-radius:18px;padding:12px 11px;box-shadow:var(--kt-shadow)}
+.kf-ticket-category-icon{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border-radius:14px;color:#555a99;background:linear-gradient(135deg,#eeecff,#dcd9f7);border:1px solid #ffffff99;box-shadow:inset 0 1px 2px #ffffffb0,0 3px 8px #3b356a12}
+.kf-ticket-category-icon[data-category=courses]{color:#485ba2;background:linear-gradient(135deg,#e3eaff,#cdd9fc)}
+.kf-ticket-category-icon[data-category=billing]{color:#a05875;background:linear-gradient(135deg,#fce6ec,#f5ccdc)}
+.kf-ticket-category-icon[data-category=account]{color:#7953af;background:linear-gradient(135deg,#f1e4fc,#e1cef3)}
+.kf-ticket-category-icon[data-category=other]{color:#317c75;background:linear-gradient(135deg,#e1f8f0,#c2eee2)}
+.kf-ticket-row-copy{flex:1;text-align:start}
+.kf-ticket-row-copy h3{font-weight:800;font-size:14px;line-height:1.55;margin:2px 0 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.kf-ticket-category{font-size:11px;color:var(--kt-muted);margin:0}
+.kf-ticket-row-copy time{font-size:10px;color:var(--kt-muted);display:block}
+.kf-ticket-row-side{display:flex;align-items:flex-end;flex-direction:column;gap:10px;flex:0 0 auto;color:#77758b}
+.kf-ticket-status{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:999px;font-size:10px;line-height:1.55;font-weight:700;color:#626677;background:#f1f1f5;flex-shrink:0}
+.kf-ticket-status[data-status=answered]{color:#1b7565;background:#e1f6ee}
+.kf-ticket-status[data-status=open]{color:#86551c;background:#fff1d7}
+.kf-ticket-empty{border-radius:18px;padding:24px;border:1px dashed var(--kt-line);text-align:center;color:var(--kt-muted);display:grid;justify-items:center;gap:8px}
+.kf-ticket-empty p{margin:0;font-size:13px}
+.kf-ticket-form{display:flex;flex-direction:column;gap:17px;padding:16px;border:1px solid var(--kt-line);border-radius:22px;background:#fff;box-shadow:var(--kt-shadow)}
+.kf-ticket-form-head{padding-bottom:15px;border-bottom:1px solid var(--kt-line);align-items:flex-start}
+.kf-ticket-form-head > div{flex:1}
+.kf-ticket-form-head .kf-ticket-support-avatar{width:47px;height:47px;flex-basis:47px;border-radius:15px}
+.kf-ticket-icon-button{border-radius:11px;background:#f6f2fa;color:#68627c;width:32px;height:32px;flex:0 0 32px}
+.kf-ticket-field{display:grid;gap:6px;font-size:13px;font-weight:700;color:#484a61}
+.kf-ticket-field :is(input,textarea,select),.kf-ticket-composer textarea{width:100%;border:1px solid #e5e2ec;border-radius:14px;background:#faf9fd;color:var(--kt-ink);font:inherit;font-size:14px;font-weight:500;padding:12px;line-height:1.65}
+.kf-ticket-field input{height:46px}
+.kf-ticket-field textarea{resize:none;min-height:112px}
+.kf-ticket-field :is(input,textarea)::placeholder,.kf-ticket-composer textarea::placeholder{color:#77788b;opacity:1;text-align:start}
+.kf-ticket-select-wrap{position:relative;display:block}
+.kf-ticket-select-wrap .kf-ticket-category-icon{position:absolute;inset-inline-start:7px;top:7px;width:32px;height:32px;border-radius:10px;pointer-events:none}
+.kf-ticket-select-wrap .kf-ticket-category-icon svg{width:17px;height:17px}
+.kf-ticket-select-wrap select{appearance:none;min-height:46px;padding-inline:47px 35px;cursor:pointer}
+.kf-ticket-select-chevron{position:absolute;top:15px;inset-inline-end:12px;transform:rotate(90deg)!important;pointer-events:none}
+.kf-ticket-actions{display:flex;gap:8px}
+.kf-ticket-actions .kf-ticket-primary{flex:1}
+.kf-ticket-thread{display:flex;flex-direction:column;gap:12px;border:1px solid var(--kt-line);border-radius:23px;background:#f8f6fb;overflow:hidden;min-height:calc(100svh - 211px);box-shadow:var(--kt-shadow)}
+.kf-ticket-thread-header{padding:12px;display:flex;align-items:center;gap:9px;background:radial-gradient(120% 100% at 0% 0%,#e7d9f6,transparent 65%),linear-gradient(135deg,#f3e9fa,#e6eafb);border-bottom:1px solid #e4daef}
+.kf-ticket-thread-header .kf-ticket-support-avatar{width:43px;height:43px;flex-basis:43px;border-radius:14px}
+.kf-ticket-thread-header .kf-ticket-support-avatar svg{width:22px;height:22px}
+.kf-ticket-thread-identity{flex:1;display:grid;gap:2px}
+.kf-ticket-thread-identity strong{font-size:13px;font-weight:800;line-height:1.5}
+.kf-ticket-thread-identity > span{font-size:11px;color:var(--kt-muted)}
+.kf-ticket-messages{display:flex;flex:1;flex-direction:column;gap:12px;padding:9px 12px;min-height:140px}
+.kf-ticket-message{display:flex;align-items:flex-end;flex-direction:column;gap:4px;max-width:86%;align-self:flex-end}
+.kf-ticket-message[data-sender=user]{align-self:flex-start;align-items:flex-start}
+.kf-ticket-message-from{font-size:10px;color:#6f6286;padding-inline:5px}
+.kf-ticket-bubble{background:white;border:1px solid #ece6f2;box-shadow:0 3px 9px #39264c09;border-radius:17px;border-end-end-radius:5px;padding:10px 12px;max-width:100%}
+.kf-ticket-message[data-sender=user] .kf-ticket-bubble{background:#e8e6fb;border-color:#d9d2f5;border-radius:17px;border-end-start-radius:5px}
+.kf-ticket-bubble p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85;margin:0}
+.kf-ticket-bubble time{display:block;text-align:end;margin-top:5px;font-size:10px;color:#62667d}
+.kf-ticket-composer-wrap{padding:10px;background:#fff;border-top:1px solid var(--kt-line)}
+.kf-ticket-composer{display:flex;gap:8px;align-items:flex-end}
+.kf-ticket-composer textarea{resize:none;min-height:49px;max-height:160px;flex:1;padding:10px 12px}
+.kf-ticket-send{width:44px;height:44px;flex:0 0 44px;border-radius:15px;color:white;background:linear-gradient(140deg,#8375c6,#4c5fb5);box-shadow:0 4px 12px #57489d2d}
+@media(max-width:350px){.kf-ticket-hero,.kf-ticket-form{padding:13px}.kf-ticket-row{gap:8px;padding:10px 8px}.kf-ticket-row .kf-ticket-category-icon{width:36px;height:36px;flex-basis:36px}.kf-ticket-status{font-size:9.5px;gap:3px;padding:4px 6px}.kf-ticket-thread-header{gap:7px;padding:10px 8px}.kf-ticket-thread-header .kf-ticket-support-avatar{width:34px;height:34px;flex-basis:34px}}
+@media(prefers-reduced-motion:reduce){.kf-ticket-page *{transition:none}}
+
+/* Empty fields follow the app direction; actual entered text keeps dir=auto. */
+[dir=rtl] .kf-ticket-page :is(input,textarea):placeholder-shown{direction:rtl;text-align:right}
+[dir=ltr] .kf-ticket-page :is(input,textarea):placeholder-shown{direction:ltr;text-align:left}

@@ -3,21 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { PlusIcon } from "@/components/icons";
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import { ChevronIcon, CloseIcon, PlusIcon, SendIcon, TicketIcon } from "@/components/icons";
 import { Notice } from "@/components/ui/Notice";
 import { createTicket } from "@/lib/tickets/actions";
-import type { SupportTicket, TicketCategory, TicketStatus } from "@/lib/tickets/types";
+import type { SupportTicket, TicketCategory } from "@/lib/tickets/types";
 import { useI18n } from "@/lib/i18n/client";
+import { SupportAvatar, TicketCategoryIcon, TicketStatusBadge, ticketDate } from "./TicketDesign";
 
 const CATEGORIES: TicketCategory[] = ["technical", "billing", "courses", "account", "other"];
-
-const STATUS_TONE: Record<TicketStatus, string> = {
-  open: "bg-blush-soft text-blush",
-  answered: "bg-sage-soft text-teal-deep",
-  closed: "bg-cream-deep text-ink-faint",
-};
 
 export function TicketsView({ tickets }: { tickets: SupportTicket[] }) {
   const { m, locale } = useI18n();
@@ -29,84 +22,98 @@ export function TicketsView({ tickets }: { tickets: SupportTicket[] }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const fa = locale === "fa";
+  const cancel = fa ? "انصراف" : "Cancel";
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
     setSaving(true);
     setError(false);
-    const result = await createTicket(category, subject, message);
-    setSaving(false);
-    if (!result.ok) return setError(true);
-    router.push(`/account/help/tickets/${result.id}`);
+    try {
+      const result = await createTicket(category, subject, message);
+      if (!result.ok) return setError(true);
+      router.push(`/account/help/tickets/${result.id}`);
+    } catch {
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="kf-ticket-stack">
       {showForm ? (
-        <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-soft">
+        <form onSubmit={onSubmit} className="kf-ticket-form">
+          <div className="kf-ticket-form-head">
+            <SupportAvatar />
+            <div><h2>{t.newTicket}</h2><p>{t.subtitle}</p></div>
+            {tickets.length > 0 && <button type="button" className="kf-ticket-icon-button" aria-label={cancel} onClick={() => setShowForm(false)} disabled={saving}><CloseIcon width={18} height={18} /></button>}
+          </div>
           {error && <Notice tone="error">{t.error}</Notice>}
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-ink-soft">{t.category}</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value as TicketCategory)} className={selectClass}>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {t.categories[c]}
-                </option>
-              ))}
-            </select>
+          <label className="kf-ticket-field">
+            <span>{t.category}</span>
+            <span className="kf-ticket-select-wrap">
+              <TicketCategoryIcon category={category} />
+              <select value={category} onChange={(e) => setCategory(e.target.value as TicketCategory)}>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{t.categories[c]}</option>)}
+              </select>
+              <ChevronIcon className="kf-ticket-select-chevron" width={16} height={16} aria-hidden="true" />
+            </span>
           </label>
-          <Field label={t.subject} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t.subjectPlaceholder} required />
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-ink-soft">{t.message}</span>
-            <textarea
-              rows={4}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder={t.messagePlaceholder}
-              dir="auto"
-              required
-              className="rounded-field border border-line bg-cream px-3.5 py-2.5 text-[15px] leading-7 outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
-            />
+          <label className="kf-ticket-field">
+            <span>{t.subject}</span>
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t.subjectPlaceholder} dir="auto" required />
           </label>
-          <div className="flex gap-2">
-            <Button type="submit" loading={saving}>
-              {t.submit}
-            </Button>
-            {tickets.length > 0 && (
-              <Button type="button" variant="secondary" onClick={() => setShowForm(false)} className="w-auto! px-6">
-                {locale === "fa" ? "انصراف" : "Cancel"}
-              </Button>
-            )}
+          <label className="kf-ticket-field">
+            <span>{t.message}</span>
+            <textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t.messagePlaceholder} dir="auto" required />
+          </label>
+          <div className="kf-ticket-actions">
+            <button className="kf-ticket-primary" type="submit" disabled={saving || !subject.trim() || !message.trim()} aria-busy={saving}>
+              <SendIcon width={18} height={18} aria-hidden="true" />{saving ? (fa ? "در حال ثبت…" : "Submitting…") : t.submit}
+            </button>
+            {tickets.length > 0 && <button type="button" className="kf-ticket-secondary" disabled={saving} onClick={() => setShowForm(false)}>{cancel}</button>}
           </div>
         </form>
       ) : (
-        <Button onClick={() => setShowForm(true)} className="w-auto! self-start px-6">
-          <PlusIcon width={16} height={16} />
-          {t.newTicket}
-        </Button>
-      )}
-
-      {tickets.length === 0 ? (
-        !showForm && <p className="rounded-card border border-dashed border-line p-6 text-center text-sm text-ink-soft">{t.empty}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {tickets.map((ticket) => (
-            <li key={ticket.id}>
-              <Link href={`/account/help/tickets/${ticket.id}`} className="flex items-center justify-between gap-3 rounded-field border border-line bg-surface p-3.5 shadow-soft transition hover:bg-cream">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink" dir="auto">
-                    {ticket.subject}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-faint">{t.categories[ticket.category]}</p>
-                </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_TONE[ticket.status]}`}>{t.status[ticket.status]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <section className="kf-ticket-hero">
+            <div className="kf-ticket-hero-intro">
+              <SupportAvatar />
+              <div><h2>{fa ? "چطور می‌تونیم کمکت کنیم؟" : "We're here to help"}</h2><p>{t.subtitle}</p></div>
+            </div>
+            <button type="button" onClick={() => { setError(false); setShowForm(true); }} className="kf-ticket-primary">
+              <PlusIcon width={19} height={19} aria-hidden="true" />{t.newTicket}
+            </button>
+          </section>
+          <section className="kf-ticket-list-section">
+            <div className="kf-ticket-section-title"><h2>{fa ? "درخواست‌های من" : "My tickets"}</h2><span>{new Intl.NumberFormat(fa ? "fa-IR" : "en-US").format(tickets.length)}</span></div>
+            {tickets.length === 0 ? (
+              <div className="kf-ticket-empty"><TicketIcon width={30} height={30} /><p>{t.empty}</p></div>
+            ) : (
+              <ul className="kf-ticket-list">
+                {tickets.map((ticket) => (
+                  <li key={ticket.id}>
+                    <Link href={`/account/help/tickets/${ticket.id}`} className="kf-ticket-row">
+                      <TicketCategoryIcon category={ticket.category} />
+                      <div className="kf-ticket-row-copy">
+                        <p className="kf-ticket-category">{t.categories[ticket.category]}</p>
+                        <h3><bdi>{ticket.subject}</bdi></h3>
+                        <time dateTime={ticket.updated_at}>{ticketDate(ticket.updated_at, locale)}</time>
+                      </div>
+                      <div className="kf-ticket-row-side">
+                        <TicketStatusBadge status={ticket.status} label={t.status[ticket.status]} />
+                        <ChevronIcon width={16} height={16} aria-hidden="true" />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       )}
     </div>
   );
 }
-
-const selectClass = "h-11 rounded-field border border-line bg-cream px-3.5 text-[15px] outline-none focus:border-teal focus:ring-4 focus:ring-teal/15";

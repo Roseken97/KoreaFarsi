@@ -1,21 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/Button";
+import { SendIcon } from "@/components/icons";
 import { Notice } from "@/components/ui/Notice";
 import { replyToTicket } from "@/lib/tickets/actions";
-import type { SupportTicket, TicketMessage, TicketStatus } from "@/lib/tickets/types";
+import type { SupportTicket, TicketMessage } from "@/lib/tickets/types";
 import { useI18n } from "@/lib/i18n/client";
-
-const STATUS_TONE: Record<TicketStatus, string> = {
-  open: "bg-blush-soft text-blush",
-  answered: "bg-sage-soft text-teal-deep",
-  closed: "bg-cream-deep text-ink-faint",
-};
+import { SupportAvatar, TicketStatusBadge, ticketDate } from "../TicketDesign";
 
 export function ThreadView({ ticket, messages }: { ticket: SupportTicket; messages: TicketMessage[] }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
   const t = m.account.helpPage.tickets;
+  const fa = locale === "fa";
   const [items, setItems] = useState(messages);
   const [status, setStatus] = useState(ticket.status);
   const [reply, setReply] = useState("");
@@ -25,55 +21,47 @@ export function ThreadView({ ticket, messages }: { ticket: SupportTicket; messag
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const body = reply.trim();
-    if (!body) return;
+    if (!body || sending) return;
     setSending(true);
     setError(false);
-    const result = await replyToTicket(ticket.id, body);
-    setSending(false);
-    if (!result.ok) return setError(true);
-    setItems((prev) => [...prev, { id: crypto.randomUUID(), ticket_id: ticket.id, sender: "user", body, created_at: new Date().toISOString() }]);
-    setStatus("open");
-    setReply("");
+    try {
+      const result = await replyToTicket(ticket.id, body);
+      if (!result.ok) return setError(true);
+      setItems((prev) => [...prev, { id: crypto.randomUUID(), ticket_id: ticket.id, sender: "user", body, created_at: new Date().toISOString() }]);
+      setStatus("open");
+      setReply("");
+    } catch {
+      setError(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-ink-faint">{t.categories[ticket.category]}</span>
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_TONE[status]}`}>{t.status[status]}</span>
+    <div className="kf-ticket-thread">
+      <div className="kf-ticket-thread-header">
+        <SupportAvatar />
+        <div className="kf-ticket-thread-identity"><strong>{t.support}</strong><span>{t.categories[ticket.category]}</span></div>
+        <TicketStatusBadge status={status} label={t.status[status]} />
       </div>
-
-      <div className="flex flex-col gap-3">
-        {items.map((msg) => (
-          <div key={msg.id} className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              dir="auto"
-              className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[15px] leading-7 shadow-soft ${
-                msg.sender === "user" ? "rounded-ee-md bg-blush-soft text-ink" : "rounded-es-md bg-surface text-ink"
-              }`}
-            >
-              <p className="mb-0.5 text-[11px] font-semibold text-ink-faint">{msg.sender === "user" ? t.you : t.support}</p>
-              <p className="whitespace-pre-line">{msg.body}</p>
+      <div className="kf-ticket-messages" role="log" aria-label={fa ? "مکالمهٔ پشتیبانی" : "Support conversation"} aria-live="polite">
+        {items.map((msg, index) => (
+          <div key={msg.id} className="kf-ticket-message" data-sender={msg.sender}>
+            {msg.sender === "admin" && (index === 0 || items[index - 1].sender !== "admin") && <span className="kf-ticket-message-from">{t.support}</span>}
+            <div className="kf-ticket-bubble">
+              <p dir="auto">{msg.body}</p>
+              <time dateTime={msg.created_at}>{ticketDate(msg.created_at, locale, true)}</time>
             </div>
           </div>
         ))}
       </div>
-
-      {error && <Notice tone="error">{t.error}</Notice>}
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-2">
-        <textarea
-          rows={3}
-          value={reply}
-          onChange={(e) => setReply(e.target.value)}
-          placeholder={t.replyPlaceholder}
-          dir="auto"
-          className="rounded-field border border-line bg-surface px-3.5 py-2.5 text-[15px] leading-7 outline-none focus:border-teal focus:ring-4 focus:ring-teal/15"
-        />
-        <Button type="submit" loading={sending} className="w-auto! self-end px-6">
-          {t.send}
-        </Button>
-      </form>
+      <div className="kf-ticket-composer-wrap">
+        {error && <Notice tone="error">{t.error}</Notice>}
+        <form onSubmit={onSubmit} className="kf-ticket-composer">
+          <textarea rows={2} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={t.replyPlaceholder} aria-label={t.replyPlaceholder} dir="auto" />
+          <button className="kf-ticket-send" type="submit" disabled={sending || !reply.trim()} aria-busy={sending} aria-label={t.send}><SendIcon width={21} height={21} aria-hidden="true" /></button>
+        </form>
+      </div>
     </div>
   );
 }

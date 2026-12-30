@@ -4,6 +4,7 @@ import { SubPageHeader } from "@/components/shell/SubPageHeader";
 import { getMessages } from "@/lib/i18n/server";
 import { getMyTicket } from "@/lib/tickets/queries";
 import { ThreadView } from "./ThreadView";
+import "../tickets.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -18,7 +19,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
   const t = m.account.helpPage;
 
   return (
-    <div className="animate-fade-up max-w-lg">
+    <div className="animate-fade-up kf-ticket-page kf-ticket-detail">
       <SubPageHeader title={result.ticket.subject} backHref="/account/help/tickets" backLabel={t.tickets.backToList} />
       <ThreadView ticket={result.ticket} messages={result.messages} />
     </div>

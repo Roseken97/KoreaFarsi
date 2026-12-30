@@ -7,6 +7,7 @@ import { getMyTickets } from "@/lib/tickets/queries";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { TicketsView } from "./TicketsView";
+import "./tickets.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -20,9 +21,8 @@ export default async function TicketsPage() {
   if (isSupabaseConfigured && !user) redirect("/auth/login?next=/account/help/tickets");
 
   return (
-    <div className="animate-fade-up max-w-lg">
+    <div className="animate-fade-up kf-ticket-page">
       <SubPageHeader title={t.tickets.title} backHref="/account/help" backLabel={t.title} />
-      <p className="mb-4 text-sm text-ink-soft">{t.tickets.subtitle}</p>
       {!isSupabaseConfigured ? <Notice>{m.account.notConfigured}</Notice> : <TicketsView tickets={await getMyTickets()} />}
     </div>
   );
