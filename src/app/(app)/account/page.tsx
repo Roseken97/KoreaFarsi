@@ -70,8 +70,10 @@ export default async function AccountPage() {
       )}
 
       <div className="section-content">
-        <ProfileCard name={profile?.name || (fa ? "کاربر کوریافارسی" : "KoreaFarsi user")} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
-        {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
+        <div className="kf-profile-glass">
+          <ProfileCard name={profile?.name || (fa ? "کاربر کوریافارسی" : "KoreaFarsi user")} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
+          {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
+        </div>
         <Link href="/courses" className="row progress-banner">
           <ApprovedAccountIcon name="rocket" /><span className="row-copy"><strong>{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts when courses go live."}</strong></span>
           <ApprovedAccountIcon name="chevron" className="chev" />

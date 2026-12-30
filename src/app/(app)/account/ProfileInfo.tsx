@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { ApprovedAccountIcon } from "./ApprovedAccountIcon";
@@ -28,7 +27,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
   return (
     <section className="pane account-details acc-raised">
       <Cell icon={<ApprovedAccountIcon name="age" />} label={fa ? "سن" : "Age"}>
-        {age !== null ? <span className="font-semibold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <Add text={fa ? "افزودن" : "Add"} />}
+        {age !== null ? <span className="font-semibold">{fa ? `${n(age)} سال` : `${age} years`}</span> : <span className="kf-profile-empty">—</span>}
       </Cell>
       <Cell icon={<ApprovedAccountIcon name="phone" />} label={fa ? "شماره تماس" : "Phone"}>
         {phone ? (
@@ -36,7 +35,7 @@ export function ProfileInfo({ phone, birthDate, email, userId, fa }: { phone: st
             {n(phone)}
           </span>
         ) : (
-          <Add text={fa ? "افزودن" : "Add"} />
+          <span className="kf-profile-empty">—</span>
         )}
       </Cell>
       <Cell icon={<ApprovedAccountIcon name="email" />} label={fa ? "ایمیل" : "Email"} copy={email ? { done: copied === "email", run: () => copy("email", email), label: fa ? "کپی ایمیل" : "Copy email" } : undefined}>
@@ -58,14 +57,6 @@ function Cell({ icon, label, children, copy }: { icon: ReactNode; label: string;
         {copy && <button type="button" onClick={copy.run} aria-label={copy.label} title={copy.label} className="kf-info-copy">{copy.done ? <CheckIcon width={11} height={11} /> : <CopyIcon width={11} height={11} />}</button>}
       </div>
     </div>
-  );
-}
-
-function Add({ text }: { text: string }) {
-  return (
-    <Link href="/account/profile" className="linklike">
-      + {text}
-    </Link>
   );
 }
 
