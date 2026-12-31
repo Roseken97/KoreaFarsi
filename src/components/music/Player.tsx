@@ -1,5 +1,7 @@
 "use client";
 
+import { NoticeToast } from "@/components/notifications/NoticeToast";
+
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activeLine, formatTime } from "@/lib/music/lyrics";
@@ -295,7 +297,7 @@ export function Player() {
             </div>
           </div>
 
-          {toast && <p className="absolute inset-x-0 bottom-28 mx-auto w-fit rounded-full bg-ink px-4 py-2 text-xs text-white">{toast}</p>}
+          {toast && <NoticeToast className="absolute inset-x-0 bottom-28 mx-auto">{toast}</NoticeToast>}
 
           {/* Queue sheet */}
           <AnimatePresence>

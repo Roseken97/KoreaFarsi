@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { NoticeToast } from "@/components/notifications/NoticeToast";
 
 /**
  * Greys out every link into a locked section, wherever it is (home cards, AI Hub cards, tab bar…), with a black
@@ -72,8 +73,8 @@ export function LockedLinks({ paths, admin, fa }: { paths: string[]; admin: bool
   }, [toast]);
 
   return toast ? (
-    <div role="status" className="fixed inset-x-0 bottom-28 z-[60] mx-auto w-fit rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lift">
-      🔒 {fa ? "این بخش فعلاً قفل است" : "This section is locked for now"}
-    </div>
+    <NoticeToast tone="locked" className="fixed inset-x-0 bottom-28 z-[60] mx-auto">
+      {fa ? "این بخش فعلاً قفل است" : "This section is locked for now"}
+    </NoticeToast>
   ) : null;
 }

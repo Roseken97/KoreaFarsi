@@ -1,5 +1,7 @@
 "use client";
 
+import { NoticeToast } from "@/components/notifications/NoticeToast";
+
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -465,7 +467,7 @@ export function EpisodeView({ id, comments: initialComments, myName }: { id: str
         )}
       </div>
 
-      {toast && <p className="fixed inset-x-0 bottom-32 z-[80] mx-auto w-fit rounded-full bg-ink px-4 py-2 text-xs text-white">{toast}</p>}
+      {toast && <NoticeToast className="fixed inset-x-0 bottom-32 z-[80] mx-auto">{toast}</NoticeToast>}
     </PodScreen>
   );
 }

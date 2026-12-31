@@ -1,5 +1,7 @@
 "use client";
 
+import { NoticeToast } from "@/components/notifications/NoticeToast";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
@@ -65,7 +67,7 @@ function useFlash() {
     setToast(t);
     setTimeout(() => setToast(null), 2200);
   };
-  const node = toast ? <p className="fixed inset-x-0 bottom-32 z-[80] mx-auto w-fit rounded-full bg-ink px-4 py-2 text-xs text-white">{toast}</p> : null;
+  const node = toast ? <NoticeToast className="fixed inset-x-0 bottom-32 z-[80] mx-auto">{toast}</NoticeToast> : null;
   return [flash, node] as const;
 }
 
