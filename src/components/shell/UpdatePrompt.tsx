@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { NoticeArtwork } from "@/components/notifications/NoticeVisual";
 import { fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { hasOnboarded } from "@/lib/onboarding";
@@ -94,32 +95,19 @@ export function UpdatePrompt() {
   }
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-ink/40 p-3 backdrop-blur-sm sm:items-center">
-      <div role="dialog" aria-modal="true" aria-labelledby="kf-update-title" className="w-full max-w-app rounded-hero bg-surface p-6 shadow-lift">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-sage-soft px-3 py-1 text-xs font-semibold text-teal-deep">{t.badge}</span>
-          <span className="text-xs text-ink-soft" dir="ltr">
-            {fmt(t.version, { version: release.version })}
-          </span>
+    <div className="kf-notice-scrim">
+      <div role="dialog" aria-modal="true" aria-labelledby="kf-update-title" aria-describedby={release.notes ? "kf-update-notes" : undefined} className="kf-notice-panel">
+        <NoticeArtwork kind="update" />
+        <div className="kf-notice-eyebrow">
+          <span>{t.badge}</span>
+          <span className="kf-notice-version" dir="ltr">{fmt(t.version, { version: release.version })}</span>
         </div>
-        <h2 id="kf-update-title" className="mt-3 font-display text-xl font-semibold text-ink" dir="auto">
-          {release.title}
-        </h2>
-        {release.notes && (
-          <p className="mt-2 max-h-60 overflow-y-auto text-[15px] leading-7 whitespace-pre-line text-ink-soft" dir="auto">
-            {release.notes}
-          </p>
-        )}
-        {release.mandatory && <p className="mt-3 text-[13px] font-medium text-blush">{t.mandatory}</p>}
-        <div className="mt-5 flex flex-col gap-2">
-          <Button type="button" onClick={update} loading={updating}>
-            {t.update}
-          </Button>
-          {!release.mandatory && (
-            <Button type="button" variant="ghost" onClick={later} disabled={updating}>
-              {t.later}
-            </Button>
-          )}
+        <h2 id="kf-update-title" dir="auto">{release.title}</h2>
+        {release.notes && <p id="kf-update-notes" className="kf-notice-copy" dir="auto">{release.notes}</p>}
+        {release.mandatory && <p className="kf-notice-required">{t.mandatory}</p>}
+        <div className="kf-notice-actions">
+          <Button type="button" className="kf-notice-primary" onClick={update} loading={updating}>{t.update}</Button>
+          {!release.mandatory && <Button type="button" variant="ghost" className="kf-notice-secondary" onClick={later} disabled={updating}>{t.later}</Button>}
         </div>
       </div>
     </div>

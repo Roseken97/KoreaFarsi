@@ -1,7 +1,7 @@
 "use client";
 import { useEffect,useRef,useState } from "react";
 import { usePathname,useRouter } from "next/navigation";
-import { ApprovedArt } from "@/components/approved-dlgn/art";
+import { NoticeArtwork } from "./NoticeVisual";
 import { markNotificationRead } from "@/lib/notifications/actions";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -35,7 +35,7 @@ export function AnnouncementPopup({locale,notices}:{locale:Locale;notices:Notice
   },[home,notices]);
   useEffect(()=>{
     const el=dialog.current;
-    if(home&&active&&el&&!el.open){el.showModal();remember(active.seenKey)}
+    if(home&&active&&el&&!el.open){el.showModal();el.querySelector("h2")?.focus({preventScroll:true});remember(active.seenKey)}
   },[home,active]);
   if(!home||!active)return null;
   function dismiss(){dialog.current?.close();setActive(null)}
@@ -46,7 +46,15 @@ export function AnnouncementPopup({locale,notices}:{locale:Locale;notices:Notice
     void markNotificationRead(id);
     router.push(href);
   }
-  return <dialog id="kfAnnouncement" ref={dialog} aria-labelledby="kfATitle" aria-describedby={active.body?"kfABody":undefined} onClose={()=>setActive(null)} onCancel={dismiss} onClick={ev=>{if(ev.target===dialog.current){const r=dialog.current.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dismiss()}}}>
-    <button className="kf-a-close" type="button" onClick={dismiss} aria-label={tr("بستن","Close")}>×</button><div className="kf-a-art"><ApprovedArt name="popup0"/></div><div className="kf-a-kicker">새 소식 · {tr("اعلان جدید","New announcement")}</div><h2 id="kfATitle" tabIndex={-1}>{active.title}</h2>{active.body&&<p id="kfABody">{active.body}</p>}<div className="kf-a-actions"><button type="button" className="kf-a-detail" onClick={openDetails}>{tr("مشاهدهٔ جزئیات","View details")}</button><button type="button" className="kf-a-later" onClick={dismiss}>{tr("بعداً می‌بینم","Later")}</button></div>
+  return <dialog id="kfAnnouncement" className="kf-notice-panel" ref={dialog} aria-labelledby="kfATitle" aria-describedby={active.body?"kfABody":undefined} onClose={()=>setActive(null)} onCancel={dismiss} onClick={ev=>{if(ev.target===dialog.current){const r=dialog.current.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dismiss()}}}>
+    <button className="kf-notice-close" type="button" onClick={dismiss} aria-label={tr("بستن","Close")}>×</button>
+    <NoticeArtwork />
+    <div className="kf-notice-eyebrow"><span lang="ko">새 소식</span> · {tr("اعلان جدید","New announcement")}</div>
+    <h2 id="kfATitle" tabIndex={-1} dir="auto">{active.title}</h2>
+    {active.body&&<p className="kf-notice-copy" id="kfABody" dir="auto">{active.body}</p>}
+    <div className="kf-notice-actions">
+      <button type="button" className="kf-notice-primary" onClick={openDetails}>{tr("مشاهدهٔ جزئیات","View details")}</button>
+      <button type="button" className="kf-notice-secondary" onClick={dismiss}>{tr("بعداً می‌بینم","Later")}</button>
+    </div>
   </dialog>;
 }

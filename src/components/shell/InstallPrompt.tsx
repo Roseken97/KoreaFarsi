@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { LogoMark } from "@/components/brand/Logo";
+import "@/components/notifications/notice.css";
 import { useI18n } from "@/lib/i18n/client";
 import type { InstallPromptMode } from "@/lib/host";
 import { isIOS, isInAppBrowser, isInstalledApp, promptInstall, subscribeDisplayMode } from "@/lib/install-client";
@@ -69,17 +70,19 @@ export function InstallPrompt({ mode }: { mode: InstallPromptMode }) {
   const t = m.installGate;
   return (
     <div className="fixed inset-x-0 bottom-28 z-40 mx-auto max-w-app px-3">
-      <div role="region" aria-label={m.installScreen.titleInstall} className="flex items-center gap-3 rounded-hero border border-line/60 bg-ink px-4 py-3 text-white shadow-lift">
+      <div role="region" aria-label={m.installScreen.titleInstall} className="kf-notice-banner">
         <LogoMark size={32} />
-        <p className="m-0 min-w-0 flex-1 text-[13px] leading-5">{t.banner}</p>
-        <button type="button" onClick={install} disabled={busy} className="shrink-0 rounded-full bg-[#34D399] px-4 py-1.5 text-sm font-black text-[#052E1C] disabled:opacity-70">
-          {t.bannerCta}
-        </button>
-        <button type="button" onClick={closeBanner} aria-label={t.dismiss} className="grid size-8 shrink-0 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+        <p>{t.banner}</p>
+        <div className="kf-notice-banner-main">
+          <button type="button" onClick={install} disabled={busy} className="disabled:opacity-70">
+            {t.bannerCta}
+          </button>
+          <button type="button" onClick={closeBanner} aria-label={t.dismiss}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   );
