@@ -251,3 +251,7 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 #home-view .main-card.ai{background-image:radial-gradient(120% 100% at 0% 0%, rgb(245 214 222 / 0.55), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / 0.3), transparent 60%), linear-gradient(135deg, #d1b6e7, #ae8ad2);}
 #home-view .main-card.life{background-image:radial-gradient(120% 100% at 0% 0%, rgb(212 201 225 / 0.5), transparent 60%), radial-gradient(120% 100% at 100% 100%, rgb(118 144 234 / 0.2), transparent 60%), linear-gradient(135deg, #cbf2e8, #aaeedd);}
 #home-view .main-card::after{background:none;}
+
+/* Three compact header shortcuts; protect their width on narrow phones. */
+#home-view .header .profile{flex:1 1 auto;min-width:0}
+#home-view .header .tools{flex:0 0 auto}

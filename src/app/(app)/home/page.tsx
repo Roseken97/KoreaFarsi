@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { TicketIcon } from "@/components/icons";
 import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
 import { GuideNudge } from "@/components/home/GuideNudge";
 import { homeArt, homeCardArt } from "@/components/home/approved-home-art";
@@ -59,6 +60,9 @@ export default async function HomePage() {
           <Link href="/notifications" aria-label={t.notifications} className="iconbtn">
             <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: homeArt.notifications }} />
             {unreadCount > 0 && <span className="kf-home-notification-dot" aria-hidden="true" />}
+          </Link>
+          <Link href="/account/help/tickets" aria-label={m.account.helpPage.ticketsCta.title} title={m.account.helpPage.ticketsCta.title} className="iconbtn">
+            <TicketIcon />
           </Link>
           <GuideNudge href="/account/help/guide" label={m.guide.helpRow.title} compact>
             <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: homeArt.guide }} />
