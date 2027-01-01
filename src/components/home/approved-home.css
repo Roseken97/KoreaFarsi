@@ -267,3 +267,32 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 #home-view .today .kf-today-ring{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:none}
 #home-view .today .kf-today-ring-track{position:absolute;inset:0;display:block;width:56px;height:56px;transform:rotate(-90deg);transform-origin:center}
 #home-view .today .kf-today-ring-icon{position:relative;z-index:1;display:block;width:22px;height:22px;flex:none;margin:0}
+
+/* Today's plan: compact actionable rows with a separate completion target. */
+#home-view .kf-today-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+#home-view .kf-today-heading h2{margin:0}
+#home-view .kf-today-all{display:inline-flex;align-items:center;gap:5px;color:#67549d;font-size:12px;font-weight:700;white-space:nowrap}
+#home-view .kf-today-all span{font-size:20px;line-height:1}
+#home-view .kf-today-plan{text-align:start;min-width:0}
+#home-view .kf-today-summary{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#home-view .kf-today-summary strong{font-size:13px;color:#292b44}
+#home-view .kf-today-summary span{font-size:11px;color:#77758a}
+#home-view .kf-today-progress{height:6px;margin:10px 0 15px;border-radius:99px;background:#eeeaf5;overflow:hidden}
+#home-view .kf-today-progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a991d7,#7690ea);transition:width .2s}
+#home-view .kf-today-label{margin-bottom:8px;font-size:12px;font-weight:750;color:#56506c}
+#home-view .kf-today-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#home-view .kf-today-task{display:flex;align-items:center;min-width:0;min-height:62px;border:1px solid #ebe7f2;border-radius:15px;background:#fcfbfe}
+#home-view .kf-today-task-link{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:60px;padding:8px 10px}
+#home-view .kf-today-task-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:var(--mt,#eeeaf6);color:var(--mc,#7467a8)}
+#home-view .kf-today-task-icon svg{display:block;width:19px;height:19px}
+#home-view .kf-today-task-copy{display:grid;gap:2px;min-width:0;flex:1;text-align:start}
+#home-view .kf-today-task-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#34314c}
+#home-view .kf-today-task-copy small{font-size:10px;color:#77758a}
+#home-view .kf-today-chevron{color:#8f84a4;font-size:22px;line-height:1}
+#home-view .kf-today-check{display:grid;place-items:center;flex:0 0 40px;width:40px;height:44px;margin-inline:2px 6px;border-radius:12px;background:transparent;color:#7160a1}
+#home-view .kf-today-check span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #cfc5e2;border-radius:50%}
+#home-view .kf-today-check svg{display:block;width:14px;height:14px}
+#home-view .kf-today-complete,#home-view .kf-today-error{margin:6px 0 0;font-size:12px;text-align:center}
+#home-view .kf-today-complete{color:#36765d}
+#home-view .kf-today-error{color:#a84255}
+@media(max-width:350px){#home-view .kf-today-task-link{gap:7px;padding-inline:7px}#home-view .kf-today-task-icon{flex-basis:32px;width:32px;height:32px}#home-view .kf-today-check{flex-basis:34px;width:34px}}

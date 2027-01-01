@@ -6,7 +6,7 @@ import { VocabReviewCard } from "@/components/vocab/VocabReviewCard";
 import { GuideNudge } from "@/components/home/GuideNudge";
 import { homeArt, homeCardArt } from "@/components/home/approved-home-art";
 import { Hero } from "@/components/shell/Hero";
-import { HomeTodayRing } from "@/components/planner/HomeTodayRing";
+import { HomeTodayPlan } from "@/components/planner/HomeTodayPlan";
 import { Avatar } from "@/components/ui/Avatar";
 import { CoverMedia } from "@/components/media/CoverMedia";
 import { getCardImages, getCardVideos } from "@/lib/card-images/queries";
@@ -124,12 +124,26 @@ export default async function HomePage() {
         )}
       </section>
       <section className="section">
-        <h2>{t.today.title}</h2>
+        <div className="kf-today-heading">
+          <h2>{t.today.title}</h2>
+          {plan && (
+            <Link href="/planner" className="kf-today-all">
+              {fa ? "همهٔ فعالیت‌ها" : "All activities"}
+              <span aria-hidden="true">›</span>
+            </Link>
+          )}
+        </div>
         <div className="white-card today">
-          {!plan ? <><p>{t.today.soon}</p><Link href="/planner" prefetch={false} className="setup">{m.planner.setupCta}</Link></> :
-            tasks.length === 0 ? <p>{m.planner.today.empty}</p> :
-              <><ul className="grid grid-cols-4 gap-2">{tasks.map(task => <HomeTodayRing key={task.id} task={task} />)}</ul>
-                {tasks.every(task => task.is_done) && <p className="mt-4 border-t border-line pt-3 text-center text-xs font-medium text-success">{m.planner.today.allDone}</p>}</>}
+          {!plan ? (
+            <>
+              <p>{t.today.soon}</p>
+              <Link href="/planner" prefetch={false} className="setup">{m.planner.setupCta}</Link>
+            </>
+          ) : tasks.length === 0 ? (
+            <p>{m.planner.today.empty}</p>
+          ) : (
+            <HomeTodayPlan tasks={tasks} />
+          )}
         </div>
       </section>
     </div>
