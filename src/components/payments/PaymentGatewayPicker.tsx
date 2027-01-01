@@ -12,18 +12,31 @@ export function usePaymentGateways() {
   useEffect(() => {
     const controller = new AbortController();
     const base = process.env.NEXT_PUBLIC_PAYMENT_API_URL || "https://pay.koreafarsi.ir";
-    fetch(`${base}/health`, { signal: controller.signal, cache: "no-store" })
-      .then(async (response) => response.ok ? response.json() : null)
-      .then((health: { availableGateways?: string[]; gateway?: string; discounts?: boolean } | null) => {
-        if (!health || controller.signal.aborted) return;
-        // An older payment service only reports its single active gateway.
+    async function checkGateways() {
+      try {
+        const response = await fetch(`${base}/health`, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("health_unavailable");
+        const health = await response.json() as { availableGateways?: string[]; gateway?: string; discounts?: boolean };
+        if (controller.signal.aborted) return;
         const names = Array.isArray(health.availableGateways) ? health.availableGateways : [health.gateway || ""];
         const available = names.filter(allowed);
         setGateways(available);
         setDiscountsSupported(health.discounts === true);
         setGateway((current) => current && available.includes(current) ? current : available.includes("zibal") ? "zibal" : available[0] || null);
-      })
-      .catch(() => {});
+      } catch {
+        // nginx may answer /health with plain "OK" and no CORS; probe the real API route.
+        try {
+          const response = await fetch(`${base}/payments/request`, { signal: controller.signal, cache: "no-store" });
+          const result = await response.json() as { error?: string };
+          if (controller.signal.aborted || response.status !== 404 || result.error !== "not_found") return;
+          const available: PaymentGateway[] = ["zibal", "zarinpal"];
+          setGateways(available);
+          setDiscountsSupported(true);
+          setGateway((current) => current && available.includes(current) ? current : "zibal");
+        } catch { /* Leave checkout disabled when the payment service cannot be reached. */ }
+      }
+    }
+    void checkGateways();
     return () => controller.abort();
   }, []);
   return { gateways, gateway, setGateway, discountsSupported };

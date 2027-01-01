@@ -53,7 +53,7 @@ export function ZarinpalButton({ productId, label = "پرداخت و خرید" }
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ productId, gateway, couponCode: appliedCode }) });
       const result = await response.json() as { paymentUrl?: string; error?: string };
-      if (!response.ok || !result.paymentUrl) throw new Error(result.error === "discount_unavailable" || result.error === "coupon_invalid" ? "تخفیف منقضی یا نامعتبر شده؛ دوباره بررسی کن." : "اتصال به درگاه پرداخت ممکن نیست.");
+      if (!response.ok || !result.paymentUrl) throw new Error(result.error === "discount_unavailable" || result.error === "coupon_invalid" ? "تخفیف منقضی یا نامعتبر شده؛ دوباره بررسی کن." : result.error === "gateway_unavailable" ? "این درگاه فعال نیست؛ درگاه دیگر را انتخاب کن." : "اتصال به درگاه پرداخت ممکن نیست.");
       window.location.assign(result.paymentUrl);
     } catch (error) { setMessage(error instanceof Error ? error.message : "پرداخت آماده نشد."); setBusy(false); }
   }

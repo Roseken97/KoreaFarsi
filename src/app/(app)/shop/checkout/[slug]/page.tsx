@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: m.bookstore.checkout.metaTitle, robots: NOINDEX };
 }
 
-/** Single-product purchase page for courses: sign-in required, then a purchase request (no gateway yet; an admin grants access from /admin/orders). */
+/** Single-product purchase page for courses: sign-in required, then online gateway checkout. */
 export default async function CheckoutPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [{ m }, product] = await Promise.all([getMessages(), getProductBySlug(slug)]);
