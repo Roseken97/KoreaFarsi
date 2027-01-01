@@ -25,7 +25,7 @@ export function DailyPanel({ tasks, learning, stripItems, m, locale }: { tasks: 
         <span dir="auto">{learning.next.lessonTitle}</span>
         <Link className="action" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",minHeight:44}} href={`/courses/${learning.next.courseSlug}/lessons/${learning.next.lessonId}`}>{en ? "Continue this lesson" : "ادامهٔ این درس"}</Link>
       </div> : <p className="quiet">{en ? "You have completed all selected course lessons." : "همهٔ درس‌های دوره‌های انتخابی را تکمیل کرده‌اید."}</p>}
-    </section>
+    </section>}
     <div className="pl-ringcard"><ApprovedPlannerRing value={pct}/><div><h2>{en ? "Today’s plan" : "برنامهٔ امروز"}</h2><p>{tasks.length ? (en ? `${num(done)} of ${num(tasks.length)} activities completed` : `${num(done)} از ${num(tasks.length)} فعالیت تکمیل شده`) : t.today.empty}</p></div></div>
     <div className="pl-metrics">
       <article style={{ "--mt": "#eee6fa", "--mc": "#8c6fc2" } as CSSProperties}><ApprovedPlannerArt name="activities" className="pl-metric-icon"/><span>{en ? "Today’s activities" : "فعالیت‌های امروز"}</span><strong>{num(tasks.length)}</strong></article>
