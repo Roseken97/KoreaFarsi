@@ -63,6 +63,8 @@ export function siteRedirect(path: string): string | null {
   if (path === OLD_INSTALL_START) return OLD_INSTALL_CONTINUE;
   if (path === APP_INSTALL_PATH) return installUrl();
   if (SITE_TWINS[path]) return SITE_TWINS[path];
+  // Preserve the destination when a paid course is opened from the website.
+  if (under(path, "/courses") && APP_HOST) return `${process.env.NODE_ENV === "production" ? "https" : "http"}://${APP_HOST}${path}`;
   if (APP_ONLY_PREFIXES.some((p) => under(path, p))) return installUrl();
   return null;
 }

@@ -82,7 +82,7 @@ export default async function MyAccountPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="m-0 text-xl font-black text-white">{t.myCourses}</h2>
             {courses.length > 0 && (
-              <Link href="/app" className="text-sm font-bold text-[#6FF3EE] hover:underline">
+              <Link href="/courses" className="text-sm font-bold text-[#6FF3EE] hover:underline">
                 {t.openCourses}
               </Link>
             )}
@@ -98,8 +98,8 @@ export default async function MyAccountPage() {
             <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">
               {courses.map((course) => (
                 <li key={course.id}>
-                  {/* Courses are taken in the app, so a course card leads to the app's install/open page. */}
-                  <Link href="/app" className="flex flex-col gap-2 rounded-[22px] border border-white/10 bg-white/[0.04] p-3 transition hover:border-white/25">
+                  {/* Open this exact course in the app. */}
+                  <Link href={`/courses/${course.slug}`} className="flex flex-col gap-2 rounded-[22px] border border-white/10 bg-white/[0.04] p-3 transition hover:border-white/25">
                     <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-gradient-to-br from-[#B79CFF]/30 to-[#2FE6E0]/20">
                       <CoverMedia image={course.cover_image_url} video={course.cover_video_url} sizes="200px" />
                     </span>
