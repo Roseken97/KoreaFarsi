@@ -14,7 +14,7 @@ export function WeekOverview({days,byDate,m}:{days:Date[];byDate:Record<string,P
       return <div key={key} className="pl-week-col" data-today={key===toDateKey(new Date())}>
         <div className="pl-week-head"><span>{m.planner.day[day.getDay()]}</span><b>{day.getDate()}</b></div>
         {HOURS.map((hour,i)=><div className="pl-hour" key={hour}>{tasks.slice(i,i+1).map(task=><div key={task.id} className="pl-week-task" style={approvedTaskTone[task.category]} aria-label={m.planner.categoryLabel[task.category]}>
-          <span>{m.planner.categoryLabel[task.category]}</span><small>{m.planner.today.minutes.replace("{n}",String(task.minutes))}</small>
+          <span dir="auto">{task.task_title ? `${m.planner.categoryLabel[task.category]}: ${task.task_title}` : m.planner.categoryLabel[task.category]}</span><small>{m.planner.today.minutes.replace("{n}",String(task.minutes))}</small>
         </div>)}</div>)}
         {tasks.slice(HOURS.length).map(task=><div className="pl-hour" key={task.id}><div className="pl-week-task" style={approvedTaskTone[task.category]}><span>{m.planner.categoryLabel[task.category]}</span><small>{m.planner.today.minutes.replace("{n}",String(task.minutes))}</small></div></div>)}
       </div>;

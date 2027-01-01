@@ -13,7 +13,7 @@ import { ProgressPanel } from "@/components/planner/ProgressPanel";
 import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { getPlannerSetupData } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
-import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
+import { addDays, lastNDays, plannerDay, toDateKey } from "@/lib/planner/dates";
 import { ensureUpcomingTasks, getActivePlan, getMonthTasks, getPlanLearningProgress, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
 import { seasonalTheme } from "@/lib/planner/season";
 import { PLANNER_TABS, type PlannerTab } from "@/lib/planner/tabs";
@@ -127,7 +127,7 @@ async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
 }
 
 async function renderDaily(plan: NonNullable<Awaited<ReturnType<typeof getActivePlan>>>, dayParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], locale: Awaited<ReturnType<typeof getMessages>>["locale"], accent: string) {
-  const selected = typeof dayParam === "string" && !Number.isNaN(Date.parse(dayParam)) ? new Date(dayParam) : new Date();
+  const selected = typeof dayParam === "string" && !Number.isNaN(Date.parse(dayParam)) ? new Date(dayParam) : plannerDay();
   // Keep the upcoming schedule ready before reading the selected day.
   await ensureUpcomingTasks(plan);
   const [tasks, learning] = await Promise.all([getTasksForDate(plan.id, selected), getPlanLearningProgress(plan)]);
@@ -144,7 +144,7 @@ async function renderDaily(plan: NonNullable<Awaited<ReturnType<typeof getActive
 }
 
 async function renderWeekly(plan: NonNullable<Awaited<ReturnType<typeof getActivePlan>>>, weekParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string, locale: Awaited<ReturnType<typeof getMessages>>["locale"]) {
-  const selected = typeof weekParam === "string" && !Number.isNaN(Date.parse(weekParam)) ? new Date(weekParam) : new Date();
+  const selected = typeof weekParam === "string" && !Number.isNaN(Date.parse(weekParam)) ? new Date(weekParam) : plannerDay();
   await ensureUpcomingTasks(plan);
   const days = Array.from({ length: 7 }, (_, i) => addDays(selected, i));
   const byDate = await getWeekTasks(plan.id, addDays(selected, 6));

@@ -28,3 +28,12 @@ export function monthRange(year: number, month: number) {
 export function yearRange(year: number) {
   return { start: new Date(year, 0, 1), end: new Date(year, 11, 31) };
 }
+
+/** Calendar day in Iran, anchored at UTC noon so server weekday math is stable. */
+export function plannerDay(instant = new Date()): Date {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(instant);
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? "01";
+  return new Date(`${value("year")}-${value("month")}-${value("day")}T12:00:00Z`);
+}

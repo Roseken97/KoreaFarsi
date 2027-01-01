@@ -6,8 +6,6 @@ import { partKind, type LessonPart, type PartKind } from "@/lib/courses/types";
 import { isCreator } from "@/lib/preview";
 import { hasServiceRole, supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { ensureTodayTasks, getActivePlan } from "@/lib/planner/queries";
-import { toDateKey } from "@/lib/planner/dates";
 import { courseFiles } from "@/lib/media/store";
 
 export type VideoUrlResult = { ok: true; url: string } | { ok: false; error: "unauthenticated" | "forbidden" | "unavailable" | "generic" };
@@ -206,22 +204,12 @@ export async function toggleLessonDone(lessonId: string, done: boolean, courseSl
     console.error("[courses] toggle progress:", error.message);
     return { ok: false };
   }
-  // Finishing a lesson also completes today's watch activity for plans that
-  // actually include this course. The learner can still manage other tasks manually.
-  if (done) {
-    const plan = await getActivePlan();
-    if (plan) {
-      const { data: lesson } = await supabase.from("course_lessons").select("course_id").eq("id", lessonId).maybeSingle();
-      if (lesson && plan.course_ids.includes(lesson.course_id)) {
-        await ensureTodayTasks(plan);
-        const { error: taskError } = await supabase.from("planner_tasks")
-          .update({ is_done: true, completed_at: new Date().toISOString() })
-          .eq("plan_id", plan.id).eq("user_id", auth.user.id)
-          .eq("task_date", toDateKey(new Date())).eq("category", "watch");
-        if (taskError) console.error("[planner] watch task:", taskError.message);
-      }
-    }
-  }
+  // Keep the linked planner activity in sync when a lesson is completed there.
+  const { error: plannerError } = await supabase.from("planner_tasks")
+    .update({ is_done: done, completed_at: done ? new Date().toISOString() : null })
+    .eq("user_id", auth.user.id).eq("lesson_id", lessonId)
+    .in("category", ["watch", "practice"]);
+  if (plannerError) console.error("[planner] sync task:", plannerError.message);
   revalidatePath(`/courses/${courseSlug}`, "layout");
   revalidatePath("/planner");
   revalidatePath("/home");

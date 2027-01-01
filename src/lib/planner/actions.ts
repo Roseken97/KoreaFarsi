@@ -72,13 +72,27 @@ export async function toggleTask(taskId: string, done: boolean): Promise<Planner
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, error: "unauthenticated" };
 
-  // RLS also enforces this, but checking user_id explicitly keeps the intent obvious here.
-  const { error } = await supabase
-    .from("planner_tasks")
+  const { data: task, error: readError } = await supabase.from("planner_tasks")
+    .select("id,lesson_id,category").eq("id", taskId).eq("user_id", auth.user.id).maybeSingle();
+  if (readError || !task) return { ok: false, error: "generic" };
+
+  const { error } = await supabase.from("planner_tasks")
     .update({ is_done: done, completed_at: done ? new Date().toISOString() : null })
-    .eq("id", taskId)
-    .eq("user_id", auth.user.id);
+    .eq("id", taskId).eq("user_id", auth.user.id);
   if (error) return { ok: false, error: "generic" };
+  if (task.lesson_id && (task.category === "watch" || task.category === "practice")) {
+    const { error: progressError } = await supabase.from("lesson_progress").upsert({
+      user_id: auth.user.id, lesson_id: task.lesson_id, is_done: done,
+      completed_at: done ? new Date().toISOString() : null,
+    }, { onConflict: "user_id,lesson_id" });
+    if (progressError) {
+      console.error("[planner] sync lesson progress:", progressError.message);
+      await supabase.from("planner_tasks").update({ is_done: !done, completed_at: null })
+        .eq("id", taskId).eq("user_id", auth.user.id);
+      return { ok: false, error: "generic" };
+    }
+    revalidatePath("/courses", "layout");
+  }
 
   revalidatePath("/planner");
   revalidatePath("/home");

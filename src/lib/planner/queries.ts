@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { addDays, lastNDays, monthRange, toDateKey, yearRange } from "./dates";
+import { addDays, lastNDays, monthRange, plannerDay, toDateKey, yearRange } from "./dates";
 import type { PlannerTask, StudyPlan } from "./types";
 
 export async function getActivePlan(): Promise<StudyPlan | null> {
@@ -22,34 +23,137 @@ export async function getActivePlan(): Promise<StudyPlan | null> {
   return (data as StudyPlan | null) ?? null;
 }
 
-/**
- * Keep a rolling two-week schedule ready for the learner. The unique task key
- * makes repeated visits safe and preserves tasks already marked complete.
- */
-export async function ensureUpcomingTasks(plan: StudyPlan): Promise<void> {
-  if (plan.categories.length === 0 || plan.days_of_week.length === 0) return;
-  const today = new Date();
-  const start = toDateKey(today);
-  const created = toDateKey(new Date(plan.created_at));
-  const minutesPerTask = Math.max(5, Math.round(plan.minutes_per_day / plan.categories.length));
-  const rows = Array.from({ length: 14 }, (_, offset) => addDays(today, offset))
-    .filter((day) => plan.days_of_week.includes(day.getDay()) && toDateKey(day) >= start && toDateKey(day) >= created)
-    .flatMap((day) => plan.categories.map((category) => ({
-      user_id: plan.user_id,
-      plan_id: plan.id,
-      task_date: toDateKey(day),
-      category,
-      minutes: minutesPerTask,
-    })));
-  if (!rows.length) return;
+type LessonCard = {
+  id: string; course_id: string; unit_id: string; title: string; title_en: string | null;
+  sort_order: number; kind: string | null; duration_minutes: number | null;
+  video_path: string | null; parts: { file_path?: string | null }[] | null;
+  exercises: unknown[] | null; practice_set: unknown;
+  practice_modes: { smart?: boolean; manual?: boolean } | null;
+};
+
+const hasPractice = (card: LessonCard) =>
+  (card.practice_modes?.smart !== false && !!card.practice_set) ||
+  (card.practice_modes?.manual !== false && Array.isArray(card.exercises) && card.exercises.length > 0);
+const hasVideo = (card: LessonCard) =>
+  !!card.video_path || (card.parts ?? []).some((part) => /\\.(mp4|mov|webm|m4v)$/i.test(part.file_path ?? ""));
+
+/** Read only entitled, selected courses before examining private lesson-content flags. */
+async function planCards(plan: StudyPlan) {
   const supabase = await createClient();
-  const { error } = await supabase.from("planner_tasks")
-    .upsert(rows, { onConflict: "plan_id,task_date,category", ignoreDuplicates: true });
-  if (error) console.error("[planner] ensureUpcomingTasks:", error.message);
+  const [{ data: courses, error: courseError }, { data: library, error: libraryError }] = await Promise.all([
+    supabase.from("courses").select("id,slug,title,title_en,product_id,level").in("id", plan.course_ids),
+    supabase.from("user_library").select("product_id").eq("user_id", plan.user_id),
+  ]);
+  if (courseError || libraryError) {
+    console.error("[planner] plan cards:", courseError?.message || libraryError?.message);
+    return null;
+  }
+  const owned = new Set((library ?? []).map((item) => item.product_id));
+  const allowed = (courses ?? []).filter((course) => !course.product_id || owned.has(course.product_id));
+  if (!allowed.length) return { cards: [] as LessonCard[], courses: allowed };
+  const admin = supabaseAdmin();
+  if (!admin) return null;
+  const [{ data: lessons, error: lessonError }, { data: units, error: unitError }] = await Promise.all([
+    admin.from("course_lessons").select("id,course_id,unit_id,title,title_en,sort_order,kind,duration_minutes,video_path,parts,exercises,practice_set,practice_modes").in("course_id", allowed.map((course) => course.id)),
+    admin.from("course_units").select("id,sort_order").in("course_id", allowed.map((course) => course.id)),
+  ]);
+  if (lessonError || unitError) {
+    console.error("[planner] lesson cards:", lessonError?.message || unitError?.message);
+    return null;
+  }
+  const unitOrder = new Map((units ?? []).map((unit) => [unit.id, unit.sort_order]));
+  const cards = ((lessons ?? []) as LessonCard[])
+    .filter((card) => card.kind !== "practice" || hasPractice(card))
+    .sort((a, b) => plan.course_ids.indexOf(a.course_id) - plan.course_ids.indexOf(b.course_id) ||
+      (unitOrder.get(a.unit_id) ?? 0) - (unitOrder.get(b.unit_id) ?? 0) || a.sort_order - b.sort_order);
+  return { cards, courses: allowed };
+}
+
+/**
+ * Build a rolling schedule from real course cards. Completed lessons are
+ * removed from the queue, while finished daily activities retain their IDs.
+ * A practice card is scheduled only when it has an enabled exercise.
+ */
+export async function ensureUpcomingTasks(plan: StudyPlan, horizon = 14): Promise<void> {
+  const catalog = await planCards(plan);
+  if (!catalog) return;
+  const supabase = await createClient();
+  const today = plannerDay();
+  const start = toDateKey(today);
+  const created = toDateKey(plannerDay(new Date(plan.created_at)));
+  const days = Array.from({ length: horizon }, (_, offset) => addDays(today, offset))
+    .filter((day) => plan.days_of_week.includes(day.getDay()) && toDateKey(day) >= start && toDateKey(day) >= created);
+  if (!days.length) return;
+  if (!catalog.cards.length) return;
+  const { data: progress, error: progressError } = await supabase.from("lesson_progress")
+    .select("lesson_id").eq("user_id", plan.user_id).eq("is_done", true)
+    .in("lesson_id", catalog.cards.map((card) => card.id));
+  if (progressError) { console.error("[planner] schedule progress:", progressError.message); return; }
+  const finished = new Set((progress ?? []).map((row) => row.lesson_id));
+  const queue = catalog.cards.filter((card) => !finished.has(card.id));
+  const { data: existing, error: existingError } = await supabase.from("planner_tasks")
+    .select("id,task_date,category,is_done").eq("plan_id", plan.id)
+    .gte("task_date", start).lte("task_date", toDateKey(addDays(today, horizon - 1)));
+  if (existingError) { console.error("[planner] existing tasks:", existingError.message); return; }
+  const doneKeys = new Set((existing ?? []).filter((task) => task.is_done).map((task) => `${task.task_date}:${task.category}`));
+  const byId = new Map(catalog.courses.map((course) => [course.id, course]));
+  const rows: { user_id: string; plan_id: string; task_date: string; category: string; minutes: number; lesson_id: string; activity_kind: string; task_title: string; task_href: string }[] = [];
+  let cursor = 0;
+  for (const day of days) {
+    const date = toDateKey(day);
+    let remaining = plan.minutes_per_day;
+    let slot = 0;
+    while (cursor < queue.length && slot < 2) {
+      const card = queue[cursor];
+      const course = byId.get(card.course_id);
+      if (!course) { cursor++; continue; }
+      const practice = card.kind === "practice";
+      const category = practice ? "practice" : "watch";
+      if (doneKeys.has(`${date}:${category}`)) {
+        // A completed slot is already part of this day; keep the next card for tomorrow.
+        if (slot === 0) break;
+        cursor++;
+        continue;
+      }
+      const minutes = Math.min(Math.max(5, card.duration_minutes || (practice ? 10 : 15)), Math.max(5, remaining));
+      if (slot > 0 && (remaining < minutes || !practice)) break;
+      rows.push({
+        user_id: plan.user_id, plan_id: plan.id, task_date: date, category, minutes,
+        lesson_id: card.id, activity_kind: practice ? "practice" : hasVideo(card) ? "watch" : "study",
+        task_title: card.title,
+        task_href: `/courses/${course.slug}/lessons/${card.id}${practice ? "/practice" : ""}`,
+      });
+      remaining -= minutes;
+      cursor++;
+      slot++;
+      if (practice) break;
+      if (queue[cursor]?.kind === "practice") continue;
+      const focus = ["speaking", "pronunciation"].includes(card.kind ?? "") || /advanced|intermediate|پیشرفته|متوسط/i.test(course.level ?? "") ? "speak" : "review";
+      if (remaining >= 5 && plan.categories.includes(focus) && !doneKeys.has(`${date}:${focus}`)) {
+        rows.push({
+          user_id: plan.user_id, plan_id: plan.id, task_date: date, category: focus,
+          minutes: remaining, lesson_id: card.id, activity_kind: focus,
+          task_title: card.title,
+          task_href: `/courses/${course.slug}/lessons/${card.id}`,
+        });
+      }
+      break;
+    }
+  }
+  const pendingIds = (existing ?? []).filter((task) => !task.is_done).map((task) => task.id);
+  if (pendingIds.length) {
+    const { error } = await supabase.from("planner_tasks").delete().eq("plan_id", plan.id).in("id", pendingIds);
+    if (error) { console.error("[planner] replace tasks:", error.message); return; }
+  }
+  if (rows.length) {
+    const { error } = await supabase.from("planner_tasks")
+      .upsert(rows, { onConflict: "plan_id,task_date,category", ignoreDuplicates: true });
+    if (error) console.error("[planner] schedule tasks:", error.message);
+  }
 }
 
 export async function ensureTodayTasks(plan: StudyPlan): Promise<void> {
-  await ensureUpcomingTasks(plan);
+  await ensureUpcomingTasks(plan, 1);
 }
 
 export type PlanLearningProgress = {
@@ -58,35 +162,21 @@ export type PlanLearningProgress = {
   next: { courseSlug: string; courseTitle: string; lessonId: string; lessonTitle: string } | null;
 };
 
-/** The next unfinished lesson across the courses chosen for this plan. */
+/** The next actionable course card, following the selected course and unit order. */
 export async function getPlanLearningProgress(plan: StudyPlan): Promise<PlanLearningProgress> {
-  if (!plan.course_ids.length) return { completed: 0, total: 0, next: null };
+  const catalog = await planCards(plan);
+  if (!catalog || !catalog.cards.length) return { completed: 0, total: 0, next: null };
   const supabase = await createClient();
-  const [{ data: courses, error: courseError }, { data: lessons, error: lessonError }, { data: units, error: unitError }] = await Promise.all([
-    supabase.from("courses").select("id,slug,title,title_en").in("id", plan.course_ids),
-    supabase.from("course_lessons").select("id,course_id,unit_id,title,title_en,sort_order").in("course_id", plan.course_ids),
-    supabase.from("course_units").select("id,sort_order").in("course_id", plan.course_ids),
-  ]);
-  if (courseError || lessonError || unitError) {
-    console.error("[planner] learning progress:", courseError?.message || lessonError?.message || unitError?.message);
-    return { completed: 0, total: 0, next: null };
-  }
-  const courseById = new Map((courses ?? []).map((course) => [course.id, course]));
-  const unitOrder = new Map((units ?? []).map((unit) => [unit.id, unit.sort_order]));
-  const ordered = (lessons ?? []).filter((lesson) => courseById.has(lesson.course_id)).sort((a, b) =>
-    plan.course_ids.indexOf(a.course_id) - plan.course_ids.indexOf(b.course_id) ||
-    (unitOrder.get(a.unit_id) ?? 0) - (unitOrder.get(b.unit_id) ?? 0) ||
-    a.sort_order - b.sort_order);
-  if (!ordered.length) return { completed: 0, total: 0, next: null };
-  const { data: progress, error: progressError } = await supabase.from("lesson_progress")
-    .select("lesson_id").eq("user_id", plan.user_id).eq("is_done", true).in("lesson_id", ordered.map((lesson) => lesson.id));
-  if (progressError) console.error("[planner] lesson progress:", progressError.message);
+  const { data: progress, error } = await supabase.from("lesson_progress")
+    .select("lesson_id").eq("user_id", plan.user_id).eq("is_done", true)
+    .in("lesson_id", catalog.cards.map((card) => card.id));
+  if (error) console.error("[planner] learning progress:", error.message);
   const finished = new Set((progress ?? []).map((row) => row.lesson_id));
-  const upcoming = ordered.find((lesson) => !finished.has(lesson.id));
-  const course = upcoming ? courseById.get(upcoming.course_id) : null;
+  const upcoming = catalog.cards.find((card) => !finished.has(card.id));
+  const course = upcoming ? catalog.courses.find((item) => item.id === upcoming.course_id) : null;
   return {
-    completed: ordered.filter((lesson) => finished.has(lesson.id)).length,
-    total: ordered.length,
+    completed: catalog.cards.filter((card) => finished.has(card.id)).length,
+    total: catalog.cards.length,
     next: upcoming && course ? {
       courseSlug: course.slug,
       courseTitle: course.title,
@@ -100,7 +190,7 @@ export async function getTasksForDate(planId: string, date: Date): Promise<Plann
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("planner_tasks")
-    .select("id, plan_id, task_date, category, minutes, is_done, completed_at")
+    .select("id, plan_id, task_date, category, minutes, is_done, completed_at, lesson_id, activity_kind, task_title, task_href")
     .eq("plan_id", planId)
     .eq("task_date", toDateKey(date));
   if (error) console.error("[planner] getTasksForDate:", error.message);
@@ -112,7 +202,7 @@ export async function getTodayTasks(): Promise<{ plan: StudyPlan | null; tasks: 
   const plan = await getActivePlan();
   if (!plan) return { plan: null, tasks: [] };
   await ensureTodayTasks(plan);
-  return { plan, tasks: await getTasksForDate(plan.id, new Date()) };
+  return { plan, tasks: await getTasksForDate(plan.id, plannerDay()) };
 }
 
 /** Tasks for the 7 days ending `endDate` (oldest first), for the Planner page's weekly view. */

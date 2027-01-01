@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toggleTask } from "@/lib/planner/actions";
 import type { PlannerTask } from "@/lib/planner/types";
@@ -11,7 +12,9 @@ import { ApprovedPlannerArt } from "./ApprovedPlannerArtView";
 import { approvedTaskTone } from "./approvedPlannerTones";
 
 export function TaskItem({ task }: { task: PlannerTask }) {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const en = locale === "en";
+  const action = task.activity_kind === "practice" ? (en ? "Practice" : "تمرین") : task.activity_kind === "study" ? (en ? "Study lesson" : "مطالعهٔ درس") : task.activity_kind === "watch" ? (en ? "Watch lesson" : "تماشای درس") : m.planner.categoryLabel[task.category];
   const [done, setDone] = useState(task.is_done);
   const [pending, startTransition] = useTransition();
 
@@ -40,10 +43,11 @@ export function TaskItem({ task }: { task: PlannerTask }) {
         style={approvedTaskTone[task.category]}
       >
         <ApprovedPlannerArt name={task.category === "speak" ? "conversation" : task.category} className="pl-task-icon"/>
-        <b>{m.planner.categoryLabel[task.category]}</b>
+        <b dir="auto">{task.task_title ? `${action}: ${task.task_title}` : action}</b>
         <small>{fmt(m.planner.today.minutes, {n:task.minutes})}</small>
         <span className="pl-check">✓</span>
       </motion.button>
+      {task.task_href && <Link href={task.task_href} className="pl-task-link">{en ? "Open this card" : "رفتن به همین کارت"}</Link>}
     </li>
   );
 }

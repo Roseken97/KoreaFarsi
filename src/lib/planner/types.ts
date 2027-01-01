@@ -27,6 +27,10 @@ export type PlannerTask = {
   minutes: number;
   is_done: boolean;
   completed_at: string | null;
+  lesson_id: string | null;
+  activity_kind: "watch" | "study" | "practice" | "review" | "speak" | null;
+  task_title: string | null;
+  task_href: string | null;
 };
 
 export type PlanInput = {
