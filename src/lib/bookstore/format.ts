@@ -16,10 +16,15 @@ export function formatAmount(amount: number, locale: Locale) {
   return n < 0 ? `-${text}` : text;
 }
 
-/** "1,250,000 Toman" / "۱,۲۵۰,۰۰۰ تومان". All prices are stored in Toman (currency 'IRT'). */
-export function formatPrice(amount: number, locale: Locale, m?: Messages) {
-  const unit = locale === "fa" ? "تومان" : (m?.bookstore.currency ?? "Toman");
-  return `${formatAmount(amount, locale)} ${unit}`;
+/** Store and gateway amounts stay in Toman; prices are presented in Rial. */
+export const toRial = (toman: number) => toman * 10;
+export const toToman = (rial: number) => rial / 10;
+export const validRial = (rial: number) => Number.isSafeInteger(rial) && rial >= 0 && rial % 10 === 0;
+export function formatPrice(amount: number, locale: Locale, _m?: Messages) {
+  return `${formatAmount(toRial(amount), locale)} ${locale === "fa" ? "ریال" : "Rial"}`;
+}
+export function tomanGuide(rial: number) {
+  return `${formatAmount(toToman(rial), "fa")} تومان`;
 }
 
 export function levelLabel(level: string | null, m: Messages) {

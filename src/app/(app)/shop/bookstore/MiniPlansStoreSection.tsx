@@ -6,6 +6,7 @@ import { HorizontalScrollCard, type ApprovedCardTone } from "@/components/shop/H
 import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
 import { useCart } from "@/lib/bookstore/cart";
 import Image from "next/image";
+import { formatPrice } from "@/lib/bookstore/format";
 export type StoreMiniPlan={id:string;name:string;price:number;duration_days:number;public_code:string;recommended:boolean;public_chat_quota:number;public_chat_daily_limit?:number;conversation_quota:number;writing_53_quota:number;writing_54_quota:number};
 function PlanCard({plan,locale,index}:{plan:StoreMiniPlan;locale:"fa"|"en";index:number}) {
  const [panel,setPanel]=useState(false);const dialog=useRef<HTMLDialogElement>(null);
@@ -32,7 +33,7 @@ function PlanCard({plan,locale,index}:{plan:StoreMiniPlan;locale:"fa"|"en";index
  extraActions={<>{purchase}<button type="button" className="approved-details" onClick={()=>setPanel(true)}>{fa?"مشاهده جزئیات":"View details"}<ApprovedCourseArt name="detailArrow"/></button></>}/>
  {panel&&<dialog ref={dialog} className="kf-plan-dialog kf-plan-compact-details" aria-label={plan.name} onClose={()=>setPanel(false)}><div><header><strong>{plan.name}</strong><button autoFocus type="button" onClick={()=>dialog.current?.close()} aria-label={fa?"بستن":"Close"}>×</button></header><span className="kf-plan-duration">{duration}</span>
  <ul>{[chatDetail,fa?`${n(plan.conversation_quota)} پیام مکالمه`:`${n(plan.conversation_quota)} conversation turns`,fa?`${n(plan.writing_53_quota)} تصحیح سؤال ۵۳`:`${n(plan.writing_53_quota)} Q53 corrections`,fa?`${n(plan.writing_54_quota)} تصحیح سؤال ۵۴`:`${n(plan.writing_54_quota)} Q54 corrections`].map(v=><li key={v}>{v}</li>)}</ul>
- <div className="kf-plan-cart-summary"><strong>{n(Number(plan.price))} {fa?"تومان":"Toman"}</strong>{selected?<Link href="/bookstore/cart" className="kf-plan-cart-cta">{fa?"مشاهده سبد خرید":"View cart"}</Link>:<button className="kf-plan-cart-cta" type="button" onClick={add}>{fa?"افزودن به سبد خرید":"Add to cart"}</button>}</div>
+ <div className="kf-plan-cart-summary"><strong>{formatPrice(Number(plan.price), locale)}</strong>{selected?<Link href="/bookstore/cart" className="kf-plan-cart-cta">{fa?"مشاهده سبد خرید":"View cart"}</Link>:<button className="kf-plan-cart-cta" type="button" onClick={add}>{fa?"افزودن به سبد خرید":"Add to cart"}</button>}</div>
  <p className="kf-plan-cart-note">{fa?"در هر خرید یک نوع اشتراک انتخاب می‌شود.":"Select one subscription per purchase."}</p></div></dialog>}
  </>;
 }

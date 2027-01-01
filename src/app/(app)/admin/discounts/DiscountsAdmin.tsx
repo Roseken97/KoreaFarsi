@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { saveDiscount, setDiscountActive, type DiscountInput, type DiscountMode, type DiscountRow, type DiscountScope, type DiscountTargets } from "@/lib/discounts/admin-actions";
+import { formatPrice, toRial, toToman, validRial, tomanGuide } from "@/lib/bookstore/format";
 
 function empty(mode: DiscountMode): DiscountInput {
   return { id: null, mode, title: "", code: "", scope: "all", percent: 10, amount: null, active: false, startsAt: null, endsAt: null, maxRedemptions: null, productIds: [], courseIds: [] };
@@ -23,7 +24,7 @@ export function DiscountsAdmin({ discounts, targets }: { discounts: DiscountRow[
   function edit(row: DiscountRow) {
     setMode(row.discount_mode);
     setForm({ id: row.id, mode: row.discount_mode, title: row.title, code: row.discount_mode === "coupon" ? row.code : "",
-      scope: row.scope === "mini" ? "all" : row.scope, percent: row.discount_percent, amount: row.discount_toman,
+      scope: row.scope === "mini" ? "all" : row.scope, percent: row.discount_percent, amount: row.discount_toman === null ? null : toRial(row.discount_toman),
       active: row.active, startsAt: row.starts_at, endsAt: row.ends_at, maxRedemptions: row.max_redemptions,
       productIds: row.target_product_ids || [], courseIds: row.target_course_ids || [] });
     setMessage("");
@@ -31,9 +32,10 @@ export function DiscountsAdmin({ discounts, targets }: { discounts: DiscountRow[
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (form.amount !== null && !validRial(form.amount)) { setMessage("مبلغ تخفیف ریالی باید مضرب ۱۰ باشد."); return; }
     setBusy(true); setMessage("");
     try {
-      const result = await saveDiscount(form);
+      const result = await saveDiscount({ ...form, amount: form.amount === null ? null : toToman(form.amount) });
       setMessage(result.ok ? "تخفیف ذخیره شد." : result.error);
       if (result.ok) { setForm(empty(mode)); router.refresh(); }
     } catch { setMessage("خطا در ذخیرهٔ تخفیف."); }
@@ -63,11 +65,11 @@ export function DiscountsAdmin({ discounts, targets }: { discounts: DiscountRow[
       <fieldset className="space-y-2"><legend className="text-sm font-bold">نوع تخفیف</legend>
         <div className="flex flex-wrap gap-3">
           <label className="flex items-center gap-2 text-sm"><input type="radio" name="discount-kind" checked={form.percent !== null} onChange={() => { set("percent", 10); set("amount", null); }} />درصدی</label>
-          <label className="flex items-center gap-2 text-sm"><input type="radio" name="discount-kind" checked={form.amount !== null} onChange={() => { set("amount", 10000); set("percent", null); }} />مبلغ ثابت</label>
+          <label className="flex items-center gap-2 text-sm"><input type="radio" name="discount-kind" checked={form.amount !== null} onChange={() => { set("amount", 100000); set("percent", null); }} />مبلغ ثابت</label>
         </div>
       </fieldset>
       {form.percent !== null ? <label className="block text-sm">درصد<input type="number" min="1" max="100" value={form.percent} onChange={(e) => set("percent", Number(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-line px-3" /></label>
-        : <label className="block text-sm">مبلغ تخفیف (تومان)<input type="number" min="1" value={form.amount ?? ""} onChange={(e) => set("amount", Number(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-line px-3" /></label>}
+        : <label className="block text-sm">مبلغ تخفیف (ریال)<input type="number" min="10" step="10" value={form.amount ?? ""} onChange={(e) => set("amount", Number(e.target.value))} className="mt-1 h-11 w-full rounded-xl border border-line px-3" />{form.amount !== null && <small className="mt-1 block text-ink-soft">معادل: {tomanGuide(form.amount)}</small>}</label>}
       <fieldset className="space-y-2"><legend className="text-sm font-bold">اعمال روی</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {([["all","همهٔ محصولات و دوره‌ها"],["products","همهٔ محصولات غیر از دوره"],["courses","همهٔ دوره‌های قابل‌نمایش"],["selected","انتخاب چند دوره یا محصول"]] as const).map(([value,text]) =>
@@ -90,7 +92,7 @@ export function DiscountsAdmin({ discounts, targets }: { discounts: DiscountRow[
     </form>
     <section className="space-y-3"><h2 className="font-bold">{mode === "automatic" ? "تخفیف‌های خودکار" : "کوپن‌های ثبت‌شده"}</h2>
       {rows.length ? rows.map((row) => <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
-        <div><p className="font-semibold">{row.title}</p><p className="text-xs text-ink-soft">{row.discount_mode === "coupon" ? `کد: ${row.code} · ` : ""}{row.discount_percent ? `${row.discount_percent}٪` : `${row.discount_toman} تومان`} · {row.active ? "فعال" : "غیرفعال"} · {row.redemption_count} استفاده</p></div>
+        <div><p className="font-semibold">{row.title}</p><p className="text-xs text-ink-soft">{row.discount_mode === "coupon" ? `کد: ${row.code} · ` : ""}{row.discount_percent ? `${row.discount_percent}٪` : formatPrice(row.discount_toman ?? 0, "fa")} · {row.active ? "فعال" : "غیرفعال"} · {row.redemption_count} استفاده</p></div>
         <div className="flex gap-2"><button type="button" onClick={() => edit(row)} className="rounded-full border border-line px-3 py-1 text-xs">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggle(row.id, !row.active)} className="rounded-full border border-line px-3 py-1 text-xs">{row.active ? "غیرفعال‌کردن" : "فعال‌کردن"}</button></div>
       </div>) : <p className="text-sm text-ink-soft">هنوز موردی ثبت نشده است.</p>}
     </section>

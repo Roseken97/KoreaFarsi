@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Category, Collection, Format, Product } from "@/lib/bookstore/types";
 import { createUploadTicket, deleteProduct, saveProduct, createAdminTestReceipt, type AdminResult, type ProductInput } from "@/lib/products/admin-actions";
-import { formatPrice } from "@/lib/bookstore/format";
+import { formatPrice, toRial, toToman, validRial, tomanGuide } from "@/lib/bookstore/format";
 
 const CATEGORIES: Category[] = ["course", "book", "planner", "bundle", "merch", "podcast"];
 const COLLECTIONS: Collection[] = ["alphabet", "four_skills", "workbook", "planner", "merch"];
@@ -53,11 +53,11 @@ function toInput(p: Product): ProductInput {
     category: p.category,
     collection: p.collection ?? "",
     level: p.level ?? "",
-    price: p.price,
+    price: toRial(p.price),
     currency: p.currency,
     format: p.format,
-    prices: p.prices,
-    compare_at_prices: p.compare_at_prices,
+    prices: Object.fromEntries(Object.entries(p.prices).map(([key, value]) => [key, toRial(value)])),
+    compare_at_prices: Object.fromEntries(Object.entries(p.compare_at_prices).map(([key, value]) => [key, toRial(value)])),
     bundle_items: p.bundle_items,
     cover_image_url: p.cover_image_url,
     cover_video_url: p.cover_video_url ?? null,
@@ -91,8 +91,10 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const amounts = [form.price, ...Object.values(form.prices), ...Object.values(form.compare_at_prices)].filter((value): value is number => value !== undefined);
+    if (amounts.some((value) => !validRial(value))) return setStatus({ tone: "error", text: "مبلغ ریالی باید مضرب ۱۰ باشد." });
     setSaving(true);
-    const result = await saveProduct(form);
+    const result = await saveProduct({ ...form, price: toToman(form.price), prices: Object.fromEntries(Object.entries(form.prices).map(([key, value]) => [key, value === undefined ? undefined : toToman(value)])), compare_at_prices: Object.fromEntries(Object.entries(form.compare_at_prices).map(([key, value]) => [key, value === undefined ? undefined : toToman(value)])) });
     setSaving(false);
     if (!result.ok) return setStatus({ tone: "error", text: errorText(result) });
     setStatus({ tone: "success", text: form.id ? "Product updated." : "Product created." });
@@ -164,12 +166,14 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
             </select>
           </Labeled>
           <div>
-            <Field label="Price (Toman)" type="number" value={form.price} onChange={(e) => set("price", Number(e.target.value))} ltr />
-            {form.price > 0 && <p className="mt-1 text-xs font-semibold text-ink-soft">= {formatPrice(form.price, "fa")}</p>}
+            <Field label="قیمت فروش (ریال)" type="number" min="0" step="10" value={form.price} onChange={(e) => set("price", Number(e.target.value))} ltr />
+            {form.price > 0 && <p className="mt-1 text-xs font-semibold text-ink-soft">معادل: {tomanGuide(form.price)}</p>}
           </div>
         </div>
 
-        <div className="max-w-sm"><Field label="قیمت قبل از تخفیف (تومان، اختیاری)" type="number" value={form.compare_at_prices.base ?? ""} onChange={(e) => set("compare_at_prices", { ...form.compare_at_prices, base: e.target.value ? Number(e.target.value) : undefined })} ltr /></div>
+        <div className="max-w-sm"><Field label="قیمت قبل از تخفیف (ریال، اختیاری)" type="number" min="0" step="10" value={form.compare_at_prices.base ?? ""} onChange={(e) => set("compare_at_prices", { ...form.compare_at_prices, base: e.target.value ? Number(e.target.value) : undefined })} ltr /></div>
+
+        {form.compare_at_prices.base !== undefined && <p className="text-xs text-ink-soft">معادل قیمت قبلی: {tomanGuide(form.compare_at_prices.base)}</p>}
 
         <Labeled label="Available formats">
           <div className="flex gap-4">
@@ -183,24 +187,30 @@ export function ProductsAdmin({ products, catalogSlugs }: { products: Product[];
         </Labeled>
 
         {form.format.length > 0 && (
-          <Labeled label="Per-format pricing (optional — overrides the base price above for that format)">
+          <Labeled label="قیمت هر فرمت (اختیاری، ریال؛ جایگزین قیمت پایه)">
             <div className="grid gap-3 sm:grid-cols-2">
               {form.format.map((f) => (
                 <div key={f} className="grid grid-cols-2 gap-2">
                   <Field
-                    label={`Price — ${f}`}
+                    label={`قیمت ${f} (ریال)`}
                     type="number"
+                    min="0"
+                    step="10"
                     value={form.prices[f] ?? ""}
                     onChange={(e) => set("prices", { ...form.prices, [f]: e.target.value ? Number(e.target.value) : undefined })}
                     ltr
                   />
                   <Field
-                    label={`Compare-at — ${f}`}
+                    label={`قیمت قبلی ${f} (ریال)`}
                     type="number"
+                    min="0"
+                    step="10"
                     value={form.compare_at_prices[f] ?? ""}
                     onChange={(e) => set("compare_at_prices", { ...form.compare_at_prices, [f]: e.target.value ? Number(e.target.value) : undefined })}
                     ltr
                   />
+                  {form.prices[f] !== undefined && <small>معادل قیمت: {tomanGuide(form.prices[f])}</small>}
+                  {form.compare_at_prices[f] !== undefined && <small>معادل قیمت قبلی: {tomanGuide(form.compare_at_prices[f])}</small>}
                 </div>
               ))}
             </div>

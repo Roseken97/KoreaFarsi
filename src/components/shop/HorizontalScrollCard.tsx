@@ -8,7 +8,7 @@ import { ApprovedCourseArt } from "@/components/courses/approved-course-art";
 import { formatNumber, fmt, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/client";
 import { levelBucket } from "@/lib/courses/types";
-import { formatAmount, levelLabel } from "@/lib/bookstore/format";
+import { formatAmount, formatPrice, toRial, levelLabel } from "@/lib/bookstore/format";
 import { useCart } from "@/lib/bookstore/cart";
 import type { Format } from "@/lib/bookstore/types";
 
@@ -70,7 +70,7 @@ export function HorizontalScrollCard({title,level,badge,features=[],image,video,
         </div>:null}
         {!legacyProduct&&shortFeatures.length>0&&<ul className="kf-plan-micro-list" aria-label={fa?"ویژگی‌های اشتراک":"Subscription features"}>{shortFeatures.map((feature,i)=><li key={i}><span dir="auto">{feature}</span></li>)}</ul>}
         {!legacyProduct&&(isNew||hidden)&&<span className="kf-card-status">{hidden?t.hidden:t.new}</span>}
-        <div className="approved-price"><strong>{typeof price==="number"?formatAmount(price,locale):"—"} <small>{m.bookstore.currency}</small></strong>{discount>0&&compareAt&&<del>{formatAmount(compareAt,locale)}</del>}</div>
+        <div className="approved-price"><strong>{typeof price==="number"?formatPrice(price,locale,m):"—"}</strong>{discount>0&&compareAt&&<del>{formatAmount(toRial(compareAt),locale)}</del>}</div>
       </div>
     </div>
     <div className="approved-actions">
@@ -83,7 +83,7 @@ export function HorizontalScrollCard({title,level,badge,features=[],image,video,
     </div>
     {chooseFormat&&cartChoices&&<dialog ref={formatDialog} className="kf-plan-dialog kf-plan-compact-details" aria-label={fa?"انتخاب نسخه کتاب":"Choose book format"} onClose={()=>setChooseFormat(false)}><div>
       <header><strong>{fa?"انتخاب نسخه کتاب":"Choose book format"}</strong><button autoFocus type="button" aria-label={fa?"بستن":"Close"} onClick={()=>formatDialog.current?.close()}>×</button></header>
-      <p>{title}</p><ul>{cartChoices.options.map(opt=><li key={opt.format}><button type="button" className="kf-format-option" onClick={()=>{addOnce(cartChoices.slug,opt.format);formatDialog.current?.close()}}><span>{m.bookstore.formatsLong[opt.format]}</span><strong>{formatAmount(opt.price,locale)} {m.bookstore.currency}</strong></button></li>)}</ul>
+      <p>{title}</p><ul>{cartChoices.options.map(opt=><li key={opt.format}><button type="button" className="kf-format-option" onClick={()=>{addOnce(cartChoices.slug,opt.format);formatDialog.current?.close()}}><span>{m.bookstore.formatsLong[opt.format]}</span><strong>{formatPrice(opt.price,locale,m)}</strong></button></li>)}</ul>
       {hasChoice&&<Link href="/bookstore/cart" className="kf-plan-cart-cta">{fa?"مشاهده سبد خرید":"View cart"}</Link>}
     </div></dialog>}
   </article>;
