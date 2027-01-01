@@ -126,7 +126,7 @@ export type ContinueCard = { course: Course; nextLessonId: string | null; done: 
  * fine while the catalog is small, worth revisiting once there are many courses.
  */
 export async function getContinueCard(): Promise<ContinueCard | null> {
-  const courses = await getCourses();
+  const courses = await getPurchasedCourses();
   const course = courses[0];
   if (!course) return null;
   const outline = await getCourseOutline(course.slug);

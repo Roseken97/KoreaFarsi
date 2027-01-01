@@ -255,3 +255,10 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 /* Three compact header shortcuts; protect their width on narrow phones. */
 #home-view .header .profile{flex:1 1 auto;min-width:0}
 #home-view .header .tools{flex:0 0 auto}
+
+/* Centre the actual number of today's activities, including plans with fewer than four. */
+#home-view .today ul.grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px;direction:inherit}
+#home-view .today ul.grid>li{width:70px;flex:0 0 70px;display:flex;flex-direction:column;align-items:center;text-align:center;direction:inherit}
+#home-view .today ul.grid>li>button{width:56px;height:56px;display:grid;place-items:center;margin:0 auto}
+#home-view .today ul.grid>li>button>svg:first-child{width:100%;height:100%}
+#home-view .today ul.grid>li>span{text-align:center;line-height:1.4}

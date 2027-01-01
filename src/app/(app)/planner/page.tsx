@@ -14,7 +14,7 @@ import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { getPlannerSetupData } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
-import { ensureTodayTasks, getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
+import { ensureUpcomingTasks, getActivePlan, getMonthTasks, getPlanLearningProgress, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
 import { seasonalTheme } from "@/lib/planner/season";
 import { PLANNER_TABS, type PlannerTab } from "@/lib/planner/tabs";
 import { getProfile } from "@/lib/profile";
@@ -117,7 +117,7 @@ async function PlannerPanel({
 }) {
   if (tab === "profile" || !plan) return renderProfile(profile);
   if (tab === "daily") return renderDaily(plan, sp.day, m, locale, accent);
-  if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent, locale);
+  if (tab === "weekly") return renderWeekly(plan, sp.week, m, accent, locale);
   return renderProgress(plan.id, m, accent, locale);
 }
 
@@ -128,9 +128,9 @@ async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
 
 async function renderDaily(plan: NonNullable<Awaited<ReturnType<typeof getActivePlan>>>, dayParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], locale: Awaited<ReturnType<typeof getMessages>>["locale"], accent: string) {
   const selected = typeof dayParam === "string" && !Number.isNaN(Date.parse(dayParam)) ? new Date(dayParam) : new Date();
-  // The planner has no cron: materialize today’s tasks before reading them.
-  if (toDateKey(selected) === toDateKey(new Date())) await ensureTodayTasks(plan);
-  const tasks = await getTasksForDate(plan.id, selected);
+  // Keep the upcoming schedule ready before reading the selected day.
+  await ensureUpcomingTasks(plan);
+  const [tasks, learning] = await Promise.all([getTasksForDate(plan.id, selected), getPlanLearningProgress(plan)]);
 
   const stripItems: CalendarStripItem[] = lastNDays(9, addDays(selected, 4)).map((d) => ({
     key: toDateKey(d),
@@ -140,13 +140,14 @@ async function renderDaily(plan: NonNullable<Awaited<ReturnType<typeof getActive
     active: toDateKey(d) === toDateKey(selected),
   }));
 
-  return <DailyPanel tasks={tasks} stripItems={stripItems} m={m} accent={accent} locale={locale} />;
+  return <DailyPanel tasks={tasks} learning={learning} stripItems={stripItems} m={m} accent={accent} locale={locale} />;
 }
 
-async function renderWeekly(planId: string, weekParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string, locale: Awaited<ReturnType<typeof getMessages>>["locale"]) {
+async function renderWeekly(plan: NonNullable<Awaited<ReturnType<typeof getActivePlan>>>, weekParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string, locale: Awaited<ReturnType<typeof getMessages>>["locale"]) {
   const selected = typeof weekParam === "string" && !Number.isNaN(Date.parse(weekParam)) ? new Date(weekParam) : new Date();
-  const byDate = await getWeekTasks(planId, selected);
-  const days = lastNDays(7, selected);
+  await ensureUpcomingTasks(plan);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(selected, i));
+  const byDate = await getWeekTasks(plan.id, addDays(selected, 6));
 
   const stripItems: CalendarStripItem[] = Array.from({ length: 5 }, (_, i) => addDays(selected, (i - 2) * 7)).map((d) => ({
     key: toDateKey(d),
@@ -179,5 +180,5 @@ async function renderMonthly(planId: string, monthParam: string | string[] | und
 async function renderProgress(planId: string, m: Awaited<ReturnType<typeof getMessages>>["m"], accent: string, locale: Awaited<ReturnType<typeof getMessages>>["locale"]) {
   const now = new Date();
   const tasks = await getMonthTasks(planId, now.getFullYear(), now.getMonth());
-  return <ProgressPanel tasks={tasks} accent={accent} m={m} locale={locale} />;
+  return <ProgressPanel tasks={tasks.filter((task) => task.task_date <= toDateKey(now))} accent={accent} m={m} locale={locale} />;
 }

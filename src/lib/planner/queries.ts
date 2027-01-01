@@ -23,30 +23,77 @@ export async function getActivePlan(): Promise<StudyPlan | null> {
 }
 
 /**
- * Creates today's tasks for the plan if they don't exist yet and today is one
- * of the plan's active days. Safe to call on every page load — the unique
- * constraint on (plan_id, task_date, category) makes it idempotent.
- * There is no cron job in this project yet, so "a new day's tasks appear"
- * simply means "the first visit that day materializes them".
+ * Keep a rolling two-week schedule ready for the learner. The unique task key
+ * makes repeated visits safe and preserves tasks already marked complete.
  */
-export async function ensureTodayTasks(plan: StudyPlan): Promise<void> {
+export async function ensureUpcomingTasks(plan: StudyPlan): Promise<void> {
+  if (plan.categories.length === 0 || plan.days_of_week.length === 0) return;
   const today = new Date();
-  if (!plan.days_of_week.includes(today.getDay()) || plan.categories.length === 0) return;
-
-  const supabase = await createClient();
+  const start = toDateKey(today);
+  const created = toDateKey(new Date(plan.created_at));
   const minutesPerTask = Math.max(5, Math.round(plan.minutes_per_day / plan.categories.length));
-  const rows = plan.categories.map((category) => ({
-    user_id: plan.user_id,
-    plan_id: plan.id,
-    task_date: toDateKey(today),
-    category,
-    minutes: minutesPerTask,
-  }));
-
-  const { error } = await supabase
-    .from("planner_tasks")
+  const rows = Array.from({ length: 14 }, (_, offset) => addDays(today, offset))
+    .filter((day) => plan.days_of_week.includes(day.getDay()) && toDateKey(day) >= start && toDateKey(day) >= created)
+    .flatMap((day) => plan.categories.map((category) => ({
+      user_id: plan.user_id,
+      plan_id: plan.id,
+      task_date: toDateKey(day),
+      category,
+      minutes: minutesPerTask,
+    })));
+  if (!rows.length) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("planner_tasks")
     .upsert(rows, { onConflict: "plan_id,task_date,category", ignoreDuplicates: true });
-  if (error) console.error("[planner] ensureTodayTasks:", error.message);
+  if (error) console.error("[planner] ensureUpcomingTasks:", error.message);
+}
+
+export async function ensureTodayTasks(plan: StudyPlan): Promise<void> {
+  await ensureUpcomingTasks(plan);
+}
+
+export type PlanLearningProgress = {
+  completed: number;
+  total: number;
+  next: { courseSlug: string; courseTitle: string; lessonId: string; lessonTitle: string } | null;
+};
+
+/** The next unfinished lesson across the courses chosen for this plan. */
+export async function getPlanLearningProgress(plan: StudyPlan): Promise<PlanLearningProgress> {
+  if (!plan.course_ids.length) return { completed: 0, total: 0, next: null };
+  const supabase = await createClient();
+  const [{ data: courses, error: courseError }, { data: lessons, error: lessonError }, { data: units, error: unitError }] = await Promise.all([
+    supabase.from("courses").select("id,slug,title,title_en").in("id", plan.course_ids),
+    supabase.from("course_lessons").select("id,course_id,unit_id,title,title_en,sort_order").in("course_id", plan.course_ids),
+    supabase.from("course_units").select("id,sort_order").in("course_id", plan.course_ids),
+  ]);
+  if (courseError || lessonError || unitError) {
+    console.error("[planner] learning progress:", courseError?.message || lessonError?.message || unitError?.message);
+    return { completed: 0, total: 0, next: null };
+  }
+  const courseById = new Map((courses ?? []).map((course) => [course.id, course]));
+  const unitOrder = new Map((units ?? []).map((unit) => [unit.id, unit.sort_order]));
+  const ordered = (lessons ?? []).filter((lesson) => courseById.has(lesson.course_id)).sort((a, b) =>
+    plan.course_ids.indexOf(a.course_id) - plan.course_ids.indexOf(b.course_id) ||
+    (unitOrder.get(a.unit_id) ?? 0) - (unitOrder.get(b.unit_id) ?? 0) ||
+    a.sort_order - b.sort_order);
+  if (!ordered.length) return { completed: 0, total: 0, next: null };
+  const { data: progress, error: progressError } = await supabase.from("lesson_progress")
+    .select("lesson_id").eq("user_id", plan.user_id).eq("is_done", true).in("lesson_id", ordered.map((lesson) => lesson.id));
+  if (progressError) console.error("[planner] lesson progress:", progressError.message);
+  const finished = new Set((progress ?? []).map((row) => row.lesson_id));
+  const upcoming = ordered.find((lesson) => !finished.has(lesson.id));
+  const course = upcoming ? courseById.get(upcoming.course_id) : null;
+  return {
+    completed: ordered.filter((lesson) => finished.has(lesson.id)).length,
+    total: ordered.length,
+    next: upcoming && course ? {
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      lessonId: upcoming.id,
+      lessonTitle: upcoming.title,
+    } : null,
+  };
 }
 
 export async function getTasksForDate(planId: string, date: Date): Promise<PlannerTask[]> {
