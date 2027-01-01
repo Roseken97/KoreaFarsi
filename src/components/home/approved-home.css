@@ -296,3 +296,220 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 #home-view .kf-today-complete{color:#36765d}
 #home-view .kf-today-error{color:#a84255}
 @media(max-width:350px){#home-view .kf-today-task-link{gap:7px;padding-inline:7px}#home-view .kf-today-task-icon{flex-basis:32px;width:32px;height:32px}#home-view .kf-today-check{flex-basis:34px;width:34px}}
+#home-view .kf-today-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:9px;
+}
+
+#home-view .kf-today-heading h2 {
+  margin:0;
+}
+
+#home-view .kf-today-all {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  font-weight:700;
+  color:#4c5fb5;
+  white-space:nowrap;
+}
+
+#home-view .kf-today-plan {
+  text-align:start;
+  width:100%;
+  min-width:0;
+}
+
+#home-view .kf-today-summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+
+#home-view .kf-today-summary strong {
+  font-size:13px;
+  font-weight:800;
+}
+
+#home-view .kf-today-summary > span {
+  font-size:11px;
+  color:#585c74;
+  white-space:nowrap;
+}
+
+#home-view .kf-today-progress {
+  height:6px;
+  background:#eeedf5;
+  border-radius:8px;
+  overflow:hidden;
+  margin:9px 0 14px;
+}
+
+#home-view .kf-today-progress > span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#ae8ad2,#7690ea);
+  transition:width .25s ease;
+}
+
+#home-view .kf-today-label {
+  color:#6a6e86;
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+
+#home-view .kf-today-list {
+  list-style:none;
+  display:grid;
+  gap:7px;
+  padding:0;
+  margin:0;
+}
+
+#home-view .kf-today-task {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:6px;
+  padding:6px 8px;
+  min-height:60px;
+  background:#fff;
+  border:1px solid #efedf4;
+  border-radius:13px;
+}
+
+#home-view .kf-today-task:first-child {
+  background:linear-gradient(125deg,#faf9ff,#fff 60%);
+  border-color:#e6e4f3;
+}
+
+#home-view .kf-today-task-link {
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-align:start;
+}
+
+#home-view .kf-today-task-icon {
+  width:35px;
+  height:35px;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  background:var(--mt,#f0e7f9);
+  color:var(--mc,#7550aa);
+}
+
+#home-view .kf-today-task-copy {
+  display:grid;
+  gap:1px;
+  flex:1;
+  min-width:0;
+}
+
+#home-view .kf-today-task-copy b,
+#home-view .kf-today-task-copy small {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+#home-view .kf-today-task-copy b {
+  color:#1e2340;
+  font-size:12px;
+  font-weight:750;
+  line-height:1.6;
+}
+
+#home-view .kf-today-task-copy small {
+  color:#6a6e86;
+  font-size:10.5px;
+  line-height:1.5;
+}
+
+#home-view .kf-today-chevron {
+  color:#a3a4b9;
+  font-size:22px;
+  line-height:1;
+  flex:none;
+}
+
+html[dir="rtl"] #home-view .kf-today-chevron,
+html[dir="rtl"] #home-view .kf-today-all > span {
+  transform:scaleX(-1);
+}
+
+#home-view .kf-today-check {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:44px;
+  padding:0;
+  background:transparent;
+  flex:none;
+}
+
+#home-view .kf-today-check > span {
+  width:19px;
+  height:19px;
+  border:1.7px solid #d5d4df;
+  border-radius:7px;
+  display:grid;
+  place-items:center;
+  color:transparent;
+}
+
+#home-view .kf-today-check:hover > span,
+#home-view .kf-today-check:focus-visible > span {
+  border-color:#2a9c82;
+  color:#2a9c82;
+}
+
+#home-view .kf-today-check:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+#home-view .kf-today-complete {
+  text-align:center;
+  color:#2a9c82;
+  font-weight:700;
+}
+
+#home-view .kf-today-error {
+  color:#b24e58;
+  font-size:11px;
+  margin-top:8px;
+}
+
+@media (max-width:350px) {
+  #home-view .kf-today-summary strong {
+    font-size:11px;
+  }
+  #home-view .kf-today-summary > span {
+    font-size:10px;
+  }
+  #home-view .kf-today-task-icon {
+    width:30px;
+    height:30px;
+  }
+  #home-view .kf-today-task-copy b {
+    font-size:11px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #home-view .kf-today-progress > span {
+    transition:none;
+  }
+}
