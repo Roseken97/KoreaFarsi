@@ -29,11 +29,11 @@ export function ProfileSetupPanel({
 
   const level: PlanLevel = "all";
   const [courseIds, setCourseIds] = useState<string[]>([]);
-  const [minutesPerDay, setMinutesPerDay] = useState(30);
-  const [studyTime, setStudyTime] = useState<(typeof STUDY_TIMES)[number]>("flexible");
-  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
-  const [categories, setCategories] = useState<TaskCategory[]>([...TASK_CATEGORIES]);
-  const [goal, setGoal] = useState("balanced");
+  const [minutesPerDay, setMinutesPerDay] = useState<number | null>(null);
+  const [studyTime, setStudyTime] = useState<(typeof STUDY_TIMES)[number] | null>(null);
+  const [days, setDays] = useState<number[]>([]);
+  const [categories, setCategories] = useState<TaskCategory[]>([]);
+  const [goal, setGoal] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,18 +43,22 @@ export function ProfileSetupPanel({
   }
 
   const totalMinutes = useMemo(() => courseIds.reduce((sum, id) => sum + (courseMinutes[id] ?? 0), 0), [courseIds, courseMinutes]);
-  const weeklyHours = (minutesPerDay * days.length) / 60;
+  const weeklyHours = ((minutesPerDay ?? 0) * days.length) / 60;
   const estimateWeeks = totalMinutes > 0 && weeklyHours > 0 ? Math.max(1, Math.ceil(totalMinutes / (weeklyHours * 60))) : null;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const invalid = step === 0 ? !goal : step === 1 ? courseIds.length === 0 : step === 2 ? minutesPerDay === null : step === 3 ? !studyTime || days.length === 0 : categories.length === 0;
+    if (invalid) {
+      setError(step === 1 ? t.errors.noCourses : en ? "Choose an option to continue." : "برای ادامه، گزینهٔ این مرحله را انتخاب کن.");
+      return;
+    }
+    setError("");
     if (step < 4) {
       setStep((current) => current + 1);
       return;
     }
-    if (courseIds.length === 0) return setError(t.errors.noCourses);
-    if (days.length === 0 || categories.length === 0) return setError(t.errors.invalid);
-    setError("");
+    if (!goal || !studyTime || minutesPerDay === null || !courseIds.length || !days.length || !categories.length) return setError(t.errors.invalid);
     setLoading(true);
     const result = await savePlan({ level, courseIds, hoursPerWeek: weeklyHours, daysOfWeek: days, categories, goal: `${goal}|${studyTime}` });
     setLoading(false);
@@ -74,7 +78,7 @@ export function ProfileSetupPanel({
   const prompts = [en?"What is your main learning goal?":"هدف اصلی‌ات از یادگیری چیه؟",en?"Which courses would you like to study?":"کدام دوره‌ها رو می‌خوای پیش ببری؟",en?"How much time do you have each day?":"روزانه چقدر زمان داری؟",en?"When is best for you?":"چه زمانی راحت‌تری؟",en?"Which skills do you want to focus on?":"روی کدوم مهارت‌ها تمرکز می‌کنی؟"];
   const skillTone = ["#e5ecff","#f1e5fb","#fce5df","#e5f6ef"];
   const skillInk = ["#4c5fb5","#7550aa","#b66d66","#2f856b"];
-  const choice=(key:string,label:string,active:boolean,onClick:()=>void)=><button type="button" className="planner-choice" aria-pressed={active} onClick={onClick} key={key}><span className="radio-dot">✓</span><span>{label}</span></button>;
+  const choice=(key:string,label:string,active:boolean,onClick:()=>void)=><button type="button" className="planner-choice" aria-pressed={active} onClick={()=>{ setError(""); onClick(); }} key={key}><span className="radio-dot">✓</span><span>{label}</span></button>;
 
   return <div className="planner-tab-content">
     <div className="pane setup-progress">
@@ -92,11 +96,11 @@ export function ProfileSetupPanel({
         {step===0 && <div className="option-list">{goals.map(([key,label])=>choice(key,label,goal===key,()=>setGoal(key)))}</div>}
         {step===1 && (courses.length ? <div className="option-list">{courses.map(c=>choice(c.id,en?c.title_en||c.title:c.title,courseIds.includes(c.id),()=>toggle(courseIds,setCourseIds,c.id)))}</div> : <p className="quiet">{t.coursesEmpty}</p>)}
         {step===2 && <><div className="choice-grid">{DAILY_MINUTES.map(minutes=>choice(String(minutes),`${minutes} ${en?"min":"دقیقه"}`,minutes===minutesPerDay,()=>setMinutesPerDay(minutes)))}</div>
-          <p className="quiet">{en?"Study time per week: ":"حدود "} {Math.round(weeklyHours*10)/10} {en?"hours":"ساعت در هفته"}{estimateWeeks?` · ${fmt(t.estimate,{weeks:estimateWeeks})}`:""}</p></>}
+          <p className="quiet">{en?"Study time per week: ":"حدود "} {minutesPerDay === null || days.length === 0 ? "—" : Math.round(weeklyHours*10)/10} {en?"hours":"ساعت در هفته"}{estimateWeeks?` · ${fmt(t.estimate,{weeks:estimateWeeks})}`:""}</p></>}
         {step===3 && <><div className="choice-grid">{STUDY_TIMES.map(time=>choice(time,times[time],studyTime===time,()=>setStudyTime(time)))}</div>
           <h3 className="subheading">{en?"Which days will you study?":"کدوم روزها مطالعه می‌کنی؟"}</h3>
           <div className="choice-grid">{dayOrder(locale).map(d=>choice(String(d),m.planner.day[d],days.includes(d),()=>toggle(days,setDays,d)))}</div></>}
-        {step===4 && <div className="two">{TASK_CATEGORIES.map((c,index)=><button key={c} type="button" className="skill-choice" aria-pressed={categories.includes(c)} onClick={()=>toggle(categories,setCategories,c)}>
+        {step===4 && <div className="two">{TASK_CATEGORIES.map((c,index)=><button key={c} type="button" className="skill-choice" aria-pressed={categories.includes(c)} onClick={()=>{ setError(""); toggle(categories,setCategories,c); }}>
           <span className="leading" style={{background:skillTone[index],color:skillInk[index]}}><ApprovedPlannerArt name={`setup${c}` as keyof typeof plannerArt}/></span>
           <span>{m.planner.categoryLabel[c]}</span><span className="radio-dot">✓</span>
         </button>)}</div>}
