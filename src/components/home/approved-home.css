@@ -262,3 +262,8 @@ html[dir="ltr"] #home-view .review-vocab-art{transform-origin: right bottom; rig
 #home-view .today ul.grid>li>button{width:56px;height:56px;display:grid;place-items:center;margin:0 auto}
 #home-view .today ul.grid>li>button>svg:first-child{width:100%;height:100%}
 #home-view .today ul.grid>li>span{text-align:center;line-height:1.4}
+
+/* Keep the watch glyph and the progress circle in the same fixed centre. */
+#home-view .today .kf-today-ring{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:none}
+#home-view .today .kf-today-ring-track{position:absolute;inset:0;display:block;width:56px;height:56px;transform:rotate(-90deg);transform-origin:center}
+#home-view .today .kf-today-ring-icon{position:relative;z-index:1;display:block;width:22px;height:22px;flex:none;margin:0}

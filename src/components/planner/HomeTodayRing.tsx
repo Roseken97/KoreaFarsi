@@ -37,13 +37,15 @@ export function HomeTodayRing({ task }: { task: PlannerTask }) {
         transition={{ type: "spring", stiffness: 400, damping: 20 }}
         className="relative grid size-14 place-items-center disabled:opacity-70"
       >
-        <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <span className="kf-today-ring">
+        <svg viewBox="0 0 36 36" className="kf-today-ring-track" aria-hidden="true">
           <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className={done ? "stroke-line" : `${color.stroke} opacity-25`} />
           {done && (
             <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-success" pathLength={100} strokeDasharray="100" strokeDashoffset={0} />
           )}
         </svg>
-        {done ? <CheckIcon width={20} height={20} className="text-success" /> : <Icon width={22} height={22} className={color.text} />}
+        {done ? <CheckIcon width={20} height={20} className="kf-today-ring-icon text-success" /> : <Icon width={22} height={22} className={`kf-today-ring-icon ${color.text}`} />}
+        </span>
       </motion.button>
       <span className={`text-xs font-medium ${done ? "text-success" : "text-ink-soft"}`}>{m.planner.categoryLabel[task.category]}</span>
     </li>
