@@ -17,7 +17,7 @@ export function CartLink() {
     <Link
       href="/bookstore/cart"
       aria-label={label}
-      className="relative grid size-10 place-items-center rounded-full border border-line bg-surface text-ink-soft shadow-soft transition hover:text-ink"
+      className={`relative grid size-10 place-items-center rounded-full border shadow-soft transition ${hydrated && count > 0 ? "border-[#43358f] bg-[#43358f] text-white hover:bg-[#352778]" : "border-line bg-surface text-ink-soft hover:text-ink"}`}
     >
       <ShoppingBagIcon width={20} height={20} />
       {hydrated && count > 0 && (

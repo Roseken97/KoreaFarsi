@@ -42,7 +42,7 @@ export function AddToCartButton({
         disabled={disabled}
         aria-label={added ? m.bookstore.added : m.bookstore.addToCart}
         className={`grid size-9 shrink-0 place-items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${
-          added ? "bg-success text-white" : "bg-violet text-white hover:bg-violet-deep"
+          added ? "bg-success text-white" : "bg-[#43358f] text-white hover:bg-[#352778]"
         }`}
       >
         {added ? <CheckIcon width={18} height={18} /> : <ShoppingBagIcon width={18} height={18} />}
@@ -51,7 +51,7 @@ export function AddToCartButton({
   }
 
   return (
-    <Button type="button" onClick={onClick} disabled={disabled} className={added ? "bg-success! hover:bg-success!" : ""}>
+    <Button type="button" onClick={onClick} disabled={disabled} className={added ? "bg-success! hover:bg-success!" : "!bg-[#43358f] hover:!bg-[#352778] !font-bold"}>
       {added ? <CheckIcon width={20} height={20} /> : <ShoppingBagIcon width={20} height={20} />}
       <span aria-live="polite">{added ? m.bookstore.added : m.bookstore.addToCart}</span>
     </Button>

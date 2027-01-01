@@ -62,7 +62,7 @@ export function ZarinpalButton({ productId, label = "پرداخت و خرید" }
     {discountsSupported && <div className="flex gap-2"><input dir="ltr" type="text" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="کد تخفیف" aria-label="کد تخفیف" className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-sm" />
       <button type="button" onClick={() => void applyCoupon()} disabled={busy} className="rounded-xl border border-line px-3 py-2 text-sm disabled:opacity-50">اعمال</button></div>}
     {quote && <p className="text-sm text-ink-soft">مبلغ نهایی: <b className="text-ink">{money(quote.amountToman)} تومان</b>{quote.discountToman > 0 && <span> · تخفیف {money(quote.discountToman)} تومان</span>}</p>}
-    <button type="button" onClick={() => void pay()} disabled={busy || !gateway} className="w-full rounded-full bg-indigo px-5 py-3 text-center text-sm font-semibold text-white shadow-soft transition hover:opacity-90 disabled:opacity-60">{busy ? "در حال اتصال…" : !gateway ? "در حال بررسی درگاه…" : label}</button>
+    <button type="button" onClick={() => void pay()} disabled={busy || !gateway} className="w-full rounded-full bg-[#43358f] px-5 py-3 text-center text-sm font-bold text-white shadow-[0_6px_16px_rgb(53_39_120_/_0.28)] transition hover:bg-[#352778] disabled:cursor-not-allowed disabled:opacity-50">{busy ? "در حال اتصال…" : !gateway ? "در حال بررسی درگاه…" : label}</button>
     {message && <p role="status" className="text-xs text-ink-soft">{message}</p>}
   </div>;
 }

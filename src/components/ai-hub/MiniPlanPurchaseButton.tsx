@@ -65,7 +65,7 @@ export function MiniPlanPurchaseButton({ code, label = "پرداخت آنلای�
 
   return <div className="mt-4 space-y-2">
     <PaymentGatewayPicker gateways={gateways} gateway={gateway} onChange={setGateway} />
-    <button type="button" onClick={() => void pay()} disabled={busy !== null || !gateway} className="w-full rounded-full bg-violet px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "online" ? "در حال اتصال به درگاه…" : !gateway ? "در حال بررسی درگاه…" : label}</button>
+    <button type="button" onClick={() => void pay()} disabled={busy !== null || !gateway} className="w-full rounded-full bg-[#43358f] px-4 py-3 text-sm font-bold text-white shadow-[0_6px_16px_rgb(53_39_120_/_0.28)] hover:bg-[#352778] disabled:cursor-not-allowed disabled:opacity-50">{busy === "online" ? "در حال اتصال به درگاه…" : !gateway ? "در حال بررسی درگاه…" : label}</button>
     {message && <p role="status" className="rounded-xl bg-cream px-3 py-2 text-xs leading-5 text-ink-soft">{message}</p>}
   </div>;
 }

@@ -53,7 +53,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       )}
 
       {purchasable && product.category === "course" ? (
-        <ButtonLink href={`/shop/checkout/${product.slug}`}>{t.shop.buy}</ButtonLink>
+        <ButtonLink href={`/shop/checkout/${product.slug}`} className="!bg-[#43358f] hover:!bg-[#352778] !font-bold shadow-[0_6px_16px_rgb(53_39_120_/_0.28)]">{t.shop.buy}</ButtonLink>
       ) : purchasable ? (
         <AddToCartButton slug={product.slug} format={format} />
       ) : (

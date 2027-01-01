@@ -836,3 +836,34 @@ html[dir=rtl] :where(.kf-course-design) .ot-lesson-card,html[dir=rtl] :where(.kf
 .kf-cart-total .kf-cart-saving dd{color:#3a826d}.kf-cart-total .kf-cart-total-final{border-top:1px dashed #e2dce9;padding-top:10px;color:var(--color-ink);font-weight:750;font-size:13px}.kf-cart-total .kf-cart-total-final dd{font-size:16px;font-weight:800;color:#4f63ab}
 .kf-cart-total-note{padding:0 13px 10px;margin:0}.kf-cart-continue{display:flex;align-items:center;justify-content:center;gap:6px;color:#596ab4;font-size:12px;font-weight:650;padding:8px}.kf-cart-continue svg{width:13px;height:13px}
 .kf-cart-empty{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px;text-align:center}.kf-cart-empty p{color:#777185;font-size:13px}
+
+/* Purchase and course entry actions: solid, high-contrast active states. */
+.kf-course-design .co-enter,
+.kf-course-design .co-quick-start > a,
+.kf-course-design .co-quick-start > button:not(:disabled),
+.kf-course-design[data-kf-course-page="course-detail"] .co-quick-start > button:not(:disabled) {
+  background: linear-gradient(135deg, #5743a8, #352778);
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(53 39 120 / 28%);
+}
+.kf-course-design .co-enter:hover,
+.kf-course-design .co-quick-start > a:hover,
+.kf-course-design .co-quick-start > button:not(:disabled):hover {
+  background: #352778;
+}
+.kf-course-design .approved-actions > .approved-add:not(:disabled),
+.kf-course-design .kf-legacy-store-product .approved-add:not(:disabled),
+.kf-course-design .kf-plan-cart-cta,
+.kf-course-design .kf-cart-item-action :is(a, button:not(:disabled)) {
+  background: #43358f;
+  border-color: #43358f;
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(53 39 120 / 24%);
+}
+.kf-course-design .approved-actions > .approved-add:not(:disabled):hover,
+.kf-course-design .kf-legacy-store-product .approved-add:not(:disabled):hover,
+.kf-course-design .kf-plan-cart-cta:hover,
+.kf-course-design .kf-cart-item-action :is(a, button:not(:disabled)):hover {
+  background: #352778;
+  border-color: #352778;
+}
