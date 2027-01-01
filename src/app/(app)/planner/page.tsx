@@ -14,7 +14,7 @@ import type { CalendarStripItem } from "@/components/planner/CalendarStrip";
 import { getPlannerSetupData } from "@/lib/courses/queries";
 import { getMessages } from "@/lib/i18n/server";
 import { addDays, lastNDays, toDateKey } from "@/lib/planner/dates";
-import { getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
+import { ensureTodayTasks, getActivePlan, getMonthTasks, getTasksForDate, getWeekTasks } from "@/lib/planner/queries";
 import { seasonalTheme } from "@/lib/planner/season";
 import { PLANNER_TABS, type PlannerTab } from "@/lib/planner/tabs";
 import { getProfile } from "@/lib/profile";
@@ -116,7 +116,7 @@ async function PlannerPanel({
   accent: string;
 }) {
   if (tab === "profile" || !plan) return renderProfile(profile);
-  if (tab === "daily") return renderDaily(plan.id, sp.day, m, locale, accent);
+  if (tab === "daily") return renderDaily(plan, sp.day, m, locale, accent);
   if (tab === "weekly") return renderWeekly(plan.id, sp.week, m, accent, locale);
   return renderProgress(plan.id, m, accent, locale);
 }
@@ -126,9 +126,11 @@ async function renderProfile(profile: Awaited<ReturnType<typeof getProfile>>) {
   return <ProfileSetupPanel profile={profile} courses={courses} courseMinutes={courseMinutes} />;
 }
 
-async function renderDaily(planId: string, dayParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], locale: Awaited<ReturnType<typeof getMessages>>["locale"], accent: string) {
+async function renderDaily(plan: NonNullable<Awaited<ReturnType<typeof getActivePlan>>>, dayParam: string | string[] | undefined, m: Awaited<ReturnType<typeof getMessages>>["m"], locale: Awaited<ReturnType<typeof getMessages>>["locale"], accent: string) {
   const selected = typeof dayParam === "string" && !Number.isNaN(Date.parse(dayParam)) ? new Date(dayParam) : new Date();
-  const tasks = await getTasksForDate(planId, selected);
+  // The planner has no cron: materialize today’s tasks before reading them.
+  if (toDateKey(selected) === toDateKey(new Date())) await ensureTodayTasks(plan);
+  const tasks = await getTasksForDate(plan.id, selected);
 
   const stripItems: CalendarStripItem[] = lastNDays(9, addDays(selected, 4)).map((d) => ({
     key: toDateKey(d),
