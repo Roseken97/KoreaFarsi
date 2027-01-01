@@ -16,6 +16,7 @@ import type { accountArt } from "./approvedAccountArt";
 import "./approved-account.css";
 import { Notice } from "@/components/ui/Notice";
 import { getAdminCandidate } from "@/lib/admin";
+import { getPurchasedCourses } from "@/lib/courses/queries";
 import { formatNumber } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/server";
 import { getUnreadNotificationCount } from "@/lib/notifications/queries";
@@ -36,7 +37,7 @@ export default async function AccountPage() {
   const [{ m, locale }, profile, plan] = await Promise.all([getMessages(), getProfile(), getActivePlan()]);
   if (isSupabaseConfigured && !profile) redirect("/auth/login?next=/account");
 
-  const [streak, isAdmin, unreadCount] = await Promise.all([plan ? computeStreak(plan.id) : Promise.resolve(null), getAdminCandidate(), getUnreadNotificationCount()]);
+  const [streak, isAdmin, unreadCount, purchasedCourses] = await Promise.all([plan ? computeStreak(plan.id) : Promise.resolve(null), getAdminCandidate(), getUnreadNotificationCount(), getPurchasedCourses()]);
   const t = m.account;
   const fa = locale !== "en";
   const stats: { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; tone: string; value: string; soon: boolean }[] = [
@@ -74,8 +75,12 @@ export default async function AccountPage() {
           <ProfileCard name={profile?.name || (fa ? "کاربر کوریافارسی" : "KoreaFarsi user")} email={profile?.user.email} avatarKey={profile?.avatarKey ?? null} fa={fa} editLabel={t.editProfile} stats={stats.map(({ label, Icon, tone, value }) => ({ label, Icon, tone, value }))} />
           {profile && <ProfileInfo phone={profile.phone ?? null} birthDate={profile.birthDate ?? null} email={profile.user.email ?? ""} userId={profile.user.id} fa={fa} />}
         </div>
-        <Link href="/courses" className="row progress-banner">
-          <ApprovedAccountIcon name="rocket" /><span className="row-copy"><strong>{fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts when courses go live."}</strong></span>
+        <Link href={purchasedCourses.length > 0 || plan ? "/planner" : "/courses"} className="row progress-banner">
+          <ApprovedAccountIcon name="rocket" /><span className="row-copy"><strong>{purchasedCourses.length > 0 || plan
+            ? plan
+              ? (fa ? "برنامه و پیشرفت یادگیری‌ات را ببین." : "View your learning plan and progress.")
+              : (fa ? "دوره‌ات فعال است؛ برنامه‌ریزی و ثبت پیشرفت را شروع کن." : "Your course is active. Start planning and tracking progress.")
+            : (fa ? "ثبت پیشرفت با راه‌اندازی دوره‌ها شروع می‌شود." : "Progress tracking starts when courses go live.")}</strong></span>
           <ApprovedAccountIcon name="chevron" className="chev" />
         </Link>
         {isAdmin && <section className="acc-admin-wrap">
